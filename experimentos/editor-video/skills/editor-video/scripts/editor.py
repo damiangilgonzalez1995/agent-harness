@@ -527,7 +527,8 @@ def cmd_exportar(a):
 # ---------------------------------------------------------------- HyperFrames
 def entorno_motor():
     r = leer_rutas()
-    env = dict(os.environ, HYPERFRAMES_NO_TELEMETRY="1")   # sin datos de uso de HyperFrames
+    env = dict(os.environ, HYPERFRAMES_NO_TELEMETRY="1",   # sin datos de uso de HyperFrames
+               PYTHONUTF8="1")                  # fx.py lee sus JSON con tildes
     if r.get("chrome"):
         env["HYPERFRAMES_BROWSER_PATH"] = r["chrome"]
     for k in ("node", "ffmpeg"):

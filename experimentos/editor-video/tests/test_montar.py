@@ -81,3 +81,15 @@ def test_montar_usa_palabras_corregidas(tmp_path):
     srt = (trabajo / "montaje" / "final.srt").read_text(encoding="utf-8")
     assert "Claude" in srt and "eh" not in srt.replace("Claude", "")
     assert "--> 00:00:03,600" in srt      # Claude acaba en 4,6 s menos 1 s cortado
+
+
+@ffprobe_ok
+def test_montar_efecto_con_tildes_en_opciones(tmp_path):
+    trabajo = tmp_path / "trabajo" / "clip"
+    clip_sintetico(trabajo / "cortado.mp4")
+    p = plan_de(trabajo, [{"ini": 0, "fin": 3, "texto": "hola",
+                           "efecto": {"fx": "moody", "opts": {"grade": "warm", "text": "ESPECÍFICOS ¿sí?"}}}],
+                aprobado=True)
+    env = {k: v for k, v in entorno(tmp_path).items() if k != "PYTHONUTF8"}
+    r = correr("montar.py", p, "--salida-dir", tmp_path / "exportados", env=env)
+    assert "fx.py no pudo" not in r.stdout + r.stderr, r.stdout[-800:]
