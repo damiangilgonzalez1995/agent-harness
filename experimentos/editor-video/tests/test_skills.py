@@ -119,3 +119,25 @@ def test_fx_render_corto(tmp_path):
     dur = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(salida)],
                          capture_output=True, text=True).stdout
     assert abs(float(dur) - 3) < 0.3
+
+
+ESTILOS = {"tipografia-cinetica", "terminal", "interfaz", "rejilla-puntos", "mapa-ruta", "papel-recortado",
+           "plano-tecnico", "isometrico", "neon", "pixel-art"}
+
+
+def test_diez_plantillas():
+    import importlib
+    import plan
+    importlib.reload(plan)
+    carpetas = {p.name for p in (SKILLS / "animaciones" / "plantillas").iterdir() if p.is_dir()}
+    assert carpetas == ESTILOS == plan.ESTILOS
+
+
+def test_plantilla_formato_hyperframes():
+    for e in ESTILOS:
+        d = SKILLS / "animaciones" / "plantillas" / e
+        html = (d / "index.html").read_text(encoding="utf-8")
+        js = (d / "anim.js").read_text(encoding="utf-8")
+        assert "data-composition-id" in html and 'id="texto"' in html and "window.__timelines" in html, e
+        assert f'window.ANIM["{e}"]' in js, e
+        assert "http" not in html + js, e
