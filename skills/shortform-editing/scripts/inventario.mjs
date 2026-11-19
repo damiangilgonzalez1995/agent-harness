@@ -18,6 +18,41 @@ function listar(dir) {
   }
 }
 
+function carpetas(dir) {
+  try {
+    return readdirSync(dir, { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => e.name).sort();
+  } catch {
+    return [];
+  }
+}
+
+// reels/exportados/<base>_vN.mp4 exists for this base name (case-insensitive).
+function exportado(base, exportados) {
+  const b = base.toLowerCase();
+  return exportados.some((e) => {
+    const p = parse(e).name.toLowerCase();
+    const k = p.lastIndexOf('_v');
+    return k > 0 && p.slice(0, k) === b && /^[0-9]+$/.test(p.slice(k + 2)) && e.toLowerCase().endsWith('.mp4');
+  });
+}
+
+function aprobado(planPath) {
+  try {
+    const datos = JSON.parse(readFileSync(planPath, 'utf8').replace(/^﻿/, ''));
+    return Boolean(datos) && datos.aprobado === true;
+  } catch {
+    return false;
+  }
+}
+
+function siguientePaso(e) {
+  if (!e.herramientas) return '1 · Preparar (instalar las herramientas, con permiso)';
+  if (!e.marca || !e.estilo || !e.receta) return '2 · Marca (solo lo que falta)';
+  if (e.planesAprobados.length) return `4 · Montar (${e.planesAprobados.join(', ')}), sin rehacer transcripción ni hoja`;
+  if (e.brutosPendientes.length) return `3 · Editar (${e.brutosPendientes.join(', ')})`;
+  return 'nada pendiente';
+}
+
 export function inventario(root, { home = homedir() } = {}) {
   const rutas = join(home, '.editor-video', 'rutas.json');
   const herramientas = existsSync(rutas);
@@ -30,22 +65,20 @@ export function inventario(root, { home = homedir() } = {}) {
   const exportados = listar(join(root, 'reels', 'exportados')).filter((n) => VIDEO.test(n));
   const brutosPendientes = listar(join(root, 'reels', 'brutos'))
     .filter((n) => VIDEO.test(n))
-    .filter((n) => {
-      const base = parse(n).name.toLowerCase();
-      return !exportados.some((e) => {
-        const p = parse(e).name.toLowerCase();
-        const k = p.lastIndexOf("_v");
-        return k > 0 && p.slice(0, k) === base && /^[0-9]+$/.test(p.slice(k + 2)) && e.toLowerCase().endsWith(".mp4");
-      });
-    });
+    .filter((n) => !exportado(parse(n).name, exportados));
+  const trabajo = join(root, 'reels', 'trabajo');
+  const planesAprobados = carpetas(trabajo)
+    .filter((c) => aprobado(join(trabajo, c, 'plan.json')) && !exportado(c, exportados));
   const estado = { herramientas, marca, estilo, receta, referencias };
   const falta = ['herramientas', 'marca', 'estilo', 'receta', 'referencias'].filter((k) => !estado[k]);
-  return {
+  const e = {
     herramientas,
     rutaHerramientas: herramientas ? rutas : null,
     marca, receta, referencias, estilo,
-    miniaturas, brutosPendientes, exportados, falta,
+    miniaturas, brutosPendientes, planesAprobados, exportados, falta,
   };
+  e.siguiente = siguientePaso(e);
+  return e;
 }
 
 function bloque(e, eol) {
@@ -62,6 +95,8 @@ function bloque(e, eol) {
     `- Miniaturas (reels/marca/miniaturas/): ${e.miniaturas}`,
     `- Falta: ${e.falta.length ? e.falta.join(', ') : 'nada'}`,
     `- Vídeos pendientes en reels/brutos/: ${e.brutosPendientes.length ? e.brutosPendientes.join(', ') : 'ninguno'}`,
+    `- Planes aprobados sin montar (reels/trabajo/<clip>/plan.json): ${e.planesAprobados.length ? e.planesAprobados.join(', ') : 'ninguno'}`,
+    `- Siguiente paso: ${e.siguiente}`,
     FIN,
   ];
   return L.join(eol);

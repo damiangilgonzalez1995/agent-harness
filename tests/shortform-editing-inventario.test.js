@@ -92,3 +92,40 @@ test('paths with spaces and accents work', () => {
   escribirSeccionReels(join(root, 'CLAUDE.md'), r);
   assert.ok(existsSync(join(root, 'CLAUDE.md')));
 });
+
+test('an approved plan without an export is resumable; exported or unapproved ones are not', () => {
+  const root = tmp(), home = tmp();
+  put(home, '.editor-video/rutas.json', '{}');
+  put(root, 'docs/wiki/reels/marca.md');
+  put(root, 'docs/wiki/reels/receta.md');
+  put(root, 'reels/marca/estilo.json', '{}');
+  put(root, 'reels/brutos/listo.mp4');
+  put(root, 'reels/trabajo/listo/plan.json', '﻿' + JSON.stringify({ clip: 'x', aprobado: true }));
+  put(root, 'reels/trabajo/hecho/plan.json', JSON.stringify({ aprobado: true }));
+  put(root, 'reels/exportados/hecho_v1.mp4');
+  put(root, 'reels/trabajo/borrador/plan.json', JSON.stringify({ aprobado: false }));
+  put(root, 'reels/trabajo/sinplan/cortado.mp4');
+  put(root, 'reels/trabajo/roto/plan.json', '{no es json');
+  const r = inventario(root, { home });
+  assert.deepEqual(r.planesAprobados, ['listo']);
+  assert.match(r.siguiente, /^4 · Montar/);
+  const f = join(root, 'CLAUDE.md');
+  escribirSeccionReels(f, r);
+  assert.match(readFileSync(f, 'utf8'), /Planes aprobados sin montar[^\n]*listo/);
+  assert.match(readFileSync(f, 'utf8'), /Siguiente paso: 4 · Montar/);
+});
+
+test('next step follows the guided order', () => {
+  const root = tmp(), home = tmp();
+  assert.match(inventario(root, { home }).siguiente, /^1 · Preparar/);
+  put(home, '.editor-video/rutas.json', '{}');
+  assert.match(inventario(root, { home }).siguiente, /^2 · Marca/);
+  put(root, 'docs/wiki/reels/marca.md');
+  assert.match(inventario(root, { home }).siguiente, /^2 · Marca/, 'estilo and receta still missing');
+  put(root, 'docs/wiki/reels/receta.md');
+  put(root, 'reels/marca/estilo.json', '{}');
+  assert.deepEqual(inventario(root, { home }).planesAprobados, []);
+  assert.match(inventario(root, { home }).siguiente, /nada pendiente/);
+  put(root, 'reels/brutos/nuevo.mp4');
+  assert.match(inventario(root, { home }).siguiente, /^3 · Editar/);
+});

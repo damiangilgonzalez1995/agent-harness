@@ -171,3 +171,68 @@ def test_version_no_pisa(tmp_path):
     assert componer.siguiente_salida(exportados, "clip").name == "clip_v2.mp4"
     (exportados / "clip_v3.mp4").write_bytes(b"x")
     assert componer.siguiente_salida(exportados, "clip").name == "clip_v4.mp4"
+
+
+# ---------------------------------------------------------------- the «sí»: approval and test renders
+def _proyecto_con_estilo(tmp_path, plan_extra):
+    raiz = tmp_path / "proyecto ñ"
+    (raiz / "reels" / "marca").mkdir(parents=True)
+    (raiz / "reels" / "marca" / "estilo.json").write_text("{}", encoding="utf-8")
+    plan = raiz / "plan.json"
+    plan.write_text(json.dumps({"clip": "reels/trabajo/a/cortado.mp4", "palabras": "reels/trabajo/a/cortado.palabras.json",
+                                **plan_extra}), encoding="utf-8")
+    return raiz, plan
+
+
+def _correr(plan, raiz, *extra):
+    return subprocess.run([sys.executable, "-X", "utf8", str(MOTOR / "componer.py"), str(plan), "--proyecto", str(raiz),
+                           *extra], capture_output=True, text=True, encoding="utf-8", errors="replace")
+
+
+def test_render_completo_sin_aprobar_se_niega(tmp_path):
+    raiz, plan = _proyecto_con_estilo(tmp_path, {})
+    r = _correr(plan, raiz)
+    assert r.returncode != 0
+    salida = r.stdout + r.stderr
+    assert "hoja de contacto" in salida and '"aprobado": true' in salida
+    assert not (raiz / "reels" / "exportados").exists()
+
+
+def test_render_completo_con_aprobado_falso_se_niega(tmp_path):
+    raiz, plan = _proyecto_con_estilo(tmp_path, {"aprobado": False})
+    r = _correr(plan, raiz)
+    assert r.returncode != 0 and '"aprobado": true' in (r.stdout + r.stderr)
+
+
+def test_aprobacion_solo_se_exige_en_el_render_completo():
+    componer = cargar_componer()
+    from types import SimpleNamespace as A
+    base = dict(still="", sin_render=False, desde=None, hasta=None)
+    assert componer.es_montaje_completo(A(**base))
+    assert not componer.es_montaje_completo(A(**dict(base, still="1.5")))
+    assert not componer.es_montaje_completo(A(**dict(base, sin_render=True)))
+    assert not componer.es_montaje_completo(A(**dict(base, desde=2.0)))
+    assert not componer.es_montaje_completo(A(**dict(base, hasta=5.0)))
+    componer.comprobar_aprobado({"aprobado": True}, A(**base))          # no exit
+    componer.comprobar_aprobado({}, A(**dict(base, sin_render=True)))   # allowed without approval
+    componer.comprobar_aprobado({}, A(**dict(base, desde=1.0)))
+    componer.comprobar_aprobado({}, A(**dict(base, still="2")))
+    import pytest
+    with pytest.raises(SystemExit):
+        componer.comprobar_aprobado({"aprobado": "si"}, A(**base))
+
+
+def test_montaje_parcial_va_a_trabajo_y_no_gasta_version(tmp_path):
+    componer = cargar_componer()
+    from types import SimpleNamespace as A
+    exportados, trabajo = tmp_path / "exportados", tmp_path / "trabajo" / "a"
+    parcial = A(still="", sin_render=False, desde=2.0, hasta=8.5)
+    s = componer.ruta_salida({"aprobado": True}, parcial, exportados, trabajo, "a", 2.0, 8.5)
+    assert s == trabajo / "prueba_2-8.5.mp4"
+    # an unapproved still check is a test too, never a delivery
+    s = componer.ruta_salida({}, A(still="3", sin_render=False, desde=None, hasta=None), exportados, trabajo, "a",
+                             0.0, 12.0)
+    assert s == trabajo / "prueba_0-12.mp4"
+    completo = A(still="3", sin_render=False, desde=None, hasta=None)
+    assert componer.ruta_salida({"aprobado": True}, completo, exportados, trabajo, "a", 0.0, 12.0) == \
+        exportados / "a_v1.mp4"

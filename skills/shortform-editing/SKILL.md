@@ -42,7 +42,7 @@ proyectos de Remotion (`remotion-video`). Las palabras del texto de publicación
 |---|---|
 | `reels/brutos/` | los vídeos tal cual salen del móvil (solo lectura) |
 | `reels/referencias/` | 3-5 reels que le gustan, como archivo (opcional) |
-| `reels/trabajo/<clip>/` | `cortado.mp4`, `cortado.palabras.json`, `plan.json`, `hoja.png`, stills |
+| `reels/trabajo/<clip>/` | `cortado.mp4`, `cortado.palabras.json`, `cortado.srt`, `cortado.cortes.json`, `plan.json`, `hoja.png`, stills y pruebas `prueba_<desde>-<hasta>.mp4` |
 | `reels/exportados/<clip>_vN.mp4` | las versiones entregadas |
 | `reels/marca/estilo.json` | colores, fuentes, logo, handle y frase de cierre (lo leen el motor y los recursos) |
 | `reels/marca/` y `reels/marca/miniaturas/` | logos, fuentes propias y miniaturas inventadas |
@@ -58,20 +58,21 @@ node S/inventario.mjs ROOT
 ```
 
 Imprime qué hay (`herramientas`, `rutaHerramientas`, `marca`, `receta`, `referencias`, `estilo`,
-`miniaturas`, `brutosPendientes`, `exportados`, `falta`) y reescribe la sección `## Reels` de `CLAUDE.md`
+`miniaturas`, `brutosPendientes`, `planesAprobados`, `exportados`, `falta`, `siguiente`) y reescribe la sección `## Reels` de `CLAUDE.md`
 entre `<!-- reels:inicio -->` y `<!-- reels:fin -->`, sin tocar nada fuera. Vuelve a lanzarlo **al terminar
 cada paso** para que el estado quede apuntado.
 
 Lo que existe no se rehace: dilo en una línea («ya tienes marca y plantillas; vamos directos a editar») y
-sigue. Si faltan carpetas de `reels/`, créalas vacías. Qué paso toca:
+sigue. Si faltan carpetas de `reels/`, créalas vacías. `siguiente` ya trae el paso que toca; la tabla dice por
+qué:
 
 | Si… | Paso |
 |---|---|
 | `herramientas` es `false` | 1 · Preparar |
 | no hay `marca` | 2 · Marca |
 | hay `marca` pero falta `estilo`, `receta` o `miniaturas` | 2, solo lo que falte (sin entrevista) |
+| hay `planesAprobados` (plan con `"aprobado": true` y sin `_vN`) | 4 · Montar, directamente: sin rehacer transcripción ni hoja |
 | hay `brutosPendientes` | 3 · Editar (el más reciente, o el que diga) |
-| hay un `plan.json` aprobado sin exportar | 4 · Montar |
 | pide «corrige: …» | 5 · Corregir |
 | nada pendiente | pregúntale qué quiere hacer |
 
@@ -142,11 +143,14 @@ trae `docs/raw/reels/marca/`, copia sus logos y fuentes a `reels/marca/`. Escrib
 
 ## Paso 4 · Montar (solo con el «sí»)
 
-1. Pon `"aprobado": true` en el plan.
+1. Pon `"aprobado": true` en el plan **solo tras un sí explícito de la persona** a la hoja (o a la corrección
+   que pidió). Nunca lo pongas por tu cuenta: `componer.py` se niega a montar el reel completo sin él.
 2. `PY -X utf8 S/motor/componer.py reels/trabajo/X/plan.json --proyecto ROOT --still t1,t2,…` con un instante
    en mitad de cada recurso y de cada efecto. Tarda (≈1 s por segundo de vídeo más los efectos): tiempo de
    espera máximo o segundo plano. Sale `reels/exportados/X_vN.mp4` y los stills en `reels/trabajo/X/`.
-   `--desde S --hasta S` monta solo un trozo para probar, pero también gasta un número de versión.
+   `--desde S --hasta S` monta solo un trozo para probar (no hace falta aprobar): va a
+   `reels/trabajo/X/prueba_<desde>-<hasta>.mp4`, no gasta versión ni se entrega. Lo mismo un `--still` sin
+   aprobar.
 3. Revisa los stills con [references/revision.md](references/revision.md). Si falla algo de las reglas duras,
    corrige el plan y monta otra versión antes de entregar.
 4. Entrega: ruta del MP4, duración, qué decidiste tú (para que pueda corregirlo) y que lo vea antes de
@@ -156,7 +160,7 @@ trae `docs/raw/reels/marca/`, copia sus logos y fuentes a `reels/marca/`. Escrib
 
 «Corrige: el gancho más grande», «quita la frase del segundo 12», «un zoom cuando digo X»: traduce cada nota a
 un cambio del plan (o de `cortado.palabras.json` si es de texto). Si el cambio es pequeño y claro, monta
-directamente la versión siguiente; si cambia la estructura, pon `"aprobado": false`, regenera la hoja y espera
+directamente la versión siguiente (su petición explícita es el sí para ese cambio); si cambia la estructura, pon `"aprobado": false`, regenera la hoja y espera
 el «sí». La versión anterior nunca se toca. Una corrección vale para este vídeo; solo si dice «siempre» o
 «para todos», apúntala en `docs/wiki/reels/receta.md`.
 

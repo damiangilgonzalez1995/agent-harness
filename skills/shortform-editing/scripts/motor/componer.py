@@ -5,7 +5,11 @@ Usage:
 
 - Brand colours and fonts come from ROOT/reels/marca/estilo.json (required).
 - Relative `clip` / `palabras` paths in the plan resolve against ROOT.
-- Output: ROOT/reels/exportados/<name>_vN.mp4 (N = next free number; never overwrites).
+- The full render (no --still, --sin-render, --desde/--hasta) needs "aprobado": true in the plan, set only after
+  the person says yes to the contact sheet; otherwise it exits with an error.
+- Output: ROOT/reels/exportados/<name>_vN.mp4 (N = next free number; never overwrites) for an approved whole-clip
+  render. Partial (--desde/--hasta) or unapproved --still renders are tests: ROOT/reels/trabajo/<name>/
+  prueba_<desde>-<hasta>.mp4, overwritten by the same test, never a version.
   Composition, intermediate files and stills: ROOT/reels/trabajo/<name>/.
 - Times in the plan, --desde/--hasta and --still are in clip time (before removing `cortes`).
 - Tools come from ~/.editor-video/rutas.json (python, node, ffmpeg, ffprobe, hyperframes).
@@ -84,6 +88,27 @@ def siguiente_salida(exportados, nombre):
     carpeta = Path(exportados)
     usados = [int(m.group(1)) for f in (carpeta.iterdir() if carpeta.is_dir() else []) if (m := patron.match(f.name))]
     return Path(exportados) / f"{nombre}_v{max(usados, default=0) + 1}.mp4"
+
+
+def es_montaje_completo(a):
+    """A full render is the delivery: no --still, no --sin-render, no --desde/--hasta."""
+    return not str(a.still or "").strip() and not a.sin_render and a.desde is None and a.hasta is None
+
+
+def comprobar_aprobado(plan, a):
+    """The person's «sí» is required for the full render; checks, compositions and partial tests are free."""
+    if es_montaje_completo(a) and plan.get("aprobado") is not True:
+        sys.exit('ERROR: el plan no está aprobado. Enseña la hoja de contacto y, cuando la persona diga que sí, '
+                 'pon "aprobado": true en el plan. (Sin aprobar puedes probar con --still, --sin-render o '
+                 '--desde/--hasta.)')
+
+
+def ruta_salida(plan, a, exportados, trabajo, nombre, desde, hasta):
+    """Delivery (approved, whole clip) -> exportados/<nombre>_vN.mp4. Anything else is a test that never spends a
+    version: trabajo/<clip>/prueba_<desde>-<hasta>.mp4 (overwritten by the next identical test)."""
+    if plan.get("aprobado") is True and a.desde is None and a.hasta is None:
+        return siguiente_salida(exportados, nombre)
+    return Path(trabajo) / f"prueba_{round(desde, 2):g}-{round(hasta, 2):g}.mp4"
 
 
 def resolver(raiz, ruta):
@@ -458,6 +483,7 @@ def main():
     plan = json.loads(Path(a.plan).read_text(encoding="utf-8-sig"))
     if "estilo" in plan:
         aviso("el campo «estilo» del plan ya no se usa: el estilo sale de reels/marca/estilo.json.")
+    comprobar_aprobado(plan, a)
     herramientas()
     clip = resolver(raiz, plan["clip"])
     if not clip.is_file():
@@ -470,8 +496,6 @@ def main():
     trabajo = raiz / "reels" / "trabajo" / nombre
     exportados = raiz / "reels" / "exportados"
     trabajo.mkdir(parents=True, exist_ok=True)
-    exportados.mkdir(parents=True, exist_ok=True)
-    salida = siguiente_salida(exportados, nombre)
     comp = trabajo / "comp"
     if comp.exists():
         shutil.rmtree(comp)
@@ -481,6 +505,8 @@ def main():
     desde = a.desde if a.desde is not None else 0.0
     hasta = min(a.hasta if a.hasta is not None else total_clip, total_clip)
     t0 = remapear(desde, cortes, "fin")
+    salida = ruta_salida(plan, a, exportados, trabajo, nombre, desde, hasta)
+    salida.parent.mkdir(parents=True, exist_ok=True)
 
     cara = cara_cacheada(clip, trabajo)
     fase(f"cara: {cara}")
