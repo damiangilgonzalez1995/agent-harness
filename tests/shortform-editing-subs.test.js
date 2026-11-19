@@ -37,8 +37,8 @@ test('corner, top, side resources do not move captions', () => {
 });
 
 test('a tall box is clamped above the bottom reserve', () => {
-  const p = SUBS_POS(H, 400, null);
-  assert.ok(p.top + 400 <= 0.87 * H);
+  const p = SUBS_POS(H, 300, null);
+  assert.ok(p.top + 300 <= 0.87 * H);
 });
 
 test('no Carmen palette in the engine', () => {
@@ -46,4 +46,9 @@ test('no Carmen palette in the engine', () => {
   for (const hex of ['#B09BBA', '#8E73A0', '#3A2E39', '#FAF6F0', '#E2DACE', '#A3B19B']) {
     assert.ok(!src.includes(hex), hex);
   }
+});
+
+test('a very tall box never lifts captions above the floors', () => {
+  assert.ok(SUBS_POS(H, 1000, 'abajo').top >= 0.60 * H);
+  assert.ok(SUBS_POS(H, 1000, null).top >= 0.70 * H);
 });

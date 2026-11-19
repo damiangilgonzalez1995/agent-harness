@@ -18,10 +18,10 @@
   function SUBS_POS(alto, altoCaja, zona) {
     if (zona === "pantalla") return null;
     var tope = Math.floor(LIMITE_INF * alto - altoCaja);
-    var def = Math.min(Math.round(TOP_DEF * alto), tope);
+    // Floors win over the bottom reserve: a tall box overflows downward, it never rises.
+    var def = Math.max(Math.min(Math.round(TOP_DEF * alto), tope), Math.round(0.70 * alto));
     if (zona === "abajo") {
-      var up = Math.max(Math.round(TOP_ABAJO * alto), Math.round(0.60 * alto));
-      return { top: Math.min(up, def) };
+      return { top: Math.max(Math.min(Math.round(TOP_ABAJO * alto), def), Math.round(0.60 * alto)) };
     }
     return { top: def };
   }
@@ -30,7 +30,7 @@
     var c = (estilo && estilo.colores) || {}, f = (estilo && estilo.fuentes) || {};
     return {
       texto: c.texto || "#FFFFFF", acento: c.acento || "#FFC83D", trazo: c.trazo || "#000000",
-      fuente: f.subtitulos || f.titulos || "sans-serif"
+      fuente: String(f.subtitulos || f.titulos || "sans-serif").replace(/['"\;{}<>]/g, "")
     };
   }
   function css(K) {
@@ -88,7 +88,7 @@
     var K = colores(opts.estilo);
     css(K);
     var zonas = opts.apartar || opts.zonas || [];
-    var alto = opts.alto || 200;
+    var alto = Math.min(opts.alto || 200, Math.round(0.25 * H));
     var enfasis = {}; (opts.enfasis || []).forEach(function (e) { enfasis[limpia(e)] = true; });
     var gs = agrupar(palabras, CFG, enfasis);
 
