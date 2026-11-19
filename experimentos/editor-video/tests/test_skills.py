@@ -81,3 +81,41 @@ def test_instalar_en(tmp_path):
     r = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", env=env)
     assert r.returncode == 0
     assert (carpeta / "CLAUDE.md").read_text(encoding="utf-8") == "mío"
+
+
+def test_efectos_tiene_51():
+    import importlib
+    import plan
+    importlib.reload(plan)
+    texto = (SKILLS / "efectos" / "SKILL.md").read_text(encoding="utf-8")
+    filas = re.findall(r"^\|\s*\d+\s*\|\s*`([a-z0-9-]+)`", texto, re.M)
+    assert len(filas) == 51
+    assert set(filas) <= plan.NOMBRES_FX
+
+
+def test_efectos_sin_codigo_privado_ni_pip():
+    fx = (SKILLS / "efectos" / "scripts" / "fx.py").read_text(encoding="utf-8")
+    words = (SKILLS / "efectos" / "scripts" / "words.py").read_text(encoding="utf-8")
+    assert "exec(" not in fx and "pip" not in words
+
+
+def test_fx_render_corto(tmp_path):
+    import json
+    import shutil
+    import subprocess
+    from pathlib import Path
+    import pytest
+    rutas = Path.home() / ".editor-video" / "rutas.json"
+    if not rutas.exists() or not shutil.which("ffmpeg"):
+        pytest.skip("sin el venv del editor")
+    py = json.loads(rutas.read_text(encoding="utf-8-sig"))["python"]
+    clip, salida = tmp_path / "in.mp4", tmp_path / "out.mp4"
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "testsrc2=s=1080x1920:d=3:r=30", "-f", "lavfi",
+                    "-i", "sine=d=3", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-c:a", "aac", "-shortest", str(clip)],
+                   check=True)
+    r = subprocess.run([py, str(SKILLS / "efectos" / "scripts" / "fx.py"), "moody", str(clip), str(salida),
+                        "--start", "0", "--end", "3"], capture_output=True, text=True, encoding="utf-8", errors="replace")
+    assert r.returncode == 0, r.stdout + r.stderr
+    dur = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(salida)],
+                         capture_output=True, text=True).stdout
+    assert abs(float(dur) - 3) < 0.3
