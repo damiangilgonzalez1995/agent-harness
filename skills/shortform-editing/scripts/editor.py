@@ -11,7 +11,8 @@ Uso (con el Python del editor, el de ~/.editor-video/rutas.json):
 
 reels/brutos/ nunca se modifica: todo lo que sale va a reels/trabajo/.
 Nada sale a internet: el modelo de voz lo descarga la preparación (paso 1), con permiso.
-Whisper: large-v3-turbo en la GPU (CUDA float16) si la hay; si falla, small en CPU (int8).
+Whisper: large-v3-turbo en la GPU (CUDA float16) si la hay; si CUDA falla, ese mismo large-v3-turbo en CPU
+(int8), más lento; sin GPU NVIDIA, small en CPU (int8).
 """
 import argparse
 import json

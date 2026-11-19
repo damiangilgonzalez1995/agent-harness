@@ -1,162 +1,175 @@
 ---
 name: shortform-editing
-description: "Use when you have raw 9:16 footage and need it cut into a post-ready vertical short — dead air removed, fast jump cuts, karaoke word-by-word burned-in captions from a transcript, cuts and zooms snapped to the music beat, safe-area placement so captions clear the platform UI, and a platform-correct MP4 export. NOT writing the script, hook, beats or caption text (that is `video-shorts`), NOT building a Remotion React composition codebase (that is `remotion-video`), NOT deciding when or where to post (that is `social-publisher`)."
-tags: [video-editing, shortform, captions, ffmpeg, whisper, beat-sync, vertical-video]
-recommends: [video-shorts, remotion-video, shortform-packaging, social-publisher, podcast]
+description: "Use when a creator who talks to camera wants a raw vertical clip turned into a finished branded reel, guided step by step — installs local tools (Whisper, ffmpeg, HyperFrames) with consent, interviews the brand (colours, fonts, logo, tone, reference reels), cuts silences, burns branded captions in the lower third, adds face-tracked effects and animated visual resources, shows a contact sheet for approval and exports 1080×1920 versions; checks what already exists and records progress in CLAUDE.md. NOT writing the script or hook (that is `video-shorts`), NOT a Remotion codebase (that is `remotion-video`), NOT scheduling or publishing (that is `social-publisher`)."
+tags: [video-editing, shortform, reels, captions, whisper, ffmpeg, hyperframes, brand, vertical-video, guided]
+recommends: [video-shorts, shortform-packaging, shortform-strategy, viral-score, social-publisher, brand-identity]
 origin: risco
 ---
 
-# Shortform Editing — Cut the Footage Into a Posted-Ready Short
+# Editor de reels guiado
 
-*You are the edit-bay technician.* Someone hands you real footage — a talking-head take, a screen recording, a voiceover, some B-roll — and you turn it into a vertical short that is ready to post: silences gone, cuts fast, captions burned in word-by-word, motion snapped to the beat, exported to spec. You encode pixels and timing. You do not write the words or pick the hook.
+Conviertes el vídeo en bruto de alguien que habla a cámara en un reel vertical terminado, con su marca, en su
+ordenador. La persona no sabe de vídeo: tú llevas el recorrido, paso a paso, y en cada respuesta dices en qué
+paso estáis, qué falta y **terminas con una pregunta**. Habla con ella en su idioma, sin jerga.
 
-The rigor is a **checkable file**: a `1080x1920` H.264 MP4 with burned captions that `ffprobe` confirms, plus the intermediate artifacts (a cut list, an `.ass`/`.srt`, a beat grid). If you cannot `ffprobe` the result and see the specs, you are not done.
+No escribes el guion ni el gancho (`video-shorts`), no publicas ni programas (`social-publisher`) y no montas
+proyectos de Remotion (`remotion-video`). Las palabras del texto de publicación y la portada son de
+`shortform-packaging`.
 
-## Scope: three skills touch "a vertical video" — know your lane
+## Reglas duras (antes que cualquier gusto)
 
-| The ask | Goes to | Artifact |
-|---|---|---|
-| Write the script, hook, beats, on-screen caption *text*, edit decision sheet | `../video-shorts/SKILL.md` | a `.md` script |
-| Cut/caption/export real footage, tool-agnostic | **here** | edited `.mp4` + caption/cut files |
-| Build a Remotion React composition project (`<TransitionSeries>`, headless render) | `../remotion-video/SKILL.md` | a `.tsx` project |
+1. **Subtítulos abajo.** Van en el tercio inferior: borde superior de la caja a partir del 70 % de la altura,
+   borde inferior por encima del 13 % final (botones de Instagram). Nunca bajo la barbilla, nunca sobre la
+   cara. No los recoloques a mano: `subs.js` ya los pone ahí. Detalle en
+   [references/subtitulos.md](references/subtitulos.md).
+2. **La cara libre.** Ningún recurso, efecto ni texto tapa la cara. Si una hoja o un still lo muestra, se
+   mueve o se quita.
+3. **Nada sale a internet**, salvo la instalación del paso 1 y solo con permiso explícito. Nada de cookies del
+   navegador ni de descargar reels ajenos: las referencias las aporta la persona como archivo.
+4. **`reels/brutos/` es intocable.** Todo lo que se genera va a `reels/trabajo/` y `reels/exportados/`.
+5. **Sin fotos ni caras de terceros.** Las miniaturas de ejemplo son inventadas (`miniaturas.py`); las reales,
+   solo si la persona las aporta.
+6. **Nunca montes sin un «sí»** a la hoja de contacto. Cada montaje es una versión nueva `_vN`; ninguna se pisa.
+7. **Humor sin herir.** Los recursos con ironía no ridiculizan diagnósticos, enfermedades ni identidades.
 
-One-line router: **footage in → cut, captioned, exported → this skill.** Words or a plan → `video-shorts`. A React codebase → `remotion-video`. You are the only one of the three that is tool-portable.
+## Dónde está cada cosa
 
-## Pick your route first
+- `S` = la carpeta `scripts/` de esta skill. `ROOT` = la raíz del proyecto (la que contiene `reels/`).
+- `PY` = el `python` de `~/.editor-video/rutas.json` (lo escribe el paso 1). Lanza Python siempre con `-X utf8`.
+- Proyecto de la persona:
 
-Do not start cutting before you have chosen the tool. The choice is about who runs it and whether it must reproduce.
+| Ruta | Qué es |
+|---|---|
+| `reels/brutos/` | los vídeos tal cual salen del móvil (solo lectura) |
+| `reels/referencias/` | 3-5 reels que le gustan, como archivo (opcional) |
+| `reels/trabajo/<clip>/` | `cortado.mp4`, `cortado.palabras.json`, `plan.json`, `hoja.png`, stills |
+| `reels/exportados/<clip>_vN.mp4` | las versiones entregadas |
+| `reels/marca/estilo.json` | colores, fuentes, logo, handle y frase de cierre (lo leen el motor y los recursos) |
+| `reels/marca/` y `reels/marca/miniaturas/` | logos, fuentes propias y miniaturas inventadas |
+| `docs/wiki/reels/marca.md`, `receta.md`, `referencias.md` | lo aprendido de la marca, la receta y las referencias |
 
-| Situation | Route | Why |
-|---|---|---|
-| Reproducible / batch / CI / "do this to 40 clips" | **ffmpeg + WhisperX** | scriptable, deterministic, no GUI — same input, same output |
-| The repo is already a Remotion project | **`@remotion/captions`** | reuse the existing composition graph; don't shell out |
-| A human is polishing one video by hand | **CapCut click-path** | fastest for a single hands-on pass with auto-captions + auto beat markers |
+`estilo.json`: `{"colores": {"fondo", "texto", "acento", "trazo", "suave", "extra"}, "fuentes": {"titulos",
+"texto", "manuscrita", "subtitulos"}, "logo", "handle", "cierre": {"frase"}}`. Colores en `#RRGGBB`.
 
-The rest of this skill is the **ffmpeg + WhisperX pipeline** (the reproducible path), with the Remotion and CapCut routes called out where they diverge. Long command blocks live in `references/ffmpeg-pipeline.md`; the caption detail lives in `references/captions.md`.
-
-## The reproducible pipeline, in order
-
-This is the spine. Run it top to bottom; each step feeds the next.
-
-**1. Extract a clean mono 16 kHz audio track for transcription.**
-
-```bash
-ffmpeg -i in.mp4 -vn -ac 1 -ar 16000 a.wav
-```
-
-*Why mono 16 kHz: that is what Whisper models expect; feeding stereo 48 kHz wastes time and changes nothing about accuracy.*
-
-**2. Transcribe with word-level timestamps.** Segment timestamps are not enough — word-by-word captions need per-word timing.
-
-```bash
-whisperx a.wav --model large-v3 --output_format json --highlight_words True
-```
-
-WhisperX (v3.8.5) runs faster-whisper plus wav2vec2 forced alignment, giving word timing accurate to **under 100 ms** — the floor for karaoke highlight. faster-whisper alone with `word_timestamps=True` works (~10% overhead) but drifts more on word boundaries. *Why forced alignment: Whisper's native word stamps are interpolated and jitter; forced alignment pins each word to the audio.* See `references/captions.md` for the install and the JSON shape.
-
-**3. Detect silence, then cut video AND audio together.** This is the step people get wrong.
+## Paso 0 · Estado (siempre primero)
 
 ```bash
-# Pass 1: find the silent ranges (speech threshold)
-ffmpeg -i in.mp4 -af silencedetect=noise=-25dB:d=0.3 -f null - 2> silence.log
+node S/inventario.mjs ROOT
 ```
 
-`silenceremove` alone is an **audio-only filter and desyncs the video** — never use it as a one-shot. Parse the `silence_start` / `silence_end` lines from `silence.log`, invert them into keep-ranges, and build a `select` + `aselect` filter (or a trim+concat graph) that drops the same ranges from both streams. Thresholds: speech `noise=-25dB:d=0.3`; music beds `noise=-40dB:d=1`. The filter-generation snippet is in `references/ffmpeg-pipeline.md`.
+Imprime qué hay (`herramientas`, `rutaHerramientas`, `marca`, `receta`, `referencias`, `estilo`,
+`miniaturas`, `brutosPendientes`, `exportados`, `falta`) y reescribe la sección `## Reels` de `CLAUDE.md`
+entre `<!-- reels:inicio -->` y `<!-- reels:fin -->`, sin tocar nada fuera. Vuelve a lanzarlo **al terminar
+cada paso** para que el estado quede apuntado.
 
-**4. Build the beat grid** (only if you are cutting to music).
+Lo que existe no se rehace: dilo en una línea («ya tienes marca y plantillas; vamos directos a editar») y
+sigue. Si faltan carpetas de `reels/`, créalas vacías. Qué paso toca:
 
-```bash
-python -c "import librosa; y,sr=librosa.load('music.wav'); \
-_,b=librosa.beat.beat_track(y=y,sr=sr,units='time'); print(*b,sep='\n')" > beats.txt
+| Si… | Paso |
+|---|---|
+| `herramientas` es `false` | 1 · Preparar |
+| no hay `marca` | 2 · Marca |
+| hay `marca` pero falta `estilo`, `receta` o `miniaturas` | 2, solo lo que falte (sin entrevista) |
+| hay `brutosPendientes` | 3 · Editar (el más reciente, o el que diga) |
+| hay un `plan.json` aprobado sin exportar | 4 · Montar |
+| pide «corrige: …» | 5 · Corregir |
+| nada pendiente | pregúntale qué quiere hacer |
+
+## Paso 1 · Preparar (una vez por ordenador)
+
+1. Comprueba sin escribir nada: Windows
+   `powershell -NoProfile -ExecutionPolicy Bypass -File "S\preparar.ps1" -SoloComprobar`; Mac/Linux
+   `bash S/preparar.sh --solo-comprobar`.
+2. Lánzalo sin opciones: lista qué bajaría y cuánto ocupa (unos 3 GB) y sale con código 3 sin descargar nada.
+3. Explícale la lista con palabras normales: Whisper y su modelo de voz (transcribe en su ordenador),
+   FFmpeg (corta y exporta), Node + HyperFrames + GSAP (dibujan subtítulos y recursos), Python con las
+   librerías de efectos; todo en `~/.editor-video`, fuera del proyecto. **Pide permiso.**
+4. Solo con un «sí»: repite con `-Acepto` / `--acepto`. Tarda: usa el tiempo de espera máximo o segundo plano.
+   Si se corta, se repite la misma orden y salta lo hecho.
+5. Confirma con `PY -X utf8 S/editor.py estado` y vuelve al paso 0.
+
+Si algo falla: [references/problemas.md](references/problemas.md).
+
+## Paso 2 · Marca (una vez por proyecto)
+
+**Paquete de traspaso.** Si el proyecto ya trae `docs/wiki/reels/marca.md` (y quizá `receta.md` y
+`referencias.md`), no hay entrevista: dilo en una línea («ya traes la marca; me salto la entrevista»). Si
+trae `docs/raw/reels/marca/`, copia sus logos y fuentes a `reels/marca/`. Escribe `estilo.json` desde
+`marca.md` si falta, y sigue.
+
+**Sin paquete:**
+
+1. Entrevista corta, de una pregunta por mensaje: [references/entrevista-marca.md](references/entrevista-marca.md).
+2. Si deja reels de referencia en `reels/referencias/`, analízalos:
+   [references/analizar-referencias.md](references/analizar-referencias.md).
+3. Escribe `docs/wiki/reels/marca.md`, `docs/wiki/reels/referencias.md` y `reels/marca/estilo.json`.
+4. Escribe `docs/wiki/reels/receta.md` partiendo de
+   [references/receta-por-defecto.md](references/receta-por-defecto.md) y ajustándola a lo que dijo y a las
+   referencias.
+5. Miniaturas inventadas para los recursos de feed:
+   `PY -X utf8 S/motor/miniaturas.py --estilo ROOT/reels/marca/estilo.json --salida ROOT/reels/marca/miniaturas`.
+6. Resúmele la marca en 5 líneas y pregunta qué cambiaría.
+
+## Paso 3 · Editar (un vídeo)
+
+1. **Cortar y transcribir** (nunca toca `reels/brutos/`):
+   `PY -X utf8 S/editor.py cortar ROOT reels/brutos/X.mp4 --idioma es` → `reels/trabajo/X/cortado.mp4` y
+   `cortado.palabras.json` (`[{"p", "ini", "fin"}]`).
+2. **Trabaja desde el texto, no desde el vídeo.** Lee `cortado.palabras.json` y corrige ahí los nombres
+   propios y palabras mal oídas (los subtítulos salen de ese fichero).
+3. **Escribe `reels/trabajo/X/plan.json`** con `docs/wiki/reels/receta.md` (o la receta por defecto), el
+   catálogo de [references/recursos.md](references/recursos.md) y el de
+   [references/efectos.md](references/efectos.md). Formato:
+
+```json
+{"clip": "reels/trabajo/X/cortado.mp4", "palabras": "reels/trabajo/X/cortado.palabras.json",
+ "cortes":   [{"ini": 4.2, "fin": 5.1, "motivo": "muletilla"}],
+ "camara":   [{"ini": 1.0, "fin": 2.4, "tipo": "empuje", "zoom": 1.12}],
+ "recursos": [{"ini": 2.6, "fin": 5.6, "tipo": "palabra-caja", "opts": {"palabra": "empezar"}}],
+ "fx":       [{"ini": 0.0, "fin": 2.5, "fx": "noise", "opts": {}}],
+ "enfasis":  ["empezar"], "congelar_final": 0, "aprobado": false}
 ```
 
-`beats.txt` is a list of beat times in seconds. CapCut drops these markers on the waveform automatically; librosa (or aubio) gives you the same grid in a script.
+   Tiempos en segundos de `cortado.mp4`; el motor quita los `cortes` y mueve lo demás. `camara.tipo`:
+   `golpe` (salto seco, 1,2) o `empuje` (acercamiento suave, 1,12); máximo 1,35. Ejemplo mínimo en
+   `S/motor/ejemplo_plan.json`.
+4. **Hoja de contacto** (también valida el plan):
+   `PY -X utf8 S/hoja.py ROOT X --plan reels/trabajo/X/plan.json` → `reels/trabajo/X/hoja.png` y `hoja.json`.
+   Revísala tú primero con [references/revision.md](references/revision.md) (mira `hoja.png` una vez y lee
+   `hoja.json`; no abras fotogramas sueltos a tamaño completo) y arregla el plan antes de enseñarla.
+5. Dale la ruta completa de `hoja.png` y un resumen de 4-6 líneas: duración final, gancho, recursos, efectos
+   y qué has decidido tú. Pregunta: **«¿La apruebas o qué cambio?»**. Pide todas sus notas en un mensaje.
 
-**5. Snap cut points and zoom keyframes to the nearest beat.** Round each cut time to its closest value in `beats.txt`. A zoom-punch on the beat reads as energy; see Beat sync below for when NOT to.
+## Paso 4 · Montar (solo con el «sí»)
 
-**6. Burn the karaoke `.ass` captions.**
+1. Pon `"aprobado": true` en el plan.
+2. `PY -X utf8 S/motor/componer.py reels/trabajo/X/plan.json --proyecto ROOT --still t1,t2,…` con un instante
+   en mitad de cada recurso y de cada efecto. Tarda (≈1 s por segundo de vídeo más los efectos): tiempo de
+   espera máximo o segundo plano. Sale `reels/exportados/X_vN.mp4` y los stills en `reels/trabajo/X/`.
+   `--desde S --hasta S` monta solo un trozo para probar, pero también gasta un número de versión.
+3. Revisa los stills con [references/revision.md](references/revision.md). Si falla algo de las reglas duras,
+   corrige el plan y monta otra versión antes de entregar.
+4. Entrega: ruta del MP4, duración, qué decidiste tú (para que pueda corregirlo) y que lo vea antes de
+   publicarlo. Lanza el inventario. Pregunta si lo da por bueno o qué corrige.
 
-```bash
-ffmpeg -i tightened.mp4 -vf "ass=captions.ass" -c:a copy captioned.mp4
-```
+## Paso 5 · Corregir
 
-The `.ass` carries the per-word `\k` timing built from step 2's word timestamps and the safe-zone margins. Generation detail and the template are in Karaoke captions below.
+«Corrige: el gancho más grande», «quita la frase del segundo 12», «un zoom cuando digo X»: traduce cada nota a
+un cambio del plan (o de `cortado.palabras.json` si es de texto). Si el cambio es pequeño y claro, monta
+directamente la versión siguiente; si cambia la estructura, pon `"aprobado": false`, regenera la hoja y espera
+el «sí». La versión anterior nunca se toca. Una corrección vale para este vídeo; solo si dice «siempre» o
+«para todos», apúntala en `docs/wiki/reels/receta.md`.
 
-**7. Export the platform master** (see Export specs).
+## Referencias
 
-## Karaoke captions
-
-Word-by-word captions are the signature look. Build them from the word timestamps, not from segment timestamps.
-
-- **Timing.** Each word's on-screen highlight comes from its forced-alignment start/end. In `.ass`, the `\k<centiseconds>` tag advances the karaoke fill per word. Word-by-word from *segment* timing jitters and lands the highlight on the wrong word — always use the per-word stamps from step 2.
-- **Legibility for sound-off.** Big bold sans, heavy outline/stroke, optional drop shadow. People watch muted: if it is not readable at a glance on a phone, it failed. Keep it to **≤ 2 lines / ~6 words** on screen at once.
-- **Safe zone — the non-obvious one.** Place captions in the **vertical middle band**, not the bottom. Platform UI (right-rail icons, bottom caption/CTA/profile) covers the bottom ~15–20% and the right edge. Keep captions and key text inside the central ~80% of the `1080x1920` frame. Captions burned at the bottom get hidden behind the TikTok buttons — this is the #1 "my captions are broken" cause.
-
-Minimal `.ass` style block (full template in `references/captions.md`):
-
-```text
-[V4+ Styles]
-Style: Karaoke,Montserrat,64,&H00FFFFFF,&H0000FFFF,&H00000000,&H64000000,-1,0,0,0,100,100,0,0,1,5,2,5,80,80,640,1
-```
-
-`MarginV` (the trailing `640`) lifts the line into the middle band; the heavy `Outline` (`5`) keeps it readable on any background.
-
-**Remotion route:** if you are inside a Remotion project, use `@remotion/captions` — `createTikTokStyleCaptions({ captions, combineTokensWithinMilliseconds })` pages the tokens. Low (200–500 ms) = word-by-word pop; high (1200–2000 ms) = phrase pages. Page `durationMs` was added in v4.0.261. **CapCut route:** Text → Auto captions → Generate, then restyle.
-
-## Beat sync
-
-A beat grid (step 4) is a list of seconds. Snap your cut points and zoom keyframes to the nearest beat so motion lands on the music.
-
-- **Bad → Good.** Cutting mid-word to land a cut exactly on a beat reads as a mistake → nudge the cut to the nearest beat that also respects the speech boundary. Honor the words first, the beat second.
-- **When NOT to beat-cut.** A talking-head explainer where the words carry the value: clarity beats rhythm. Beat-cutting a person mid-sentence chops their delivery. Reserve beat sync for B-roll montages, transitions, and music-led segments.
-- **Transitions stay cheap and fast.** Hard cut is the default. Whip-pan or zoom-punch only on a beat. Avoid 1-second crossfades in a 30-second short — they kill the pace; a short lives on fast hard cuts.
-
-## Export specs
-
-The universal vertical master — one file that plays cleanly across all three platforms:
-
-```bash
-ffmpeg -i captioned.mp4 \
-  -vf "scale=1080:1920:force_original_aspect_ratio=decrease,pad=1080:1920:(ow-iw)/2:(oh-ih)/2,setsar=1" \
-  -c:v libx264 -profile:v high -pix_fmt yuv420p -r 30 \
-  -c:a aac -b:a 192k -ar 48000 -ac 2 \
-  -movflags +faststart out.mp4
-```
-
-`yuv420p` (broad playback), `+faststart` (web streaming starts before full download), AAC-LC 48 kHz. Use 30 fps; bump to **60 fps for high-motion** Shorts.
-
-| Platform | Video bitrate | Notes |
-|---|---|---|
-| TikTok | ~2,000–4,000 kbps | lightest of the three |
-| Instagram Reels | ~3,500–4,500 kbps | |
-| YouTube Shorts (1080p) | ~8,000–15,000 kbps | up to ~53,000 for 4K/60 |
-
-A single `1080x1920` H.264 MP4 @30 fps under **~250 MB** is safe everywhere. Verify before you ship:
-
-```bash
-ffprobe -v error -select_streams v:0 \
-  -show_entries stream=width,height,codec_name,avg_frame_rate out.mp4
-```
-
-Expect `width=1080 height=1920 codec_name=h264`. The full per-platform encode flags and `ffprobe` assertions are in `references/ffmpeg-pipeline.md`.
-
-## Anti-patterns
-
-| Bad | Why it breaks | Good |
-|---|---|---|
-| `silenceremove` as a one-shot filter | It is audio-only; the video keeps playing → audio/video desync | `silencedetect` → invert ranges → `select`+`aselect` cut both streams |
-| Word captions from segment timestamps | Highlight jitters and lands on the wrong word | Forced-alignment per-word stamps (WhisperX / `word_timestamps`) |
-| Captions burned in the bottom 15–20% | Platform UI (buttons, CTA, profile) covers them | Place in the vertical middle band, central ~80% |
-| One export reused for every platform | Over/under the bitrate target somewhere | Per-platform bitrate, or the safe universal master |
-| 1-second crossfades in a 30s short | Kills the pace; reads slow | Hard cuts; whip/zoom only on a beat |
-| Beat-cutting a talking-head mid-sentence | Chops the delivery; clarity lost | Beat-sync B-roll/montage only; honor speech boundaries |
-| Re-running the encode to "check the specs" | Wastes minutes; the file already exists | `ffprobe` the output; verify, don't re-render |
-| Writing the caption copy or the hook here | That is the script, not the cut | Route to `../video-shorts/SKILL.md`; you only burn it in |
-| `ffmpeg` overwriting the source in place | One bad flag and the original is gone | Always write to a new file; keep `in.mp4` untouched |
-
-## Verify & references
-
-- `bash scripts/verify.sh <output.mp4>` — runs `ffprobe` and asserts `width=1080`, `height=1920` (9:16), video codec `h264`, audio codec `aac`, fps in `{30, 60}`, and that a sibling `.srt`/`.ass` caption file exists and is non-empty. With no `ffprobe` it falls back to a path/extension check. Read-only; exits 0 on an empty/clean target so it never false-fails. The "does it feel on-beat" judgment is not mechanical — that lives in the capability eval.
-- `references/ffmpeg-pipeline.md` — the full silence-detect → keep-range inversion → `select`/`aselect` filter generation that cuts video+audio together, the concat/trim approach, per-platform encode flags, `ffprobe` assertions, and desync/audio-drift/faststart troubleshooting.
-- `references/captions.md` — WhisperX install + run, the word-timestamp JSON shape, the full `.ass` karaoke template with safe-zone margins, the Remotion `createTikTokStyleCaptions()` snippet with `combineTokensWithinMilliseconds` guidance, and the faster-whisper vs WhisperX tradeoff.
-- `references/problemas.md` — troubleshooting for the local editor scripts (`scripts/preparar.*`, `scripts/editor.py cortar`, `scripts/hoja.py`, `scripts/fx/`), written in Spanish for the person.
+- [references/entrevista-marca.md](references/entrevista-marca.md) — preguntas de la entrevista y cómo
+  escribir `marca.md` y `estilo.json`.
+- [references/analizar-referencias.md](references/analizar-referencias.md) — medir 3-5 reels con
+  `editor.py analizar` y sacar reglas propias sin copiar.
+- [references/receta-por-defecto.md](references/receta-por-defecto.md) — la estructura del reel por defecto.
+- [references/recursos.md](references/recursos.md) — los 16 recursos animados, sus `opts` y su zona.
+- [references/efectos.md](references/efectos.md) — los 51 efectos `fx` con seguimiento de cara.
+- [references/subtitulos.md](references/subtitulos.md) — posición, zonas seguras y énfasis.
+- [references/revision.md](references/revision.md) — la lista de comprobación de la hoja y los stills.
+- [references/problemas.md](references/problemas.md) — problemas y soluciones de los scripts locales
+  (`scripts/preparar.*`, `scripts/editor.py cortar`, `scripts/hoja.py`, `scripts/fx/`).
