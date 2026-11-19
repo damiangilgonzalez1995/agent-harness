@@ -43,6 +43,125 @@ def test_componer_rechaza_plan_sin_estilo(tmp_path):
     assert "falta reels/marca/estilo.json" in (r.stdout + r.stderr)
 
 
+def test_version_no_pisa_con_corchetes(tmp_path):
+    componer = cargar_componer()
+    exportados = tmp_path / "exportados"
+    exportados.mkdir()
+    (exportados / "reel [final]_v1.mp4").write_bytes(b"x")
+    assert componer.siguiente_salida(exportados, "reel [final]").name == "reel [final]_v2.mp4"
+
+
+# Cards that occupy the lower band (where captions live) hide the captions while on screen.
+ZONAS_TARJETAS_BAJAS = ["campana", "personas", "chat-comentarios", "tarjeta-lista", "pregunta-publico",
+                        "mito-realidad"]
+
+
+def test_tarjetas_bajas_ocultan_subtitulos():
+    import re
+    for n in ZONAS_TARJETAS_BAJAS:
+        texto = (RECURSOS / f"{n}.js").read_text(encoding="utf-8")
+        zonas = re.findall(r'return \{ zona: "([a-z]+)" \}', texto)
+        assert zonas == ["pantalla"], f"{n} devuelve {zonas}"
+    for js in RECURSOS.glob("*.js"):
+        if js.stem != "hueco":
+            assert 'zona: "abajo"' not in js.read_text(encoding="utf-8"), js.name
+
+
+def _ffmpeg():
+    import shutil
+    rutas = Path.home() / ".editor-video" / "rutas.json"
+    if rutas.exists():
+        r = json.loads(rutas.read_text(encoding="utf-8-sig"))
+        if r.get("ffmpeg") and Path(r["ffmpeg"]).exists() and r.get("ffprobe") and Path(r["ffprobe"]).exists():
+            return r["ffmpeg"], r["ffprobe"]
+    f, p = shutil.which("ffmpeg"), shutil.which("ffprobe")
+    return (f, p) if f and p else (None, None)
+
+
+def test_sin_render_subtitulos_fuera_de_la_camara(tmp_path):
+    import os
+    from html.parser import HTMLParser
+    import pytest
+    ffmpeg, ffprobe = _ffmpeg()
+    if not ffmpeg:
+        pytest.skip("ffmpeg no disponible")
+    casa = tmp_path / "casa"
+    hf = casa / "hf"
+    (hf / "node_modules" / "gsap" / "dist").mkdir(parents=True)
+    (hf / "node_modules" / "gsap" / "dist" / "gsap.min.js").write_text("/* stub */", encoding="utf-8")
+    (casa / ".editor-video").mkdir()
+    (casa / ".editor-video" / "rutas.json").write_text(json.dumps(
+        {"node": "node", "ffmpeg": ffmpeg, "ffprobe": ffprobe, "hyperframes": str(hf)}), encoding="utf-8")
+    raiz = tmp_path / "proyecto ñ"
+    trabajo = raiz / "reels" / "trabajo" / "corto"
+    trabajo.mkdir(parents=True)
+    (raiz / "reels" / "marca").mkdir(parents=True)
+    (raiz / "reels" / "marca" / "estilo.json").write_text(json.dumps(
+        {"colores": {"texto": "#FFFFFF", "trazo": "#111111", "acento": "#FFC83D"}, "fuentes": {"titulos": "Outfit"}}),
+        encoding="utf-8")
+    subprocess.run([ffmpeg, "-v", "error", "-y", "-f", "lavfi", "-i", "testsrc=s=320x568:d=1.5:r=30", "-f", "lavfi",
+                    "-i", "sine=d=1.5", "-shortest", "-c:v", "libx264", "-c:a", "aac", str(trabajo / "cortado.mp4")],
+                   check=True)
+    (trabajo / "cortado.palabras.json").write_text(json.dumps(
+        [{"p": "hola", "ini": 0.1, "fin": 0.5}, {"p": "mundo", "ini": 0.5, "fin": 1.0}]), encoding="utf-8")
+    plan = raiz / "plan.json"
+    plan.write_text(json.dumps({"clip": "reels/trabajo/corto/cortado.mp4",
+                                "palabras": "reels/trabajo/corto/cortado.palabras.json",
+                                "camara": [{"ini": 0.2, "fin": 1.0, "tipo": "golpe", "zoom": 1.2}],
+                                "recursos": [{"ini": 0.2, "fin": 1.2, "tipo": "campana"}]}), encoding="utf-8")
+    env = dict(os.environ, HOME=str(casa), USERPROFILE=str(casa))
+    r = subprocess.run([sys.executable, "-X", "utf8", str(MOTOR / "componer.py"), str(plan), "--proyecto", str(raiz),
+                        "--sin-render"], capture_output=True, text=True, encoding="utf-8", errors="replace", env=env)
+    assert r.returncode == 0, r.stdout + r.stderr
+    pagina = (trabajo / "comp" / "index.html").read_text(encoding="utf-8")
+
+    class Ancestros(HTMLParser):
+        def __init__(self):
+            super().__init__()
+            self.pila, self.subs = [], None
+
+        def handle_starttag(self, tag, attrs):
+            d = dict(attrs)
+            if tag in ("meta", "br", "img", "source"):
+                return
+            if d.get("id") == "subs":
+                self.subs = [i for _, i in self.pila]
+            self.pila.append((tag, d.get("id")))
+
+        def handle_endtag(self, tag):
+            while self.pila and self.pila.pop()[0] != tag:
+                pass
+
+    p = Ancestros()
+    p.feed(pagina)
+    assert p.subs is not None, "no hay capa #subs"
+    assert "cam" not in p.subs and "mueve" not in p.subs, p.subs
+    assert "root" in p.subs
+    assert "window.SUBS(" in pagina and "estilo: D.estilo" in pagina and "apartar: apartar" in pagina
+    # the camera only animates #mueve; nothing tweens the caption layer
+    assert 'getElementById("subs")' in pagina
+    assert "tl.to(subs" not in pagina and "fromTo(subs" not in pagina
+
+
+def test_detectar_cara_informa_fallo_de_ffmpeg(tmp_path, monkeypatch):
+    import pytest
+    ffmpeg, ffprobe = _ffmpeg()
+    if not ffmpeg:
+        pytest.skip("ffmpeg no disponible")
+    pytest.importorskip("cv2")
+    componer = cargar_componer()
+    modelo = tmp_path / "yunet.onnx"
+    modelo.write_bytes(b"x")
+    monkeypatch.setattr(componer, "MODELO_CARA", modelo)
+    componer.RUTAS.update({"ffmpeg": ffmpeg, "ffprobe": ffprobe})
+    roto = tmp_path / "roto ñ.mp4"
+    roto.write_bytes(b"no es un video")
+    with pytest.raises(SystemExit) as e:
+        componer.detectar_cara(roto, tmp_path / "cara.json")
+    msg = str(e.value)
+    assert "ERROR" in msg and "ffmpeg" in msg and "ninguna cara" not in msg
+
+
 def test_version_no_pisa(tmp_path):
     componer = cargar_componer()
     exportados = tmp_path / "reels" / "exportados"

@@ -10,7 +10,8 @@
 //   semilla  (int)  stroke wobble. Default 4.
 // Brand colours: fondo (card), trazo (curve, arrows), acento (ends, rings, notes), suave/extra (figures),
 // linea (axis). Fonts: manuscrita (notes).
-// Size: 934x400 px from chin + 36 px, bottom edge kept at or above 87 % of the height. zona: "abajo".
+// Size: 934x400 px from chin + 36 px, bottom edge kept at or above 87 % of the height. zona: "pantalla" (lower-band card: captions hide while it is
+// on screen; a plan-level "zona" overrides it).
 (function () {
   window.REC = window.REC || {};
   var W = 1080, H = 1920, CW = 934, CH = 400;
@@ -108,6 +109,6 @@
     // «una conducta normal que todos tenemos»: el centro late una vez (sin perder el foco de los extremos)
     if (tNor < dur - 0.4) tl.to(cen, { opacity: 0.6, duration: 0.25, yoyo: true, repeat: 1, ease: "sine.inOut" }, t0 + tNor);
     tl.to(cg, { autoAlpha: 0, y: 40, duration: 0.3, ease: "power2.in" }, fin - 0.32);
-    return { zona: "abajo" };
+    return { zona: "pantalla" };   // lower-band card: captions hide while it is on screen
   };
 })();

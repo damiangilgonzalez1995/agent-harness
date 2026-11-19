@@ -80,7 +80,9 @@ def duracion(ruta):
 def siguiente_salida(exportados, nombre):
     """exportados/<nombre>_vN.mp4 with N = 1 + highest existing version (never overwrites)."""
     patron = re.compile(re.escape(nombre) + r"_v(\d+)\.mp4$", re.I)
-    usados = [int(m.group(1)) for f in Path(exportados).glob(f"{nombre}_v*.mp4") if (m := patron.match(f.name))]
+    # iterdir + escaped regex: a glob pattern would treat [ ] in the name as a character class
+    carpeta = Path(exportados)
+    usados = [int(m.group(1)) for f in (carpeta.iterdir() if carpeta.is_dir() else []) if (m := patron.match(f.name))]
     return Path(exportados) / f"{nombre}_v{max(usados, default=0) + 1}.mp4"
 
 
@@ -162,15 +164,21 @@ def detectar_cara(clip, destino):
     except ImportError:
         aviso("opencv no está instalado en el venv; uso una cara centrada por defecto.")
         return dict(CARA_DEFECTO)
+    # Quarter-size frames (270x480) keep the buffer small; coordinates are scaled back by dividing by the
+    # small size (the face box is stored as fractions of the frame).
+    w, h = W // 4, H // 4
     r = subprocess.run([RUTAS["ffmpeg"], "-v", "error", "-i", str(clip), "-vf",
-                        f"fps=1,scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H}",
+                        f"fps=1,scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},scale={w}:{h}",
                         "-f", "rawvideo", "-pix_fmt", "bgr24", "pipe:1"], capture_output=True)
+    if r.returncode:
+        sys.exit(f"ERROR: ffmpeg no ha podido leer el clip para buscar la cara ({clip}):\n"
+                 + r.stderr.decode("utf-8", "replace")[-1500:])
     datos = r.stdout
-    n = len(datos) // (W * H * 3)
-    fd = cv2.FaceDetectorYN.create(str(MODELO_CARA), "", (W, H), 0.6, 0.3, 20)
+    n = len(datos) // (w * h * 3)
+    fd = cv2.FaceDetectorYN.create(str(MODELO_CARA), "", (w, h), 0.6, 0.3, 20)
     filas = []
     for i in range(n):
-        img = np.frombuffer(datos, np.uint8, W * H * 3, i * W * H * 3).reshape(H, W, 3)
+        img = np.frombuffer(datos, np.uint8, w * h * 3, i * w * h * 3).reshape(h, w, 3)
         _, f = fd.detect(img)
         if f is None or not len(f):
             continue
@@ -184,8 +192,8 @@ def detectar_cara(clip, destino):
         return dict(CARA_DEFECTO)
     izq, arriba, der, abajo, barb = np.median(np.array(filas), axis=0)
     alto = abajo - arriba
-    cara = {"cx": (izq + der) / 2 / W, "cy": (arriba + abajo) / 2 / H, "arriba": arriba / H, "abajo": abajo / H,
-            "izq": izq / W, "der": der / W, "barbilla": barb / H, "cabeza": max(0.0, arriba - 0.5 * alto) / H}
+    cara = {"cx": (izq + der) / 2 / w, "cy": (arriba + abajo) / 2 / h, "arriba": arriba / h, "abajo": abajo / h,
+            "izq": izq / w, "der": der / w, "barbilla": barb / h, "cabeza": max(0.0, arriba - 0.5 * alto) / h}
     cara = {k: round(float(v), 4) for k, v in cara.items()}
     cara["muestras"] = len(filas)
     destino.write_text(json.dumps(cara, indent=1), encoding="utf-8")

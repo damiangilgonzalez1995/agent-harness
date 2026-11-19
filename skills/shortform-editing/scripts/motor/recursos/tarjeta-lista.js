@@ -7,7 +7,8 @@
 //   ticks  (num[])      optional seconds from t0 when each point appears (default spread 0.55 s .. dur-0.9 s).
 //   lado   (str)        optional, "centro" (default, under the chin) or "derecha" (narrow right column).
 // Phone sizes: title 58 px, points 58 px; the right 8 % stays free for the Instagram buttons.
-// zona: "abajo".
+// zona: "pantalla" (lower-band card: captions hide while it is
+// on screen; a plan-level "zona" overrides it).
 (function () {
   window.REC = window.REC || {};
   function esc(t) { return String(t == null ? "" : t).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
@@ -67,6 +68,6 @@
       if (i < n - 1) tl.set(txt, { fontWeight: 400 }, t0 + ticks[i + 1]);
     }
     tl.to(card, { opacity: 0, y: 40, scale: 0.98, duration: 0.32, ease: "power2.in" }, t0 + dur - 0.32);
-    return { zona: "abajo" };
+    return { zona: "pantalla" };   // lower-band card: captions hide while it is on screen
   };
 })();

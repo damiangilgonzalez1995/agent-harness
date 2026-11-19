@@ -7,7 +7,8 @@
 //   marca       (int)   index of the ticked option. Default 0. null = none.
 //   porcentajes (list of 2 num, optional)  e.g. [78, 22]: result bars.
 //   etiqueta    (str)   card label. Default "te pregunto".
-// zona: "abajo".
+// zona: "pantalla" (lower-band card: captions hide while it is
+// on screen; a plan-level "zona" overrides it).
 (function () {
   window.REC = window.REC || {};
   var W = 1080, H = 1920;
@@ -74,6 +75,6 @@
     }
     tl.to(card, { rotation: 0, y: -5, duration: Math.max(0.4, fin - t0 - 1.2), ease: "sine.inOut" }, t0 + 0.6);
     tl.to(card, { autoAlpha: 0, y: "+=50", duration: 0.28, ease: "power2.in" }, fin - 0.3);
-    return { zona: "abajo" };
+    return { zona: "pantalla" };   // lower-band card: captions hide while it is on screen
   };
 })();

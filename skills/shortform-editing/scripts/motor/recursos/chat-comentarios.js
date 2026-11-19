@@ -8,7 +8,8 @@
 //   mensajes (str[] | obj[])    2-4 messages; each a text or {texto, quien}. `quien` (optional) shows small
 //                               above the text (use invented names, never real accounts). *word* = bold.
 //   ticks    (num[])            optional seconds from t0 when each bubble enters.
-// Fonts: titulos. zona: "abajo".
+// Fonts: titulos. zona: "pantalla" (lower-band card: captions hide while it is
+// on screen; a plan-level "zona" overrides it).
 (function () {
   window.REC = window.REC || {};
   function esc(t) { return String(t == null ? "" : t).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
@@ -67,6 +68,6 @@
     var ts = t0 + dur - 0.35;
     var todo = cab ? [cab].concat([].slice.call(bs)) : [].slice.call(bs);
     tl.to(todo, { opacity: 0, y: 30, duration: 0.3, ease: "power2.in", stagger: 0.03 }, ts);
-    return { zona: "abajo" };
+    return { zona: "pantalla" };   // lower-band card: captions hide while it is on screen
   };
 })();

@@ -6,7 +6,8 @@
 //   realidad  (str)  short phrase; *word* = italic in the accent colour.
 //   etiquetas (list of 2 str)  default ["lo que creemos", "lo que pasa"].
 //   grande    (bool) phone size (~1.3x, 62-66 px phrases). Default true.
-// Fonts: titulos (labels), texto (phrases). zona: "abajo".
+// Fonts: titulos (labels), texto (phrases). zona: "pantalla" (lower-band card: captions hide while it is
+// on screen; a plan-level "zona" overrides it).
 (function () {
   window.REC = window.REC || {};
   var W = 1080, H = 1920;
@@ -68,6 +69,6 @@
     tl.fromTo(cinta, { scaleX: 0 }, { scaleX: 1, duration: 0.25, ease: "power2.out", immediateRender: true }, tD + 0.35);
     tl.to(dos, { y: -6, duration: Math.max(0.4, fin - tD - 1.0), ease: "sine.inOut" }, tD + 0.5);
     tl.to([uno, dos], { autoAlpha: 0, y: "+=40", duration: 0.28, ease: "power2.in", stagger: 0.05 }, fin - 0.33);
-    return { zona: "abajo" };
+    return { zona: "pantalla" };   // lower-band card: captions hide while it is on screen
   };
 })();

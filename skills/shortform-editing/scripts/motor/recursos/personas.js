@@ -8,7 +8,8 @@
 //                  Default 2.1 and dur-1.4.
 //   semilla (int)  size variation. Default 9.
 // Brand colours: fondo (card), trazo (lines), acento (joining line), suave/extra/linea (fills).
-// Size: 934x300 px from chin + 36 px, bottom edge kept at or above 87 % of the height. zona: "abajo".
+// Size: 934x300 px from chin + 36 px, bottom edge kept at or above 87 % of the height. zona: "pantalla" (lower-band card: captions hide while it is
+// on screen; a plan-level "zona" overrides it).
 (function () {
   window.REC = window.REC || {};
   var W = 1080, H = 1920, CW = 934, CH = 300;
@@ -69,6 +70,6 @@
     tl.fromTo(cz, { opacity: 0, scale: 0.2, transformOrigin: "50% 100%" }, { opacity: 1, scale: 1, duration: 0.45, ease: "back.out(2.4)", immediateRender: true }, t0 + tC);
     tl.to(cz, { y: -6, duration: 0.5, ease: "sine.inOut", yoyo: true, repeat: 1 }, t0 + tC + 0.45);
     tl.to(pe, { autoAlpha: 0, y: 40, duration: 0.3, ease: "power2.in" }, fin - 0.32);
-    return { zona: "abajo" };
+    return { zona: "pantalla" };   // lower-band card: captions hide while it is on screen
   };
 })();
