@@ -46,7 +46,7 @@ function Hay-Nvidia {
 function Modelo-Principal { if (Hay-Nvidia) { return "large-v3-turbo" } else { return "small" } }
 
 # Solo el modelo que se va a usar: large-v3-turbo con GPU, small sin ella. Si CUDA fallara en una máquina con GPU,
-# editor.py pide small y avisa de repetir la preparación con -Acepto.
+# editor.py usa ese mismo large-v3-turbo en CPU (más lento), sin pedir otro modelo.
 function Modelos-Necesarios { return @(Modelo-Principal) }
 
 function Modelo-Ok($nombre) { return (Test-Path (Join-Path $Base "modelos\whisper-$nombre\model.bin")) }

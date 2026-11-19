@@ -79,7 +79,32 @@ def test_cargar_whisper_cae_a_cpu(monkeypatch, tmp_path):
     m = editor.cargar_whisper()
     assert isinstance(m, Falso)
     assert [c[1] for c in llamadas] == ["cuda", "cpu"]
-    assert llamadas[1] == ("modelos/small", "cpu", "int8")
+    # mismo modelo ya descargado, en CPU: no pide small (que la preparación con GPU no baja)
+    assert llamadas[1] == ("modelos/large-v3-turbo", "cpu", "int8")
+
+
+def test_sin_cudnn_usa_el_modelo_descargado_en_cpu(monkeypatch, tmp_path, capsys):
+    """Con GPU solo se baja large-v3-turbo; si CUDA falla, se usa ese mismo en CPU y nunca se pide small."""
+    editor = cargar(monkeypatch, tmp_path)
+    falso_ct2(monkeypatch, 1)
+    d = tmp_path / "home" / "modelos" / "whisper-large-v3-turbo"
+    d.mkdir(parents=True)
+    (d / "model.bin").write_bytes(b"x")
+    llamadas = []
+
+    class Falso:
+        def __init__(self, ruta, device, compute_type):
+            llamadas.append((ruta, device, compute_type))
+            if device == "cuda":
+                raise RuntimeError("Could not load library cudnn_ops64_9.dll")
+
+    fw = types.ModuleType("faster_whisper")
+    fw.WhisperModel = Falso
+    monkeypatch.setitem(sys.modules, "faster_whisper", fw)
+    editor.cargar_whisper()
+    assert llamadas == [(str(d), "cuda", "float16"), (str(d), "cpu", "int8")]
+    salida = capsys.readouterr().out
+    assert "lento" in salida and "small" not in salida
 
 
 def test_modelo_ausente_no_descarga(monkeypatch, tmp_path):

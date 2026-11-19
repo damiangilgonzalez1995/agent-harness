@@ -2170,17 +2170,29 @@ def fx_fan_build(c, e):
 
 
 # ---------- video in/out + tracking ----------
+def tool(name):
+    """ffmpeg/ffprobe from ~/.editor-video/rutas.json (or $EDITOR_VIDEO_HOME) if it is there, else from PATH."""
+    home = os.environ.get('EDITOR_VIDEO_HOME') or os.path.join(os.path.expanduser('~'), '.editor-video')
+    try:
+        with open(os.path.join(home, 'rutas.json'), encoding='utf-8-sig') as f:
+            p = json.load(f).get(name)
+        if p and os.path.isfile(p): return p
+    except (OSError, ValueError, AttributeError):
+        pass
+    return name
+
+
 def probe(path):
-    j = json.loads(subprocess.run(['ffprobe', '-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=r_frame_rate:format=duration',
+    j = json.loads(subprocess.run([tool('ffprobe'), '-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=r_frame_rate:format=duration',
                                    '-of', 'json', path], capture_output=True, text=True, check=True).stdout)
     fr = j['streams'][0]['r_frame_rate']; num, den = fr.split('/'); fps = float(num) / float(den or 1)
-    png = subprocess.run(['ffmpeg', '-v', 'error', '-i', path, '-frames:v', '1', '-f', 'image2pipe', '-vcodec', 'png', '-'], capture_output=True, check=True).stdout
+    png = subprocess.run([tool('ffmpeg'), '-v', 'error', '-i', path, '-frames:v', '1', '-f', 'image2pipe', '-vcodec', 'png', '-'], capture_output=True, check=True).stdout
     h, w = cv2.imdecode(np.frombuffer(png, np.uint8), cv2.IMREAD_COLOR).shape[:2]
     return (fr if fps <= 30.5 else '30'), min(fps, 30.0), float(j['format']['duration']), w, h
 
 
 def read_frames(path, W, H, fr):
-    p = subprocess.Popen(['ffmpeg', '-v', 'error', '-i', path, '-vf', f'fps={fr},scale={W}:{H}:flags=bicubic,format=rgb24', '-f', 'rawvideo', '-'],
+    p = subprocess.Popen([tool('ffmpeg'), '-v', 'error', '-i', path, '-vf', f'fps={fr},scale={W}:{H}:flags=bicubic,format=rgb24', '-f', 'rawvideo', '-'],
                          stdout=subprocess.PIPE, bufsize=10 ** 8)
     n = W * H * 3
     try:
@@ -2199,6 +2211,23 @@ def guided(I, p, r=8, eps=2e-3):
     return np.clip(box(a) * I + box(b), 0, 1)
 
 
+def model_bytes(name):
+    """Models are read by Python and handed over as bytes: OpenCV and MediaPipe cannot open non-ASCII paths on Windows."""
+    with open(os.path.join(ROOT, 'models', name), 'rb') as f:
+        return f.read()
+
+
+def write_png(path, rgb):
+    """PNG via cv2.imencode + Python file I/O (cv2.imwrite fails on non-ASCII paths on Windows)."""
+    ok, buf = cv2.imencode('.png', cv2.cvtColor(rgb, cv2.COLOR_RGB2BGR))
+    if not ok: return False
+    try:
+        with open(path, 'wb') as f: f.write(buf.tobytes())
+        return True
+    except OSError:
+        return False
+
+
 class Tracker:
     def __init__(self, aw, ah):
         import mediapipe as mp
@@ -2206,9 +2235,10 @@ class Tracker:
         from mediapipe.tasks.python.core.base_options import BaseOptions
         self.mp = mp
         self.seg = vision.ImageSegmenter.create_from_options(vision.ImageSegmenterOptions(
-            base_options=BaseOptions(model_asset_path=os.path.join(ROOT, 'models', 'selfie_segmenter.tflite')),
+            base_options=BaseOptions(model_asset_buffer=model_bytes('selfie_segmenter.tflite')),
             running_mode=vision.RunningMode.VIDEO, output_confidence_masks=True, output_category_mask=False))
-        self.fd = cv2.FaceDetectorYN.create(os.path.join(ROOT, 'models', 'yunet.onnx'), '', (aw, ah), 0.6, 0.3, 20)
+        self.fd = cv2.FaceDetectorYN.create('onnx', np.frombuffer(model_bytes('yunet.onnx'), np.uint8), np.empty(0, np.uint8),
+                                           (aw, ah), 0.6, 0.3, 20)
         self.prev = None
 
     def __call__(self, rgb, ms):
@@ -2315,7 +2345,7 @@ def main():
     stills = sorted({int(round(float(s) * fps)) for s in a.still.split(',')}) if a.still else None
     enc = None
     if not stills:
-        enc = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(fr), '-i', '-',
+        enc = subprocess.Popen([tool('ffmpeg'), '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(fr), '-i', '-',
                                 '-i', src, '-map', '0:v', '-map', '1:a:0?', '-c:v', 'libx264', '-crf', '17', '-preset', 'medium', '-pix_fmt', 'yuv420p',
                                 '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart', dst], stdin=subprocess.PIPE)
     print('Pass 2: adding the effects...', flush=True)
@@ -2337,7 +2367,8 @@ def main():
             frame = (np.clip(c.img, 0, 1) * 255 + 0.5).astype(np.uint8)
         if stills is not None:
             out = dst if len(stills) == 1 else dst.replace('.png', f'_{t:.2f}.png')
-            cv2.imwrite(out, cv2.cvtColor(frame, cv2.COLOR_RGB2BGR)); print('saved', out)
+            if not write_png(out, frame): sys.exit(f'Could not write {out}')
+            print('saved', out)
         else:
             enc.stdin.write(frame.tobytes())
             if i % int(fps * 5) == 0: print(f'  {t:5.1f}s / {dur:.1f}s', flush=True)

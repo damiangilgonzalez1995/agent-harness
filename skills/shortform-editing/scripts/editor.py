@@ -273,12 +273,18 @@ def cargar_whisper():
     modelo, device, tipo = elegir_modelo()
     if device == "cuda":
         dlls_cuda()
+        ruta = asegurar_modelo(modelo)
         try:
-            m = WhisperModel(asegurar_modelo(modelo), device=device, compute_type=tipo)
+            m = WhisperModel(ruta, device=device, compute_type=tipo)
             print(f"  Whisper {modelo} · cuda", flush=True)
             return m
         except Exception as e:
-            print(f"  AVISO: CUDA no disponible ({str(e)[:80]}); uso CPU con el modelo small.", flush=True)
+            # Con GPU la preparación solo baja este modelo: se usa el mismo en CPU, sin pedir otro.
+            print(f"  AVISO: CUDA no disponible ({str(e)[:80]}); uso {modelo} en CPU, irá bastante más lento.",
+                  flush=True)
+            m = WhisperModel(ruta, device="cpu", compute_type="int8")
+            print(f"  Whisper {modelo} · cpu", flush=True)
+            return m
     modelo, device, tipo = MODELO_CPU
     m = WhisperModel(asegurar_modelo(modelo), device=device, compute_type=tipo)
     print(f"  Whisper {modelo} · cpu", flush=True)

@@ -37,9 +37,9 @@ Las órdenes de esta página van desde la carpeta `scripts/` de la skill y con e
 ## Whisper (transcripción)
 - **«no está el modelo de voz»**: `editor.py` nunca descarga nada. Repite la preparación con permiso; baja
   large-v3-turbo si hay GPU NVIDIA, small si no.
-- **Con GPU sale «CUDA no disponible; uso CPU con el modelo small»** y luego falta small: faltan las DLL de CUDA o
-  el controlador es antiguo. Actualiza el controlador de NVIDIA; mientras tanto, la preparación con permiso puede
-  bajar small (unos 240 MB) para trabajar en CPU.
+- **Con GPU sale «CUDA no disponible; uso large-v3-turbo en CPU»**: faltan las DLL de CUDA/cuDNN o el controlador
+  es antiguo. Funciona igual, con el mismo modelo, pero bastante más lento. Actualiza el controlador de NVIDIA o
+  repite la preparación con permiso (reinstala las librerías CUDA del entorno).
 - **«Whisper no ha oído ninguna palabra»**: `cortar` deja `cortado.palabras.json` vacío y el reel saldría sin
   subtítulos. Comprueba que el bruto tiene voz y se oye bien (no solo música).
 - **Transcribe mal nombres propios**: corrige `reels/trabajo/X/cortado.palabras.json` (campo `p` de cada palabra)
