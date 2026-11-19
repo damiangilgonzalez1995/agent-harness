@@ -108,6 +108,9 @@ def fase_subtitulos(final, estilo, palabras_json, cortes):
     if not ok:
         fase("subtítulos: no se han podido sacar (arriba está el motivo); sigo sin subtítulos")
         return None
+    if not res[1]:
+        fase("subtítulos: no se ha oído ninguna palabra; sigo sin subtítulos")
+        return None
     fase(f"subtítulos: {len(res[1])} palabras")
     return res[0]
 

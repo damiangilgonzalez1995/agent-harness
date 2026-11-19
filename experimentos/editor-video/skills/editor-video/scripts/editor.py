@@ -400,7 +400,7 @@ def cmd_subtitulos(a):
     modelo = cargar_whisper()
     t0 = time.time()
     segmentos, info = modelo.transcribe(audio_16k(entrada), language=a.idioma or None, word_timestamps=True,
-                                        beam_size=5, condition_on_previous_text=False)
+                                        beam_size=5, condition_on_previous_text=False, vad_filter=True)
     palabras = []
     for s in segmentos:
         for w in (s.words or []):
@@ -562,14 +562,20 @@ def render_motor(carpeta_trabajo, salida):
 
 
 # ---------------------------------------------------------------- prueba
+def voz_prueba(editor):
+    """Audio de ejemplo: en esta skill, en la skill hermana preparar-editor o en la copia del editor."""
+    for c in (EJEMPLO, SKILL.parent / "preparar-editor" / "ejemplo", Path(editor) / ".editor" / "ejemplo"):
+        if (c / "voz_prueba.ogg").exists():
+            return c / "voz_prueba.ogg"
+    return EJEMPLO / "voz_prueba.ogg"
+
+
 def cmd_prueba(a):
     r = leer_rutas()
     editor = Path(a.carpeta or r.get("editor") or ".").expanduser().resolve()
     if not (editor / "exportados").exists():
         fallar(f"no encuentro la carpeta del editor en {editor}.", "crea primero la carpeta (editor.py carpeta RUTA).")
-    voz = EJEMPLO / "voz_prueba.ogg"
-    if not voz.exists():
-        voz = editor / ".editor" / "ejemplo" / "voz_prueba.ogg"
+    voz = voz_prueba(editor)
     t0 = time.time()
     tmp = Path(tempfile.mkdtemp(prefix="prueba-editor-"))
     resultados = []

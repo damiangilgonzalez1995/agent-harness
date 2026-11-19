@@ -85,3 +85,14 @@ def test_rutas_con_espacios_y_tildes(tmp_path):
     salida = tmp_path / "Editor IA" / "trabajo" / "Mi vídeo 1_sin_silencios.mp4"
     assert salida.exists()
     assert json.loads((salida.parent / "Mi vídeo 1_sin_silencios.cortes.json").read_text(encoding="utf-8"))
+
+
+def test_prueba_encuentra_voz_en_preparar_editor(tmp_path):
+    import editor
+    voz = editor.voz_prueba(tmp_path)
+    assert voz.exists() and voz.parent.parent.name == "preparar-editor"
+
+
+def test_plantilla_de_prueba_hyperframes_existe():
+    import editor
+    assert (editor.PLANTILLA / "hf-prueba" / "index.html").exists()
