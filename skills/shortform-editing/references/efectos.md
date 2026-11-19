@@ -15,7 +15,8 @@ Vibha Ramprakash (@vibha.in.progress), licencia MIT: `scripts/fx/LICENSE`, `scri
 remapeados. `opts` son las opciones de la tabla (todas opcionales); `text` con varias líneas usa `|`.
 
 - Ventanas cortas: 1,5-4 s. Pocos y con intención: como mucho uno cada 5-10 s.
-- Los subtítulos no ven los efectos: si uno ocupa la parte de abajo, añade un recurso `hueco` en ese tramo.
+- Los subtítulos no ven los efectos: si uno ocupa el tercio inferior, añade un recurso `hueco` en ese tramo
+  (oculta los subtítulos mientras dura; nunca los sube).
 - `images`: carpeta con imágenes o clips. Usa la ruta absoluta de `reels/marca/miniaturas/` (inventadas) o
   una carpeta que aporte la persona; sin `images`, el efecto usa fotogramas del propio vídeo.
 - Zoom nunca por encima de 2×. Los de cámara (`locked-on`, `lean-in`, `spotlight`, `slow-push`) van primero si

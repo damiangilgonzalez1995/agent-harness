@@ -17,23 +17,25 @@ Sobre el cuadro de 1080×1920:
 | Borde inferior, nunca por debajo de | 0,87 · alto | 1670 |
 | Reserva de Instagram (descripción, botones) | el 13 % inferior | 1670-1920 |
 
-Si la caja sale alta (dos líneas grandes), crece hacia abajo; no sube. El test
-`tests/shortform-editing-subs.test.js` del catálogo falla si la posición por defecto queda por encima del 70 %.
+Si la caja sale alta (dos líneas grandes), crece hacia abajo; no sube. **Ninguna zona los sube**: si algo
+ocupa el tercio inferior, los subtítulos se ocultan mientras dura, nunca se suben a la barbilla. El test
+`tests/shortform-editing-subs.test.js` del catálogo falla si alguna zona los deja por encima del 70 %.
 
 ## Cuando un recurso ocupa sitio
 
 Cada recurso declara una zona (ver [recursos.md](recursos.md)); un recurso del plan puede forzarla con
-`"zona"`. Mientras el recurso está en pantalla:
+`"zona"`. Mientras el recurso está en pantalla (y solo entonces: las palabras dichas antes de que entre se
+ven enteras, y las que vienen después de que salga, también):
 
 | Zona | Qué hacen los subtítulos |
 |---|---|
-| `abajo` | suben un poco: borde superior hacia 0,62 · alto, **nunca por encima de 0,60 · alto** (1152 px). No suben a la cara |
-| `pantalla` | se ocultan (tarjetas grandes bajo la barbilla, cierre, frases que repiten lo dicho) |
+| `pantalla`, `abajo` | se ocultan (tarjetas grandes bajo la barbilla, cierre, frases que repiten lo dicho, efectos en el tercio inferior). **No suben nunca** |
 | `arriba`, `izquierda`, `derecha`, `lado`, `esquina` | no se mueven |
 
-Los efectos `fx` se pintan en el vídeo y los subtítulos no los ven. Si un efecto ocupa la parte de abajo (por
-ejemplo `phone-fan` bajo la barbilla), pon a la vez un recurso `hueco` con `{"zona": "abajo"}` o
-`{"zona": "pantalla"}` en el mismo tramo.
+Los efectos `fx` se pintan en el vídeo y los subtítulos no los ven. Si un efecto ocupa el tercio inferior (por
+ejemplo `phone-fan` bajo la barbilla), pon a la vez un recurso `hueco` en el mismo tramo: oculta los
+subtítulos mientras dura el efecto (no los sube). Mejor aún, que el efecto dure poco: es tiempo sin
+subtítulos.
 
 ## Cómo se ven (estilo por defecto)
 

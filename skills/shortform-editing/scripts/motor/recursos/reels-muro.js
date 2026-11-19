@@ -9,7 +9,8 @@
 //   lado     (str)   "izq" | "der". Default "izq".
 //   columnas (int)   1-3. Default 2.
 //   ancho    (num)   card width in px. Default 140.
-//   x, y     (num)   top-left of the block in px. Default x = 36 (or against the right edge), y = 330.
+//   x, y     (num)   top-left of the block in px. Default x = 36 (or against the right margin), y = 330.
+//                    The block never goes past 0.92*W minus a margin: the right 8 % holds Instagram's buttons.
 //   cadencia (num)   seconds between cards. Default 0.16.
 //   contador (obj|false)  {de, a, en, dur}: start and end figure, second (from t0) it starts climbing and how
 //                         long it takes. Default {de: 1200, a: 2300000, en: 0.6, dur: dur-1.4}. false = none.
@@ -19,6 +20,7 @@
 (function () {
   window.REC = window.REC || {};
   var W = 1080, H = 1920;
+  var BORDE_DER = Math.round(0.92 * W) - 24;   // right limit of the block (tilt + ring margin)
   function rng(a) { return function () { a = (a + 0x6D2B79F5) | 0; var t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
   function css(M) {
     if (document.getElementById("css-reels-muro")) return;
@@ -47,7 +49,8 @@
     var cols = Math.max(1, Math.min(3, opts.columnas || 2)), aw = opts.ancho || 140, ah = Math.round(aw * 16 / 9), gap = 22;
     var bw = cols * aw + (cols - 1) * gap;
     var der = opts.lado === "der";
-    var x0 = opts.x != null ? opts.x : (der ? W - 90 - bw : 36), y0 = opts.y != null ? opts.y : 330;
+    var x0 = opts.x != null ? opts.x : (der ? BORDE_DER - bw : 36), y0 = opts.y != null ? opts.y : 330;
+    x0 = Math.max(0, Math.min(x0, BORDE_DER - bw));
     var cad = opts.cadencia || 0.16, R = rng(opts.semilla || 5);
     var html = "";
     imgs.forEach(function (v, i) {
@@ -56,7 +59,9 @@
       html += '<div class="rm-tj" style="left:' + x + "px;top:" + y + "px;width:" + aw + "px;height:" + ah + 'px">' + M.imagen(v, i) + "</div>";
     });
     var cont = opts.contador === false ? null : (opts.contador || {});
-    if (cont) html += '<div class="rm-cont" style="left:' + x0 + "px;top:" + (y0 - 112) + 'px"><svg viewBox="0 0 34 34"><path d="M9,5 L29,17 L9,29 Z"/></svg><b>0</b></div>';
+    // on the right the pill (no fixed width) is anchored by its right edge so it never reaches the buttons
+    var ancla = der ? "right:" + (W - (x0 + bw)) : "left:" + x0;
+    if (cont) html += '<div class="rm-cont" style="' + ancla + "px;top:" + (y0 - 112) + 'px"><svg viewBox="0 0 34 34"><path d="M9,5 L29,17 L9,29 Z"/></svg><b>0</b></div>';
     capa.innerHTML = html;
     var tjs = capa.querySelectorAll(".rm-tj");
     var fin = t0 + dur;

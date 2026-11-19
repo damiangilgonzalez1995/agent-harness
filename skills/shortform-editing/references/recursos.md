@@ -11,8 +11,8 @@ En el plan:
 ```
 
 `ini`/`fin` en segundos de `cortado.mp4`. `opts` y `zona` son opcionales. La **zona** dice a los subtítulos
-qué evitar (ver [subtitulos.md](subtitulos.md)): `pantalla` los oculta mientras dura el recurso, `abajo` los
-sube un poco, el resto no los mueve.
+qué evitar (ver [subtitulos.md](subtitulos.md)): `pantalla` y `abajo` los ocultan solo mientras dura el
+recurso (nunca los suben hacia la cara), el resto no los mueve.
 
 Colores de marca que usan: `fondo` (tarjetas), `texto` (letras sobre el vídeo), `trazo` (tinta y líneas),
 `acento` (lo destacado), `suave` y `extra` (rellenos). `*palabra*` en un texto la marca en el acento cuando el
@@ -52,7 +52,7 @@ recurso lo admite.
 | `tipo` | Qué es | `opts` principales | Zona |
 |---|---|---|---|
 | `cierre-firma` | plano final (2,5-3 s): fondo de marca con manchas suaves, logo, handle y frase de despedida | `frase`, `handle`, `logo` (por defecto, los de `estilo.json`) | `pantalla` |
-| `hueco` | no dibuja nada: reserva una zona para que los subtítulos esquiven un efecto `fx` | `zona` (por defecto `abajo`) | la de `opts` |
+| `hueco` | no dibuja nada: oculta los subtítulos mientras un efecto `fx` ocupa el tercio inferior | `zona` (por defecto `abajo`, que los oculta) | la de `opts` |
 
 ## Notas
 

@@ -20,7 +20,7 @@ proyectos de Remotion (`remotion-video`). Las palabras del texto de publicación
 
 1. **Subtítulos abajo.** Van en el tercio inferior: borde superior de la caja a partir del 70 % de la altura,
    borde inferior por encima del 13 % final (botones de Instagram). Nunca bajo la barbilla, nunca sobre la
-   cara. No los recoloques a mano: `subs.js` ya los pone ahí. Detalle en
+   cara: ninguna zona los sube; si algo ocupa el tercio inferior, se ocultan mientras dura. No los recoloques a mano: `subs.js` ya los pone ahí. Detalle en
    [references/subtitulos.md](references/subtitulos.md).
 2. **La cara libre.** Ningún recurso, efecto ni texto tapa la cara. Si una hoja o un still lo muestra, se
    mueve o se quita.
@@ -146,7 +146,7 @@ trae `docs/raw/reels/marca/`, copia sus logos y fuentes a `reels/marca/`. Escrib
 1. Pon `"aprobado": true` en el plan **solo tras un sí explícito de la persona** a la hoja (o a la corrección
    que pidió). Nunca lo pongas por tu cuenta: `componer.py` se niega a montar el reel completo sin él.
 2. `PY -X utf8 S/motor/componer.py reels/trabajo/X/plan.json --proyecto ROOT --still t1,t2,…` con un instante
-   en mitad de cada recurso y de cada efecto. Tarda (≈1 s por segundo de vídeo más los efectos): tiempo de
+   en mitad de cada recurso y de cada efecto. Tarda (≈4 s por segundo de vídeo más los efectos): tiempo de
    espera máximo o segundo plano. Sale `reels/exportados/X_vN.mp4` y los stills en `reels/trabajo/X/`.
    `--desde S --hasta S` monta solo un trozo para probar (no hace falta aprobar): va a
    `reels/trabajo/X/prueba_<desde>-<hasta>.mp4`, no gasta versión ni se entrega. Lo mismo un `--still` sin

@@ -1,30 +1,29 @@
 // Captions for the reel composition (style B: heavy font, thick stroke, active word in the accent colour).
 // Browser: window.SUBS(tl, capa, palabras, opts) and window.SUBS_POS(H, altoCaja, zonaRecurso).
-// Node (tests): module.exports = { SUBS_POS }.
+// Node (tests): module.exports = { SUBS_POS, SUBS_TRAMOS }.
 //   palabras: [{p, ini, fin}] in seconds of the final video
 //   opts.estilo:  estilo.json object {colores:{texto,acento,trazo}, fuentes:{subtitulos}}; neutral fallbacks if missing
 //   opts.apartar: [{ini, fin, zona}] resource zones over time (alias: opts.zonas). zona is one of
 //                 'abajo' | 'arriba' | 'izquierda' | 'derecha' | 'pantalla' | 'esquina' | null
 //   opts.enfasis: ["word", ...] words that always get their own caption group
 //   opts.alto:    approximate caption box height in px (default 200)
-// Captions sit in the lower third: default top = 0.74*H, bottom edge <= 0.87*H (Instagram buttons below).
+// Captions sit in the lower third: default top = 0.74*H, never above 0.70*H (the chin), bottom edge <= 0.87*H
+// (Instagram buttons below). No zone ever lifts them: 'pantalla' and 'abajo' hide them, and only for the
+// exact time the resource is on screen (words spoken before it starts stay visible).
 (function () {
   var W = 1080, H = 1920;
-  var TOP_DEF = 0.74, TOP_ABAJO = 0.62, LIMITE_INF = 0.87;
+  var TOP_DEF = 0.74, TOP_MIN = 0.70, LIMITE_INF = 0.87;
   var CFG = { min: 2, max: 3, letras: 16, pausa: 0.28 };
 
   // Pure positioning. Returns {top} in px, or null when captions must be hidden.
-  // Only 'abajo' lifts them (never above 0.60*H); only 'pantalla' hides them; any other zone = default.
+  // 'pantalla' and 'abajo' hide them (they never rise to the face); any other zone = default.
   function SUBS_POS(alto, altoCaja, zona) {
-    if (zona === "pantalla") return null;
+    if (oculta(zona)) return null;
     var tope = Math.floor(LIMITE_INF * alto - altoCaja);
-    // Floors win over the bottom reserve: a tall box overflows downward, it never rises.
-    var def = Math.max(Math.min(Math.round(TOP_DEF * alto), tope), Math.round(0.70 * alto));
-    if (zona === "abajo") {
-      return { top: Math.max(Math.min(Math.round(TOP_ABAJO * alto), def), Math.round(0.60 * alto)) };
-    }
-    return { top: def };
+    // The floor wins over the bottom reserve: a tall box overflows downward, it never rises.
+    return { top: Math.max(Math.min(Math.round(TOP_DEF * alto), tope), Math.round(TOP_MIN * alto)) };
   }
+  function oculta(zona) { return zona === "pantalla" || zona === "abajo"; }
 
   function colores(estilo) {
     var c = (estilo && estilo.colores) || {}, f = (estilo && estilo.fuentes) || {};
@@ -71,32 +70,44 @@
     return gs;
   }
 
-  // Zone active during [ini, fin]: 'pantalla' wins, then 'abajo', otherwise the first overlapping zone (or null).
-  function zonaActiva(ini, fin, zonas) {
-    var z = null;
+  // [ini, fin] minus every span where a hiding zone is on screen. Returns [[a, b], ...] (pieces < 0.05 s dropped).
+  function visibles(ini, fin, zonas) {
+    var tramos = [[ini, fin]];
     zonas.forEach(function (a) {
-      if (!(a.ini < fin && a.fin > ini)) return;
-      if (a.zona === "pantalla") z = "pantalla";
-      else if (a.zona === "abajo" && z !== "pantalla") z = "abajo";
-      else if (!z) z = a.zona || null;
+      if (!oculta(a.zona)) return;
+      var nuevos = [];
+      tramos.forEach(function (t) {
+        if (!(a.ini < t[1] && a.fin > t[0])) { nuevos.push(t); return; }
+        if (a.ini > t[0]) nuevos.push([t[0], a.ini]);
+        if (a.fin < t[1]) nuevos.push([a.fin, t[1]]);
+      });
+      tramos = nuevos;
     });
-    return z;
+    return tramos.filter(function (t) { return t[1] - t[0] >= 0.05; });
+  }
+
+  // Pure timing: one entry {g, ini, fin, top} per visible piece of each caption group.
+  function SUBS_TRAMOS(palabras, opts) {
+    opts = opts || {};
+    var zonas = opts.apartar || opts.zonas || [];
+    var alto = Math.min(opts.alto || 200, Math.round(0.25 * H));
+    var enfasis = {}; (opts.enfasis || []).forEach(function (e) { enfasis[limpia(e)] = true; });
+    var gs = agrupar(palabras, CFG, enfasis), out = [];
+    var top = SUBS_POS(H, alto, null).top;
+    gs.forEach(function (g, i) {
+      var ini = g[0].ini, sig = gs[i + 1];
+      var fin = Math.max(ini + 0.35, sig ? Math.min(sig[0].ini, g[g.length - 1].fin + 0.5) : g[g.length - 1].fin + 0.5);
+      visibles(ini, fin, zonas).forEach(function (t) { out.push({ g: g, ini: t[0], fin: t[1], top: top }); });
+    });
+    return out;
   }
 
   function SUBS(tl, capa, palabras, opts) {
     opts = opts || {};
     var K = colores(opts.estilo);
     css(K);
-    var zonas = opts.apartar || opts.zonas || [];
-    var alto = Math.min(opts.alto || 200, Math.round(0.25 * H));
-    var enfasis = {}; (opts.enfasis || []).forEach(function (e) { enfasis[limpia(e)] = true; });
-    var gs = agrupar(palabras, CFG, enfasis);
-
-    gs.forEach(function (g, i) {
-      var ini = g[0].ini, sig = gs[i + 1];
-      var fin = Math.max(ini + 0.35, sig ? Math.min(sig[0].ini, g[g.length - 1].fin + 0.5) : g[g.length - 1].fin + 0.5);
-      var pos = SUBS_POS(H, alto, zonaActiva(ini, fin, zonas));
-      if (!pos) return;
+    SUBS_TRAMOS(palabras, opts).forEach(function (tr) {
+      var g = tr.g, ini = tr.ini, fin = tr.fin, pos = tr;
       var el = document.createElement("div");
       el.className = "sub";
       el.style.top = pos.top + "px";
@@ -110,15 +121,18 @@
       var spans = el.querySelectorAll(".w");
       g.forEach(function (w, k) {
         var hasta = k + 1 < g.length ? g[k + 1].ini : fin;
-        tl.set(spans[k], { color: K.acento }, w.ini);
+        // a piece that starts after a hidden span shows words already spoken in their resting colour
+        if (hasta <= ini) return;
+        var desde = Math.max(w.ini, ini);
+        tl.set(spans[k], { color: K.acento }, desde);
         if (k + 1 < g.length) tl.set(spans[k], { color: K.texto }, hasta);
+        if (w.ini < ini) return;
         tl.fromTo(spans[k], { scale: 1 }, { scale: 1.08, duration: 0.14, ease: "back.out(3)", immediateRender: false }, w.ini);
         tl.to(spans[k], { scale: 1, duration: 0.12, ease: "power2.out" }, Math.max(w.ini + 0.14, hasta - 0.12));
       });
     });
-    return gs;
   }
 
-  if (typeof window !== "undefined") { window.SUBS = SUBS; window.SUBS_POS = SUBS_POS; }
-  if (typeof module !== "undefined" && module.exports) module.exports = { SUBS_POS: SUBS_POS };
+  if (typeof window !== "undefined") { window.SUBS = SUBS; window.SUBS_POS = SUBS_POS; window.SUBS_TRAMOS = SUBS_TRAMOS; }
+  if (typeof module !== "undefined" && module.exports) module.exports = { SUBS_POS: SUBS_POS, SUBS_TRAMOS: SUBS_TRAMOS };
 })();
