@@ -72,13 +72,38 @@ def fase_cortes(datos, carpeta, trabajo):
     return final
 
 
-def fase_subtitulos(final, estilo):
+def escribir_srt(palabras, srt, max_palabras=4, mayusculas=False):
+    lineas = []
+    for i, g in enumerate(editor.agrupar(palabras, max_palabras), 1):
+        ini, fin = g[0]["ini"], max(g[-1]["fin"], g[0]["ini"] + 0.3)
+        texto = " ".join(x["p"] for x in g)
+        texto = texto.upper() if mayusculas else texto
+        lineas.append(f"{i}\n{editor.hms(ini)} --> {editor.hms(fin)}\n{texto}\n")
+    Path(srt).write_text("\n".join(lineas), encoding="utf-8")
+    editor.lado(srt, "", ".palabras.json").write_text(json.dumps(palabras, ensure_ascii=False, indent=0),
+                                                     encoding="utf-8")
+    return str(srt)
+
+
+def fase_subtitulos(final, estilo, palabras_json, cortes):
+    """Si existe <clip>.palabras.json (la transcripción revisada), se reutiliza moviendo los tiempos tras los
+    cortes extra; así no se pierden las correcciones. Si no, se transcribe final.mp4 con Whisper."""
     sub = estilo.get("subtitulos", {}) if isinstance(estilo, dict) else {}
+    max_p, mayus = int(sub.get("palabras", 4)), bool(sub.get("mayusculas", False))
+    if palabras_json.exists():
+        palabras = []
+        for w in json.loads(palabras_json.read_text(encoding="utf-8-sig")):
+            nuevo = planes.remapear_tramo(float(w["ini"]), float(w["fin"]), cortes)
+            if nuevo:
+                palabras.append({"p": w["p"], "ini": nuevo[0], "fin": nuevo[1]})
+        if palabras:
+            fase(f"subtítulos: {len(palabras)} palabras de {palabras_json.name} (transcripción revisada)")
+            return escribir_srt(palabras, final.with_suffix(".srt"), max_p, mayus)
     if not editor.tiene_audio(str(final)):
         fase("subtítulos: el clip no tiene sonido; sigo sin subtítulos")
         return None
     args = argparse.Namespace(entrada=str(final), salida=None, idioma=sub.get("idioma", "es"),
-                              palabras=int(sub.get("palabras", 4)), mayusculas=bool(sub.get("mayusculas", False)))
+                              palabras=max_p, mayusculas=mayus)
     ok, res = intentar(editor.cmd_subtitulos, args)
     if not ok:
         fase("subtítulos: no se han podido sacar (arriba está el motivo); sigo sin subtítulos")
@@ -222,7 +247,8 @@ def montar(ruta_plan, salida_dir, carpeta_editor=None):
     estilo = leer_estilo(carpeta_editor)
 
     final = fase_cortes(datos, carpeta, trabajo)
-    srt = fase_subtitulos(final, estilo)
+    palabras_json = (carpeta / datos["clip"]).with_suffix(".palabras.json")
+    srt = fase_subtitulos(final, estilo, palabras_json, datos["cortes_extra"])
     if not srt:
         print("AVISO: este montaje sale sin subtítulos.")
     video = fase_efectos(datos, final, trabajo)

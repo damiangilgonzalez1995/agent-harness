@@ -64,3 +64,20 @@ def test_montar_ruta_con_tildes(tmp_path):
     r = correr("montar.py", p, "--salida-dir", raiz / "exportados", env=entorno(tmp_path))
     assert r.returncode == 0, r.stdout + r.stderr
     assert (raiz / "exportados" / "Mi vídeo 1_v1.mp4").exists()
+
+
+@ffprobe_ok
+def test_montar_usa_palabras_corregidas(tmp_path):
+    import json
+    trabajo = tmp_path / "trabajo" / "clip"
+    clip_sintetico(trabajo / "cortado.mp4")
+    palabras = [{"p": "Hola", "ini": 0.5, "fin": 0.9}, {"p": "eh", "ini": 2.2, "fin": 2.5},
+                {"p": "Claude", "ini": 4.0, "fin": 4.6}]
+    (trabajo / "cortado.palabras.json").write_text(json.dumps(palabras), encoding="utf-8")
+    p = plan_de(trabajo, [{"ini": 0, "fin": 6, "texto": "Hola Claude"}], [{"ini": 2, "fin": 3, "motivo": "eh"}],
+                aprobado=True)
+    r = correr("montar.py", p, "--salida-dir", tmp_path / "exportados", env=entorno(tmp_path))
+    assert r.returncode == 0, r.stdout + r.stderr
+    srt = (trabajo / "montaje" / "final.srt").read_text(encoding="utf-8")
+    assert "Claude" in srt and "eh" not in srt.replace("Claude", "")
+    assert "--> 00:00:03,600" in srt      # Claude acaba en 4,6 s menos 1 s cortado

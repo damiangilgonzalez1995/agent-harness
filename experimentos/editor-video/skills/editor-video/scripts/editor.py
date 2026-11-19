@@ -274,6 +274,7 @@ def cmd_silencios(a):
         fallar("el clip no tiene sonido, así que no hay silencios que quitar.")
     con_video = tiene_video(entrada)
     salida = a.salida or str(lado(entrada, "_sin_silencios", ".mp4" if con_video else ".m4a"))
+    Path(salida).parent.mkdir(parents=True, exist_ok=True)
     silencios, total = detectar_silencios(entrada, a.umbral, a.minimo)
     tramos = tramos_a_dejar(silencios, total, a.margen)
     if not tramos:
