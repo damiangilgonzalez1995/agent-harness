@@ -23,3 +23,61 @@ def test_cada_skill_tiene_frontmatter():
         fm = frontmatter(SKILLS / nombre / "SKILL.md")
         assert fm.get("name") == nombre
         assert fm.get("description")
+
+
+RAIZ_SET = SKILLS.parent
+
+
+def skill_mds():
+    return sorted(SKILLS.glob("*/SKILL.md"))
+
+
+def test_rutas_citadas_existen():
+    """Las rutas a ficheros del set se citan como `.claude/skills/<skill>/...` (relativas a la carpeta de
+    trabajo) o `scripts/...`, `plantilla/...`, `plantillas/...`, `referencias/...` dentro de la propia skill."""
+    patron = re.compile(r"`(?:[^`\s]*?)((?:\.claude/skills/)?[\w./-]+\.(?:py|ps1|md|json|html|js))`")
+    faltan = []
+    for md in skill_mds() + [SKILLS / "editor-video" / "plantilla" / "CLAUDE.md"]:
+        for ruta in patron.findall(md.read_text(encoding="utf-8")):
+            if ruta.startswith(".claude/skills/"):
+                destino = SKILLS / ruta[len(".claude/skills/"):]
+            elif ruta.split("/")[0] in ("scripts", "plantilla", "plantillas") or (
+                    ruta.startswith("referencias/") and (md.parent / ruta).exists() is False
+                    and md.parent.name in ("editar-clip", "preparar-editor") and "mi-estilo" not in ruta):
+                destino = md.parent / ruta
+            else:
+                continue
+            if not destino.exists():
+                faltan.append(f"{md.parent.name}: {ruta}")
+    assert not faltan, faltan
+
+
+def test_ninguna_skill_menciona_remotion_ni_winget():
+    for md in skill_mds():
+        texto = md.read_text(encoding="utf-8").lower()
+        assert "remotion" not in texto and "winget" not in texto, md
+
+
+def test_instalar_en(tmp_path):
+    import shutil
+    import subprocess
+    ps = shutil.which("powershell")
+    if not ps:
+        import pytest
+        pytest.skip("sin PowerShell")
+    carpeta = tmp_path / "Editor IA"
+    cmd = [ps, "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(RAIZ_SET / "instalar-en.ps1"),
+           "-Carpeta", str(carpeta)]
+    import os
+    env = dict(os.environ, EDITOR_VIDEO_HOME=str(tmp_path / "home"))
+    r = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", env=env)
+    assert r.returncode == 0, r.stdout + r.stderr
+    for c in ("brutos", "referencias", "exportados", "trabajo"):
+        assert (carpeta / c).is_dir()
+    assert (carpeta / "CLAUDE.md").exists()
+    instaladas = {p.name for p in (carpeta / ".claude" / "skills").iterdir()}
+    assert ESPERADAS <= instaladas
+    (carpeta / "CLAUDE.md").write_text("mío", encoding="utf-8")
+    r = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", env=env)
+    assert r.returncode == 0
+    assert (carpeta / "CLAUDE.md").read_text(encoding="utf-8") == "mío"

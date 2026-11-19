@@ -237,7 +237,7 @@ function Escribir-Rutas {
     $datos["hyperframes"] = (Join-Path $Base "hyperframes")
     if ($script:ChromeFijo) { $datos["chrome"] = $script:ChromeFijo }
     if (Hay-Nvidia) { $datos["modelo"] = "large-v3-turbo" } else { $datos["modelo"] = "small" }
-    $datos["editor"] = $Editor
+    $datos["editor_py"] = $Editor   # "editor" es la carpeta de trabajo (la pone instalar-en.ps1)
     $json = $datos | ConvertTo-Json -Depth 3
     [IO.File]::WriteAllText($ruta, $json, (New-Object Text.UTF8Encoding $false))
 }
