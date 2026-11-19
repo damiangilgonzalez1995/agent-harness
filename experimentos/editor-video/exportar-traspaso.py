@@ -109,6 +109,44 @@ def elegir_logo(marca):
     return (cand[0] if cand else None), cand
 
 
+NOTA_REFS = ("> Nota: los fotogramas citados como analisis/... (hojas de contacto y capturas) no se incluyen en este "
+             "paquete: salen personas de otros creadores. Las rutas se dejan como texto para localizarlos en el análisis original.\n\n")
+
+
+def referencias_md(texto):
+    """Antepone la nota y deja las rutas de fotogramas como texto plano (sin código, enlaces ni imágenes)."""
+    texto = re.sub(r"`((?:analisis/)?[\w\-/.]*(?:\.png|\.txt|/))`", r"\1", texto)
+    texto = re.sub(r"`(hoja-refN-XX\.png|refN-transcripcion\.txt)`", r"\1", texto)
+    texto = re.sub(r"!\[[^\]]*\]\(([^)]*)\)", r"\1", texto)
+    texto = re.sub(r"\[([^\]]*)\]\(analisis/[^)]*\)", r"\1", texto)
+    return NOTA_REFS + texto
+
+
+def plan_relativo(valor):
+    """Rutas absolutas del ordenador de origen -> rutas relativas al layout de la skill."""
+    if isinstance(valor, dict):
+        return {k: plan_relativo(v) for k, v in valor.items()}
+    if isinstance(valor, list):
+        return [plan_relativo(v) for v in valor]
+    if isinstance(valor, str) and re.match(r"^[A-Za-z]:[/\\]", valor):
+        partes = re.split(r"[/\\]", valor)
+        if "miniaturas" in partes:
+            return "reels/marca/miniaturas"
+        if valor.lower().endswith((".mp4", ".mov")) and "proto" in partes:
+            return "reels/exportados/ejemplo_v1.mp4"
+        return "reels/trabajo/ejemplo/" + partes[-1]
+    return valor
+
+
+def plan_ejemplo(origen):
+    d = plan_relativo(json.loads(leer(origen)))
+    d = {"_nota": "Ejemplo de estructura de plan, no un plan para montar: las rutas son de muestra y no hay vídeo detrás. "
+                  "Lleva \"aprobado\": false; un plan real solo se monta cuando la persona lo aprueba.", **d, "aprobado": False}
+    if re.search(r"[A-Za-z]:[/\\]", json.dumps(d)):
+        salir("quedan rutas absolutas en el plan de ejemplo")
+    return json.dumps(d, ensure_ascii=False, indent=1) + "\n"
+
+
 # ---------- documentos ----------
 
 def doc_marca(md_marca, md_voz, col, fuentes, logo, handle, frase, remate):
@@ -198,8 +236,8 @@ nunca a un repositorio público.
 |---|---|
 | `docs/wiki/reels/marca.md` | Quién es, a quién habla, voz y ética, colores y fuentes. |
 | `docs/wiki/reels/receta.md` | La receta de edición (mezcla B + C), lo que gustó, defectos y lecciones. |
-| `docs/wiki/reels/referencias.md` | El análisis de las tres referencias de edición (solo texto, sin los vídeos).{voz} |
-| `docs/raw/reels/ejemplo-plan-C.json` | Un plan real del prototipo C, de ejemplo. Sus rutas apuntan al ordenador de origen: no se ejecuta tal cual. |
+| `docs/wiki/reels/referencias.md` | El análisis de las tres referencias de edición (solo texto, sin los vídeos ni los fotogramas). |{voz}
+| `docs/raw/reels/ejemplo-plan-C.json` | Un plan del prototipo C como ejemplo de estructura (rutas de muestra, `aprobado: false`): no es un plan para montar. |
 | `reels/marca/estilo.json` | Colores, fuentes, logo, handle y frase de cierre; lo lee el motor. |
 | `reels/marca/` (logos) | Los logos de la marca. |
 | `reels/marca/fuentes/` | Las fuentes de la marca ({', '.join(fuentes_ok)}) con su licencia. |
@@ -294,10 +332,10 @@ def main():
     # docs
     escribir(wiki / "marca.md", doc_marca(md_marca, md_voz, col, fuentes, logo.name if logo else "", handle, frase, remate))
     escribir(wiki / "receta.md", RECETA)
-    copiar(refs / "analisis.md", wiki / "referencias.md")
+    escribir(wiki / "referencias.md", referencias_md(leer(refs / "analisis.md")))
     if md_voz:
         escribir(wiki / "voz.md", md_voz)
-    copiar(proto / "plan_C.json", salida / "docs" / "raw" / "reels" / "ejemplo-plan-C.json")
+    escribir(salida / "docs" / "raw" / "reels" / "ejemplo-plan-C.json", plan_ejemplo(proto / "plan_C.json"))
     escribir(salida / "LEEME.md", leeme(salida.name, bool(md_voz), [v for v in FUENTES.values()]))
 
     print(f"Paquete generado en {salida}")
