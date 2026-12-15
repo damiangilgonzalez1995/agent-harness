@@ -89,8 +89,15 @@ function auditDue() {
   } catch { return true; }
 }
 
+// Everything this hook says is collected first and written once, at the end (flushPayload).
+// Claude Code keeps a hook's output only up to ~10 KB; past that the model gets a ~2 KB preview
+// and the rest sits in a file nobody reads (#64). Writing as we go made the order an accident of
+// the code: the orientation rule, last in suggest's body, was the first thing the preview lost.
+const notices = [];
+const out = (text) => { notices.push(String(text)); };
+let suggestBody = '';
 if (emitBody) {
-  try { process.stdout.write(readFileSync(suggestMd, 'utf8')); } catch { /* missing → emit nothing */ }
+  try { suggestBody = readFileSync(suggestMd, 'utf8'); } catch { /* missing → emit nothing */ }
 }
 
 // De-dup above only works when EVERY wired scope runs an updated hook. A scope left behind keeps
@@ -141,7 +148,7 @@ if (!has('.rsc', '.no-scope-check') && scopeWarnDue()) {
   const theirs = other ? versionAt(other) : null;
   // Both versions must be readable to make a claim; an unreadable scope is not evidence of a problem.
   if (other && mine && theirs && isWiredScope(other) && olderThan(theirs, mine)) {
-    process.stdout.write(`
+    out(`
 ===== rsc duplicate rsc scope =====
 rsc is wired in TWO scopes and one is out of date, so this session receives the always-on
 block and the SDD gate TWICE — once per scope. Only the updated scope can de-duplicate.
@@ -163,7 +170,7 @@ const profile = join(root, 'docs', 'wiki', 'harness', 'user-profile.md');
 const optout = join(root, '.rsc', '.no-harness');
 const profileExists = existsSync(profile);
 if (!existsSync(profile) && !existsSync(optout)) {
-  process.stdout.write(`
+  out(`
 ===== rsc onboarding =====
 Fresh setup: docs/wiki/harness/user-profile.md is missing.
 ACTION: invoke \`init\` now (first contact: technical level + accompaniment dial) before the task.
@@ -184,7 +191,7 @@ if (existsSync(join(root, 'docs', 'wiki')) && existsSync(inbox)) {
       .some((e) => e.isFile() && e.name !== 'README.md' && !e.name.startsWith('.'));
   } catch { /* unreadable → no nudge */ }
   if (pending) {
-    process.stdout.write(`
+    out(`
 ===== rsc auto-ingest =====
 Un-ingested material is waiting in docs/inbox/.
 ACTION: run the Auto-Ingest Sweep now — ingest inbox/, then scan the workspace
@@ -251,7 +258,7 @@ answer. If they decline, create .rsc/.no-inspo so it is not offered again, and c
 if (emitBody && !has('.rsc', '.no-stack-hints')) {
   const { front, back } = stackOf();
   if (back) {
-    process.stdout.write(`
+    out(`
 ===== rsc security floor =====
 This project has a backend, an API or secrets. Before shipping, and in any change that touches auth,
 an endpoint, a table or a key, close these ten and PROVE each one (a request, a query, a command):
@@ -266,7 +273,7 @@ Opt out with .rsc/.no-stack-hints.
 `);
   }
   if (front) {
-    process.stdout.write(`
+    out(`
 ===== rsc front-end model =====
 When building the front: component (a boundary, not a file) · state (outermost place that still
 needs it: URL, server, shared parent, component; derive, never mirror) · hooks (an effect syncs
@@ -289,7 +296,7 @@ Opt out with .rsc/.no-stack-hints.
 // The user decides: the agent offers the recipe, it never copies it unasked. Opt out with
 // .rsc/.no-copypasta-hint.
 if (emitBody && skillIn('copypasta') && !has('.rsc', '.no-copypasta-hint')) {
-  process.stdout.write(`
+  out(`
 ===== rsc recipe book =====
 Before creating the structure of a NEW piece (an API, an agent, memory, RAG, auth, rate limit,
 observability, voice, settings, a React front end, its login, router or e2e), run
@@ -307,7 +314,7 @@ try {
   const red = await overviewRed;
   if (Array.isArray(red) && red.length) {
     const n = red.length;
-    process.stdout.write(`
+    out(`
 overview: ${n} ${n === 1 ? 'zona' : 'zonas'} en rojo (${red.join(', ')}) — \`/overview scan\`
 `);
   }
@@ -317,7 +324,7 @@ overview: ${n} ${n === 1 ? 'zona' : 'zonas'} en rojo (${red.join(', ')}) — \`/
 // If the project is not under git, push for it once per session. Persist the user's
 // "no" as .rsc/.no-git so the decision lives in a file and we stop re-asking.
 if (!has('.git') && !has('.rsc', '.no-git')) {
-  process.stdout.write(`
+  out(`
 ===== rsc git required =====
 This project is NOT under version control (no .git/).
 The SDD flow and the ship guard assume git. ACTION: offer to run \`git init\` now
@@ -329,7 +336,7 @@ The SDD flow and the ship guard assume git. ACTION: offer to run \`git init\` no
 // Context7 MCP: only for active rsc projects (a profile exists). If the live-docs MCP
 // isn't wired, nudge to add it once. Opt out per project with .rsc/.no-context7.
 if (profileExists && !hasContext7() && !has('.rsc', '.no-context7')) {
-  process.stdout.write(`
+  out(`
 ===== rsc context7 MCP =====
 Context7 (live, version-correct library docs) is not configured for this project.
 ACTION: install it once — \`claude mcp add --transport http context7 https://mcp.context7.com/mcp\`
@@ -347,7 +354,7 @@ if (emitBody && !has('.rsc', '.no-plugin-check')) {
   try {
     const { pendingPlugins, pluginNotice } = await import('./plugin-check.mjs');
     const notice = pluginNotice(pendingPlugins(root));
-    if (notice) process.stdout.write(notice);
+    if (notice) out(notice);
   } catch { /* fail-open */ }
 }
 
@@ -355,7 +362,7 @@ if (emitBody && !has('.rsc', '.no-plugin-check')) {
 // is stale (or never ran). Running \`rsc audit\` stamps .rsc/audit.json and silences
 // this for the cadence. Opt out with .rsc/.no-audit.
 if (profileExists && auditDue() && !has('.rsc', '.no-audit')) {
-  process.stdout.write(`
+  out(`
 ===== rsc skill audit =====
 A skill audit is due (runs at most every ${STALE_AUDIT_DAYS} days). It flags overlapping
 skills and skills with no footprint in this project.
@@ -386,7 +393,7 @@ if (!has('.rsc', '.no-claudemd-check')) {
       const why = name === 'CLAUDE.md'
         ? "it's read every turn, so each line costs context"
         : "Claude Code 2.1.277+ loads it every turn when there is no CLAUDE.md, so each line costs context";
-      process.stdout.write(`
+      out(`
 ===== rsc ${name} hygiene =====
 ${name} is ${lines} lines — over the ~${CLAUDEMD_MAX_LINES}-line budget (${why}).
 ACTION: offload the Knowledge map / overgrown sections into docs/wiki/index.md and leave a short
@@ -422,7 +429,7 @@ if (has('.git')) {
     let cached = null;
     try { cached = JSON.parse(readFileSync(cacheFile, 'utf8')); } catch { /* first run */ }
     if (cached && cached.fingerprint === fingerprint && typeof cached.text === 'string') {
-      process.stdout.write(cached.text);
+      out(cached.text);
     } else {
       let text = '';
       const candidates = W.classifyWorktrees(root).filter((c) => c.verdict !== 'skip');
@@ -440,7 +447,7 @@ A no holds for this session. Permanent off: .rsc/.no-worktree-cleanup
 ================================
 `;
       }
-      process.stdout.write(text);
+      out(text);
       try {
         mkdirSync(join(root, '.rsc'), { recursive: true });
         writeFileSync(cacheFile, JSON.stringify({ fingerprint, text }) + '\n');
@@ -495,7 +502,7 @@ if (!process.env.RSC_NO_UPDATE_CHECK) {
       let fixes = [];
       try { fixes = fixesSince(doc.rscFixes, installed, latest); } catch { fixes = []; }
       if (fixes.length) {
-        process.stdout.write(`
+        out(`
 ===== rsc update available =====
 rsc ${latest} is out — you have ${installed}. It fixes problems this install still has:
 ${fixes.map((f) => `  - ${f.symptom} (fixed in ${f.fixedIn})`).join('\n')}
@@ -505,7 +512,7 @@ may be seeing, and if they say yes, run it in this project:
 ================================
 `);
       } else {
-        process.stdout.write(`
+        out(`
 ===== rsc update available =====
 rsc ${latest} is out — you have ${installed}.
 ACTION: tell the user a new version is available and, if they say yes, run:
@@ -517,3 +524,51 @@ ACTION: tell the user a new version is available and, if they say yes, run:
     }
   } catch { /* offline / no baseline / parse error → stay silent */ }
 }
+
+// ── Payload assembly (#64) ───────────────────────────────────────────────────────────────────────
+// Below Claude Code's hook cap (~10 KB) with margin. The order is chosen, not inherited:
+//   1. the orientation rule with the dial read from the profile, so it survives even a 2 KB preview;
+//   2. suggest's body, without its frontmatter;
+//   3. the notices, each of which asks for an ACTION this session.
+// When the three do not fit, suggest's least urgent sections give way first, each replaced by a
+// one-line pointer to the file, and only then is the body cut. Notices are never trimmed.
+const HOOK_BUDGET = 9000;
+const ORIENT_HEADING = '## Orientación (siempre)';
+const YIELD_ORDER = ['## 3.', '### Automation gap', '## 5.', '## 2.', '## 4.'];
+
+function readDial() {
+  try {
+    const text = readFileSync(join(root, 'docs', 'wiki', 'harness', 'user-profile.md'), 'utf8');
+    const m = text.match(/^accompaniment(?:_level)?:\s*(\S+)/m);
+    return m ? m[1] : null;
+  } catch { return null; }
+}
+
+function assemblePayload(body, tail) {
+  if (!body) return tail;
+  const noFrontmatter = body.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n/, '');
+  const sections = noFrontmatter.split(/^(?=#{2,3} )/m);
+  const orientIdx = sections.findIndex((s) => s.startsWith(ORIENT_HEADING));
+  const orient = orientIdx >= 0 ? sections.splice(orientIdx, 1)[0].trim() : '';
+  const dial = readDial();
+  const lead = orient
+    ? `===== rsc orientación${dial ? ` · dial ${dial}` : ''} =====\n${orient}\n${dial ? `Dial de acompañamiento en el perfil: ${dial}.\n` : ''}=====================================\n\n`
+    : '';
+  const fits = () => lead.length + sections.join('').length + tail.length <= HOOK_BUDGET;
+  for (const prefix of YIELD_ORDER) {
+    if (fits()) break;
+    const i = sections.findIndex((s) => s.startsWith(prefix));
+    if (i < 0) continue;
+    const title = sections[i].split('\n', 1)[0].replace(/^#+\s*/, '');
+    sections[i] = `(«${title}» omitido por tamaño: léelo en ${suggestMd})\n\n`;
+  }
+  let rest = sections.join('');
+  const room = HOOK_BUDGET - lead.length - tail.length;
+  if (rest.length > room) {
+    const note = `\n(Resto recortado por tamaño: ${suggestMd})\n`;
+    rest = rest.slice(0, Math.max(0, room - note.length)) + note;
+  }
+  return lead + rest + tail;
+}
+
+process.stdout.write(assemblePayload(suggestBody, notices.join('')));
