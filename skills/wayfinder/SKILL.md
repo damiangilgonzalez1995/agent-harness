@@ -24,7 +24,7 @@ El mapa es un único issue en el issue tracker de este repo, etiquetado `wayfind
 
 El mapa es un **índice**, no un almacén. Lista las decisiones tomadas y apunta a los tickets que guardan su detalle; una decisión vive en exactamente un sitio — su ticket — así que el mapa nunca la reescribe, solo la resume y enlaza.
 
-**Dónde viven físicamente el mapa, sus tickets hijos, el bloqueo y las consultas de frontera es específico del tracker.** El tracker de este repo es **GitHub Issues** (org `symplia-tech`), accedido con la CLI `gh`. Consulta la sección "Operaciones de wayfinding" más abajo para saber cómo _este_ repo las expresa. Si trabajas sin acceso a GitHub, recurre al tracker de markdown local (fallback, también descrito abajo).
+**Dónde viven físicamente el mapa, sus tickets hijos, el bloqueo y las consultas de frontera es específico del tracker.** Por defecto el tracker es **GitHub Issues** del repositorio actual (el que dé `gh repo view`), accedido con la CLI `gh`. Consulta la sección "Operaciones de wayfinding" más abajo para saber cómo _este_ repo las expresa. Si trabajas sin acceso a GitHub, recurre al tracker de markdown local (fallback, también descrito abajo).
 
 ### El cuerpo del mapa
 
