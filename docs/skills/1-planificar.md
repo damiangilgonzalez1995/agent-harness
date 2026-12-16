@@ -14,6 +14,9 @@ mensaje de chat. Las fases de bajar a tierra, especificar, aclarar y planificar 
 Equivale a la **constitución**: los principios que gobiernan el proyecto. Inicializa
 `CLAUDE.md`, reglas, comandos y agentes.
 
+Lee una guía privada de Notion del autor, así que no viene en ningún perfil: se instala a mano con
+`add`. Sin acceso a esa página, el arranque lo hacen `init` y `harness`.
+
 No se repite en cada tarea. Se hace al abrir el repo y se retoca cuando cambian las
 convenciones.
 

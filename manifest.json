@@ -717,11 +717,7 @@
         "project-init"
       ],
       "recommends": [],
-      "profiles": [
-        "core",
-        "ui",
-        "full"
-      ]
+      "profiles": []
     },
     {
       "id": "clickhouse-analytics",
