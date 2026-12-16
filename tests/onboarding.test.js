@@ -66,7 +66,7 @@ test('small software defers SDD with observable triggers; growing software selec
   const growing = buildOnboardingPlan(normalizeOnboarding(answers({ softwareScope: 'growing' })), evidence);
   assert.equal(growing.decisions.find((d) => d.id === 'sdd').state, 'selected');
   assert.ok(growing.policy.codeHooks);
-  assert.deepEqual(growing.policy.agents.slice(0, 5).sort(), ['developer', 'finding-verifier', 'refuter-correctness', 'refuter-security', 'refuter-tests'].sort());
+  assert.deepEqual(growing.policy.agents.slice(0, 6).sort(), ['developer', 'finding-verifier', 'lector-masivo', 'refuter-correctness', 'refuter-security', 'refuter-tests'].sort());
   assert.ok(growing.decisions.some((d) => d.id === 'developer' && d.state === 'selected'));
   assert.ok(growing.decisions.some((d) => d.id === 'memory' && d.state === 'selected'));
   assert.ok(growing.decisions.some((d) => d.id === 'context7' && d.state === 'excluded'));

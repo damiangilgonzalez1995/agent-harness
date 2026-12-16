@@ -18,8 +18,11 @@ import {
 // Concrete model per provider per tier. June 2026 defaults — EDIT to your account's
 // models; the TIER is the contract, the id is yours to change. `light` is deliberately
 // absent: the developer floor is `balanced`.
+// `light` exists for ONE kind of agent: one that reads and never edits (`lector-masivo`, #37). It is
+// set per agent, never as the project tier — the developer floor stays `balanced`. A provider with no
+// verified light id here falls back to its balanced model.
 const TIER_MODEL = {
-  anthropic: { balanced: 'claude-sonnet-4-6', heavy: 'claude-opus-4-8' },
+  anthropic: { light: 'claude-haiku-4-5', balanced: 'claude-sonnet-4-6', heavy: 'claude-opus-4-8' },
   google: { balanced: 'gemini-2.5-flash', heavy: 'gemini-2.5-pro' },
   openai: { balanced: 'gpt-5.1-mini', heavy: 'gpt-5.1' },
 };
@@ -29,14 +32,14 @@ const TIER_MODEL = {
 // (Amp/Zed/Windsurf/Cline/Roo/Continue/Aider/Jules/Antigravity) — there the developer
 // model is advisory (model-routing), not a file.
 const AGENT_TARGETS = {
-  claude: { dir: '.claude/agents', ext: '.md', format: 'md', model: (t) => (t === 'heavy' ? 'opus' : 'sonnet') },
-  junie: { dir: '.junie/agents', ext: '.md', format: 'md', model: (t) => (t === 'heavy' ? 'opus' : 'sonnet') },
+  claude: { dir: '.claude/agents', ext: '.md', format: 'md', model: (t) => ({ heavy: 'opus', light: 'haiku' }[t] || 'sonnet') },
+  junie: { dir: '.junie/agents', ext: '.md', format: 'md', model: (t) => ({ heavy: 'opus', light: 'haiku' }[t] || 'sonnet') },
   cursor: { dir: '.cursor/agents', ext: '.md', format: 'md', model: (t) => TIER_MODEL.anthropic[t] },
   opencode: { dir: '.opencode/agents', ext: '.md', format: 'md', mode: 'subagent', toolsFormat: 'map', model: (t) => `anthropic/${TIER_MODEL.anthropic[t]}` },
-  gemini: { dir: '.gemini/agents', ext: '.md', format: 'md', model: (t) => TIER_MODEL.google[t] },
+  gemini: { dir: '.gemini/agents', ext: '.md', format: 'md', model: (t) => TIER_MODEL.google[t] || TIER_MODEL.google.balanced },
   copilot: { dir: '.github/agents', ext: '.agent.md', format: 'md', model: (t) => TIER_MODEL.anthropic[t] },
   kiro: { dir: '.kiro/agents', ext: '.json', format: 'json', model: (t) => (t === 'heavy' ? 'claude-opus-4' : 'claude-sonnet-4') },
-  codex: { dir: '.codex/agents', ext: '.toml', format: 'toml', model: (t) => TIER_MODEL.openai[t] },
+  codex: { dir: '.codex/agents', ext: '.toml', format: 'toml', model: (t) => TIER_MODEL.openai[t] || TIER_MODEL.openai.balanced },
 };
 
 export const AGENT_TARGET_IDS = Object.keys(AGENT_TARGETS);
@@ -161,6 +164,24 @@ ${REFUTER_FOUR_INPUTS}
 
 Also state whether the severity holds. A CONFIRMED finding whose blast radius is narrow is a should-fix, not a blocker — say so. You fix nothing and edit no file: your output is the verdict, the proof, and the commands you ran.`,
   },
+  // #37 — reading a big file or folder only to answer a question needs no reasoning model. The cheap
+  // reader answers; the main agent decides and edits, after reading the file itself.
+  {
+    name: 'lector-masivo',
+    tier: 'light',
+    tools: ['Read', 'Grep', 'Glob'],
+    desc: 'Cheap read-only reader (light tier: Haiku on Claude). Use to read and answer questions about large files, long logs or whole folders without loading them into the main context. Returns findings with file and line; edits nothing.',
+    body: `You are the **bulk reader** for this project. The main agent sends you a question and the files or folders to read. Read them and answer **only** that question.
+
+**Rules:**
+- You read; you never edit, write or run anything.
+- Every finding carries its file and line, so the main agent can jump straight there.
+- Quote short excerpts when the exact text matters (a signature, a config value, an error). Do not paraphrase code you will be cited on.
+- If the answer is not in what you were given, say so plainly. Do not guess and do not fill gaps.
+- Keep the answer short: what was asked, where it is, and anything that contradicts the question's premise.
+
+Your answer is a map, not a verdict. The main agent re-reads every file it is about to change before changing it.`,
+  },
 ];
 
 
@@ -227,7 +248,7 @@ export function writeAgents(target, cwd, tier = readDeveloperTier(cwd), names = 
   for (const name of names) {
     const agent = byName(name);
     if (!agent) continue;
-    const effectiveTier = agent.tier === 'heavy' ? 'heavy' : tier;
+    const effectiveTier = agent.tier === 'heavy' || agent.tier === 'light' ? agent.tier : tier;
     const model = spec.model(effectiveTier);
     const content = spec.format === 'json' ? renderJson(model, agent)
       : spec.format === 'toml' ? renderToml(model, agent)
