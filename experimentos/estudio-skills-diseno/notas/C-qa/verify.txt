@@ -1,0 +1,37 @@
+── profile ───────────────────────────────────────────────────
+  plain-html · source=D:/Usuario/Documents/GitHub/rsc-harness/experimentos/estudio-skills-diseno/variantes/C.html · motion=motion · styling=css
+
+── Motion ────────────────────────────────────────────────────
+── Tokens ────────────────────────────────────────────────────
+WARN  hex literal in source (outside the style entry)
+      Config values (theme colour, canvas/WebGL material colours) are acceptable; anything in markup must be a token.
+      20:  --raw-color-paper-100: #fbf9f4;
+      21:  --raw-color-paper-200: #f3efe6;
+      22:  --raw-color-paper-300: #e8e2d5;
+      23:  --raw-color-sand-400: #d3cab7;
+      24:  --raw-color-sand-600: #8f8672;
+      25:  --raw-color-ink-900: #16181a;
+      26:  --raw-color-ink-600: #54524c;
+      27:  --raw-color-pine-700: #1c5a46;
+      28:  --raw-color-pine-800: #154536;
+      29:  --raw-color-pine-900: #0f3228;
+      30:  --raw-color-pine-300: #8ccfb2;
+      31:  --raw-color-pine-200: #b3e0cb;
+      32:  --raw-color-ember-500: #d9532b;
+      33:  --raw-color-ember-400: #f0825e;
+      34:  --raw-color-night-950: #0e100f;
+      35:  --raw-color-night-900: #151816;
+      36:  --raw-color-night-800: #1d211e;
+      37:  --raw-color-night-700: #2c322e;
+      38:  --raw-color-mist-100: #ece8de;
+      39:  --raw-color-mist-400: #a9a497;
+
+SKIP  token-tier checks — paths.styles is unset — run /adapt
+── Architecture ──────────────────────────────────────────────
+SKIP  route→view delegation — convention off, or paths.routes/paths.views unset
+SKIP  env access check — bindings.envPublicPrefix is unset — run /adapt
+── Markup & a11y ─────────────────────────────────────────────
+── Hygiene ───────────────────────────────────────────────────
+──────────────────────────────────────────────────────────────
+0 FAIL / 1 WARN / 3 SKIP — mechanical rules pass.
+Also required: the lint command, the build command (commands.* in stack.json), and the judgement checks in the qa-verify skill.

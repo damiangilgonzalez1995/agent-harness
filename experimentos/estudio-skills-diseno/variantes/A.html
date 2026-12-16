@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Symplia — Automatización con IA para pymes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --primary: #4f46e5;
+    --primary-dark: #4338ca;
+    --accent: #7c3aed;
+    --text: #0f172a;
+    --muted: #64748b;
+    --bg: #ffffff;
+    --bg-alt: #f8fafc;
+    --border: #e2e8f0;
+    --radius: 16px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body { font-family: 'Inter', system-ui, sans-serif; color: var(--text); background: var(--bg); line-height: 1.6; }
+  a { color: inherit; text-decoration: none; }
+  .container { max-width: 1160px; margin: 0 auto; padding: 0 24px; }
+
+  /* Nav */
+  nav { position: sticky; top: 0; z-index: 50; background: rgba(255,255,255,.85); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); }
+  nav .container { display: flex; align-items: center; justify-content: space-between; height: 68px; }
+  .logo { font-weight: 800; font-size: 1.35rem; display: flex; align-items: center; gap: 10px; }
+  .logo-mark { width: 32px; height: 32px; border-radius: 9px; background: linear-gradient(135deg, var(--primary), var(--accent)); display: grid; place-items: center; color: #fff; font-size: 1rem; }
+  .nav-links { display: flex; gap: 32px; font-size: .95rem; color: var(--muted); font-weight: 500; }
+  .nav-links a:hover { color: var(--text); }
+  .btn { display: inline-flex; align-items: center; gap: 8px; padding: 12px 22px; border-radius: 10px; font-weight: 600; font-size: .95rem; transition: all .2s; cursor: pointer; border: none; }
+  .btn-primary { background: linear-gradient(135deg, var(--primary), var(--accent)); color: #fff; box-shadow: 0 8px 24px -8px rgba(79,70,229,.6); }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 12px 28px -8px rgba(79,70,229,.7); }
+  .btn-ghost { background: #fff; border: 1px solid var(--border); color: var(--text); }
+  .btn-ghost:hover { border-color: var(--primary); color: var(--primary); }
+  .btn-lg { padding: 16px 30px; font-size: 1.05rem; }
+
+  /* Hero */
+  .hero { position: relative; padding: 110px 0 120px; text-align: center; overflow: hidden; }
+  .hero::before { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse 60% 50% at 50% 0%, rgba(124,58,237,.15), transparent 70%), radial-gradient(ellipse 40% 40% at 85% 30%, rgba(79,70,229,.12), transparent 70%); z-index: -1; }
+  .badge { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px; background: #eef2ff; color: var(--primary); font-size: .85rem; font-weight: 600; margin-bottom: 28px; }
+  .badge .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--primary); }
+  .hero h1 { font-size: clamp(2.5rem, 6vw, 4.5rem); line-height: 1.08; font-weight: 800; letter-spacing: -0.03em; max-width: 900px; margin: 0 auto 24px; }
+  .gradient-text { background: linear-gradient(135deg, var(--primary), var(--accent)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .hero p { font-size: 1.2rem; color: var(--muted); max-width: 620px; margin: 0 auto 40px; }
+  .hero-ctas { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+  .hero .hero-note { margin: 20px auto 0; font-size: .88rem; }
+
+  /* Sections */
+  section { padding: 100px 0; }
+  .section-alt { background: var(--bg-alt); }
+  .section-head { text-align: center; max-width: 680px; margin: 0 auto 60px; }
+  .eyebrow { color: var(--primary); font-weight: 700; font-size: .85rem; text-transform: uppercase; letter-spacing: .1em; margin-bottom: 12px; }
+  .section-head h2 { font-size: clamp(2rem, 4vw, 2.75rem); font-weight: 800; letter-spacing: -0.02em; line-height: 1.15; margin-bottom: 16px; }
+  .section-head p { color: var(--muted); font-size: 1.1rem; }
+
+  /* Services */
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+  .card { background: #fff; border: 1px solid var(--border); border-radius: var(--radius); padding: 36px 32px; transition: all .25s; }
+  .card:hover { transform: translateY(-4px); box-shadow: 0 20px 40px -16px rgba(15,23,42,.15); border-color: #c7d2fe; }
+  .icon { width: 52px; height: 52px; border-radius: 12px; background: linear-gradient(135deg, #eef2ff, #f5f3ff); display: grid; place-items: center; margin-bottom: 22px; color: var(--primary); }
+  .icon svg { width: 26px; height: 26px; }
+  .card h3 { font-size: 1.3rem; font-weight: 700; margin-bottom: 10px; }
+  .card p { color: var(--muted); }
+  .card ul { list-style: none; margin-top: 18px; display: grid; gap: 8px; font-size: .95rem; }
+  .card li::before { content: "✓"; color: var(--primary); font-weight: 700; margin-right: 8px; }
+
+  /* Steps */
+  .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; position: relative; }
+  .step { background: #fff; border: 1px solid var(--border); border-radius: var(--radius); padding: 30px 26px; }
+  .step-num { width: 42px; height: 42px; border-radius: 50%; background: linear-gradient(135deg, var(--primary), var(--accent)); color: #fff; font-weight: 700; display: grid; place-items: center; margin-bottom: 18px; }
+  .step h3 { font-size: 1.15rem; margin-bottom: 8px; }
+  .step p { color: var(--muted); font-size: .95rem; }
+
+  /* Stats */
+  .stats { background: linear-gradient(135deg, var(--primary), var(--accent)); color: #fff; border-radius: 24px; padding: 64px 40px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; text-align: center; }
+  .stat-num { font-size: clamp(2.5rem, 5vw, 3.75rem); font-weight: 800; letter-spacing: -0.03em; line-height: 1; margin-bottom: 10px; }
+  .stat-label { opacity: .85; font-size: 1.05rem; }
+
+  /* Testimonial */
+  .testimonial { max-width: 820px; margin: 0 auto; text-align: center; }
+  .stars { color: #f59e0b; font-size: 1.3rem; letter-spacing: 4px; margin-bottom: 24px; }
+  .testimonial blockquote { font-size: clamp(1.3rem, 2.5vw, 1.75rem); font-weight: 500; line-height: 1.5; letter-spacing: -0.01em; margin-bottom: 32px; }
+  .author { display: inline-flex; align-items: center; gap: 14px; text-align: left; }
+  .avatar { width: 52px; height: 52px; border-radius: 50%; background: linear-gradient(135deg, var(--primary), var(--accent)); color: #fff; font-weight: 700; display: grid; place-items: center; }
+  .author strong { display: block; }
+  .author span { color: var(--muted); font-size: .92rem; }
+
+  /* FAQ */
+  .faq { max-width: 780px; margin: 0 auto; display: grid; gap: 14px; }
+  details { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 22px 26px; }
+  summary { font-weight: 600; font-size: 1.08rem; cursor: pointer; list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: "+"; font-size: 1.5rem; color: var(--primary); font-weight: 400; transition: transform .2s; }
+  details[open] summary::after { transform: rotate(45deg); }
+  details p { color: var(--muted); margin-top: 14px; }
+
+  /* CTA */
+  .cta { text-align: center; background: #0f172a; color: #fff; border-radius: 24px; padding: 80px 40px; position: relative; overflow: hidden; }
+  .cta::before { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse 50% 60% at 50% 0%, rgba(124,58,237,.45), transparent 70%); }
+  .cta > * { position: relative; }
+  .cta h2 { font-size: clamp(2rem, 4vw, 3rem); font-weight: 800; letter-spacing: -0.02em; margin-bottom: 16px; }
+  .cta p { color: #cbd5e1; font-size: 1.15rem; max-width: 560px; margin: 0 auto 36px; }
+  .cta .btn-primary { background: #fff; color: var(--primary); }
+
+  footer { padding: 48px 0; border-top: 1px solid var(--border); color: var(--muted); font-size: .92rem; }
+  footer .container { display: flex; justify-content: space-between; align-items: center; gap: 20px; flex-wrap: wrap; }
+  footer .links { display: flex; gap: 24px; }
+
+  @media (max-width: 900px) {
+    .grid-3, .stats { grid-template-columns: 1fr; }
+    .steps { grid-template-columns: 1fr 1fr; }
+    .nav-links { display: none; }
+  }
+  @media (max-width: 560px) {
+    section { padding: 72px 0; }
+    .hero { padding: 72px 0 80px; }
+    .steps { grid-template-columns: 1fr; }
+    nav .btn { padding: 10px 14px; font-size: .85rem; }
+    .stats, .cta { padding: 48px 24px; }
+    footer .container { flex-direction: column; text-align: center; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="container">
+    <a href="#" class="logo"><span class="logo-mark">S</span>Symplia</a>
+    <div class="nav-links">
+      <a href="#servicios">Servicios</a>
+      <a href="#proceso">Cómo trabajamos</a>
+      <a href="#resultados">Resultados</a>
+      <a href="#faq">FAQ</a>
+    </div>
+    <a href="#contacto" class="btn btn-primary">Agenda una llamada</a>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="container">
+    <span class="badge"><span class="dot"></span>Automatización con IA para pymes</span>
+    <h1>Tu pyme, funcionando <span class="gradient-text">en piloto automático</span></h1>
+    <p>En Symplia diseñamos agentes de IA, automatizaciones y paneles a medida para que tu equipo deje de perder horas en tareas repetitivas y se centre en lo que importa.</p>
+    <div class="hero-ctas">
+      <a href="#contacto" class="btn btn-primary btn-lg">Agenda una llamada →</a>
+      <a href="#servicios" class="btn btn-ghost btn-lg">Ver servicios</a>
+    </div>
+    <p class="hero-note">Primera llamada gratuita · Sin compromiso</p>
+  </div>
+</header>
+
+<section id="servicios">
+  <div class="container">
+    <div class="section-head">
+      <div class="eyebrow">Qué hacemos</div>
+      <h2>Soluciones a medida para cada operación</h2>
+      <p>Combinamos inteligencia artificial y automatización para simplificar el día a día de tu empresa.</p>
+    </div>
+    <div class="grid-3">
+      <div class="card">
+        <div class="icon"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="4" y="8" width="16" height="12" rx="2"/><path d="M12 4v4M8 14h.01M16 14h.01M9 18h6"/></svg></div>
+        <h3>Agentes de IA</h3>
+        <p>Asistentes inteligentes que atienden clientes, clasifican correos y gestionan documentos por ti.</p>
+        <ul><li>Atención al cliente 24/7</li><li>Lectura de facturas y pedidos</li><li>Integración con tus sistemas</li></ul>
+      </div>
+      <div class="card">
+        <div class="icon"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg></div>
+        <h3>Automatizaciones</h3>
+        <p>Flujos con n8n que conectan tus herramientas y eliminan el trabajo manual entre ellas.</p>
+        <ul><li>CRM, ERP y correo conectados</li><li>Alertas y avisos automáticos</li><li>Procesos sin errores humanos</li></ul>
+      </div>
+      <div class="card">
+        <div class="icon"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 5-6"/></svg></div>
+        <h3>Paneles a medida</h3>
+        <p>Cuadros de mando claros con los datos que de verdad necesitas para decidir.</p>
+        <ul><li>Datos en tiempo real</li><li>KPIs de tu negocio</li><li>Acceso desde cualquier lugar</li></ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="proceso" class="section-alt">
+  <div class="container">
+    <div class="section-head">
+      <div class="eyebrow">Cómo trabajamos</div>
+      <h2>Un proceso claro, de principio a fin</h2>
+      <p>Sin proyectos eternos: resultados tangibles desde las primeras semanas.</p>
+    </div>
+    <div class="steps">
+      <div class="step"><div class="step-num">1</div><h3>Diagnóstico</h3><p>Analizamos tus procesos y detectamos dónde la automatización aporta más valor.</p></div>
+      <div class="step"><div class="step-num">2</div><h3>Prototipo en 2 semanas</h3><p>Construimos una primera versión funcional para que la pruebes con datos reales.</p></div>
+      <div class="step"><div class="step-num">3</div><h3>Despliegue</h3><p>Lo ponemos en producción integrado con tus herramientas y formamos a tu equipo.</p></div>
+      <div class="step"><div class="step-num">4</div><h3>Acompañamiento</h3><p>Medimos, ajustamos y mejoramos de forma continua. No te dejamos solo.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="resultados">
+  <div class="container">
+    <div class="section-head">
+      <div class="eyebrow">Resultados</div>
+      <h2>Números que hablan por sí solos</h2>
+    </div>
+    <div class="stats">
+      <div><div class="stat-num">1.200 h</div><div class="stat-label">ahorradas al año de media por cliente</div></div>
+      <div><div class="stat-num">14 días</div><div class="stat-label">hasta el primer prototipo</div></div>
+      <div><div class="stat-num">38</div><div class="stat-label">clientes confían en nosotros</div></div>
+    </div>
+  </div>
+</section>
+
+<section class="section-alt">
+  <div class="container">
+    <div class="testimonial">
+      <div class="stars">★★★★★</div>
+      <blockquote>«Symplia automatizó toda nuestra gestión de pedidos en menos de un mes. Ahora el equipo dedica su tiempo a los clientes en vez de a copiar datos entre hojas de cálculo.»</blockquote>
+      <div class="author">
+        <div class="avatar">LM</div>
+        <div><strong>Laura Martínez</strong><span>Directora de operaciones, Distribuciones Levante</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="faq">
+  <div class="container">
+    <div class="section-head">
+      <div class="eyebrow">FAQ</div>
+      <h2>Preguntas frecuentes</h2>
+    </div>
+    <div class="faq">
+      <details open>
+        <summary>¿Necesito conocimientos técnicos para trabajar con vosotros?</summary>
+        <p>No. Nos encargamos de todo el proceso técnico y te explicamos cada paso en lenguaje claro. Tú nos cuentas cómo trabajas y nosotros lo automatizamos.</p>
+      </details>
+      <details>
+        <summary>¿Cuánto cuesta un proyecto?</summary>
+        <p>Depende del alcance. Tras el diagnóstico inicial te damos un presupuesto cerrado, sin sorpresas. Muchos proyectos se amortizan en pocos meses.</p>
+      </details>
+      <details>
+        <summary>¿Mis datos están seguros?</summary>
+        <p>Sí. Trabajamos cumpliendo el RGPD, con servidores en Europa y accesos controlados. Tus datos nunca se usan para entrenar modelos de terceros.</p>
+      </details>
+    </div>
+  </div>
+</section>
+
+<section id="contacto" style="padding-top:0">
+  <div class="container">
+    <div class="cta">
+      <h2>¿Listo para simplificar tu empresa?</h2>
+      <p>Cuéntanos tu caso en una llamada de 30 minutos y te diremos qué podemos automatizar.</p>
+      <a href="#" class="btn btn-primary btn-lg">Agenda una llamada →</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="container">
+    <a href="#" class="logo"><span class="logo-mark">S</span>Symplia</a>
+    <div class="links"><a href="#">Aviso legal</a><a href="#">Privacidad</a><a href="mailto:hola@symplia.es">hola@symplia.es</a></div>
+    <span>© 2026 Symplia. Hecho en España.</span>
+  </div>
+</footer>
+
+</body>
+</html>

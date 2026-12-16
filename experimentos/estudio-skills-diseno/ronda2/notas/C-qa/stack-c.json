@@ -1,0 +1,4 @@
+{"adapted": true, "framework": {"id": "plain-html"}, "language": "js",
+ "paths": {"source": "D:/Usuario/Documents/GitHub/rsc-harness/experimentos/estudio-skills-diseno/variantes/C.html", "protected": []},
+ "extensions": {"component": [".html"]},
+ "bindings": {"styling": "css", "motion": "motion", "textMotion": "recipe", "smoothScroll": null, "image": "native", "link": "native"}}

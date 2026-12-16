@@ -1,0 +1,779 @@
+<!doctype html>
+<html lang="es" data-estilo="bruma">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Symplia · Automatización con IA para pymes</title>
+<meta name="description" content="Symplia automatiza la operación de pymes en España con agentes de IA, flujos en n8n y paneles a medida. Primer prototipo en dos semanas.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300..700&family=Fraunces:opsz,wght@9..144,300..600&display=swap" rel="stylesheet">
+<style>
+/* ======================================================================
+   Variante D · skill glass-ui · estilo Bruma
+   Tokens: la letra vive solo en --font-sans / --font-display / --font-dot.
+   ====================================================================== */
+:root {
+  --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Fraunces", ui-serif, Georgia, serif;
+  --font-dot: "DM Sans", ui-sans-serif, system-ui, sans-serif; /* cifras: la propia letra en tabular */
+
+  --base: #E4E8EC;
+  --ink: #0B2540;
+  --ink-2: #2C4A66;
+  --ink-3: #43566B;
+  --link: #075A78;
+
+  --r-shell: 40px; --r-card: 36px; --r-sub: 28px; --r-tile: 24px; --r-row: 20px;
+  --r-ctl: 9999px; --r-chip: 9999px;
+
+  --grain-opacity: .3;
+  --shadow-soft: 0 18px 40px rgb(36 50 70 / .10), 0 2px 6px rgb(36 50 70 / .06);
+  --shadow-lift: 0 28px 56px rgb(36 50 70 / .22), 0 6px 14px rgb(36 50 70 / .12);
+  --grain-url: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .55 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+
+  /* degradados vivos de las referencias: solo en métricas y en las píldoras del titular.
+     El extremo oscuro queda arriba a la izquierda, donde va el texto blanco. */
+  --kpi-1: linear-gradient(150deg, #A81F63 0%, #C93A82 48%, #E07BB0 100%); /* rosa */
+  --kpi-2: linear-gradient(150deg, #3B2FA3 0%, #5547C4 48%, #8B7FE6 100%); /* violeta */
+  --kpi-3: linear-gradient(150deg, #A3380C 0%, #C2521B 48%, #E8954A 100%); /* naranja */
+  --kpi-4: linear-gradient(150deg, #065B78 0%, #0A7898 48%, #36B5BC 100%); /* turquesa */
+  --pill-1: linear-gradient(135deg, #A81F63, #C02F78);
+  --pill-2: linear-gradient(135deg, #3B2FA3, #5244C0);
+  --pill-3: linear-gradient(135deg, #A3380C, #BC4C17);
+
+  --pad-x: 16px;
+}
+@media (min-width: 768px) { :root { --pad-x: 32px; } }
+
+*, *::before, *::after { box-sizing: border-box; }
+html { background: var(--base); overflow-x: clip; scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body {
+  margin: 0; min-height: 100dvh;
+  font-family: var(--font-sans); font-size: 17px; line-height: 1.55;
+  color: var(--ink); background: transparent; /* el fondo de body taparía la capa fija */
+  -webkit-font-smoothing: antialiased; overflow-x: clip;
+  font-optical-sizing: auto;
+}
+h1, h2, h3, p, ul, ol, figure, blockquote, dl, dd { margin: 0; }
+a { color: inherit; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; border-radius: 12px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.tab { font-variant-numeric: tabular-nums; font-family: var(--font-dot); }
+.wrap { max-width: 1200px; margin: 0 auto; padding: 0 var(--pad-x); }
+
+/* ---------- fondo fijo: niebla fría + formas muy desenfocadas + grano ---------- */
+.fondo { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none;
+  background: radial-gradient(120% 90% at 50% 0%, #F1F3F6 0%, #E2E7EC 55%, #D6DDE3 100%); }
+.fondo .forma { position: absolute; border-radius: 50%; }
+.fondo .f1 { width: 62vw; height: 62vw; right: -18vw; top: 30vh; background: #5ED6D0; opacity: .32; filter: blur(110px); animation: deriva 26s ease-in-out infinite alternate; }
+.fondo .f2 { width: 44vw; height: 44vw; left: -16vw; top: -8vh; background: #B9C6D8; opacity: .7; filter: blur(90px); animation: deriva 30s ease-in-out infinite alternate-reverse; }
+.fondo .f3 { width: 30vw; height: 8vh; left: 6vw; top: 62vh; background: #1C2A3C; opacity: .1; filter: blur(14px); transform: scaleX(3); transform-origin: left center; }
+.grain-layer { position: absolute; inset: 0; pointer-events: none; background-image: var(--grain-url); mix-blend-mode: overlay; opacity: var(--grain-opacity); }
+@keyframes deriva { to { transform: translate3d(-3vw, 2vh, 0) scale(1.04); } }
+
+/* ---------- materiales ---------- */
+.glass {
+  position: relative;
+  background: linear-gradient(150deg, rgb(255 255 255 / .62), rgb(255 255 255 / .38));
+  -webkit-backdrop-filter: blur(28px) saturate(140%);
+  backdrop-filter: blur(28px) saturate(140%);
+  border: 1px solid rgb(255 255 255 / .8);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .95), inset 0 -1px 0 rgb(11 37 64 / .05), var(--shadow-soft);
+}
+.glass-flat { /* mismo aspecto, sin blur: todo lo que pasa del presupuesto */
+  position: relative;
+  background: linear-gradient(150deg, rgb(255 255 255 / .8), rgb(255 255 255 / .64));
+  border: 1px solid rgb(255 255 255 / .9);
+  box-shadow: inset 0 1px 0 #fff, var(--shadow-soft);
+}
+.glass-soft { background: rgb(255 255 255 / .6); border: 1px solid rgb(255 255 255 / .85); }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass { background: rgb(255 255 255 / .9); }
+}
+
+/* tarjeta héroe: cristal esmerilado OSCURO sobre la niebla clara */
+.heroe {
+  position: relative; color: #fff;
+  background:
+    radial-gradient(90% 60% at 55% 118%, rgb(95 214 208 / .55), rgb(95 214 208 / 0) 70%),
+    radial-gradient(55% 55% at 108% 38%, rgb(160 120 200 / .3), rgb(160 120 200 / 0) 70%),
+    linear-gradient(170deg, rgb(22 30 48 / .86) 0%, rgb(20 44 70 / .8) 55%, rgb(14 74 100 / .74) 100%);
+  -webkit-backdrop-filter: blur(30px) saturate(150%);
+  backdrop-filter: blur(30px) saturate(150%);
+  border: 1px solid rgb(255 255 255 / .32);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .4), inset 0 0 40px rgb(255 255 255 / .06), 0 30px 60px -20px rgb(20 32 52 / .45);
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .heroe { background-color: #1C3047; }
+}
+
+/* lente (solo Chromium, con .has-lens puesta por JS tras montar el SVG) */
+.lens {
+  border-radius: 50%;
+  -webkit-backdrop-filter: blur(14px) saturate(200%);
+  backdrop-filter: blur(14px) saturate(200%);
+  background: radial-gradient(circle at 30% 25%, rgb(255 255 255 / .6), transparent 55%), rgb(255 255 255 / .12);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / .65), inset 6px 8px 14px rgb(255 255 255 / .4), inset -6px -8px 14px rgb(20 40 70 / .16), 0 18px 36px rgb(36 50 70 / .22);
+}
+.has-lens .lens { -webkit-backdrop-filter: url(#lens) blur(1px) saturate(160%); backdrop-filter: url(#lens) blur(1px) saturate(160%); }
+
+@media (prefers-reduced-transparency: reduce) {
+  .glass, .glass-flat, .glass-soft, .lens { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; background: #fff !important; }
+  .heroe { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; background: #1C3047 !important; }
+  .malla { opacity: .5; }
+}
+@media (prefers-reduced-motion: reduce) { .fondo .forma, .css-malla i { animation: none !important; } }
+
+/* ---------- navegación ---------- */
+.nav-wrap { position: sticky; top: 12px; z-index: 20; padding: 0 var(--pad-x); }
+.nav { max-width: 1200px; margin: 12px auto 0; display: flex; align-items: center; gap: 24px;
+  height: 64px; padding: 0 10px 0 22px; border-radius: var(--r-ctl); }
+.logo { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; font-weight: 650; font-size: 19px; letter-spacing: -0.02em; }
+.logo-marca { width: 26px; height: 26px; border-radius: 50%; background: var(--kpi-4); box-shadow: inset 0 1px 0 rgb(255 255 255 / .5), 0 4px 10px -2px rgb(6 91 120 / .5); position: relative; }
+.logo-marca::after { content: ""; position: absolute; inset: 7px; border-radius: 50%; border: 1.5px dashed rgb(255 255 255 / .7); }
+.nav ul { display: none; list-style: none; padding: 0; gap: 4px; margin-left: auto; }
+.nav ul a { display: inline-block; padding: 10px 14px; border-radius: var(--r-ctl); text-decoration: none; font-size: 15px; color: var(--ink-2); transition: background-color .2s; }
+.nav ul a:hover { background: rgb(255 255 255 / .6); color: var(--ink); }
+.nav .btn { margin-left: auto; }
+@media (min-width: 900px) { .nav ul { display: flex; } .nav .btn { margin-left: 8px; } }
+
+.btn {
+  display: inline-flex; align-items: center; gap: 10px; height: 48px; padding: 0 8px 0 22px;
+  border-radius: var(--r-ctl); text-decoration: none; font-weight: 600; font-size: 16px; white-space: nowrap;
+  background: var(--ink); color: #fff;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .18), 0 10px 24px -8px rgb(11 37 64 / .55);
+  transition: transform .2s cubic-bezier(.22,1,.36,1), box-shadow .2s;
+}
+.btn .flecha { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: rgb(255 255 255 / .14); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .22); }
+.btn:hover { transform: translateY(-1px); box-shadow: inset 0 1px 0 rgb(255 255 255 / .18), 0 16px 30px -10px rgb(11 37 64 / .6); }
+.btn:active { transform: scale(.97); }
+.btn-sm { height: 44px; font-size: 15px; padding: 0 6px 0 18px; }
+.btn-sm .flecha { width: 32px; height: 32px; }
+.btn-claro { background: #fff; color: var(--ink); box-shadow: inset 0 -1px 0 rgb(11 37 64 / .06), 0 12px 28px -10px rgb(0 0 0 / .45); }
+.btn-claro .flecha { background: var(--ink); color: #fff; box-shadow: none; }
+.enlace { color: var(--link); font-weight: 600; text-underline-offset: 4px; }
+
+/* ---------- portada ---------- */
+.portada { position: relative; padding: 56px 0 72px; }
+.portada-grid { display: grid; gap: 40px; align-items: center; }
+@media (min-width: 1024px) { .portada { padding: 88px 0 112px; } .portada-grid { grid-template-columns: 1.08fr .92fr; gap: 56px; } }
+
+.antetitulo { display: inline-flex; align-items: center; gap: 10px; height: 34px; padding: 0 14px 0 6px; border-radius: var(--r-chip); font-size: 14px; font-weight: 500; color: var(--ink-2); }
+.antetitulo .punto { width: 22px; height: 22px; border-radius: 50%; background: var(--kpi-4); display: grid; place-items: center; }
+.antetitulo .punto::after { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #fff; }
+
+.titular {
+  font-family: var(--font-display); font-weight: 340; font-size: 40px; line-height: 1.12; letter-spacing: -0.02em;
+  color: var(--ink-3); margin-top: 22px; font-variation-settings: "opsz" 110;
+}
+.titular b { font-weight: 480; color: var(--ink); }
+.titular .nw { white-space: nowrap; }
+@media (min-width: 768px) { .titular { font-size: 58px; } }
+@media (min-width: 1280px) { .titular { font-size: 66px; } }
+.pildora-texto {
+  display: inline-flex; align-items: center; gap: .45em; vertical-align: .16em; height: 2.2em; padding: 0 1.05em 0 .55em;
+  border-radius: 9999px; font-family: var(--font-sans); font-size: .25em; font-weight: 600; letter-spacing: 0; color: #fff; white-space: nowrap;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .45), inset 0 0 0 1px rgb(255 255 255 / .22), 0 6px 14px -4px rgb(36 50 70 / .45);
+}
+.pildora-texto svg { width: 1.35em; height: 1.35em; padding: .22em; border-radius: 50%; background: rgb(255 255 255 / .2); }
+@media (max-width: 767px) { .pildora-texto { font-size: .3em; } }
+.p1 { background: var(--pill-1); } .p2 { background: var(--pill-2); } .p3 { background: var(--pill-3); }
+
+.entrada { font-size: 19px; line-height: 1.55; color: var(--ink-2); max-width: 34em; margin-top: 24px; }
+.acciones { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 22px; margin-top: 32px; }
+.garantias { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 28px; padding: 0; list-style: none; }
+.garantias li { height: 34px; display: inline-flex; align-items: center; gap: 8px; padding: 0 14px; border-radius: var(--r-chip); font-size: 14px; color: var(--ink-2); }
+.garantias svg { width: 16px; height: 16px; color: #0A7898; }
+
+/* escenario del héroe: malla de color viva detrás del cristal oscuro */
+.escenario { position: relative; padding: 28px 0; }
+.malla { position: absolute; inset: -12% -16% -12% -10%; -webkit-mask-image: radial-gradient(closest-side, #000 66%, transparent 100%); mask-image: radial-gradient(closest-side, #000 66%, transparent 100%); }
+.malla canvas { display: block; }
+.css-malla { position: absolute; inset: 0; overflow: hidden; }
+.css-malla i { position: absolute; width: 60%; aspect-ratio: 1; border-radius: 50%; filter: blur(60px); opacity: .9; animation: drift 18s ease-in-out infinite alternate; }
+.css-malla i:nth-child(1) { top: 5%; left: 5%; background: #E07BB0; }
+.css-malla i:nth-child(2) { bottom: 0; right: 5%; background: #8B7FE6; animation-delay: -6s; }
+.css-malla i:nth-child(3) { top: 30%; left: 30%; background: #36B5BC; animation-delay: -12s; }
+.css-malla i:nth-child(4) { top: 0; right: 0; background: #E8954A; animation-delay: -3s; }
+@keyframes drift { to { transform: translate3d(10%, 8%, 0) scale(1.12); } }
+.esfera { position: absolute; width: 76px; height: 76px; right: -44px; bottom: -10px; z-index: 2; display: none; }
+@media (min-width: 1024px) { .esfera { display: block; } }
+
+.heroe-card { position: relative; z-index: 1; border-radius: var(--r-card); padding: 26px; }
+@media (min-width: 768px) { .heroe-card { padding: 30px 32px; } }
+.heroe-cab { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.chip-osc { display: inline-flex; align-items: center; gap: 8px; height: 30px; padding: 0 12px; border-radius: var(--r-chip); font-size: 13px; font-weight: 500;
+  background: rgb(255 255 255 / .1); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .2); color: #E6EEF6; white-space: nowrap; }
+.chip-osc .vivo { width: 7px; height: 7px; border-radius: 50%; background: #5ED6D0; box-shadow: 0 0 0 3px rgb(94 214 208 / .25); }
+.heroe-cifra { margin-top: 22px; display: flex; align-items: baseline; gap: 10px; }
+.heroe-cifra .num { font-size: 64px; line-height: 1; font-weight: 500; letter-spacing: -0.03em; }
+.heroe-cifra .unidad { font-size: 22px; font-weight: 500; color: #CFE0EE; }
+.heroe-sub { color: #C3D3E2; font-size: 15px; margin-top: 6px; }
+.delta { display: inline-flex; align-items: center; height: 26px; padding: 0 10px; border-radius: var(--r-chip); font-size: 13px; font-weight: 600; background: rgb(0 0 0 / .22); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .4); color: #fff; margin-left: 8px; vertical-align: 2px; }
+.grafica { position: relative; margin-top: 18px; }
+.grafica svg { display: block; width: 100%; height: auto; overflow: visible; }
+.meses { position: relative; display: grid; grid-template-columns: repeat(6, 1fr); margin-top: 10px; padding: 4px; border-radius: var(--r-ctl); background: rgb(255 255 255 / .08); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .14); }
+.meses button { position: relative; z-index: 1; height: 40px; border-radius: var(--r-ctl); font-size: 14px; font-weight: 500; color: #D5E2EE; transition: color .25s; }
+.meses button[aria-selected="true"] { color: var(--ink); font-weight: 600; }
+.meses button:focus-visible { outline-color: #fff; }
+.indicador { position: absolute; z-index: 0; top: 4px; left: 0; height: 40px; width: 40px; border-radius: 50%; background: #fff; box-shadow: 0 4px 12px rgb(0 0 0 / .25); pointer-events: none; }
+.flujos { list-style: none; padding: 0; margin-top: 18px; display: grid; gap: 8px; }
+.flujos li { display: flex; align-items: center; gap: 12px; padding: 10px 14px 10px 10px; border-radius: var(--r-row); background: rgb(255 255 255 / .07); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .1); font-size: 14px; color: #E6EEF6; }
+.flujos .ico { width: 32px; height: 32px; flex: none; border-radius: 50%; display: grid; place-items: center; color: #fff; }
+.flujos .ico svg { width: 16px; height: 16px; }
+.flujos .h { margin-left: auto; font-weight: 600; color: #fff; white-space: nowrap; }
+
+/* ---------- secciones ---------- */
+section { scroll-margin-top: 96px; }
+.seccion { padding: 64px 0; }
+@media (min-width: 1024px) { .seccion { padding: 88px 0; } }
+.eyebrow { font-size: 14px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--link); }
+.h2 { font-family: var(--font-display); font-weight: 360; font-size: 36px; line-height: 1.1; letter-spacing: -0.015em; color: var(--ink-3); margin-top: 14px; max-width: 18em; font-variation-settings: "opsz" 120; }
+.h2 b { font-weight: 500; color: var(--ink); }
+@media (min-width: 768px) { .h2 { font-size: 50px; } }
+.intro { color: var(--ink-2); font-size: 18px; margin-top: 18px; max-width: 36em; }
+
+/* servicios */
+.servicios { display: grid; gap: 16px; margin-top: 48px; }
+@media (min-width: 900px) { .servicios { grid-template-columns: repeat(3, 1fr); gap: 20px; } }
+.servicio { border-radius: var(--r-card); padding: 28px; display: flex; flex-direction: column; gap: 14px; transition: transform .35s cubic-bezier(.22,1,.36,1), box-shadow .35s; }
+.servicio:hover { transform: translateY(-3px); box-shadow: inset 0 1px 0 #fff, var(--shadow-lift); }
+.servicio .ico { width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; color: #fff; box-shadow: inset 0 1px 0 rgb(255 255 255 / .45), 0 10px 20px -8px rgb(36 50 70 / .5); }
+.servicio .ico svg { width: 24px; height: 24px; }
+.servicio h3 { font-size: 23px; font-weight: 600; letter-spacing: -0.015em; margin-top: 10px; }
+.servicio p { color: var(--ink-2); font-size: 16px; }
+.servicio ul { list-style: none; padding: 16px 0 0; margin-top: auto; border-top: 1px dashed rgb(11 37 64 / .16); display: grid; gap: 8px; font-size: 15px; color: var(--ink-2); }
+.servicio li { display: flex; gap: 10px; align-items: baseline; }
+.servicio li::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; opacity: .5; flex: none; transform: translateY(-2px); }
+
+/* cómo trabajamos */
+.pasos-grid { display: grid; gap: 24px; margin-top: 48px; }
+@media (min-width: 1024px) { .pasos-grid { grid-template-columns: .9fr 1.1fr; gap: 40px; align-items: stretch; } }
+.selector { position: relative; display: grid; grid-template-columns: repeat(4, 1fr); padding: 6px; border-radius: var(--r-ctl); }
+.selector button { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 6px 0; border-radius: var(--r-sub); }
+.selector .n { width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; font-weight: 600; font-size: 18px; color: var(--ink-2); transition: color .25s; }
+.selector .lbl { font-size: 13px; font-weight: 500; color: var(--ink-2); line-height: 1.2; text-align: center; }
+.selector button[aria-selected="true"] .n { color: #fff; }
+.selector button[aria-selected="true"] .lbl { color: var(--ink); font-weight: 600; }
+.selector .indicador { top: 0; width: 52px; height: 52px; background: var(--ink); box-shadow: inset 0 1px 0 rgb(255 255 255 / .2), 0 8px 18px -6px rgb(11 37 64 / .6); }
+@media (min-width: 1024px) {
+  .selector { grid-template-columns: 1fr; padding: 10px; border-radius: var(--r-card); }
+  .selector button { flex-direction: row; gap: 16px; padding: 10px; text-align: left; }
+  .selector .lbl { font-size: 18px; text-align: left; }
+  .selector .lbl small { display: block; font-size: 14px; font-weight: 400; color: var(--ink-2); margin-top: 2px; }
+}
+@media (max-width: 1023px) {
+  .selector .lbl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .selector { padding: 8px; } .selector button { padding: 0; }
+  .malla { inset: -6% -4%; }
+}
+.paso-panel { border-radius: var(--r-card); padding: 30px; min-height: 340px; display: flex; flex-direction: column; }
+@media (min-width: 768px) { .paso-panel { padding: 40px; } }
+.paso-panel[hidden] { display: none; }
+.paso-meta { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.chip { display: inline-flex; align-items: center; height: 30px; padding: 0 12px; border-radius: var(--r-chip); font-size: 13px; font-weight: 600; color: var(--ink-2); }
+.paso-panel h3 { font-family: var(--font-display); font-weight: 420; font-size: 32px; line-height: 1.15; letter-spacing: -0.01em; margin-top: 20px; }
+.paso-panel p { color: var(--ink-2); margin-top: 14px; max-width: 34em; }
+.entregable { margin-top: auto; padding-top: 24px; }
+.entregable div { display: flex; gap: 14px; align-items: center; padding: 14px 18px 14px 14px; border-radius: var(--r-row); font-size: 15px; color: var(--ink); margin-top: 24px; }
+.entregable .ico { width: 36px; height: 36px; flex: none; border-radius: 50%; display: grid; place-items: center; background: var(--kpi-4); color: #fff; }
+.entregable .ico svg { width: 18px; height: 18px; }
+
+/* resultados: métricas en píldora */
+.kpis { display: grid; gap: 16px; margin-top: 48px; }
+@media (min-width: 900px) { .kpis { grid-template-columns: repeat(3, 1fr); gap: 20px; } }
+.kpi {
+  position: relative; isolation: isolate; overflow: hidden; color: #fff; border-radius: 9999px;
+  padding: 34px 44px 34px; min-height: 190px; display: flex; flex-direction: column; justify-content: center;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .45), inset 0 -10px 24px rgb(0 0 0 / .12), 0 18px 36px -12px rgb(36 50 70 / .45);
+}
+.kpi::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: radial-gradient(70% 90% at 88% 105%, rgb(255 255 255 / .38), rgb(255 255 255 / 0) 60%), var(--grain-url);
+  background-size: auto, 160px 160px; mix-blend-mode: soft-light; }
+.kpi::after { content: ""; position: absolute; inset: 8px; border-radius: inherit; pointer-events: none; border: 1.5px dashed rgb(255 255 255 / .38); }
+.kpi.k1 { background: var(--kpi-1); } .kpi.k2 { background: var(--kpi-2); } .kpi.k3 { background: var(--kpi-3); }
+.kpi .fila { display: flex; align-items: baseline; gap: 8px; }
+.kpi .num { font-size: 68px; line-height: 1; font-weight: 500; letter-spacing: -0.035em; }
+.kpi .unidad { font-size: 20px; font-weight: 500; color: rgb(255 255 255 / .92); }
+.kpi .lbl { font-size: 16px; margin-top: 10px; color: #fff; max-width: 15em; line-height: 1.35; }
+.kpi .delta { margin-left: 0; margin-top: 14px; align-self: flex-start; }
+.nota-kpi { font-size: 14px; color: var(--ink-2); margin-top: 18px; }
+
+/* testimonio */
+.testimonio { border-radius: var(--r-shell); padding: 36px 28px; display: grid; gap: 28px; }
+@media (min-width: 900px) { .testimonio { padding: 64px 72px; grid-template-columns: auto 1fr; gap: 48px; align-items: start; } }
+.comillas { width: 72px; height: 72px; border-radius: 50%; display: grid; place-items: center; background: var(--kpi-2); color: #fff; font-family: var(--font-display); font-size: 56px; line-height: 1; padding-top: 22px;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .45), 0 10px 20px -8px rgb(59 47 163 / .6); }
+.testimonio blockquote p { font-family: var(--font-display); font-weight: 360; font-size: 28px; line-height: 1.28; letter-spacing: -0.01em; color: var(--ink); font-variation-settings: "opsz" 96; }
+@media (min-width: 768px) { .testimonio blockquote p { font-size: 38px; } }
+.firma { display: flex; align-items: center; gap: 14px; margin-top: 28px; }
+.monograma { width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; font-weight: 600; font-size: 16px; color: var(--ink); background: linear-gradient(150deg, #fff, #DCE4EC); box-shadow: inset 0 0 0 1px rgb(11 37 64 / .1); }
+.firma b { display: block; font-weight: 600; }
+.firma span { color: var(--ink-2); font-size: 15px; }
+
+/* FAQ */
+.faq-grid { display: grid; gap: 32px; }
+@media (min-width: 1024px) { .faq-grid { grid-template-columns: .8fr 1.2fr; gap: 56px; } }
+.faq { display: grid; gap: 12px; }
+.faq details { border-radius: var(--r-sub); }
+.faq summary { list-style: none; display: flex; align-items: center; gap: 16px; padding: 22px 22px 22px 26px; cursor: pointer; font-size: 18px; font-weight: 600; letter-spacing: -0.01em; border-radius: var(--r-sub); }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary .mas { margin-left: auto; flex: none; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--ink); color: #fff; transition: transform .45s cubic-bezier(.34,1.56,.64,1); }
+.faq details[open] summary .mas { transform: rotate(45deg); }
+.faq .resp { padding: 0 26px 24px; color: var(--ink-2); max-width: 38em; }
+
+/* cierre */
+.cierre { position: relative; border-radius: var(--r-shell); padding: 48px 28px; overflow: visible; text-align: left; }
+@media (min-width: 900px) { .cierre { padding: 80px 72px; } }
+.cierre-fondo { position: absolute; inset: 0; border-radius: inherit; overflow: hidden; z-index: -1; }
+.cierre h2 { font-family: var(--font-display); font-weight: 360; font-size: 40px; line-height: 1.08; letter-spacing: -0.015em; max-width: 14em; font-variation-settings: "opsz" 144; }
+@media (min-width: 768px) { .cierre h2 { font-size: 60px; } }
+.cierre p { color: #C9D8E6; font-size: 18px; margin-top: 18px; max-width: 32em; }
+.cierre .acciones a.enlace-claro { color: #fff; font-weight: 600; text-underline-offset: 4px; }
+
+footer { padding: 48px 0 40px; color: var(--ink-2); font-size: 15px; }
+.pie { display: grid; gap: 24px; padding-top: 28px; border-top: 1px dashed rgb(11 37 64 / .18); }
+@media (min-width: 768px) { .pie { grid-template-columns: 1.4fr 1fr 1fr; } }
+.pie h3 { font-size: 14px; font-weight: 600; color: var(--ink); margin-bottom: 8px; }
+.pie ul { list-style: none; padding: 0; display: grid; gap: 6px; }
+.pie a { text-decoration: none; } .pie a:hover { text-decoration: underline; }
+.legal { margin-top: 28px; font-size: 14px; }
+
+/* entradas: solo si el JS de movimiento cargó y el usuario no pide menos movimiento */
+.js-motion [data-entra] { opacity: 0; transform: translateY(18px); }
+</style>
+</head>
+<body>
+
+<!-- filtro de lente (Chromium): se activa con .has-lens tras montar -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <filter id="lens" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency="0.02 0.03" numOctaves="2" seed="7" result="map"/>
+    <feDisplacementMap in="SourceGraphic" in2="map" scale="30" xChannelSelector="R" yChannelSelector="G" result="dr"/>
+    <feDisplacementMap in="SourceGraphic" in2="map" scale="42" xChannelSelector="R" yChannelSelector="G" result="dg"/>
+    <feDisplacementMap in="SourceGraphic" in2="map" scale="54" xChannelSelector="R" yChannelSelector="G" result="db"/>
+    <feColorMatrix in="dr" type="matrix" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="r"/>
+    <feColorMatrix in="dg" type="matrix" values="0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0" result="g"/>
+    <feColorMatrix in="db" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0" result="b"/>
+    <feBlend in="r" in2="g" mode="screen" result="rg"/><feBlend in="rg" in2="b" mode="screen"/>
+  </filter>
+</svg>
+
+<!-- iconos (trazos de Lucide) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-bot" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/></symbol>
+  <symbol id="i-flujo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="8" height="8" x="3" y="3" rx="2"/><path d="M7 11v4a2 2 0 0 0 2 2h4"/><rect width="8" height="8" x="13" y="13" rx="2"/></symbol>
+  <symbol id="i-panel" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></symbol>
+  <symbol id="i-flecha" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></symbol>
+  <symbol id="i-mas" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-doc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 13h4"/><path d="M10 17h4"/></symbol>
+</svg>
+
+<div class="fondo" aria-hidden="true">
+  <i class="forma f2"></i><i class="forma f1"></i>
+  <div class="grain-layer"></div>
+</div>
+
+<div class="nav-wrap">
+  <nav class="nav glass" aria-label="Principal">
+    <a class="logo" href="#inicio"><span class="logo-marca" aria-hidden="true"></span>Symplia</a>
+    <ul>
+      <li><a href="#servicios">Qué hacemos</a></li>
+      <li><a href="#metodo">Cómo trabajamos</a></li>
+      <li><a href="#resultados">Resultados</a></li>
+      <li><a href="#faq">Preguntas</a></li>
+    </ul>
+    <a class="btn btn-sm" href="#contacto">Agenda una llamada<span class="flecha"><svg width="16" height="16" aria-hidden="true"><use href="#i-flecha"/></svg></span></a>
+  </nav>
+</div>
+
+<main id="inicio">
+  <!-- 1 · portada -->
+  <header class="portada">
+    <div class="wrap portada-grid">
+      <div>
+        <p class="antetitulo glass-flat" data-entra><span class="punto" aria-hidden="true"></span>Symplia · automatización con IA para pymes</p>
+        <h1 class="titular" data-entra>
+          <span class="nw"><b>Menos papeleo</b> <span class="pildora-texto p1"><svg aria-hidden="true"><use href="#i-bot"/></svg>Agentes de IA</span>,</span>
+          <span class="nw">más empresa <span class="pildora-texto p2"><svg aria-hidden="true"><use href="#i-flujo"/></svg>n8n</span></span>
+          y <span class="nw"><b>todo a la vista</b> <span class="pildora-texto p3"><svg aria-hidden="true"><use href="#i-panel"/></svg>Paneles</span></span>
+        </h1>
+        <p class="entrada" data-entra>Automatizamos la operación de pymes en España: agentes que leen y responden, flujos que mueven los datos solos y paneles que se entienden de un vistazo. El primer prototipo funciona en dos semanas.</p>
+        <div class="acciones" data-entra>
+          <a class="btn" href="#contacto">Agenda una llamada<span class="flecha"><svg width="18" height="18" aria-hidden="true"><use href="#i-flecha"/></svg></span></a>
+          <a class="enlace" href="#metodo">Ver cómo trabajamos</a>
+        </div>
+        <ul class="garantias" data-entra>
+          <li class="glass-flat"><svg aria-hidden="true"><use href="#i-check"/></svg>30 minutos, sin compromiso</li>
+          <li class="glass-flat"><svg aria-hidden="true"><use href="#i-check"/></svg>Datos en servidores de la UE</li>
+        </ul>
+      </div>
+
+      <div class="escenario">
+        <div class="malla" id="malla" aria-hidden="true"></div>
+        <div class="esfera lens" aria-hidden="true"></div>
+        <figure class="heroe heroe-card" data-entra aria-labelledby="heroe-tit">
+          <div class="heroe-cab">
+            <span class="chip-osc"><span class="vivo" aria-hidden="true"></span><span id="heroe-tit">Ejemplo de panel · distribuidora</span></span>
+            <span class="chip-osc">2026</span>
+          </div>
+          <div class="heroe-cifra">
+            <span class="num tab" id="horas" aria-live="polite">186</span><span class="unidad">h</span>
+          </div>
+          <p class="heroe-sub">recuperadas en <span id="mes-nombre">octubre</span><span class="delta tab" id="mes-delta">↑ 16 %</span></p>
+          <div class="grafica">
+            <svg viewBox="0 0 300 120" role="img" aria-label="Horas recuperadas por mes: mayo 92, junio 110, julio 124, agosto 98, septiembre 161, octubre 186" id="grafica">
+              <defs>
+                <linearGradient id="area" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="#5ED6D0" stop-opacity=".55"/>
+                  <stop offset="1" stop-color="#5ED6D0" stop-opacity="0"/>
+                </linearGradient>
+                <clipPath id="clip-graf"><rect x="0" y="-30" width="300" height="152"/></clipPath>
+              </defs>
+              <path id="g-area" fill="url(#area)"/>
+              <path id="g-linea" fill="none" stroke="#9BEAE4" stroke-width="2.2" stroke-linecap="round"/>
+              <g id="g-cursor" clip-path="url(#clip-graf)">
+                <line x1="0" y1="0" x2="0" y2="140" stroke="#fff" stroke-opacity=".55" stroke-width="1.2" stroke-dasharray="3 4"/>
+              </g>
+              <g id="g-punto">
+                <circle r="9" fill="#5ED6D0" fill-opacity=".3"/>
+                <circle r="4.6" fill="#fff"/>
+              </g>
+            </svg>
+          </div>
+          <div class="meses" role="tablist" aria-label="Mes" id="meses">
+            <span class="indicador" aria-hidden="true"></span>
+            <button role="tab" aria-selected="false" data-i="0" aria-label="Mayo">May</button>
+            <button role="tab" aria-selected="false" data-i="1" aria-label="Junio">Jun</button>
+            <button role="tab" aria-selected="false" data-i="2" aria-label="Julio">Jul</button>
+            <button role="tab" aria-selected="false" data-i="3" aria-label="Agosto">Ago</button>
+            <button role="tab" aria-selected="false" data-i="4" aria-label="Septiembre">Sep</button>
+            <button role="tab" aria-selected="true" data-i="5" aria-label="Octubre">Oct</button>
+          </div>
+          <ul class="flujos">
+            <li><span class="ico" style="background:var(--kpi-1)"><svg aria-hidden="true"><use href="#i-bot"/></svg></span>Agente que clasifica el correo de pedidos<span class="h tab">72 h</span></li>
+            <li><span class="ico" style="background:var(--kpi-2)"><svg aria-hidden="true"><use href="#i-flujo"/></svg></span>Facturas de proveedor al ERP<span class="h tab">64 h</span></li>
+          </ul>
+        </figure>
+      </div>
+    </div>
+  </header>
+
+  <!-- 2 · qué hacemos -->
+  <section class="seccion" id="servicios" aria-labelledby="t-servicios">
+    <div class="wrap">
+      <p class="eyebrow">Qué hacemos</p>
+      <h2 class="h2" id="t-servicios"><b>Tres piezas</b> que encajan con lo que ya usas</h2>
+      <p class="intro">No cambiamos tus herramientas: las conectamos. Empezamos por la tarea que más horas te come y seguimos desde ahí.</p>
+      <div class="servicios">
+        <article class="servicio glass-flat" data-entra>
+          <span class="ico" style="background:var(--kpi-1)"><svg aria-hidden="true"><use href="#i-bot"/></svg></span>
+          <h3>Agentes de IA</h3>
+          <p>Asistentes que leen correos, documentos y tickets, entienden qué piden y actúan: responden, registran o te avisan cuando hace falta una persona.</p>
+          <ul><li>Atención a clientes y proveedores</li><li>Lectura de facturas y albaranes</li><li>Siempre con revisión humana donde importa</li></ul>
+        </article>
+        <article class="servicio glass-flat" data-entra>
+          <span class="ico" style="background:var(--kpi-2)"><svg aria-hidden="true"><use href="#i-flujo"/></svg></span>
+          <h3>Automatizaciones</h3>
+          <p>Flujos en n8n que mueven los datos entre tu ERP, el CRM, el correo y las hojas de cálculo, sin copiar y pegar y sin errores de tecleo.</p>
+          <ul><li>n8n autoalojado en la UE</li><li>Alertas si algo falla</li><li>Documentado para tu equipo</li></ul>
+        </article>
+        <article class="servicio glass-flat" data-entra>
+          <span class="ico" style="background:var(--kpi-3)"><svg aria-hidden="true"><use href="#i-panel"/></svg></span>
+          <h3>Paneles a medida</h3>
+          <p>Las cifras que miras cada lunes, juntas y al día: ventas, márgenes, horas, stock. Sin exportar a Excel ni esperar al cierre de mes.</p>
+          <ul><li>Datos de varias fuentes</li><li>En el móvil y en la oficina</li><li>Permisos por persona</li></ul>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3 · cómo trabajamos -->
+  <section class="seccion" id="metodo" aria-labelledby="t-metodo">
+    <div class="wrap">
+      <p class="eyebrow">Cómo trabajamos</p>
+      <h2 class="h2" id="t-metodo">De la primera charla a <b>algo que funciona</b>, en cuatro pasos</h2>
+      <div class="pasos-grid">
+        <div class="selector glass-flat" role="tablist" aria-label="Pasos" id="pasos" data-entra>
+          <span class="indicador" aria-hidden="true"></span>
+          <button role="tab" id="tab-1" aria-controls="panel-1" aria-selected="true"><span class="n tab">1</span><span class="lbl">Diagnóstico<small>Semana 0</small></span></button>
+          <button role="tab" id="tab-2" aria-controls="panel-2" aria-selected="false" tabindex="-1"><span class="n tab">2</span><span class="lbl">Prototipo<small>En 2 semanas</small></span></button>
+          <button role="tab" id="tab-3" aria-controls="panel-3" aria-selected="false" tabindex="-1"><span class="n tab">3</span><span class="lbl">Despliegue<small>Semanas 3 a 6</small></span></button>
+          <button role="tab" id="tab-4" aria-controls="panel-4" aria-selected="false" tabindex="-1"><span class="n tab">4</span><span class="lbl">Acompañamiento<small>Cada mes</small></span></button>
+        </div>
+        <div>
+          <div class="paso-panel glass" role="tabpanel" id="panel-1" aria-labelledby="tab-1" data-entra>
+            <div class="paso-meta"><span class="chip glass-soft">Paso 1 de 4</span><span class="chip glass-soft">Semana 0</span></div>
+            <h3>Diagnóstico</h3>
+            <p>Pasamos una jornada con tu equipo y miramos cómo se trabaja de verdad: qué se copia a mano, qué se revisa dos veces, dónde se pierden las horas. Te decimos también dónde la IA no aporta.</p>
+            <div class="entregable"><div class="glass-soft"><span class="ico"><svg aria-hidden="true"><use href="#i-doc"/></svg></span>Te llevas un informe de una página con tres automatizaciones ordenadas por horas ahorradas.</div></div>
+          </div>
+          <div class="paso-panel glass" role="tabpanel" id="panel-2" aria-labelledby="tab-2" hidden>
+            <div class="paso-meta"><span class="chip glass-soft">Paso 2 de 4</span><span class="chip glass-soft">En 2 semanas</span></div>
+            <h3>Prototipo en dos semanas</h3>
+            <p>Construimos la primera automatización con tus datos reales, no con una demo bonita. Quien la va a usar la prueba desde el primer día y nos dice qué sobra y qué falta.</p>
+            <div class="entregable"><div class="glass-soft"><span class="ico"><svg aria-hidden="true"><use href="#i-doc"/></svg></span>Un prototipo funcionando y una sesión de prueba con tu equipo.</div></div>
+          </div>
+          <div class="paso-panel glass" role="tabpanel" id="panel-3" aria-labelledby="tab-3" hidden>
+            <div class="paso-meta"><span class="chip glass-soft">Paso 3 de 4</span><span class="chip glass-soft">Semanas 3 a 6</span></div>
+            <h3>Despliegue</h3>
+            <p>Lo pasamos a producción con permisos, registros y alertas. Formamos a las personas que lo usan y dejamos por escrito cómo funciona, para que no dependas de nosotros.</p>
+            <div class="entregable"><div class="glass-soft"><span class="ico"><svg aria-hidden="true"><use href="#i-doc"/></svg></span>El flujo en producción, documentado y con su panel de seguimiento.</div></div>
+          </div>
+          <div class="paso-panel glass" role="tabpanel" id="panel-4" aria-labelledby="tab-4" hidden>
+            <div class="paso-meta"><span class="chip glass-soft">Paso 4 de 4</span><span class="chip glass-soft">Cada mes</span></div>
+            <h3>Acompañamiento</h3>
+            <p>Cada mes revisamos contigo qué se ha ahorrado, qué ha fallado y cuál es la siguiente tarea que merece automatizarse. Si algo se rompe, lo arreglamos nosotros.</p>
+            <div class="entregable"><div class="glass-soft"><span class="ico"><svg aria-hidden="true"><use href="#i-doc"/></svg></span>Revisión mensual y soporte con respuesta en 24 horas laborables.</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4 · resultados -->
+  <section class="seccion" id="resultados" aria-labelledby="t-resultados">
+    <div class="wrap">
+      <p class="eyebrow">Resultados</p>
+      <h2 class="h2" id="t-resultados">Lo que cambia <b>cuando la operación va sola</b></h2>
+      <div class="kpis">
+        <div class="kpi k1" data-entra>
+          <div class="fila"><span class="num tab" data-cuenta="1200" aria-hidden="true">1.200</span><span class="unidad" aria-hidden="true">h/año</span></div>
+          <span class="sr-only">1.200 horas al año</span>
+          <p class="lbl">ahorradas de media por cliente</p>
+        </div>
+        <div class="kpi k2" data-entra>
+          <div class="fila"><span class="num tab" data-cuenta="14" aria-hidden="true">14</span><span class="unidad" aria-hidden="true">días</span></div>
+          <span class="sr-only">14 días</span>
+          <p class="lbl">hasta el primer prototipo funcionando</p>
+        </div>
+        <div class="kpi k3" data-entra>
+          <div class="fila"><span class="num tab" data-cuenta="38" aria-hidden="true">38</span><span class="unidad" aria-hidden="true">clientes</span></div>
+          <span class="sr-only">38 clientes</span>
+          <p class="lbl">pymes que ya trabajan con nosotros</p>
+        </div>
+      </div>
+      <p class="nota-kpi">Media de los proyectos cerrados hasta noviembre de 2026.</p>
+    </div>
+  </section>
+
+  <!-- 5 · testimonio -->
+  <section class="seccion" aria-label="Testimonio">
+    <div class="wrap">
+      <figure class="testimonio glass-flat" data-entra>
+        <span class="comillas" aria-hidden="true">“</span>
+        <div>
+          <blockquote><p>Cerrábamos el mes en cuatro días y ahora lo hacemos en una mañana. Lo mejor no son las horas: es que nadie en la oficina vuelve a copiar una factura a mano.</p></blockquote>
+          <figcaption class="firma"><span class="monograma" aria-hidden="true">MI</span><span><b>Marta Ibáñez</b><span>Directora de operaciones, distribuidora alimentaria en Zaragoza</span></span></figcaption>
+        </div>
+      </figure>
+    </div>
+  </section>
+
+  <!-- 6 · FAQ -->
+  <section class="seccion" id="faq" aria-labelledby="t-faq">
+    <div class="wrap faq-grid">
+      <div>
+        <p class="eyebrow">Preguntas frecuentes</p>
+        <h2 class="h2" id="t-faq">Lo que <b>suelen preguntarnos</b></h2>
+        <p class="intro">¿Tienes otra duda? Pregúntanos en la llamada: no hay guion comercial.</p>
+      </div>
+      <div class="faq">
+        <details class="glass-flat" open>
+          <summary>¿Necesito tener los datos ordenados antes de empezar?<span class="mas" aria-hidden="true"><svg width="18" height="18"><use href="#i-mas"/></svg></span></summary>
+          <p class="resp">No. Ordenarlos es parte del diagnóstico. Trabajamos con lo que tengas, aunque sean hojas de cálculo y correos, y lo vamos limpiando a medida que automatizamos.</p>
+        </details>
+        <details class="glass-flat">
+          <summary>¿Qué pasa con la protección de datos?<span class="mas" aria-hidden="true"><svg width="18" height="18"><use href="#i-mas"/></svg></span></summary>
+          <p class="resp">Todo corre en servidores de la Unión Europea y cumple el RGPD. Firmamos un contrato de encargo de tratamiento y, si lo prefieres, instalamos n8n en tu propia infraestructura.</p>
+        </details>
+        <details class="glass-flat">
+          <summary>¿Cuánto cuesta?<span class="mas" aria-hidden="true"><svg width="18" height="18"><use href="#i-mas"/></svg></span></summary>
+          <p class="resp">El diagnóstico tiene precio cerrado. Después, cada automatización se presupuesta por separado antes de empezar, con las horas que esperamos ahorrarte al lado del precio.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7 · cierre -->
+  <section class="seccion" id="contacto" aria-labelledby="t-cierre">
+    <div class="wrap">
+      <div class="cierre heroe" data-entra>
+        <div class="cierre-fondo" aria-hidden="true"><div class="grain-layer" style="opacity:.18"></div></div>
+        <h2 id="t-cierre">¿Cuántas horas se te van en tareas que podría hacer una máquina?</h2>
+        <p>En 30 minutos te decimos qué automatizaríamos primero y cuánto tiempo calculamos que te devuelve. Si no vemos ahorro claro, te lo diremos.</p>
+        <div class="acciones">
+          <a class="btn btn-claro" href="mailto:hola@symplia.es?subject=Quiero%20agendar%20una%20llamada">Agenda una llamada<span class="flecha"><svg width="18" height="18" aria-hidden="true"><use href="#i-flecha"/></svg></span></a>
+          <a class="enlace-claro" href="mailto:hola@symplia.es">hola@symplia.es</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="pie">
+      <div>
+        <a class="logo" href="#inicio"><span class="logo-marca" aria-hidden="true"></span>Symplia</a>
+        <p style="margin-top:10px;max-width:24em">Agentes de IA, automatizaciones y paneles a medida para pymes en España.</p>
+      </div>
+      <div>
+        <h3>Servicios</h3>
+        <ul><li><a href="#servicios">Agentes de IA</a></li><li><a href="#servicios">Automatizaciones n8n</a></li><li><a href="#servicios">Paneles a medida</a></li></ul>
+      </div>
+      <div>
+        <h3>Contacto</h3>
+        <ul><li><a href="mailto:hola@symplia.es">hola@symplia.es</a></li><li>Madrid · Valencia · remoto</li></ul>
+      </div>
+    </div>
+    <p class="legal">© 2026 Symplia · <a href="#inicio">Aviso legal</a> · <a href="#inicio">Privacidad</a></p>
+  </div>
+</footer>
+
+<script type="module">
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const q = new URLSearchParams(location.search);
+
+// ---------- lente: solo Chromium, tras montar el SVG ----------
+if (/Chrome\//.test(navigator.userAgent)) requestAnimationFrame(() => document.documentElement.classList.add('has-lens'));
+
+// ---------- datos de la gráfica del héroe ----------
+const MESES = ['mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre'];
+const VAL = [92, 110, 124, 98, 161, 186];
+const X = (i) => 20 + i * 52, Y = (v) => 112 - (v / 200) * 100;
+const pts = VAL.map((v, i) => [X(i), Y(v)]);
+function curva(p) { // Catmull-Rom → Bézier
+  let d = `M${p[0][0]},${p[0][1]}`;
+  for (let i = 0; i < p.length - 1; i++) {
+    const a = p[i - 1] || p[i], b = p[i], c = p[i + 1], e = p[i + 2] || c;
+    d += ` C${b[0] + (c[0] - a[0]) / 6},${b[1] + (c[1] - a[1]) / 6} ${c[0] - (e[0] - b[0]) / 6},${c[1] - (e[1] - b[1]) / 6} ${c[0]},${c[1]}`;
+  }
+  return d;
+}
+const d = curva(pts);
+document.getElementById('g-linea').setAttribute('d', d);
+document.getElementById('g-area').setAttribute('d', `${d} L${pts.at(-1)[0]},120 L${pts[0][0]},120 Z`);
+const fmt = (n) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '.'); // 1.200 (es-ES no agrupa 4 cifras)
+
+// ---------- librerías por CDN (versiones exactas); la página funciona sin ellas ----------
+let M = null;
+try { M = await import('https://esm.sh/motion@14.14.0'); } catch (e) { M = null; }
+const SPRING = { snappy: { type: 'spring', stiffness: 400, damping: 30 }, soft: { type: 'spring', stiffness: 200, damping: 18 } };
+const mover = (el, props, t = SPRING.snappy) => {
+  if (M && !reduce) return M.animate(el, props, t);
+  el.style.transform = `translate(${props.x ?? 0}px, ${props.y ?? 0}px)`;
+};
+
+// ---------- fondo: MeshGradient (WebGL2) con fallback de manchas CSS ----------
+const malla = document.getElementById('malla');
+const COLORES = ['#E07BB0', '#8B7FE6', '#36B5BC', '#E8954A', '#C9D3E0'];
+const hayGL = q.get('nogl') !== '1' && !!document.createElement('canvas').getContext('webgl2');
+let montada = false;
+if (hayGL) {
+  try {
+    const S = await import('https://esm.sh/@paper-design/shaders@0.0.82');
+    new S.ShaderMount(malla, S.meshGradientFragmentShader, {
+      u_colors: COLORES.map(S.getShaderColorFromString), u_colorsCount: COLORES.length,
+      u_distortion: 0.9, u_swirl: 0.6, u_grainMixer: 0, u_grainOverlay: 0,
+      u_fit: S.ShaderFitOptions.cover, u_rotation: 0, u_scale: 1, u_offsetX: 0, u_offsetY: 0,
+      u_originX: 0.5, u_originY: 0.5, u_worldWidth: 0, u_worldHeight: 0,
+    }, undefined, reduce ? 0 : 0.2);
+    montada = true;
+  } catch (e) { montada = false; }
+}
+if (!montada) {
+  malla.innerHTML = '<div class="css-malla"><i></i><i></i><i></i><i></i></div>';
+  document.documentElement.dataset.malla = 'css';
+} else document.documentElement.dataset.malla = 'webgl';
+
+// ---------- selector con círculo que se desliza (el «selector de días» de Bruma) ----------
+function deslizante(lista, botones, onSelect, { vertical = false } = {}) {
+  const ind = lista.querySelector('.indicador');
+  let actual = botones.findIndex((b) => b.getAttribute('aria-selected') === 'true');
+  const destino = (i) => {
+    const b = botones[i], diana = b.querySelector('.n') || b;
+    const lr = lista.getBoundingClientRect(), dr = diana.getBoundingClientRect();
+    return { x: dr.left - lr.left + (dr.width - ind.offsetWidth) / 2, y: dr.top - lr.top + (dr.height - ind.offsetHeight) / 2 - ind.offsetTop };
+  };
+  const colocar = (anim) => { const t = destino(actual); if (anim) mover(ind, t); else if (M && !reduce) M.animate(ind, t, { duration: 0 }); else ind.style.transform = `translate(${t.x}px, ${t.y}px)`; };
+  const elegir = (i, foco) => {
+    if (i === actual) return;
+    botones[actual].setAttribute('aria-selected', 'false'); botones[actual].tabIndex = -1;
+    actual = i;
+    botones[i].setAttribute('aria-selected', 'true'); botones[i].tabIndex = 0;
+    if (foco) botones[i].focus();
+    colocar(true); onSelect(i);
+  };
+  botones.forEach((b, i) => {
+    b.tabIndex = b.getAttribute('aria-selected') === 'true' ? 0 : -1;
+    b.addEventListener('click', () => elegir(i));
+    b.addEventListener('keydown', (e) => {
+      const sig = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+      if (sig) { e.preventDefault(); elegir((actual + sig + botones.length) % botones.length, true); }
+      if (e.key === 'Home') { e.preventDefault(); elegir(0, true); }
+      if (e.key === 'End') { e.preventDefault(); elegir(botones.length - 1, true); }
+    });
+  });
+  colocar(false);
+  addEventListener('resize', () => colocar(false));
+  document.fonts?.ready.then(() => colocar(false));
+  return elegir;
+}
+
+// héroe: meses
+const punto = document.getElementById('g-punto'), cursor = document.getElementById('g-cursor');
+const horas = document.getElementById('horas');
+let horasVal = VAL[5];
+const ponPunto = (i, anim) => {
+  const [x, y] = pts[i];
+  if (M && !reduce) {
+    const t = anim ? SPRING.snappy : { duration: 0 };
+    M.animate(punto, { x, y }, t);
+    M.animate(cursor, { x, y }, t);
+  } else { punto.setAttribute('transform', `translate(${x} ${y})`); cursor.setAttribute('transform', `translate(${x} ${y})`); }
+};
+ponPunto(5, false);
+deslizante(document.getElementById('meses'), [...document.querySelectorAll('#meses button')], (i) => {
+  ponPunto(i, true);
+  document.getElementById('mes-nombre').textContent = MESES[i];
+  const prev = VAL[i - 1];
+  document.getElementById('mes-delta').textContent = prev ? `${VAL[i] >= prev ? '↑' : '↓'} ${Math.abs(Math.round((VAL[i] - prev) / prev * 100))} %` : 'primer mes';
+  if (M && !reduce) {
+    M.animate(horasVal, VAL[i], { duration: .7, ease: [.22, 1, .36, 1], onUpdate: (v) => { horas.textContent = fmt(v); } });
+  } else horas.textContent = fmt(VAL[i]);
+  horasVal = VAL[i];
+});
+
+// pasos
+const pasosBtns = [...document.querySelectorAll('#pasos button')];
+const paneles = pasosBtns.map((b) => document.getElementById(b.getAttribute('aria-controls')));
+deslizante(document.getElementById('pasos'), pasosBtns, (i) => {
+  paneles.forEach((p, k) => { p.hidden = k !== i; });
+  const p = paneles[i];
+  // anima cada pieza dentro del panel (el panel lleva backdrop-filter: no se le anima la opacidad del contenedor padre)
+  if (M && !reduce) M.animate(p.querySelectorAll('.paso-meta, h3, p, .entregable'), { opacity: [0, 1], y: [10, 0] }, { ...SPRING.snappy, delay: M.stagger(0.04) });
+});
+
+// ---------- entradas al hacer scroll y cifras que cuentan ----------
+if (M && !reduce) {
+  document.documentElement.classList.add('js-motion');
+  // escalonado dentro de cada rejilla
+  document.querySelectorAll('.servicios, .kpis, .portada-grid > div:first-child').forEach((g) => {
+    [...g.querySelectorAll(':scope > [data-entra]')].forEach((el, i) => { el.dataset.retraso = (i * 0.07).toFixed(2); });
+  });
+  M.inView('[data-entra]', (el) => {
+    M.animate(el, { opacity: 1, y: 0 }, { ...SPRING.soft, delay: (el.dataset.retraso || 0) * 1 });
+  }, { amount: 0.15 });
+  M.inView('[data-cuenta]', (el) => {
+    const fin = +el.dataset.cuenta;
+    M.animate(0, fin, { duration: 1.1, ease: [.22, 1, .36, 1], onUpdate: (v) => { el.textContent = fmt(v); } });
+  }, { amount: 0.6 });
+}
+</script>
+</body>
+</html>

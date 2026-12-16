@@ -1,0 +1,7 @@
+{"clip": "D:/Usuario/Documents/Editor IA/trabajo/reel-2026-11-17/cortado.mp4",
+ "palabras": "D:/Usuario/Documents/Editor IA/trabajo/reel-2026-11-17/cortado.palabras.json",
+ "cortes": [{"ini": 12.4, "fin": 12.86}, {"ini": 66.24, "fin": 66.8}, {"ini": 78.52, "fin": 79.22}, {"ini": 90.92, "fin": 91.5}],
+ "estilo": "A",
+ "camara": [{"ini": 19.7, "fin": 21.3, "tipo": "golpe", "zoom": 1.2}],
+ "recursos": [{"ini": 21.3, "fin": 27.5, "tipo": "placa-prueba", "opts": {"etiqueta": "comentarios", "texto": "Literal, *soy yo*"}}],
+ "salida": "D:/Usuario/Documents/Editor IA/trabajo/reel-2026-11-17/proto/prueba_A.mp4"}

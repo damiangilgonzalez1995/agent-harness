@@ -1,0 +1,66 @@
+<h2>Dashboard de <code>overview</code>: ¿qué forma te encaja?</h2>
+<p class="subtitle">Mismos datos, dos maneras de ordenarlos. Los datos son inventados, al estilo de un proyecto tipo Vera.</p>
+
+<style>
+  .dash{font-size:13px;line-height:1.4}
+  .row{display:flex;gap:10px;flex-wrap:wrap}
+  .tile{flex:1 1 150px;border:1px solid #8884;border-radius:8px;padding:10px;background:#8881}
+  .tile h4{margin:0 0 6px;font-size:13px}
+  .bar{height:6px;border-radius:3px;background:#8883;overflow:hidden;margin:4px 0 6px}
+  .bar i{display:block;height:100%}
+  .ok{color:#2e9e5b}.warn{color:#d48a00}.bad{color:#d0443a}.mute{opacity:.6}
+  .item{display:flex;justify-content:space-between;gap:8px;padding:3px 0;border-bottom:1px dashed #8883}
+  .alert{border-left:3px solid #d0443a;padding:8px 10px;margin:6px 0;background:#d0443a14;border-radius:4px}
+  .alert.w{border-color:#d48a00;background:#d48a0014}
+  .pill{font-size:11px;padding:1px 6px;border-radius:9px;background:#8882;white-space:nowrap}
+  .kpis{display:flex;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+  .kpi{flex:1 1 90px;border:1px solid #8884;border-radius:8px;padding:8px;text-align:center}
+  .kpi b{display:block;font-size:20px}
+</style>
+
+<div class="cards">
+  <div class="card" data-choice="a" onclick="toggleSelect(this)">
+    <div class="card-image"><div class="dash">
+      <div class="kpis">
+        <div class="kpi"><b class="bad">4</b>revisiones pendientes</div>
+        <div class="kpi"><b class="warn">11</b>preguntas abiertas</div>
+        <div class="kpi"><b>a1f9c2</b>último commit revisado</div>
+      </div>
+      <div class="row">
+        <div class="tile"><h4>Backend</h4><div class="bar"><i style="width:60%;background:#d48a00"></i></div>
+          <div class="item"><span>Rate limiting</span><span class="ok">✓</span></div>
+          <div class="item"><span>Validar en servidor</span><span class="bad">✗ 3 rutas nuevas</span></div>
+          <div class="item"><span>Sesiones que vencen</span><span class="warn">? abierta</span></div></div>
+        <div class="tile"><h4>Frontend</h4><div class="bar"><i style="width:75%;background:#2e9e5b"></i></div>
+          <div class="item"><span>Refresh a mitad de flujo</span><span class="warn">? abierta</span></div>
+          <div class="item"><span>Estados vacío/error/carga</span><span class="ok">✓</span></div>
+          <div class="item"><span>Hidratación</span><span class="mute">n/a</span></div></div>
+        <div class="tile"><h4>Base de datos</h4><div class="bar"><i style="width:40%;background:#d0443a"></i></div>
+          <div class="item"><span>RLS por usuario</span><span class="bad">✗ sin revisar</span></div>
+          <div class="item"><span>Multitenant</span><span class="ok">✓ decidido</span></div>
+          <div class="item"><span>Migraciones</span><span class="ok">✓</span></div></div>
+        <div class="tile"><h4>Seguridad</h4><div class="bar"><i style="width:50%;background:#d48a00"></i></div>
+          <div class="item"><span>security-scan</span><span class="warn">hace 23 días</span></div>
+          <div class="item"><span>Secretos fuera del código</span><span class="ok">✓</span></div>
+          <div class="item"><span>CORS solo tu dominio</span><span class="warn">? abierta</span></div></div>
+      </div>
+    </div></div>
+    <div class="card-body"><h3>A · Mapa por áreas</h3><p>Una tarjeta por zona (backend, frontend, base de datos, seguridad, IA…), cada una con su salud y sus puntos clave. Ves el proyecto entero de un vistazo.</p></div>
+  </div>
+
+  <div class="card" data-choice="b" onclick="toggleSelect(this)">
+    <div class="card-image"><div class="dash">
+      <h4 style="margin:0 0 4px">Lo que pide atención ahora</h4>
+      <div class="alert"><b>3 endpoints nuevos sin revisión de seguridad</b><br>
+        <span class="mute">POST /pedidos, PATCH /lineas, DELETE /sesion · desde a1f9c2 (PR #41)</span><br>
+        <span class="pill">→ security-scan</span> <span class="pill">→ secure-coding</span></div>
+      <div class="alert"><b>RLS nunca revisado</b> y hay 2 tablas nuevas<br><span class="pill">→ supabase</span></div>
+      <div class="alert w"><b>Pregunta abierta:</b> ¿qué pasa si el usuario recarga a mitad de un mensaje?<br><span class="mute">Frontend · lleva 12 días abierta</span></div>
+      <div class="alert w"><b>security-scan</b> se lanzó hace 23 días · 17 commits desde entonces</div>
+      <h4 style="margin:10px 0 4px">Historial</h4>
+      <div class="item"><span>secure-coding · PR #38</span><span class="mute">15 oct</span></div>
+      <div class="item"><span>hardening · global</span><span class="mute">2 oct</span></div>
+    </div></div>
+    <div class="card-body"><h3>B · Lista de lo urgente</h3><p>Primero lo que hay que hacer, ordenado por gravedad, con la skill que toca al lado. El mapa del proyecto queda en segundo plano.</p></div>
+  </div>
+</div>

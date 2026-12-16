@@ -1,0 +1,442 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-dot: "Doto", ui-monospace, monospace;
+  --color-ink: #0B2540;
+  --color-ink-2: #2C4A66; /* secundario: >= 4.5:1 sobre el cristal claro */
+  --color-teal: #0FB5BA;
+  --color-ocean: #0A7EA4;
+  --color-deep: #1B4F8C;
+  --color-gold: #C9A24A;
+  --color-gold-2: #E9CF86;
+}
+
+:root {
+  --base: #F7F9FA;
+  --ink: #0B2540;
+  --ink-2: #2C4A66;
+  --gold: linear-gradient(135deg, #C9A24A 0%, #E9CF86 55%, #D4B160 100%);
+  --r-pill: 9999px;
+  /* radios: la variante formal los redefine abajo */
+  --r-shell: 30px;   /* barra lateral, hoja de detalle */
+  --r-card: 28px;    /* paneles, KPIs, columnas */
+  --r-sub: 24px;     /* bloques dentro de la hoja */
+  --r-tile: 22px;    /* tarjeta de kanban, portada del detalle */
+  --r-row: 18px;     /* filas con hover */
+  --r-cover: 16px;   /* portada de la tarjeta */
+  --r-ctl: 9999px;   /* botones, segmentados, navegación */
+  --r-chip: 9999px;  /* chips, badges */
+  --r-bar: 9999px;   /* barras de progreso */
+  --r-check: 8px;
+  --r-focus: 8px;
+  --nav-md: 104px;   /* hueco de la barra lateral */
+  --nav-lg: 280px;
+  --num-scale: 1;    /* las cifras de Doto se ven más pequeñas que Geist al mismo tamaño */
+  --num-weight: 800;
+  --num-track: 0;
+  --pad: 20px;       /* relleno de panel */
+  --pad-lg: 24px;
+  --shadow-soft: 0 10px 30px rgb(16 64 110 / .12), 0 2px 6px rgb(16 64 110 / .06);
+  --shadow-lift: 0 24px 48px rgb(16 64 110 / .22), 0 6px 14px rgb(16 64 110 / .12);
+  --grain-opacity: .25;
+  --track: rgb(11 37 64 / .08);
+  --avatar-ring: #fff;
+  --link: #075A78;
+  --grain-url: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .55 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+
+/* ===================== variante formal (Fluent: Mica / Acrylic) ===================== */
+:root[data-estilo="formal"] {
+  --font-dot: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
+  --r-shell: 8px;
+  --r-card: 8px;
+  --r-sub: 6px;
+  --r-tile: 6px;
+  --r-row: 4px;
+  --r-cover: 4px;
+  --r-ctl: 6px;
+  --r-chip: 4px;
+  --r-bar: 2px;
+  --r-check: 4px;
+  --r-focus: 4px;
+  --nav-md: 64px;
+  --nav-lg: 240px;
+  --num-scale: .74;
+  --num-weight: 500;
+  --num-track: -0.02em;
+  --pad: 16px;
+  --pad-lg: 20px;
+  --grain-opacity: .06;
+  --hairline: rgb(11 37 64 / .08);
+  --shadow-soft: 0 1px 2px rgb(11 37 64 / .06);
+  --shadow-lift: 0 8px 20px rgb(11 37 64 / .14), 0 1px 3px rgb(11 37 64 / .08);
+}
+
+/* ===================== PALETA de bruma y nocturna =====================
+   Todos los colores de las dos variantes nuevas salen de aquí. Para pasar a la paleta de las referencias
+   (rosa / naranja / violeta también en los activos y botones), basta con cambiar --acento-grad, --acento-ink y
+   --play-grad; los KPIs (--kpi-1..4) ya usan esos degradados vivos. */
+:root[data-estilo="bruma"],
+:root[data-estilo="nocturna"] {
+  /* KPIs: los únicos degradados vivos. El extremo oscuro queda arriba a la izquierda, donde va el texto (blanco >= 4,5:1) */
+  --kpi-1: linear-gradient(150deg, #A81F63 0%, #C93A82 48%, #E07BB0 100%); /* rosa */
+  --kpi-2: linear-gradient(150deg, #3B2FA3 0%, #5547C4 48%, #8B7FE6 100%); /* violeta */
+  --kpi-3: linear-gradient(150deg, #A3380C 0%, #C2521B 48%, #E8954A 100%); /* naranja */
+  --kpi-4: linear-gradient(150deg, #065B78 0%, #0A7898 48%, #36B5BC 100%); /* turquesa (marca) */
+  /* activo de filtros y navegación: dorado → ámbar, con texto oscuro */
+  --acento-grad: linear-gradient(135deg, #C9A24A 0%, #E9CF86 55%, #D9AE55 100%);
+  --acento-ink: #1A1206;
+  /* botón circular de las filas ("play"): turquesa → azul, icono blanco */
+  --play-grad: linear-gradient(135deg, #17A9B0 0%, #0A7EA4 50%, #1B4F8C 100%);
+  /* portadas: cuatro combinaciones de marca (fondo A → B, forma, estela) */
+  --cov-1-a: #0B3A5C; --cov-1-b: #0A7EA4; --cov-1-c: #5ED6D0; --cov-1-d: #E9CF86;
+  --cov-2-a: #2E2108; --cov-2-b: #8E6219; --cov-2-c: #E9CF86; --cov-2-d: #0FB5BA;
+  --cov-3-a: #0A1730; --cov-3-b: #1B4F8C; --cov-3-c: #0FB5BA; --cov-3-d: #FFFFFF;
+  --cov-4-a: #07506A; --cov-4-b: #2FB7BC; --cov-4-c: #F2FAFB; --cov-4-d: #1B4F8C;
+}
+
+/* ===================== variante bruma (clara: niebla, cristal esmerilado, píldoras) ===================== */
+:root[data-estilo="bruma"] {
+  --base: #E4E8EC;
+  --r-shell: 40px;
+  --r-card: 36px;
+  --r-sub: 28px;
+  --r-tile: 28px;
+  --r-row: 22px;
+  --r-cover: 22px;
+  --pad: 22px;
+  --pad-lg: 28px;
+  --nav-md: 108px;
+  --nav-lg: 284px;
+  --grain-opacity: .3;
+  --shadow-soft: 0 18px 40px rgb(36 50 70 / .10), 0 2px 6px rgb(36 50 70 / .06);
+  --shadow-lift: 0 28px 56px rgb(36 50 70 / .22), 0 6px 14px rgb(36 50 70 / .12);
+  --link: #075A78;
+}
+
+/* ===================== variante nocturna (oscura: noche, un brillo, portadas) ===================== */
+:root[data-estilo="nocturna"] {
+  --base: #070A12;
+  --ink: #EEF3F9;
+  --ink-2: #A3B2C6;            /* >= 7:1 sobre las tarjetas oscuras */
+  --color-ink: #EEF3F9;
+  --color-ink-2: #A3B2C6;
+  --r-shell: 28px;
+  --r-card: 26px;
+  --r-sub: 22px;
+  --r-tile: 22px;
+  --r-row: 18px;
+  --r-cover: 16px;
+  --grain-opacity: .14;
+  --hairline: rgb(255 255 255 / .08);
+  --track: rgb(255 255 255 / .1);
+  --avatar-ring: #0B101B;
+  --link: #7FDDE4;
+  --shadow-soft: 0 12px 32px rgb(0 0 0 / .35);
+  --shadow-lift: 0 28px 56px rgb(0 0 0 / .6), 0 6px 14px rgb(0 0 0 / .4);
+}
+
+@layer base {
+  html { background: var(--base); overflow-x: hidden; }
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    font-family: var(--font-sans);
+    background: transparent; /* el fondo de body taparía la capa fija con z-index negativo */
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+  button { cursor: pointer; font: inherit; color: inherit; background: none; border: 0; padding: 0; }
+  :focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; border-radius: var(--r-focus); }
+}
+
+@layer components {
+  /* ---------- cristal claro con blur: presupuesto de ~4 visibles a la vez ---------- */
+  .glass {
+    position: relative;
+    background: linear-gradient(135deg, rgb(255 255 255 / .6), rgb(255 255 255 / .4));
+    -webkit-backdrop-filter: blur(20px) saturate(170%);
+    backdrop-filter: blur(20px) saturate(170%);
+    border: 1px solid rgb(255 255 255 / .85);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / .95),
+      inset 0 -1px 0 rgb(11 37 64 / .05),
+      var(--shadow-soft);
+  }
+  /* mismo aspecto SIN backdrop-filter, para el resto de superficies */
+  .glass-flat {
+    position: relative;
+    background: linear-gradient(135deg, rgb(255 255 255 / .66), rgb(255 255 255 / .5));
+    border: 1px solid rgb(255 255 255 / .9);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 1),
+      0 8px 24px rgb(16 64 110 / .09),
+      0 1px 3px rgb(16 64 110 / .06);
+  }
+  .glass-soft { /* superficie secundaria dentro de un cristal */
+    background: rgb(255 255 255 / .55);
+    border: 1px solid rgb(255 255 255 / .8);
+  }
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .glass { background: rgb(255 255 255 / .9); }
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    .glass, .glass-flat, .lens, .hoja-material { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; background: #FFFFFF !important; }
+    [data-estilo="nocturna"] :is(.glass, .glass-flat, .hoja-material) { background: #121827 !important; }
+    .heroe-bruma { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; background: #1C3047 !important; }
+  }
+
+  .gold-fill {
+    background: var(--gold);
+    color: var(--ink);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / .6), inset 0 -1px 0 rgb(120 80 10 / .18), 0 6px 18px rgb(201 162 74 / .35);
+  }
+
+  /* ---------- fondo ---------- */
+  .grain-layer {
+    position: absolute; inset: 0; pointer-events: none;
+    background-image: var(--grain-url);
+    mix-blend-mode: overlay;
+    opacity: var(--grain-opacity);
+  }
+  .css-backdrop { position: absolute; inset: 0; overflow: hidden; }
+  .css-backdrop i {
+    position: absolute; width: 70%; aspect-ratio: 1; border-radius: 50%;
+    filter: blur(80px); opacity: .85;
+    animation: drift 18s ease-in-out infinite alternate;
+  }
+  .css-backdrop i:nth-child(1) { top: -10%; left: -15%; }
+  .css-backdrop i:nth-child(2) { bottom: -15%; right: -10%; animation-delay: -6s; }
+  .css-backdrop i:nth-child(3) { top: 35%; left: 20%; animation-delay: -12s; }
+  .css-backdrop i:nth-child(4) { top: 60%; left: -20%; animation-delay: -3s; }
+  @keyframes drift { to { transform: translate3d(12%, 8%, 0) scale(1.15); } }
+  @media (prefers-reduced-motion: reduce) { .css-backdrop i { animation: none; } }
+
+  /* ---------- cifras de puntos ---------- */
+  .dot-number { display: inline-flex; align-items: baseline; gap: 4px; line-height: 1; white-space: nowrap; }
+  .dot-digits { font-family: var(--font-dot); font-weight: var(--num-weight); letter-spacing: var(--num-track); font-variant-numeric: tabular-nums; }
+  .dot-number .unit { font-size: 13px; font-weight: 500; color: var(--ink-2); }
+
+  /* ---------- lente (§6.3) para el "+" dorado ---------- */
+  .lens {
+    border-radius: 50%;
+    background:
+      radial-gradient(circle at 30% 25%, rgb(255 255 255 / .55), rgb(255 255 255 / 0) 55%),
+      linear-gradient(135deg, rgb(201 162 74 / .92), rgb(233 207 134 / .88));
+    -webkit-backdrop-filter: blur(14px) saturate(200%);
+    backdrop-filter: blur(14px) saturate(200%);
+    box-shadow:
+      inset 0 0 0 1px rgb(255 255 255 / .6),
+      inset 6px 8px 14px rgb(255 255 255 / .35),
+      inset -6px -8px 14px rgb(120 80 10 / .2),
+      0 12px 28px rgb(16 64 110 / .28);
+  }
+  .has-lens .lens {
+    -webkit-backdrop-filter: url(#lens) blur(1px) saturate(160%);
+    backdrop-filter: url(#lens) blur(1px) saturate(160%);
+  }
+
+  /* ---------- piezas compartidas por las dos variantes ---------- */
+  .titulo-pantalla { font-size: 38px; line-height: 1.05; font-weight: 300; letter-spacing: -0.03em; }
+  @media (min-width: 768px) { .titulo-pantalla { font-size: 52px; } }
+  .titulo-seccion { font-size: 18px; font-weight: 600; letter-spacing: -0.01em; }
+  .etiqueta { font-size: 13px; font-weight: 500; color: var(--ink-2); }
+  .hoja-material { background: linear-gradient(160deg, rgb(255 255 255 / .86), rgb(255 255 255 / .74)); }
+  .seg-activo { background: var(--gold); box-shadow: inset 0 1px 0 rgb(255 255 255 / .6), inset 0 -1px 0 rgb(120 80 10 / .18), 0 6px 18px rgb(201 162 74 / .35); }
+  .pad { padding: var(--pad); }
+  @media (min-width: 768px) { .pad { padding: var(--pad-lg); } }
+
+  /* ---------- formal: materiales ---------- */
+  [data-estilo="formal"] {
+    /* Mica: casi opaco, teñido del fondo, blur fuerte. Barra lateral, cabecera, barra inferior. */
+    .glass {
+      background: rgb(250 252 253 / .88);
+      -webkit-backdrop-filter: blur(48px) saturate(140%);
+      backdrop-filter: blur(48px) saturate(140%);
+      border: 0;
+      box-shadow: none;
+    }
+    /* paneles de contenido: casi sólidos, borde hairline, sombra mínima */
+    .glass-flat {
+      background: rgb(255 255 255 / .86);
+      border: 1px solid var(--hairline);
+      box-shadow: var(--shadow-soft);
+    }
+    .glass-soft {
+      background: rgb(11 37 64 / .03);
+      border: 1px solid var(--hairline);
+    }
+    /* Acrylic: más translúcido, solo en superficies transitorias (panel de detalle) */
+    .hoja-material {
+      background: rgb(248 251 252 / .74);
+      -webkit-backdrop-filter: blur(30px) saturate(150%);
+      backdrop-filter: blur(30px) saturate(150%);
+      border: 1px solid rgb(255 255 255 / .6);
+      box-shadow: 0 16px 48px rgb(11 37 64 / .18), 0 0 0 1px var(--hairline);
+    }
+    /* primario: marino con una línea dorada de 2 px; el dorado no rellena */
+    .gold-fill {
+      background: var(--ink);
+      color: #fff;
+      box-shadow: inset 0 -2px 0 var(--color-gold), 0 1px 2px rgb(11 37 64 / .2);
+    }
+    .seg-activo { background: #fff; box-shadow: 0 0 0 1px var(--hairline), 0 1px 2px rgb(11 37 64 / .08); }
+    .titulo-pantalla { font-size: 26px; line-height: 1.2; font-weight: 500; letter-spacing: -0.01em; }
+    @media (min-width: 768px) { .titulo-pantalla { font-size: 30px; } }
+    .titulo-seccion { font-size: 14px; font-weight: 600; letter-spacing: 0; }
+    .etiqueta { font-size: 12px; font-weight: 500; letter-spacing: .04em; text-transform: uppercase; }
+    .dot-number .unit { font-size: 12px; }
+  }
+
+  /* ---------- piezas semánticas (las variantes las redefinen) ---------- */
+  .ui-activo { background: #fff; box-shadow: 0 6px 18px rgb(16 64 110 / .14), inset 0 0 0 1px #fff; }
+  .chip-urgente { background: #0B2540; color: #fff; }
+  .chip-hueco { background: rgb(255 255 255 / .8); color: #075A78; }
+  .chip-suave { background: rgb(255 255 255 / .7); }
+  .badge-claro { background: rgb(255 255 255 / .8); }
+  .fila-hover:hover { background: rgb(255 255 255 / .5); }
+  .enlace { color: var(--link); }
+  /* texto oscuro sobre una superficie blanca, también en la variante nocturna */
+  .sobre-claro { --color-ink: #0B2540; --color-ink-2: #2C4A66; --ink: #0B2540; --ink-2: #2C4A66; color: #0B2540; }
+
+  /* ---------- KPI en píldora (bruma y nocturna) ---------- */
+  .kpi-pildora {
+    position: relative; isolation: isolate; overflow: hidden; color: #fff;
+    border-radius: 9999px;
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / .45), inset 0 -10px 24px rgb(0 0 0 / .12), 0 18px 36px -12px rgb(36 50 70 / .45);
+  }
+  .kpi-pildora::before { /* brillo de lente abajo a la derecha + grano */
+    content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+    background: radial-gradient(70% 90% at 88% 105%, rgb(255 255 255 / .38), rgb(255 255 255 / 0) 60%), var(--grain-url);
+    background-size: auto, 160px 160px; mix-blend-mode: soft-light;
+  }
+  .kpi-pildora::after { /* borde interior discontinuo */
+    content: ""; position: absolute; inset: 7px; border-radius: inherit; pointer-events: none;
+    border: 1.5px dashed rgb(255 255 255 / .38);
+  }
+  .kpi-pildora .dot-number .unit { color: rgb(255 255 255 / .9); }
+  .kpi-delta { background: rgb(0 0 0 / .2); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .45); color: #fff; }
+  [data-estilo="nocturna"] .kpi-pildora { border-radius: 26px; box-shadow: inset 0 1px 0 rgb(255 255 255 / .35), 0 18px 40px -16px rgb(0 0 0 / .8); }
+  [data-estilo="nocturna"] .kpi-pildora::after { inset: 6px; border-color: rgb(255 255 255 / .26); }
+
+  /* ---------- tarjeta héroe de bruma: cristal esmerilado oscuro ---------- */
+  .heroe-bruma {
+    position: relative; color: #fff;
+    background:
+      radial-gradient(90% 60% at 55% 118%, rgb(95 214 208 / .7), rgb(95 214 208 / 0) 70%),
+      radial-gradient(55% 55% at 108% 38%, rgb(160 120 200 / .36), rgb(160 120 200 / 0) 70%),
+      linear-gradient(170deg, rgb(22 30 48 / .84) 0%, rgb(20 44 70 / .78) 55%, rgb(14 74 100 / .7) 100%);
+    -webkit-backdrop-filter: blur(30px) saturate(150%);
+    backdrop-filter: blur(30px) saturate(150%);
+    border: 1px solid rgb(255 255 255 / .32);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / .4), inset 0 0 40px rgb(255 255 255 / .06), 0 30px 60px -20px rgb(20 32 52 / .45);
+  }
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .heroe-bruma { background-color: #1C3047; }
+  }
+  .titular-bruma { font-size: 32px; line-height: 1.18; font-weight: 300; letter-spacing: -0.03em; color: #43566B; }
+  .titular-bruma b { font-weight: 500; color: var(--ink); }
+  @media (min-width: 768px) { .titular-bruma { font-size: 46px; } }
+  @media (min-width: 1280px) { .titular-bruma { font-size: 54px; } }
+  .pildora-texto {
+    display: inline-flex; align-items: center; vertical-align: .1em; height: 2.3em; padding: 0 1.15em;
+    border-radius: 9999px; font-size: .34em; font-weight: 600; letter-spacing: 0; color: #fff; white-space: nowrap;
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / .5), inset 0 0 0 1px rgb(255 255 255 / .25), 0 6px 14px -4px rgb(36 50 70 / .4);
+  }
+
+  /* ---------- fondo de bruma: niebla fría + silueta muy desenfocada ---------- */
+  .fondo-bruma { position: absolute; inset: 0; overflow: hidden; background: radial-gradient(120% 90% at 50% 0%, #F1F3F6 0%, #E2E7EC 55%, #D6DDE3 100%); }
+  .fondo-bruma .silueta { position: absolute; right: -2vw; bottom: -14vh; width: min(78vw, 1080px); height: 112vh; animation: deriva 26s ease-in-out infinite alternate; }
+  .fondo-bruma .silueta svg { width: 100%; height: 100%; overflow: visible; }
+  .fondo-bruma .halo { filter: blur(44px); opacity: .7; }
+  .fondo-bruma .cuerpo { filter: blur(26px); opacity: .78; }
+  .fondo-bruma .estela { position: absolute; left: 4vw; top: 38vh; width: 26vw; height: 9vh; border-radius: 50%; background: #1C2A3C; opacity: .16; filter: blur(10px); transform: scaleX(3.2); transform-origin: left center; }
+  @keyframes deriva { to { transform: translate3d(-3vw, 2vh, 0) scale(1.03); } }
+  @media (prefers-reduced-motion: reduce) { .fondo-bruma .silueta, .fondo-nocturna .brillo { animation: none; } }
+
+  /* ---------- fondo nocturno: casi negro con un solo brillo ---------- */
+  .fondo-nocturna { position: absolute; inset: 0; overflow: hidden; background: linear-gradient(180deg, #080C16 0%, #06090F 100%); }
+  .fondo-nocturna .brillo {
+    position: absolute; top: -28vh; right: -18vw; width: 80vw; height: 80vw; max-width: 1100px; max-height: 1100px; border-radius: 50%;
+    background: radial-gradient(circle at 50% 50%, rgb(15 181 186 / .34), rgb(10 126 164 / .2) 35%, rgb(27 79 140 / .08) 58%, rgb(27 79 140 / 0) 70%);
+    animation: deriva 30s ease-in-out infinite alternate;
+  }
+
+  /* ---------- portadas con desenfoque de movimiento (nocturna) ---------- */
+  .portada { position: relative; overflow: hidden; isolation: isolate; }
+  .portada > i { position: absolute; display: block; border-radius: 50%; pointer-events: none; }
+  .portada .forma { filter: blur(16px); }
+  .portada .estela { filter: blur(5px); transform-origin: left center; }
+  .portada .grain-layer { opacity: .4; }
+
+  /* ---------- nocturna: materiales ---------- */
+  [data-estilo="nocturna"] {
+    .glass {
+      background: linear-gradient(160deg, rgb(28 34 50 / .62), rgb(14 18 30 / .56));
+      -webkit-backdrop-filter: blur(24px) saturate(160%);
+      backdrop-filter: blur(24px) saturate(160%);
+      border: 1px solid rgb(255 255 255 / .1);
+      box-shadow: inset 0 1px 0 rgb(255 255 255 / .08), 0 16px 40px rgb(0 0 0 / .45);
+    }
+    .glass-flat {
+      background: linear-gradient(160deg, rgb(255 255 255 / .065), rgb(255 255 255 / .035));
+      border: 1px solid rgb(255 255 255 / .08);
+      box-shadow: inset 0 1px 0 rgb(255 255 255 / .05), 0 10px 30px rgb(0 0 0 / .25);
+    }
+    .glass-soft { background: rgb(255 255 255 / .06); border: 1px solid rgb(255 255 255 / .07); }
+    .hoja-material {
+      background: linear-gradient(180deg, #0E1322, #090D17);
+      -webkit-backdrop-filter: none; backdrop-filter: none;
+      border: 1px solid rgb(255 255 255 / .08);
+      box-shadow: 0 30px 80px rgb(0 0 0 / .6);
+    }
+    .ui-activo, .seg-activo { background: var(--acento-grad); box-shadow: inset 0 1px 0 rgb(255 255 255 / .5), 0 6px 20px -4px rgb(201 162 74 / .45); }
+    .gold-fill { color: var(--acento-ink); }
+    .chip-urgente { background: #EEF3F9; color: #070A12; }
+    .chip-hueco { background: rgb(15 181 186 / .16); color: #8BE6EA; }
+    .chip-suave, .badge-claro { background: rgb(255 255 255 / .08); }
+    .fila-hover:hover { background: rgb(255 255 255 / .05); }
+    .titulo-pantalla { font-weight: 600; letter-spacing: -0.035em; }
+    .lens { color: #0B2540; }
+  }
+  .boton-play {
+    display: inline-grid; place-items: center; border-radius: 9999px; color: #fff; background: var(--play-grad);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / .45), 0 6px 16px -4px rgb(10 126 164 / .6);
+  }
+  .boton-cristal { /* botón redondo de cristal plano (sin blur) sobre la portada del detalle */
+    display: inline-grid; place-items: center; border-radius: 9999px; color: #fff;
+    background: rgb(255 255 255 / .14); border: 1px solid rgb(255 255 255 / .22);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / .2);
+  }
+
+  /* ---------- bruma: materiales ---------- */
+  [data-estilo="bruma"] {
+    .glass {
+      background: linear-gradient(150deg, rgb(255 255 255 / .62), rgb(255 255 255 / .38));
+      -webkit-backdrop-filter: blur(28px) saturate(140%);
+      backdrop-filter: blur(28px) saturate(140%);
+      border: 1px solid rgb(255 255 255 / .8);
+    }
+    .glass-flat {
+      background: linear-gradient(150deg, rgb(255 255 255 / .8), rgb(255 255 255 / .64));
+      border: 1px solid rgb(255 255 255 / .9);
+      box-shadow: inset 0 1px 0 #fff, var(--shadow-soft);
+    }
+    .glass-soft { background: rgb(255 255 255 / .6); border: 1px solid rgb(255 255 255 / .85); }
+    .hoja-material { background: linear-gradient(160deg, rgb(246 248 250 / .9), rgb(236 240 244 / .82)); }
+    .titulo-pantalla { font-weight: 300; letter-spacing: -0.035em; }
+  }
+
+  .no-scrollbar { scrollbar-width: none; }
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+
+  .snap-row { scroll-snap-type: x mandatory; overscroll-behavior-x: contain; }
+  .snap-row > * { scroll-snap-align: start; }
+}
+
+/* Fuera de capas a propósito: tiene que ganar a las utilidades text-ink / text-ink-2 de Tailwind.
+   Nocturna: el texto del activo (fondo dorado) pasa a oscuro. */
+[data-estilo="nocturna"] .btn-seg:is([aria-current="page"], [aria-checked="true"], [aria-selected="true"]),
+[data-estilo="nocturna"] .btn-seg:is([aria-current="page"], [aria-selected="true"]) .text-ink-2 { color: var(--acento-ink); }

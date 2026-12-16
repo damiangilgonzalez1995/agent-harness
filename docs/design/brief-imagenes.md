@@ -14,6 +14,7 @@ en español) y un boceto en Mermaid que solo indica la estructura: el diseño fi
   Mucho aire, una idea por imagen, jerarquía clara.
 - **Paleta.** Parte del verde de las insignias actuales del repo:
 
+
   | Token | Hex | Uso |
   |---|---|---|
   | `fondo` | `#12161C` | fondo oscuro principal |

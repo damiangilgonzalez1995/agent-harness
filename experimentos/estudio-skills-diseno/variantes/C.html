@@ -1,0 +1,990 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Symplia · Automatización de operaciones para pymes</title>
+<meta name="description" content="Symplia automatiza las operaciones de pymes españolas con agentes de IA, automatizaciones n8n y paneles a medida. Primer prototipo en 14 días.">
+<meta name="color-scheme" content="light dark">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   TOKENS — tres niveles (ai-design-vault, design-system.md)
+   Nivel 1 (--raw-*) es el único que lleva literales.
+   ============================================================ */
+:root {
+  /* ── TIER 1 · primitivos ─────────────────────────────── */
+  /* color — decisión propia: papel cálido + tinta + pino; el kit no da paleta */
+  --raw-color-paper-100: #fbf9f4;
+  --raw-color-paper-200: #f3efe6;
+  --raw-color-paper-300: #e8e2d5;
+  --raw-color-sand-400: #d3cab7;
+  --raw-color-sand-600: #8f8672;
+  --raw-color-ink-900: #16181a;
+  --raw-color-ink-600: #54524c;
+  --raw-color-pine-700: #1c5a46;
+  --raw-color-pine-800: #154536;
+  --raw-color-pine-900: #0f3228;
+  --raw-color-pine-300: #8ccfb2;
+  --raw-color-pine-200: #b3e0cb;
+  --raw-color-ember-500: #d9532b;
+  --raw-color-ember-400: #f0825e;
+  --raw-color-night-950: #0e100f;
+  --raw-color-night-900: #151816;
+  --raw-color-night-800: #1d211e;
+  --raw-color-night-700: #2c322e;
+  --raw-color-mist-100: #ece8de;
+  --raw-color-mist-400: #a9a497;
+  --raw-color-white-alpha-0: rgba(251, 249, 244, 0);
+  --raw-color-paper-alpha-88: rgba(243, 239, 230, .88);
+  --raw-color-night-alpha-88: rgba(14, 16, 15, .88);
+
+  /* tipografía */
+  --raw-font-newsreader: "Newsreader", "Iowan Old Style", Georgia, serif;
+  --raw-font-instrument: "Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --raw-font-jetbrains: "JetBrains Mono", ui-monospace, "Cascadia Mono", monospace;
+  --raw-size-display: clamp(2.5rem, 1.35rem + 5.2vw, 5.75rem);
+  --raw-size-heading: clamp(1.9rem, 1.3rem + 2.4vw, 3.25rem);
+  --raw-size-figure: clamp(3.25rem, 2rem + 5vw, 6.5rem);
+  --raw-size-quote: clamp(1.5rem, 1.05rem + 1.9vw, 2.5rem);
+  --raw-size-title: 1.375rem;
+  --raw-size-lead: 1.1875rem;
+  --raw-size-body: 1.0625rem;
+  --raw-size-small: .9375rem;
+  --raw-size-micro: .8125rem;
+  --raw-leading-110: 1.1;
+  --raw-leading-125: 1.25;
+  --raw-leading-150: 1.55;
+  --raw-tracking-tight: -.02em;
+  --raw-tracking-wide: .08em;
+  --raw-weight-400: 400;
+  --raw-weight-500: 500;
+  --raw-weight-600: 600;
+
+  /* espacio */
+  --raw-space-1: .25rem;
+  --raw-space-2: .5rem;
+  --raw-space-3: .75rem;
+  --raw-space-4: 1rem;
+  --raw-space-5: 1.5rem;
+  --raw-space-6: 2rem;
+  --raw-space-7: 3rem;
+  --raw-space-8: 4.5rem;
+  --raw-space-fluid-gutter: clamp(1rem, .4rem + 2.6vw, 3rem);
+  --raw-space-fluid-section: clamp(4.5rem, 3rem + 6vw, 9rem);
+  --raw-size-container: 76rem;
+  --raw-size-measure: 38rem;
+  --raw-size-target: 2.75rem;
+  --raw-size-header: 4.5rem;
+  --raw-size-hairline: 1px;
+  --raw-size-rule: 2px;
+
+  /* forma */
+  --raw-radius-6: 6px;
+  --raw-radius-14: 14px;
+  --raw-radius-full: 999px;
+  --raw-shadow-soft: 0 1px 0 rgba(22, 24, 26, .04), 0 18px 40px -24px rgba(22, 24, 26, .28);
+  --raw-shadow-night: 0 1px 0 rgba(0, 0, 0, .3), 0 18px 40px -24px rgba(0, 0, 0, .7);
+
+  /* tiempo (solo para la excepción CSS: hover/foco) */
+  --raw-duration-160: 160ms;
+  --raw-ease-out-quart: cubic-bezier(.25, 1, .5, 1);
+
+  /* ── TIER 2 · semánticos (nombran propósito; tema = solo este nivel) ── */
+  --background: var(--raw-color-paper-200);
+  --surface-raised: var(--raw-color-paper-100);
+  --surface-sunken: var(--raw-color-paper-300);
+  --foreground: var(--raw-color-ink-900);
+  --foreground-muted: var(--raw-color-ink-600);
+  --border: var(--raw-color-sand-400);
+  --border-strong: var(--raw-color-ink-900);
+  --action-primary: var(--raw-color-pine-700);
+  --action-primary-hover: var(--raw-color-pine-900);
+  --action-primary-foreground: var(--raw-color-paper-100);
+  --accent-signal: var(--raw-color-ember-500);
+  --accent-progress: var(--raw-color-pine-700);
+  --band-background: var(--raw-color-pine-800);
+  --band-foreground: var(--raw-color-paper-100);
+  --band-foreground-muted: var(--raw-color-pine-200);
+  --header-surface: var(--raw-color-paper-alpha-88);
+  --menu-surface: var(--raw-color-pine-900);
+  --menu-foreground: var(--raw-color-paper-100);
+  --menu-foreground-muted: var(--raw-color-pine-200);
+  --focus-ring: var(--raw-color-ember-500);
+  --elevation-raised: var(--raw-shadow-soft);
+
+  --typeface-display: var(--raw-font-newsreader);
+  --typeface-body: var(--raw-font-instrument);
+  --typeface-data: var(--raw-font-jetbrains);
+  --type-display: var(--raw-size-display);
+  --type-heading: var(--raw-size-heading);
+  --type-figure: var(--raw-size-figure);
+  --type-quote: var(--raw-size-quote);
+  --type-title: var(--raw-size-title);
+  --type-lead: var(--raw-size-lead);
+  --type-body: var(--raw-size-body);
+  --type-small: var(--raw-size-small);
+  --type-micro: var(--raw-size-micro);
+  --leading-display: var(--raw-leading-110);
+  --leading-heading: var(--raw-leading-125);
+  --leading-body: var(--raw-leading-150);
+  --tracking-display: var(--raw-tracking-tight);
+  --tracking-label: var(--raw-tracking-wide);
+  --weight-regular: var(--raw-weight-400);
+  --weight-medium: var(--raw-weight-500);
+  --weight-strong: var(--raw-weight-600);
+
+  --space-inline-xs: var(--raw-space-1);
+  --space-inline-s: var(--raw-space-2);
+  --space-inline-m: var(--raw-space-3);
+  --space-stack-s: var(--raw-space-4);
+  --space-stack-m: var(--raw-space-5);
+  --space-stack-l: var(--raw-space-6);
+  --space-stack-xl: var(--raw-space-7);
+  --space-stack-xxl: var(--raw-space-8);
+  --space-gutter: var(--raw-space-fluid-gutter);
+  --space-section: var(--raw-space-fluid-section);
+  --size-container: var(--raw-size-container);
+  --size-measure: var(--raw-size-measure);
+  --size-target: var(--raw-size-target);
+  --size-header: var(--raw-size-header);
+  --size-hairline: var(--raw-size-hairline);
+  --size-rule: var(--raw-size-rule);
+  --radius-control: var(--raw-radius-full);
+  --radius-surface: var(--raw-radius-14);
+  --radius-inset: var(--raw-radius-6);
+  --duration-fast: var(--raw-duration-160);
+  --ease-entrance: var(--raw-ease-out-quart);
+}
+
+/* Modo oscuro: SOLO se reescribe el nivel 2 (regla 3 de design-tokens) */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: var(--raw-color-night-950);
+    --surface-raised: var(--raw-color-night-900);
+    --surface-sunken: var(--raw-color-night-800);
+    --foreground: var(--raw-color-mist-100);
+    --foreground-muted: var(--raw-color-mist-400);
+    --border: var(--raw-color-night-700);
+    --border-strong: var(--raw-color-mist-100);
+    --action-primary: var(--raw-color-pine-300);
+    --action-primary-hover: var(--raw-color-pine-200);
+    --action-primary-foreground: var(--raw-color-night-950);
+    --accent-signal: var(--raw-color-ember-400);
+    --accent-progress: var(--raw-color-pine-300);
+    --band-background: var(--raw-color-night-800);
+    --band-foreground: var(--raw-color-mist-100);
+    --band-foreground-muted: var(--raw-color-pine-200);
+    --header-surface: var(--raw-color-night-alpha-88);
+    --menu-surface: var(--raw-color-night-900);
+    --menu-foreground: var(--raw-color-mist-100);
+    --menu-foreground-muted: var(--raw-color-pine-200);
+    --focus-ring: var(--raw-color-ember-400);
+    --elevation-raised: var(--raw-shadow-night);
+  }
+}
+
+/* ── TIER 3 · capa de tema (binding exacto --<ns>-<rol>: var(--<rol>)) + tokens de componente ── */
+:root {
+  --color-background: var(--background);
+  --color-surface-raised: var(--surface-raised);
+  --color-surface-sunken: var(--surface-sunken);
+  --color-foreground: var(--foreground);
+  --color-foreground-muted: var(--foreground-muted);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-action-primary: var(--action-primary);
+  --color-action-primary-hover: var(--action-primary-hover);
+  --color-action-primary-foreground: var(--action-primary-foreground);
+  --color-accent-signal: var(--accent-signal);
+  --color-accent-progress: var(--accent-progress);
+  --color-band-background: var(--band-background);
+  --color-band-foreground: var(--band-foreground);
+  --color-band-foreground-muted: var(--band-foreground-muted);
+  --color-header-surface: var(--header-surface);
+  --color-menu-surface: var(--menu-surface);
+  --color-menu-foreground: var(--menu-foreground);
+  --color-menu-foreground-muted: var(--menu-foreground-muted);
+  --color-focus-ring: var(--focus-ring);
+  --shadow-raised: var(--elevation-raised);
+  --font-display: var(--typeface-display);
+  --font-body: var(--typeface-body);
+  --font-data: var(--typeface-data);
+  --text-display: var(--type-display);
+  --text-heading: var(--type-heading);
+  --text-figure: var(--type-figure);
+  --text-quote: var(--type-quote);
+  --text-title: var(--type-title);
+  --text-lead: var(--type-lead);
+  --text-body: var(--type-body);
+  --text-small: var(--type-small);
+  --text-micro: var(--type-micro);
+  --spacing-gutter: var(--space-gutter);
+  --spacing-section: var(--space-section);
+  --container-page: var(--size-container);
+  --container-measure: var(--size-measure);
+  /* componente (raros, compartidos entre piezas que no se importan) */
+  --radius-button: var(--radius-control);
+  --radius-card: var(--radius-surface);
+  --size-touch-target: var(--size-target);
+}
+
+/* ============================================================ base */
+@layer base {
+  *, *::before, *::after { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; scroll-padding-top: var(--size-header); }
+  body {
+    margin: 0;
+    background: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-body);
+    font-size: var(--text-body);
+    line-height: var(--leading-body);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  h1, h2, h3, p, ol, ul, dl, dd, figure, blockquote { margin: 0; }
+  ol, ul { padding: 0; list-style: none; }
+  a { color: inherit; }
+  button { font: inherit; color: inherit; }
+  :focus-visible { outline: var(--size-rule) solid var(--color-focus-ring); outline-offset: var(--size-rule); }
+  .sr-only {
+    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+    overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+  }
+  .skip-link { position: absolute; left: var(--spacing-gutter); top: -100px; z-index: 300;
+    background: var(--color-action-primary); color: var(--color-action-primary-foreground);
+    padding: var(--space-inline-m) var(--space-stack-s); border-radius: var(--radius-inset); }
+  .skip-link:focus { top: var(--space-inline-m); }
+}
+
+/* ============================================================ componentes */
+@layer components {
+  .container { width: 100%; max-width: calc(var(--container-page) + 2 * var(--spacing-gutter)); margin-inline: auto; padding-inline: var(--spacing-gutter); }
+  .section { padding-block: var(--spacing-section); }
+  .eyebrow { font-family: var(--font-data); font-size: var(--text-micro); letter-spacing: var(--tracking-label); text-transform: uppercase; color: var(--color-foreground-muted); display: flex; gap: var(--space-inline-s); align-items: center; }
+  .eyebrow::before { content: ""; width: var(--space-inline-s); height: var(--space-inline-s); border-radius: var(--radius-control); background: var(--color-accent-signal); flex: none; }
+  .heading { font-family: var(--font-display); font-weight: var(--weight-regular); font-size: var(--text-heading); line-height: var(--leading-heading); letter-spacing: var(--tracking-display); max-width: 18ch; text-wrap: balance; }
+  .heading em, .display em { font-style: italic; color: var(--color-action-primary); }
+  .lead { font-size: var(--text-lead); color: var(--color-foreground-muted); max-width: var(--container-measure); text-wrap: pretty; }
+  .section-head { display: grid; gap: var(--space-stack-s); margin-bottom: var(--space-stack-xl); }
+
+  /* botones — la única transición CSS es color/fondo con tiempo de token (ADR-0013) */
+  .button {
+    display: inline-flex; align-items: center; justify-content: center; gap: var(--space-inline-s);
+    min-height: var(--size-touch-target); padding: var(--space-inline-m) var(--space-stack-m);
+    border-radius: var(--radius-button); font-weight: var(--weight-strong); font-size: var(--text-small);
+    text-decoration: none; border: var(--size-hairline) solid transparent; cursor: pointer;
+    transition-property: background-color, color, border-color; transition-duration: var(--duration-fast); transition-timing-function: var(--ease-entrance);
+  }
+  .button--primary { background: var(--color-action-primary); color: var(--color-action-primary-foreground); }
+  .button--primary:hover { background: var(--color-action-primary-hover); }
+  .button--ghost { border-color: var(--color-border-strong); color: var(--color-foreground); background: transparent; }
+  .button--ghost:hover { background: var(--color-surface-sunken); }
+  .button svg { width: 1em; height: 1em; flex: none; }
+
+  /* cabecera */
+  .site-header { position: fixed; inset: 0 0 auto 0; z-index: 50; height: var(--size-header); }
+  .site-header__backdrop { position: absolute; inset: 0; background: var(--color-header-surface); border-bottom: var(--size-hairline) solid var(--color-border); -webkit-backdrop-filter: blur(14px) saturate(1.2); backdrop-filter: blur(14px) saturate(1.2); opacity: 0; }
+  .site-header__bar { position: relative; height: 100%; display: flex; align-items: center; justify-content: space-between; gap: var(--space-stack-s); }
+  .brand { display: inline-flex; align-items: center; gap: var(--space-inline-s); font-family: var(--font-display); font-size: var(--text-title); text-decoration: none; min-height: var(--size-touch-target); letter-spacing: var(--tracking-display); }
+  .brand__mark { width: 1.6rem; height: 1.6rem; flex: none; }
+  .brand__bg { fill: var(--color-action-primary); }
+  .brand__glyph { stroke: var(--color-action-primary-foreground); }
+  .nav { display: none; }
+  .nav ul { display: flex; gap: var(--space-inline-xs); }
+  .nav a { display: inline-flex; align-items: center; min-height: var(--size-touch-target); padding-inline: var(--space-inline-m); text-decoration: none; font-size: var(--text-small); color: var(--color-foreground-muted); border-radius: var(--radius-button);
+    transition-property: color; transition-duration: var(--duration-fast); transition-timing-function: var(--ease-entrance); }
+  .nav a:hover { color: var(--color-foreground); }
+  .site-header__cta { display: none; }
+  .menu-toggle { display: inline-flex; align-items: center; gap: var(--space-inline-s); min-height: var(--size-touch-target); min-width: var(--size-touch-target); padding-inline: var(--space-stack-s); border-radius: var(--radius-button); border: var(--size-hairline) solid var(--color-border-strong); background: transparent; font-size: var(--text-small); font-weight: var(--weight-medium); cursor: pointer; }
+  .menu-toggle__icon { width: 1.1rem; height: 1.1rem; }
+  @media (min-width: 900px) {
+    .nav { display: block; }
+    .menu-toggle { display: none; }
+  }
+  @media (min-width: 600px) { .site-header__cta { display: inline-flex; } }
+
+  /* menú móvil — portal bajo <body>, h-dvh, tokens propios (rules/menus.md) */
+  .mobile-menu {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 200;
+    height: 100vh; height: 100dvh;
+    padding-bottom: env(safe-area-inset-bottom);
+    overflow-y: auto; overscroll-behavior: contain;
+    background: var(--color-menu-surface); color: var(--color-menu-foreground);
+    display: flex; flex-direction: column;
+    visibility: hidden; opacity: 0;
+  }
+  .mobile-menu.is-open { visibility: visible; }
+  .mobile-menu__bar { display: flex; align-items: center; justify-content: space-between; height: var(--size-header); flex: none; }
+  .mobile-menu__close { border-color: var(--color-menu-foreground); color: var(--color-menu-foreground); }
+  .mobile-menu__list { display: grid; gap: var(--space-inline-xs); padding-block: var(--space-stack-l); }
+  .mobile-menu__list a { display: flex; align-items: baseline; gap: var(--space-stack-s); min-height: var(--size-touch-target); padding-block: var(--space-inline-s); text-decoration: none; font-family: var(--font-display); font-size: var(--text-heading); line-height: var(--leading-heading); }
+  .mobile-menu__list small { font-family: var(--font-data); font-size: var(--text-micro); color: var(--color-menu-foreground-muted); }
+  .mobile-menu__foot { margin-top: auto; padding-block: var(--space-stack-l); display: grid; gap: var(--space-stack-s); color: var(--color-menu-foreground-muted); font-size: var(--text-small); }
+  .mobile-menu__foot .button { background: var(--color-menu-foreground); color: var(--color-menu-surface); justify-self: start; }
+
+  /* portada */
+  .hero { padding-top: calc(var(--size-header) + var(--space-stack-xl)); padding-bottom: var(--spacing-section); }
+  .hero__grid { display: grid; gap: var(--space-stack-xl); align-items: end; }
+  .display { font-family: var(--font-display); font-weight: var(--weight-regular); font-size: var(--text-display); line-height: var(--leading-display); letter-spacing: var(--tracking-display); max-width: 14ch; margin-top: var(--space-stack-m); }
+  .hero__lead { margin-top: var(--space-stack-m); }
+  .hero__actions { display: flex; flex-wrap: wrap; gap: var(--space-inline-m); margin-top: var(--space-stack-l); }
+  .hero__note { margin-top: var(--space-stack-s); font-size: var(--text-small); color: var(--color-foreground-muted); }
+  @media (min-width: 1000px) { .hero__grid { grid-template-columns: 1.35fr 1fr; gap: var(--space-stack-xxl); } }
+
+  /* texto partido (receta de text-motion) — contenedor flex: justify + text-align siempre juntos */
+  .split { display: flex; flex-wrap: wrap; justify-content: flex-start; text-align: left; column-gap: .24em; }
+  .split__clip { display: inline-block; overflow: hidden; padding-bottom: .1em; margin-bottom: -.1em; }
+  .split__word { display: inline-block; }
+
+  /* registro de operaciones (pieza de portada) */
+  .ledger { background: var(--color-surface-raised); border: var(--size-hairline) solid var(--color-border); border-radius: var(--radius-card); box-shadow: var(--shadow-raised); overflow: hidden; }
+  .ledger__head { display: flex; justify-content: space-between; align-items: center; gap: var(--space-stack-s); padding: var(--space-stack-s) var(--space-stack-m); border-bottom: var(--size-hairline) solid var(--color-border); font-family: var(--font-data); font-size: var(--text-micro); color: var(--color-foreground-muted); }
+  .ledger__live { display: inline-flex; align-items: center; gap: var(--space-inline-s); color: var(--color-foreground); }
+  .ledger__live::before { content: ""; width: var(--space-inline-s); height: var(--space-inline-s); border-radius: var(--radius-control); background: var(--color-accent-signal); }
+  .ledger__rows { padding: var(--space-inline-m) 0; }
+  .ledger__row { display: grid; grid-template-columns: 3.4rem 1fr; gap: var(--space-inline-m); padding: var(--space-inline-m) var(--space-stack-m); position: relative; }
+  .ledger__row + .ledger__row::before { content: ""; position: absolute; left: calc(var(--space-stack-m) + 1.6rem); top: calc(-1 * var(--space-inline-m)); height: calc(2 * var(--space-inline-m)); border-left: var(--size-hairline) dashed var(--color-border); }
+  .ledger__time { font-family: var(--font-data); font-size: var(--text-micro); color: var(--color-foreground-muted); padding-top: .2em; }
+  .ledger__tool { display: block; font-family: var(--font-data); font-size: var(--text-micro); letter-spacing: var(--tracking-label); text-transform: uppercase; color: var(--color-action-primary); }
+  .ledger__text { font-size: var(--text-small); line-height: var(--leading-heading); }
+  .ledger__foot { display: flex; justify-content: space-between; gap: var(--space-stack-s); padding: var(--space-stack-s) var(--space-stack-m); background: var(--color-surface-sunken); font-size: var(--text-small); }
+  .ledger__foot strong { font-family: var(--font-data); font-weight: var(--weight-medium); }
+
+  /* servicios — filas de libro, no tres tarjetas iguales */
+  .services { border-top: var(--size-hairline) solid var(--color-border-strong); }
+  .service { border-bottom: var(--size-hairline) solid var(--color-border); }
+  .service__inner { display: grid; gap: var(--space-stack-s); padding-block: var(--space-stack-l); }
+  .service__num { font-family: var(--font-data); font-size: var(--text-micro); color: var(--color-foreground-muted); }
+  .service__title { font-family: var(--font-display); font-weight: var(--weight-regular); font-size: var(--text-heading); line-height: var(--leading-heading); letter-spacing: var(--tracking-display); }
+  .service__text { color: var(--color-foreground-muted); max-width: var(--container-measure); }
+  .service__example { font-size: var(--text-small); border-left: var(--size-rule) solid var(--color-accent-signal); padding-left: var(--space-inline-m); max-width: var(--container-measure); }
+  .service__example b { font-weight: var(--weight-strong); }
+  @media (min-width: 900px) {
+    .service__inner { grid-template-columns: 4rem minmax(0, 1fr) minmax(0, 1.3fr); column-gap: var(--space-stack-l); align-items: start; }
+    .service__num { padding-top: .9em; }
+    .service__body { display: grid; gap: var(--space-stack-s); }
+  }
+
+  /* método */
+  .method { background: var(--color-surface-sunken); }
+  .steps-wrap { position: relative; }
+  .steps { display: grid; gap: var(--space-stack-l); padding-left: var(--space-stack-l); }
+  .steps__rail { position: absolute; background: var(--color-border); }
+  .steps__rail-fill { position: absolute; inset: 0; background: var(--color-accent-progress); }
+  .steps__rail--v { left: .45rem; top: .6rem; bottom: .6rem; width: var(--size-rule); }
+  .steps__rail--v .steps__rail-fill { transform-origin: 50% 0; }
+  .steps__rail--h { display: none; }
+  .step { position: relative; display: grid; gap: var(--space-inline-s); }
+  .step::before { content: ""; position: absolute; left: calc(-1 * var(--space-stack-l) + .2rem); top: .45rem; width: .7rem; height: .7rem; border-radius: var(--radius-control); background: var(--color-background); border: var(--size-rule) solid var(--color-accent-progress); }
+  .step__num { font-family: var(--font-data); font-size: var(--text-micro); color: var(--color-foreground-muted); }
+  .step__title { font-family: var(--font-display); font-weight: var(--weight-medium); font-size: var(--text-title); line-height: var(--leading-heading); }
+  .step__text { color: var(--color-foreground-muted); font-size: var(--text-small); }
+  @media (min-width: 900px) {
+    .steps { grid-template-columns: repeat(4, minmax(0, 1fr)); padding-left: 0; padding-top: var(--space-stack-l); }
+    .steps__rail--v { display: none; }
+    .steps__rail--h { display: block; left: 0; right: 0; top: .32rem; height: var(--size-rule); }
+    .steps__rail--h .steps__rail-fill { transform-origin: 0 50%; }
+    .step::before { left: 0; top: calc(-1 * var(--space-stack-l)); }
+    .step { padding-right: var(--space-stack-s); }
+  }
+
+  /* resultados */
+  .figures { display: grid; border-top: var(--size-hairline) solid var(--color-border-strong); }
+  .figure { padding-block: var(--space-stack-l); border-bottom: var(--size-hairline) solid var(--color-border); display: grid; gap: var(--space-inline-s); }
+  .figure__value { font-family: var(--font-display); font-weight: var(--weight-regular); font-size: var(--text-figure); line-height: var(--leading-display); letter-spacing: var(--tracking-display); font-variant-numeric: lining-nums tabular-nums; }
+  .figure__unit { font-size: .38em; letter-spacing: 0; margin-left: .15em; color: var(--color-foreground-muted); }
+  .figure__label { color: var(--color-foreground-muted); max-width: 26ch; }
+  @media (min-width: 900px) {
+    .figures { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .figure { border-bottom: 0; padding-right: var(--space-stack-l); }
+    .figure + .figure { border-left: var(--size-hairline) solid var(--color-border); padding-left: var(--space-stack-l); }
+  }
+  .cases { margin-top: var(--space-stack-xl); display: grid; gap: var(--space-stack-s); }
+  .cases__tabs { display: flex; flex-wrap: wrap; gap: var(--space-inline-s); }
+  .cases__tab { min-height: var(--size-touch-target); padding-inline: var(--space-stack-s); border-radius: var(--radius-button); border: var(--size-hairline) solid var(--color-border); background: transparent; font-size: var(--text-small); cursor: pointer;
+    transition-property: background-color, color, border-color; transition-duration: var(--duration-fast); transition-timing-function: var(--ease-entrance); }
+  .cases__tab:hover { border-color: var(--color-border-strong); }
+  .cases__tab[aria-pressed="true"] { background: var(--color-foreground); color: var(--color-background); border-color: var(--color-foreground); }
+  .cases__panel { max-width: var(--container-measure); font-size: var(--text-lead); line-height: var(--leading-heading); min-height: 4.5em; }
+
+  /* testimonio */
+  .band { background: var(--color-band-background); color: var(--color-band-foreground); }
+  .quote { display: grid; gap: var(--space-stack-l); }
+  .quote blockquote p { font-family: var(--font-display); font-style: italic; font-size: var(--text-quote); line-height: var(--leading-heading); max-width: 32ch; text-wrap: pretty; }
+  .quote figcaption { font-size: var(--text-small); color: var(--color-band-foreground-muted); }
+  .quote figcaption strong { color: var(--color-band-foreground); font-weight: var(--weight-strong); display: block; }
+  .quote__mark { font-family: var(--font-display); font-size: var(--text-figure); line-height: .6; color: var(--color-band-foreground-muted); }
+
+  /* FAQ */
+  .faq { border-top: var(--size-hairline) solid var(--color-border-strong); max-width: 52rem; }
+  .faq details { border-bottom: var(--size-hairline) solid var(--color-border); }
+  .faq summary { display: flex; justify-content: space-between; align-items: center; gap: var(--space-stack-s); min-height: var(--size-touch-target); padding-block: var(--space-stack-m); cursor: pointer; list-style: none; font-family: var(--font-display); font-size: var(--text-title); line-height: var(--leading-heading); }
+  .faq summary::-webkit-details-marker { display: none; }
+  .faq__icon { width: 1.25rem; height: 1.25rem; flex: none; transition-property: transform; transition-duration: var(--duration-fast); transition-timing-function: var(--ease-entrance); }
+  .faq details[open] .faq__icon { transform: rotate(45deg); }
+  .faq__answer { padding-bottom: var(--space-stack-m); color: var(--color-foreground-muted); max-width: var(--container-measure); }
+
+  /* cierre */
+  .closing { border-top: var(--size-hairline) solid var(--color-border-strong); }
+  .closing__grid { display: grid; gap: var(--space-stack-l); }
+  .closing .display { max-width: 16ch; margin-top: 0; }
+  @media (min-width: 900px) { .closing__grid { grid-template-columns: 1.4fr 1fr; align-items: end; } }
+
+  .site-footer { padding-block: var(--space-stack-l); border-top: var(--size-hairline) solid var(--color-border); font-size: var(--text-small); color: var(--color-foreground-muted); }
+  .site-footer__grid { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-stack-s); align-items: center; }
+  .site-footer ul { display: flex; flex-wrap: wrap; gap: var(--space-inline-xs); }
+  .site-footer a { display: inline-flex; align-items: center; min-height: var(--size-touch-target); padding-inline: var(--space-inline-s); }
+}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#contenido">Saltar al contenido</a>
+
+<header class="site-header" id="cabecera" data-motion="spring-trigger" data-mode="toggle" data-target="#portada" data-start="top top-=40" data-config="snappy" data-from='{"opacity":0}' data-to='{"opacity":1}' data-animate=".site-header__backdrop">
+  <div class="site-header__backdrop" aria-hidden="true"></div>
+  <div class="container site-header__bar">
+    <a class="brand" href="#portada" aria-label="Symplia, inicio">
+      <svg class="brand__mark" viewBox="0 0 32 32" aria-hidden="true"><rect class="brand__bg" x="1" y="1" width="30" height="30" rx="9"/><path d="M10 20.5c1.4 1.5 3.4 2.3 5.9 2.3 3.3 0 5.4-1.6 5.4-4 0-5.4-10.6-2.9-10.6-8 0-2.2 2-3.8 5.1-3.8 2.1 0 3.8.7 5 1.9" class="brand__glyph" fill="none" stroke-width="2.4" stroke-linecap="round"/></svg>
+      <span>Symplia</span>
+    </a>
+    <nav class="nav" aria-label="Principal">
+      <ul>
+        <li><a href="#servicios">Qué hacemos</a></li>
+        <li><a href="#metodo">Cómo trabajamos</a></li>
+        <li><a href="#resultados">Resultados</a></li>
+        <li><a href="#preguntas">Preguntas</a></li>
+      </ul>
+    </nav>
+    <a class="button button--primary site-header__cta" href="#contacto">Agenda una llamada</a>
+    <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="mobile-menu">
+      <svg class="menu-toggle__icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 7h14M3 13h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      <span>Menú</span>
+    </button>
+  </div>
+</header>
+
+<!-- Menú a pantalla completa: hijo directo de <body> (equivalente vanilla al portal) -->
+<div class="mobile-menu" id="mobile-menu" role="dialog" aria-modal="true" aria-label="Menú" inert>
+  <div class="container mobile-menu__bar">
+    <span class="brand" aria-hidden="true">Symplia</span>
+    <button class="menu-toggle mobile-menu__close" type="button" data-menu-close>
+      <svg class="menu-toggle__icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      <span>Cerrar</span>
+    </button>
+  </div>
+  <nav class="container" aria-label="Menú móvil">
+    <ul class="mobile-menu__list">
+      <li data-menu-item><a href="#servicios"><small>01</small>Qué hacemos</a></li>
+      <li data-menu-item><a href="#metodo"><small>02</small>Cómo trabajamos</a></li>
+      <li data-menu-item><a href="#resultados"><small>03</small>Resultados</a></li>
+      <li data-menu-item><a href="#preguntas"><small>04</small>Preguntas</a></li>
+    </ul>
+  </nav>
+  <div class="container mobile-menu__foot" data-menu-item>
+    <a class="button" href="#contacto">Agenda una llamada</a>
+    <p>hola@symplia.es · Lunes a viernes, 9:00–18:00</p>
+  </div>
+</div>
+
+<main id="contenido">
+  <section class="hero" id="portada" aria-labelledby="titulo-portada">
+    <div class="container hero__grid">
+      <div>
+        <p class="eyebrow">Automatización para pymes</p>
+        <h1 class="display" id="titulo-portada" data-split>Tu pyme, sin el trabajo <em>que nadie quiere hacer.</em></h1>
+        <p class="lead hero__lead" data-motion="inview" data-mode="once" data-delay-in="350" data-from='{"opacity":0,"y":16}' data-to='{"opacity":1,"y":0}'>Montamos agentes de IA, automatizaciones con n8n y paneles a medida para que pedidos, facturas y correos se muevan solos. Desde España, con un equipo que te coge el teléfono.</p>
+        <div class="hero__actions" data-motion="inview" data-mode="once" data-delay-in="450" data-from='{"opacity":0,"y":16}' data-to='{"opacity":1,"y":0}'>
+          <a class="button button--primary" href="#contacto">Agenda una llamada
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M8.5 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+          <a class="button button--ghost" href="#metodo">Ver cómo trabajamos</a>
+        </div>
+        <p class="hero__note">30 minutos, sin compromiso. Te decimos si compensa automatizarlo.</p>
+      </div>
+
+      <figure class="ledger" data-motion="spring-trigger" data-mode="scrub" data-start="top bottom" data-end="bottom top" data-config="scrub" data-from='{"y":40}' data-to='{"y":-40}' data-disable-on-mobile aria-labelledby="ledger-caption">
+        <div class="ledger__head">
+          <span class="ledger__live">Flujo en marcha</span>
+          <span>martes · 09:02</span>
+        </div>
+        <ol class="ledger__rows">
+          <li class="ledger__row" data-motion="inview" data-mode="once" data-delay-in="500" data-from='{"opacity":0,"x":-12}' data-to='{"opacity":1,"x":0}'><span class="ledger__time">09:02</span><p class="ledger__text"><span class="ledger__tool">Correo</span>Llega una factura de Electro Norte en PDF.</p></li>
+          <li class="ledger__row" data-motion="inview" data-mode="once" data-delay-in="600" data-from='{"opacity":0,"x":-12}' data-to='{"opacity":1,"x":0}'><span class="ledger__time">09:02</span><p class="ledger__text"><span class="ledger__tool">Agente IA</span>Lee el importe, 1.284,60 €, y el pedido al que corresponde.</p></li>
+          <li class="ledger__row" data-motion="inview" data-mode="once" data-delay-in="700" data-from='{"opacity":0,"x":-12}' data-to='{"opacity":1,"x":0}'><span class="ledger__time">09:03</span><p class="ledger__text"><span class="ledger__tool">n8n</span>La registra en contabilidad y la cruza con el albarán.</p></li>
+          <li class="ledger__row" data-motion="inview" data-mode="once" data-delay-in="800" data-from='{"opacity":0,"x":-12}' data-to='{"opacity":1,"x":0}'><span class="ledger__time">09:03</span><p class="ledger__text"><span class="ledger__tool">Panel</span>Pagos de la semana actualizados. Nadie ha tocado nada.</p></li>
+        </ol>
+        <figcaption class="ledger__foot" id="ledger-caption"><span>Tiempo manual antes</span><strong>12 min → 0</strong></figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="section" id="servicios" aria-labelledby="titulo-servicios">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">Qué hacemos</p>
+        <h2 class="heading" id="titulo-servicios" data-motion="inview" data-mode="once" data-from='{"opacity":0,"y":20}' data-to='{"opacity":1,"y":0}'>Tres piezas que encajan con lo que <em>ya usas.</em></h2>
+      </div>
+      <ul class="services">
+        <li class="service" data-motion="inview" data-mode="once" data-from='{"opacity":0,"y":24}' data-to='{"opacity":1,"y":0}'>
+          <article class="service__inner" data-motion="hover" data-from='{"x":0}' data-to='{"x":8}' data-config="snappy">
+            <span class="service__num" aria-hidden="true">01</span>
+            <h3 class="service__title">Agentes de IA</h3>
+            <div class="service__body">
+              <p class="service__text">Leen correos, clasifican pedidos y responden lo repetitivo con el tono de tu empresa. Cuando dudan, te preguntan en lugar de inventar.</p>
+              <p class="service__example"><b>Por ejemplo:</b> un agente que contesta «¿dónde está mi pedido?» consultando tu ERP.</p>
+            </div>
+          </article>
+        </li>
+        <li class="service" data-motion="inview" data-mode="once" data-delay-in="80" data-from='{"opacity":0,"y":24}' data-to='{"opacity":1,"y":0}'>
+          <article class="service__inner" data-motion="hover" data-from='{"x":0}' data-to='{"x":8}' data-config="snappy">
+            <span class="service__num" aria-hidden="true">02</span>
+            <h3 class="service__title">Automatizaciones</h3>
+            <div class="service__body">
+              <p class="service__text">Conectamos ERP, correo, banco y hojas de cálculo con n8n. Lo que hoy es copiar y pegar pasa a ocurrir solo, con registro de cada paso.</p>
+              <p class="service__example"><b>Por ejemplo:</b> las facturas de proveedores entran solas en contabilidad.</p>
+            </div>
+          </article>
+        </li>
+        <li class="service" data-motion="inview" data-mode="once" data-delay-in="160" data-from='{"opacity":0,"y":24}' data-to='{"opacity":1,"y":0}'>
+          <article class="service__inner" data-motion="hover" data-from='{"x":0}' data-to='{"x":8}' data-config="snappy">
+            <span class="service__num" aria-hidden="true">03</span>
+            <h3 class="service__title">Paneles a medida</h3>
+            <div class="service__body">
+              <p class="service__text">Un solo sitio para ver ventas, cobros y retrasos del día con los datos que ya tienes. Sin exportar a Excel cada lunes.</p>
+              <p class="service__example"><b>Por ejemplo:</b> el panel de las 9:00 con lo que hay que mirar hoy.</p>
+            </div>
+          </article>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section method" id="metodo" aria-labelledby="titulo-metodo">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">Cómo trabajamos</p>
+        <h2 class="heading" id="titulo-metodo" data-motion="inview" data-mode="once" data-from='{"opacity":0,"y":20}' data-to='{"opacity":1,"y":0}'>De la primera llamada a algo que funciona, <em>en cuatro pasos.</em></h2>
+      </div>
+      <div class="steps-wrap" id="pasos">
+        <div class="steps__rail steps__rail--v" aria-hidden="true"><span class="steps__rail-fill" data-motion="spring-trigger" data-mode="scrub" data-target="#pasos" data-start="top center" data-end="bottom center" data-config="scrub" data-from='{"scaleY":0}' data-to='{"scaleY":1}'></span></div>
+        <div class="steps__rail steps__rail--h" aria-hidden="true"><span class="steps__rail-fill" data-motion="spring-trigger" data-mode="scrub" data-target="#pasos" data-start="top bottom" data-end="bottom center" data-config="scrub" data-from='{"scaleX":0}' data-to='{"scaleX":1}'></span></div>
+        <ol class="steps">
+          <li class="step" data-motion="inview" data-mode="once" data-from='{"opacity":0,"y":20}' data-to='{"opacity":1,"y":0}'>
+            <span class="step__num">Semana 1</span>
+            <h3 class="step__title">Diagnóstico</h3>
+            <p class="step__text">Pasamos unos días con tu equipo midiendo dónde se van las horas. El informe es tuyo aunque no sigamos.</p>
+          </li>
+          <li class="step" data-motion="inview" data-mode="once" data-delay-in="90" data-from='{"opacity":0,"y":20}' data-to='{"opacity":1,"y":0}'>
+            <span class="step__num">Semanas 2–3</span>
+            <h3 class="step__title">Prototipo en 2 semanas</h3>
+            <p class="step__text">Automatizamos el proceso que más duele y lo pruebas con tus datos reales, no con una demo.</p>
+          </li>
+          <li class="step" data-motion="inview" data-mode="once" data-delay-in="180" data-from='{"opacity":0,"y":20}' data-to='{"opacity":1,"y":0}'>
+            <span class="step__num">Semana 4</span>
+            <h3 class="step__title">Despliegue</h3>
+            <p class="step__text">Lo pasamos a producción con permisos, avisos y registro de cada acción. Tu equipo aprende a usarlo en una tarde.</p>
+          </li>
+          <li class="step" data-motion="inview" data-mode="once" data-delay-in="270" data-from='{"opacity":0,"y":20}' data-to='{"opacity":1,"y":0}'>
+            <span class="step__num">Cada mes</span>
+            <h3 class="step__title">Acompañamiento</h3>
+            <p class="step__text">Revisamos qué funciona, qué falla y qué conviene automatizar después. Sin permanencia.</p>
+          </li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="resultados" aria-labelledby="titulo-resultados">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">Resultados</p>
+        <h2 class="heading" id="titulo-resultados" data-motion="inview" data-mode="once" data-from='{"opacity":0,"y":20}' data-to='{"opacity":1,"y":0}'>Lo que cambia cuando el trámite <em>se hace solo.</em></h2>
+      </div>
+      <dl class="figures">
+        <div class="figure" data-motion="inview" data-mode="once" data-from='{"opacity":0,"y":24}' data-to='{"opacity":1,"y":0}'>
+          <dt class="figure__label">horas al año ahorradas de media por cliente</dt>
+          <dd class="figure__value">1.200<span class="figure__unit">h</span></dd>
+        </div>
+        <div class="figure" data-motion="inview" data-mode="once" data-delay-in="90" data-from='{"opacity":0,"y":24}' data-to='{"opacity":1,"y":0}'>
+          <dt class="figure__label">días hasta tener el primer prototipo funcionando</dt>
+          <dd class="figure__value">14<span class="figure__unit">días</span></dd>
+        </div>
+        <div class="figure" data-motion="inview" data-mode="once" data-delay-in="180" data-from='{"opacity":0,"y":24}' data-to='{"opacity":1,"y":0}'>
+          <dt class="figure__label">pymes en España que ya trabajan con nosotros</dt>
+          <dd class="figure__value">38<span class="figure__unit">clientes</span></dd>
+        </div>
+      </dl>
+      <div class="cases">
+        <div class="cases__tabs" role="group" aria-label="Ejemplos por sector">
+          <button class="cases__tab" type="button" aria-pressed="true" data-case="distribucion">Distribución</button>
+          <button class="cases__tab" type="button" aria-pressed="false" data-case="clinicas">Clínicas</button>
+          <button class="cases__tab" type="button" aria-pressed="false" data-case="despachos">Despachos</button>
+        </div>
+        <p class="cases__panel" id="caso" aria-live="polite" data-motion="handle" data-from='{"opacity":0,"y":10}' data-to='{"opacity":1,"y":0}' data-delay-out="0" data-delay-in="40" data-config="snappy">Una distribuidora de material eléctrico dejó de teclear 600 albaranes al mes: ahora un agente los lee y n8n los mete en el ERP.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section band" aria-labelledby="titulo-testimonio">
+    <div class="container">
+      <h2 class="sr-only" id="titulo-testimonio">Lo que dicen nuestros clientes</h2>
+      <figure class="quote" data-motion="inview" data-mode="once" data-from='{"opacity":0,"y":24}' data-to='{"opacity":1,"y":0}'>
+        <span class="quote__mark" aria-hidden="true">“</span>
+        <blockquote>
+          <p>Cerrábamos el mes con tres personas cuadrando facturas durante dos días. Ahora lo revisa una persona en una mañana. Y lo que cambió no fue la herramienta: fue que alguien se sentó a entender cómo trabajamos.</p>
+        </blockquote>
+        <figcaption><strong>Lucía Ferrer</strong>Directora financiera · distribuidora de material eléctrico, Zaragoza</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="section" id="preguntas" aria-labelledby="titulo-preguntas">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">Preguntas frecuentes</p>
+        <h2 class="heading" id="titulo-preguntas" data-motion="inview" data-mode="once" data-from='{"opacity":0,"y":20}' data-to='{"opacity":1,"y":0}'>Lo que nos preguntan <em>antes de empezar.</em></h2>
+      </div>
+      <div class="faq">
+        <details>
+          <summary>¿Tengo que cambiar los programas que uso?<svg class="faq__icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M4 10h12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></summary>
+          <p class="faq__answer">No. Trabajamos con lo que ya tienes: tu ERP, el correo, Holded, A3 o las hojas de cálculo de siempre. Solo proponemos cambiar algo cuando de verdad compensa, y te explicamos por qué.</p>
+        </details>
+        <details>
+          <summary>¿Qué pasa con los datos de mi empresa?<svg class="faq__icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M4 10h12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></summary>
+          <p class="faq__answer">Se quedan en servidores dentro de la Unión Europea, con el acceso mínimo necesario y un registro de cada acción. Firmamos contigo el encargo de tratamiento que pide el RGPD.</p>
+        </details>
+        <details>
+          <summary>¿Cuánto cuesta?<svg class="faq__icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M4 10h12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></summary>
+          <p class="faq__answer">El diagnóstico tiene un precio cerrado. Después te damos un presupuesto por proyecto, sin sorpresas, y el acompañamiento es una cuota mensual que puedes cancelar cuando quieras.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <section class="section closing" id="contacto" aria-labelledby="titulo-cierre">
+    <div class="container closing__grid">
+      <h2 class="display" id="titulo-cierre" data-motion="inview" data-mode="once" data-from='{"opacity":0,"y":24}' data-to='{"opacity":1,"y":0}'>¿Hablamos <em>30 minutos?</em></h2>
+      <div data-motion="inview" data-mode="once" data-delay-in="120" data-from='{"opacity":0,"y":16}' data-to='{"opacity":1,"y":0}'>
+        <p class="lead">Cuéntanos qué os quita tiempo. Te decimos, con franqueza, si se puede automatizar y cuánto te ahorraría.</p>
+        <div class="hero__actions">
+          <a class="button button--primary" href="mailto:hola@symplia.es?subject=Quiero%20agendar%20una%20llamada">Agenda una llamada
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M8.5 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="container site-footer__grid">
+    <p>© 2026 Symplia · Automatización de operaciones para pymes · España</p>
+    <ul>
+      <li><a href="mailto:hola@symplia.es">hola@symplia.es</a></li>
+      <li><a href="#portada">Aviso legal</a></li>
+      <li><a href="#portada">Privacidad</a></li>
+    </ul>
+  </div>
+</footer>
+
+<!-- Binding de muelles: `motion` (vanilla) — el que motion-bindings.md recomienda para HTML plano -->
+<script src="https://cdn.jsdelivr.net/npm/motion@14.14.0/dist/motion.js"></script>
+<script>
+(() => {
+  "use strict";
+  const M = window.Motion;
+  if (!M) return; // sin binding: el contenido ya está en su estado final
+
+  /* ── lib/motion/config — breakpoint móvil y valores por primitivo ── */
+  const config = {
+    mobileBreakpoint: 768,
+    springs: {
+      gentle: { stiffness: 140, damping: 22, mass: 1 },
+      snappy: { stiffness: 380, damping: 32, mass: 0.8 },
+      scrub: { stiffness: 110, damping: 24, mass: 0.6 },
+    },
+  };
+  const viewport = { width: window.innerWidth, height: window.innerHeight };
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)");
+  const isMobile = () => viewport.width < config.mobileBreakpoint;
+  const spring = (name) => ({ type: "spring", ...(config.springs[name] || config.springs.gentle) });
+
+  /* ── lib/animation/ticker — UN bucle por página, montado sobre el frameloop del binding ── */
+  const ticker = (() => {
+    const subscribers = new Set();
+    const resizeSubscribers = new Set();
+    let running = false, frameCount = 0, resizeTimer = 0;
+    const loop = ({ timestamp, delta }) => {
+      frameCount++;
+      for (const s of subscribers) {
+        if (s.interval && timestamp - s.last < s.interval) continue;
+        s.last = timestamp;
+        s.callback({ time: timestamp, delta, frame: frameCount });
+      }
+    };
+    const start = () => { if (running || !subscribers.size || document.hidden) return; running = true; M.frame.read(loop, true); };
+    const stop = () => { if (!running) return; running = false; M.cancelFrame(loop); };
+    document.addEventListener("visibilitychange", () => (document.hidden ? stop() : start()));
+    window.addEventListener("resize", () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => {
+        viewport.width = window.innerWidth; viewport.height = window.innerHeight;
+        resizeSubscribers.forEach((fn) => fn(viewport));
+      }, 150);
+    }, { passive: true });
+    return {
+      subscribe(callback, options = {}) {
+        const s = { callback, interval: options.framerate ? 1000 / options.framerate : 0, last: 0 };
+        subscribers.add(s); start();
+        return () => { subscribers.delete(s); if (!subscribers.size) stop(); };
+      },
+      onResize(fn) { resizeSubscribers.add(fn); return () => resizeSubscribers.delete(fn); },
+      get size() { return subscribers.size; },
+      get running() { return running; },
+    };
+  })();
+  window.__ticker = ticker; // para la QA: contar suscriptores
+
+  /* ── contrato de props compartido (motion-system §2) ── */
+  const readProps = (el) => {
+    const d = el.dataset;
+    return {
+      from: JSON.parse(d.from || "{}"),
+      to: JSON.parse(d.to || "{}"),
+      config: d.config || "gentle",
+      mode: d.mode,
+      delayIn: Number(d.delayIn || 0) / 1000,
+      delayOut: Number(d.delayOut || 0) / 1000,
+      disableOnMobile: "disableOnMobile" in d,
+      start: d.start, end: d.end,
+    };
+  };
+  const gated = (p) => reduced.matches || (p.disableOnMobile && isMobile());
+  const setNow = (el, values) => M.animate(el, values, { duration: 0 });
+
+  /* Inview — revela al entrar; modos once / always / forward */
+  function Inview(el) {
+    const p = readProps(el);
+    if (gated(p)) return;
+    setNow(el, p.from);
+    let shown = false;
+    const io = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting && !shown) {
+        if (p.mode === "forward" && entry.boundingClientRect.top < 0) return;
+        shown = true;
+        M.animate(el, p.to, { ...spring(p.config), delay: p.delayIn });
+        if (p.mode === "once" || p.mode === "forward") io.disconnect();
+      } else if (!entry.isIntersecting && shown && p.mode === "always") {
+        shown = false;
+        M.animate(el, p.from, { ...spring(p.config), delay: p.delayOut });
+      }
+    }, { rootMargin: "0px 0px -6% 0px" });
+    io.observe(el);
+  }
+
+  /* SpringTrigger — progreso 0–1 entre start/end con la gramática "<borde-elemento> <borde-viewport>[±=px]" */
+  const edge = (name, size) => (name === "center" ? size / 2 : name === "bottom" ? size : 0);
+  const parsePos = (str) => {
+    const [el, vp] = (str || "top bottom").split(" ");
+    const m = vp.match(/^(top|center|bottom)(?:([+-])=(\d+))?$/);
+    if (!m) return { el, vp: "bottom", offset: 0 };
+    return { el, vp: m[1], offset: (m[2] === "-" ? -1 : 1) * Number(m[3] || 0) };
+  };
+  const composeTransform = (v) =>
+    `translate3d(${v.x || 0}px, ${v.y || 0}px, 0) scaleX(${v.scaleX ?? v.scale ?? 1}) scaleY(${v.scaleY ?? v.scale ?? 1})`;
+
+  /* Un único oyente de scroll para todos los SpringTrigger: se suscribe al ticker mientras
+     hay scroll y se da de baja 180 ms después. Página quieta = cero frames. */
+  const scrollDriven = (() => {
+    const active = new Set();
+    let unsubscribe = null, idle = 0;
+    const run = () => active.forEach((fn) => fn());
+    window.addEventListener("scroll", () => {
+      if (!unsubscribe && active.size) unsubscribe = ticker.subscribe(run);
+      clearTimeout(idle);
+      idle = setTimeout(() => { unsubscribe?.(); unsubscribe = null; }, 180);
+    }, { passive: true });
+    ticker.onResize(run);
+    return { add(fn) { active.add(fn); fn(); }, remove(fn) { active.delete(fn); fn(); } };
+  })();
+
+  function SpringTrigger(el) {
+    const p = readProps(el);
+    const target = el.dataset.target ? document.querySelector(el.dataset.target) : el;
+    const animated = el.dataset.animate ? el.querySelector(el.dataset.animate) : el;
+    const start = parsePos(p.start), end = parsePos(p.end || p.start);
+    const write = (values) => {
+      if ("opacity" in values) animated.style.opacity = values.opacity;
+      const keys = Object.keys(values).filter((k) => k !== "opacity");
+      if (keys.length) animated.style.transform = composeTransform(values);
+    };
+    if (gated(p)) { write(p.to); return; }
+
+    // lectura de layout: una vez por frame, dentro del ticker
+    const measure = () => {
+      const r = target.getBoundingClientRect(), vh = viewport.height;
+      const s0 = r.top + edge(start.el, r.height) - (edge(start.vp, vh) + start.offset);
+      const s1 = r.top + edge(end.el, r.height) - (edge(end.vp, vh) + end.offset);
+      if (p.mode === "toggle") return s0 <= 0 ? 1 : 0;
+      return s1 === s0 ? (s0 <= 0 ? 1 : 0) : Math.min(1, Math.max(0, -s0 / (s1 - s0)));
+    };
+
+    if (p.mode === "toggle") {
+      let state = -1, anim = null;
+      const apply = (on) => {
+        if (on === state) return;
+        state = on; anim?.stop();
+        anim = M.animate(animated, on ? p.to : p.from, spring(p.config));
+      };
+      setNow(animated, p.from);
+      scrollDriven.add(() => apply(measure()));
+      return;
+    }
+
+    // scrub: progreso → motionValue → muelle (interrumpible) → transform
+    const progress = M.motionValue(measure());
+    const smoothed = M.springValue(progress, config.springs[p.config] || config.springs.scrub);
+    const keys = Object.keys(p.to);
+    smoothed.on("change", (t) => {
+      const v = {};
+      for (const k of keys) v[k] = p.from[k] + (p.to[k] - p.from[k]) * t;
+      write(v);
+    });
+    write(Object.fromEntries(keys.map((k) => [k, p.from[k] + (p.to[k] - p.from[k]) * progress.get()])));
+    // solo entra en el bucle mientras el objetivo está cerca del viewport
+    const tick = () => progress.set(measure());
+    new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) scrollDriven.add(tick); else scrollDriven.remove(tick);
+    }, { rootMargin: "25% 0px 25% 0px" }).observe(target);
+  }
+
+  /* Hover — entrada/salida de puntero; apagado en táctil */
+  function Hover(el) {
+    const p = readProps(el);
+    if (!finePointer.matches || gated(p)) return;
+    let anim = null;
+    el.addEventListener("pointerenter", () => { anim?.stop(); anim = M.animate(el, p.to, { ...spring(p.config), delay: p.delayIn }); });
+    el.addEventListener("pointerleave", () => { anim?.stop(); anim = M.animate(el, p.from, { ...spring(p.config), delay: p.delayOut }); });
+  }
+
+  /* Handle — entrada/salida suave al cambiar el contenido */
+  function Handle(el) {
+    const p = readProps(el);
+    let token = 0, anim = null;
+    return {
+      async swap(render) {
+        const mine = ++token;
+        if (gated(p)) { render(el); return; }
+        anim?.stop();
+        anim = M.animate(el, p.from, { ...spring("snappy"), delay: p.delayOut, restDelta: 0.01 });
+        await anim;
+        if (mine !== token) return; // otro cambio llegó en medio: gana el último
+        render(el);
+        anim = M.animate(el, p.to, { ...spring(p.config), delay: p.delayIn });
+      },
+    };
+  }
+
+  /* Texto partido — receta única (text-motion.md): palabra a palabra con recorte, copia plana para lectores */
+  function SplitText(el, { stagger = 0.045, delay = 0.05 } = {}) {
+    if (reduced.matches) return;
+    const plain = el.textContent.replace(/\s+/g, " ").trim();
+    const visual = document.createElement("span");
+    visual.className = "split"; visual.setAttribute("aria-hidden", "true");
+    const words = [];
+    const addWords = (text, wrapTag) => {
+      text.split(/\s+/).filter(Boolean).forEach((w) => {
+        const clip = document.createElement("span"); clip.className = "split__clip";
+        const word = document.createElement(wrapTag || "span"); word.className = "split__word"; word.textContent = w;
+        clip.appendChild(word); visual.appendChild(clip); words.push(word);
+      });
+    };
+    el.childNodes.forEach((n) => addWords(n.textContent, n.nodeType === 1 ? n.tagName.toLowerCase() : null));
+    const copy = document.createElement("span"); copy.className = "sr-only"; copy.textContent = plain;
+    el.replaceChildren(copy, visual);
+    words.forEach((w) => setNow(w, { y: "110%" }));
+    M.animate(words, { y: "0%" }, { ...spring("gentle"), delay: M.stagger(stagger, { startDelay: delay }) });
+  }
+
+  /* Menú móvil (rules/menus.md) */
+  function MobileMenu() {
+    const panel = document.getElementById("mobile-menu");
+    const toggle = document.querySelector('[aria-controls="mobile-menu"]');
+    const closeBtn = panel.querySelector("[data-menu-close]");
+    const items = panel.querySelectorAll("[data-menu-item]");
+    const background = [document.querySelector(".site-header"), document.getElementById("contenido"), document.querySelector(".site-footer")];
+    let open = false, anim = null;
+
+    const show = () => {
+      open = true;
+      panel.classList.add("is-open"); panel.inert = false;            // primero visible…
+      background.forEach((n) => (n.inert = true));
+      document.documentElement.style.overflow = "hidden";             // bloqueo de scroll
+      toggle.setAttribute("aria-expanded", "true");
+      anim?.stop();
+      if (reduced.matches) {
+        anim = M.animate(panel, { opacity: 1 }, spring("snappy"));    // reducido: fundido simple
+      } else {
+        setNow(panel, { opacity: 0, y: -16 });
+        anim = M.animate(panel, { opacity: 1, y: 0 }, spring("snappy"));
+        setNow(items, { opacity: 0, y: 14 });
+        M.animate(items, { opacity: 1, y: 0 }, { ...spring("gentle"), delay: M.stagger(0.05, { startDelay: 0.06 }) });
+      }
+      requestAnimationFrame(() => panel.querySelector("a").focus()); // …luego el foco
+    };
+    const hide = (after) => {
+      if (!open) return;
+      open = false;
+      toggle.setAttribute("aria-expanded", "false");
+      anim?.stop();
+      anim = M.animate(panel, reduced.matches ? { opacity: 0 } : { opacity: 0, y: -10 }, { ...spring("snappy"), restDelta: 0.01 });
+      anim.then(() => { if (open) return; panel.classList.remove("is-open"); panel.inert = true; });
+      background.forEach((n) => (n.inert = false));
+      document.documentElement.style.overflow = "";
+      if (after) after(); else toggle.focus();
+    };
+    toggle.addEventListener("click", () => (open ? hide() : show()));
+    closeBtn.addEventListener("click", () => hide());
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && open) hide(); });
+    panel.querySelectorAll('a[href^="#"]').forEach((a) => a.addEventListener("click", (e) => {
+      const dest = document.querySelector(a.getAttribute("href"));
+      if (!dest) return;
+      e.preventDefault();
+      hide(() => {                                                    // cierra, luego desplaza
+        dest.scrollIntoView({ behavior: reduced.matches ? "auto" : "smooth", block: "start" });
+        const heading = dest.querySelector("h2, h1");
+        if (heading) { heading.tabIndex = -1; heading.focus({ preventScroll: true }); }
+        history.replaceState(null, "", a.getAttribute("href"));
+      });
+    }));
+    ticker.onResize((v) => { if (open && v.width >= 900) hide(); });
+  }
+
+  /* Ejemplos por sector — contenido como datos, cambio con Handle */
+  const cases = {
+    distribucion: "Una distribuidora de material eléctrico dejó de teclear 600 albaranes al mes: ahora un agente los lee y n8n los mete en el ERP.",
+    clinicas: "Una red de tres clínicas dentales confirma citas y recuerda revisiones por WhatsApp sin que recepción levante el teléfono.",
+    despachos: "Un despacho de asesoría recibe la documentación trimestral de 120 clientes ya clasificada y con lo que falta señalado.",
+  };
+
+  /* montaje */
+  document.querySelectorAll("[data-split]").forEach((el) => SplitText(el));
+  document.querySelectorAll('[data-motion="inview"]').forEach(Inview);
+  document.querySelectorAll('[data-motion="spring-trigger"]').forEach(SpringTrigger);
+  document.querySelectorAll('[data-motion="hover"]').forEach(Hover);
+  const casePanel = document.getElementById("caso");
+  const caseHandle = Handle(casePanel);
+  const tabs = document.querySelectorAll(".cases__tab");
+  tabs.forEach((tab) => tab.addEventListener("click", () => {
+    if (tab.getAttribute("aria-pressed") === "true") return;
+    tabs.forEach((t) => t.setAttribute("aria-pressed", String(t === tab)));
+    caseHandle.swap((el) => { el.textContent = cases[tab.dataset.case]; });
+  }));
+  MobileMenu();
+})();
+</script>
+</body>
+</html>

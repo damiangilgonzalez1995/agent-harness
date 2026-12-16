@@ -1,0 +1,389 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Symplia · Operaciones que se hacen solas</title>
+<meta name="description" content="Symplia monta agentes de IA, automatizaciones con n8n y paneles a medida para pymes. Primer prototipo en 14 días.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Caveat:wght@500&display=swap" rel="stylesheet">
+<style>
+/* tastemaker · macro: narrative-workflow (hero specimen + índice + regla temporal + cifras + carta) ·
+   mood: premium→cálido-serio · palette: manual, verificada con check_contrast --matrix (ink/paper 15.0, paper/green 6.9, ink/marker 12.4, paper/night 14.4) ·
+   type: Newsreader + IBM Plex Sans + Plex Mono + Caveat (una sola nota) ·
+   refs: duckdb (diagrama como hero), alma (papel crema + serif), deepagency (anotación a mano), detroit (escala tipográfica) ·
+   self-critique: show 4 · philosophy 4 · hierarchy 4 · specificity 4 · restraint 4 · variety 4 */
+:root{
+  --ink:#1c1b18; --paper:#f4efe4; --card:#ebe4d4; --muted:#5c574c;
+  --green:#1d5c45; --marker:#f1dc5a; --rule:#cfc6b2; --night:#16211c; --night-muted:#a9b5ad;
+  --serif:"Newsreader", Georgia, "Times New Roman", serif;
+  --sans:"IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono:"IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+  --hand:"Caveat", "Segoe Print", cursive;
+  --wrap:1180px; --gutter:clamp(16px, 4vw, 40px);
+  --section:clamp(80px, 11vw, 152px);
+  --ease-out:cubic-bezier(.22,.61,.36,1);
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 17px/1.6 var(--sans);text-rendering:optimizeLegibility;overflow-x:hidden}
+img,svg{display:block;max-width:100%}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--green);outline-offset:3px;border-radius:4px}
+.wrap{max-width:var(--wrap);margin-inline:auto;padding-inline:var(--gutter)}
+.skip{position:absolute;left:-9999px;top:8px;background:var(--ink);color:var(--paper);padding:10px 14px;z-index:10}
+.skip:focus{left:8px}
+.eyebrow{font:500 13px/1.4 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0 0 20px}
+h1,h2,h3{font-family:var(--serif);font-weight:400;letter-spacing:-.015em;margin:0}
+h2{font-size:clamp(34px, 4.6vw, 58px);line-height:1.05;max-width:18ch}
+.mark{background:linear-gradient(transparent 58%, var(--marker) 58%, var(--marker) 92%, transparent 92%);padding-inline:.06em}
+
+/* nav */
+.nav{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-block:22px}
+.logo{display:flex;align-items:center;gap:10px;min-height:44px;font:500 20px/1 var(--serif);text-decoration:none;letter-spacing:-.01em}
+.logo svg{width:22px;height:22px}
+.nav ul{display:flex;gap:28px;list-style:none;margin:0;padding:0;font-size:15px}
+.nav ul a{text-decoration:none;color:var(--muted);display:inline-block;padding-block:12px}
+.nav ul a:hover{color:var(--ink)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:0 22px;border-radius:999px;font:500 16px/1 var(--sans);text-decoration:none;transition:background-color .2s var(--ease-out), transform .16s var(--ease-out)}
+.btn--primary{background:var(--green);color:var(--paper)}
+.btn--primary:hover{background:#174a37}
+.btn:active{transform:scale(.97)}
+.btn--small{min-height:44px;padding:0 18px;font-size:15px}
+.link{font-weight:500;text-underline-offset:4px;text-decoration-thickness:1px;display:inline-flex;align-items:center;min-height:44px}
+
+/* hero */
+.hero{padding-block:clamp(40px, 7vw, 88px) var(--section)}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(32px, 5vw, 72px);align-items:center}
+.hero h1{font-size:clamp(44px, 6.6vw, 92px);line-height:.98;letter-spacing:-.025em;max-width:11ch}
+.hero h1 em{font-style:italic;color:var(--green)}
+.hero p.lede{font-size:clamp(18px, 1.6vw, 20px);line-height:1.55;color:var(--muted);max-width:40ch;margin:28px 0 36px}
+.hero-actions{display:flex;flex-wrap:wrap;align-items:center;gap:12px 28px}
+.flow{position:relative;background:var(--card);border-radius:20px;padding:clamp(20px, 3vw, 32px);border:1px solid var(--rule)}
+.flow-head{display:flex;justify-content:space-between;font:400 12px/1.4 var(--mono);color:var(--muted);margin-bottom:18px;gap:12px}
+.flow-head b{font-weight:500;color:var(--green)}
+.flow ol{list-style:none;margin:0;padding:0;position:relative}
+.flow li{position:relative;display:grid;grid-template-columns:36px 1fr auto;gap:14px;align-items:center;padding:13px 0;border-top:1px dashed var(--rule)}
+.flow li:first-child{border-top:0}
+.flow .dot{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--paper);border:1px solid var(--rule);font:500 12px var(--mono);color:var(--muted);transition:background-color .3s var(--ease-out), color .3s var(--ease-out), border-color .3s var(--ease-out)}
+.flow li.on .dot{background:var(--green);border-color:var(--green);color:var(--paper)}
+.flow .what{font-size:15px;line-height:1.35}
+.flow .what small{display:block;font:400 12px/1.4 var(--mono);color:var(--muted);margin-top:2px}
+.flow .t{font:400 12px var(--mono);color:var(--muted);white-space:nowrap}
+.note{position:absolute;right:clamp(8px, 2vw, 24px);bottom:-58px;font:500 22px/1.1 var(--hand);color:var(--green);transform:rotate(-3deg);display:flex;align-items:flex-end;gap:6px;max-width:260px}
+.note svg{width:38px;height:38px;flex:none;transform:translateY(-14px)}
+
+/* servicios: índice, no tarjetas */
+section{padding-block:var(--section)}
+.services{border-top:1px solid var(--rule)}
+.svc-head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;align-items:end;margin-bottom:clamp(40px, 6vw, 72px)}
+.svc-head p{color:var(--muted);max-width:44ch;margin:0}
+.svc{display:grid;grid-template-columns:72px minmax(0,1.1fr) minmax(0,1fr);gap:clamp(20px, 3vw, 48px);padding-block:clamp(32px, 4vw, 48px);border-top:1px solid var(--rule);align-items:start}
+.svc:last-child{border-bottom:1px solid var(--rule)}
+.svc .n{font:400 14px var(--mono);color:var(--muted);padding-top:12px}
+.svc h3{font-size:clamp(28px, 3.2vw, 40px);line-height:1.1;margin-bottom:14px}
+.svc p{margin:0;color:var(--muted);max-width:46ch}
+.svc ul.tags{list-style:none;display:flex;flex-wrap:wrap;gap:8px;padding:0;margin:18px 0 0}
+.svc ul.tags li{font:400 13px var(--mono);border:1px solid var(--rule);border-radius:999px;padding:4px 12px;color:var(--muted)}
+.artifact{background:var(--card);border-radius:14px;padding:20px;font-size:14px;line-height:1.5;border:1px solid var(--rule)}
+.chat p{margin:0 0 10px;max-width:none;color:var(--ink)}
+.chat .who{font:500 11px var(--mono);letter-spacing:.05em;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:2px}
+.chat .bot{border-left:2px solid var(--green);padding-left:12px}
+.nodes{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font:400 13px var(--mono)}
+.nodes span{background:var(--paper);border:1px solid var(--rule);border-radius:8px;padding:7px 10px}
+.nodes i{font-style:normal;color:var(--muted)}
+.nodes + p{margin-top:14px;font-size:13px;color:var(--muted)}
+.mini{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.mini .kpi{background:var(--paper);border-radius:10px;padding:12px;border:1px solid var(--rule)}
+.mini .kpi b{display:block;font:400 26px/1.1 var(--serif)}
+.mini .kpi span{font:400 12px var(--mono);color:var(--muted)}
+.mini svg{grid-column:1/-1;width:100%;height:64px}
+
+/* proceso: regla temporal */
+.process{background:var(--card)}
+.process h2{margin-bottom:clamp(40px, 6vw, 80px)}
+.ruler{position:relative}
+.ruler ol{display:grid;grid-template-columns:repeat(4, minmax(0,1fr));gap:32px;list-style:none;margin:0;padding:0}
+.ruler::before{content:"";position:absolute;left:0;right:0;top:9px;height:2px;background:var(--rule)}
+.ruler .fill{position:absolute;left:0;top:9px;height:2px;width:100%;background:var(--green)}
+.ruler li{position:relative;padding-top:44px}
+.ruler li::before{content:"";position:absolute;top:2px;left:0;width:16px;height:16px;border-radius:50%;background:var(--paper);border:2px solid var(--green)}
+.ruler .when{font:500 13px var(--mono);color:var(--green);display:block;margin-bottom:10px}
+.ruler h3{font-size:clamp(24px, 2.3vw, 30px);line-height:1.15;margin-bottom:10px}
+.ruler p{margin:0;color:var(--muted);font-size:16px}
+
+/* cifras */
+.numbers .grid{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:0;border-top:1px solid var(--ink)}
+.stat{padding:28px 28px 0 0}
+.stat + .stat{padding-left:28px;border-left:1px solid var(--rule)}
+.stat b{display:block;font:400 clamp(64px, 9vw, 132px)/.95 var(--serif);letter-spacing:-.04em;font-variant-numeric:lining-nums tabular-nums}
+.stat b small{font-size:.32em;letter-spacing:0;margin-left:.15em;color:var(--muted)}
+.stat p{margin:16px 0 0;color:var(--muted);max-width:28ch}
+.numbers h2{margin-bottom:clamp(40px, 5vw, 64px)}
+
+/* testimonio */
+.quote{border-top:1px solid var(--rule)}
+.quote figure{margin:0 auto;max-width:900px}
+.quote blockquote{margin:0;font:400 clamp(28px, 3.6vw, 46px)/1.2 var(--serif);letter-spacing:-.015em}
+.quote blockquote p{margin:0}
+.quote blockquote p::before{content:"«";color:var(--green);margin-right:.05em}
+.quote blockquote p::after{content:"»";color:var(--green);margin-left:.05em}
+.quote figcaption{margin-top:32px;display:flex;flex-wrap:wrap;gap:4px 16px;font-size:15px;color:var(--muted)}
+.quote figcaption strong{color:var(--ink);font-weight:500}
+
+/* faq */
+.faq{border-top:1px solid var(--rule)}
+.faq .cols{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(32px, 6vw, 96px)}
+.faq details{border-top:1px solid var(--rule)}
+.faq details:last-child{border-bottom:1px solid var(--rule)}
+.faq summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:20px;min-height:44px;padding:22px 0;font:400 clamp(21px, 2vw, 25px)/1.25 var(--serif)}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary .pm{flex:none;width:28px;height:28px;border-radius:50%;border:1px solid var(--muted);position:relative}
+.faq summary .pm::before,.faq summary .pm::after{content:"";position:absolute;left:50%;top:50%;width:12px;height:1.5px;background:var(--ink);transform:translate(-50%,-50%);transition:transform .22s var(--ease-out)}
+.faq summary .pm::after{transform:translate(-50%,-50%) rotate(90deg)}
+.faq details[open] summary .pm::after{transform:translate(-50%,-50%) rotate(0deg)}
+.faq details p{margin:0 0 24px;color:var(--muted);max-width:56ch}
+
+/* cierre */
+.close{background:var(--night);color:var(--paper);padding-block:var(--section) 0}
+.close h2{font-size:clamp(40px, 6vw, 84px);max-width:14ch;line-height:1}
+.close h2 em{font-style:italic;color:var(--marker)}
+.close p{color:var(--night-muted);max-width:46ch;margin:28px 0 40px;font-size:18px}
+.close .btn--primary{background:var(--marker);color:var(--ink)}
+.close .btn--primary:hover{background:#e6cf45}
+.close .alt{color:var(--paper);margin-left:24px}
+footer{margin-top:var(--section);border-top:1px solid #2c3a33;padding-block:32px 40px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px;font-size:14px;color:var(--night-muted)}
+footer ul{display:flex;flex-wrap:wrap;gap:4px 24px;list-style:none;margin:0;padding:0}
+footer a{text-decoration:none;display:inline-flex;align-items:center;min-height:44px}
+footer a:hover{color:var(--paper)}
+
+/* revelado: solo si hay JS y movimiento permitido */
+.js .reveal{opacity:0;transform:translateY(16px);transition:opacity .6s var(--ease-out), transform .6s var(--ease-out)}
+.js .reveal.in{opacity:1;transform:none}
+.js .ruler .fill{clip-path:inset(0 100% 0 0);transition:clip-path 1.2s var(--ease-out)} /* dibujo de la línea: marketing, se ve una vez */
+.js .ruler.in .fill{clip-path:inset(0 0 0 0)}
+
+@media (max-width: 900px){
+  .hero-grid,.svc-head,.faq .cols{grid-template-columns:1fr}
+  .svc{grid-template-columns:1fr;gap:16px}
+  .svc .n{padding-top:0}
+  .ruler{padding-left:36px}
+  .ruler ol{grid-template-columns:1fr;gap:36px}
+  .ruler::before,.ruler .fill{left:7px;right:auto;top:0;bottom:0;width:2px;height:auto}
+  .js .ruler .fill{clip-path:inset(0 0 100% 0)}
+  .js .ruler.in .fill{clip-path:inset(0 0 0 0)}
+  .ruler li{padding-top:0}
+  .ruler li::before{left:-36px;top:4px}
+  .numbers .grid{grid-template-columns:1fr}
+  .stat,.stat + .stat{padding:28px 0;border-left:0;border-bottom:1px solid var(--rule)}
+  .note{position:static;margin-top:16px;justify-content:flex-end}
+  .nav ul{display:none}
+}
+@media (max-width: 370px){
+  .close .alt{margin-left:0}
+  .flow li{grid-template-columns:32px 1fr;gap:12px}
+  .flow .dot{width:32px;height:32px}
+  .flow .t{grid-column:2}
+}
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{transition:none !important;animation:none !important}
+  .js .reveal{opacity:1;transform:none}
+  .js .ruler .fill{clip-path:none}
+}
+</style>
+</head>
+<body id="inicio">
+<a class="skip" href="#contenido">Saltar al contenido</a>
+
+<header class="wrap">
+  <nav class="nav" aria-label="Principal">
+    <a class="logo" href="#inicio" aria-label="Symplia, inicio">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="12" r="3.2" fill="#1d5c45"/><circle cx="18" cy="6" r="3.2" fill="none" stroke="#1c1b18" stroke-width="1.6"/><circle cx="18" cy="18" r="3.2" fill="none" stroke="#1c1b18" stroke-width="1.6"/><path d="M9 11 15 7.2M9 13l6 3.8" stroke="#1c1b18" stroke-width="1.6"/></svg>
+      Symplia
+    </a>
+    <ul>
+      <li><a href="#servicios">Qué hacemos</a></li>
+      <li><a href="#proceso">Cómo trabajamos</a></li>
+      <li><a href="#preguntas">Preguntas</a></li>
+    </ul>
+    <a class="btn btn--primary btn--small" href="#cierre">Agenda una llamada</a>
+  </nav>
+</header>
+
+<main id="contenido">
+  <section class="hero wrap" aria-labelledby="titulo">
+    <div class="hero-grid">
+      <div>
+        <p class="eyebrow">Operaciones con IA para pymes · España</p>
+        <h1 id="titulo">El trabajo repetido, <em>que lo haga otro.</em></h1>
+        <p class="lede">Montamos agentes de IA, automatizaciones con n8n y paneles a medida sobre las herramientas que ya usas. Empezamos por un proceso concreto y en dos semanas lo ves funcionando.</p>
+        <div class="hero-actions">
+          <a class="btn btn--primary" href="#cierre">Agenda una llamada</a>
+          <a class="link" href="#proceso">Ver cómo trabajamos</a>
+        </div>
+      </div>
+
+      <figure class="flow" aria-label="Ejemplo: una factura de proveedor procesada sin intervención" style="margin:0">
+        <div class="flow-head"><span>proceso · facturas de proveedor</span><b>automático</b></div>
+        <ol id="flow">
+          <li><span class="dot" aria-hidden="true">01</span><span class="what">Llega una factura al correo<small>compras@ · PDF adjunto</small></span><span class="t">09:14:02</span></li>
+          <li><span class="dot" aria-hidden="true">02</span><span class="what">El agente la lee y comprueba importes<small>cruza con el pedido 2318</small></span><span class="t">09:14:09</span></li>
+          <li><span class="dot" aria-hidden="true">03</span><span class="what">n8n la registra en contabilidad<small>Holded · cuenta 400</small></span><span class="t">09:14:11</span></li>
+          <li><span class="dot" aria-hidden="true">04</span><span class="what">Aparece en el panel de tesorería<small>vence el 15 de diciembre</small></span><span class="t">09:14:12</span></li>
+        </ol>
+        <figcaption class="note">
+          <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M34 34C20 32 10 24 8 8m0 0-4 8m4-8 7 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          antes, tres horas a la semana de alguien
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="services" id="servicios" aria-labelledby="t-servicios">
+    <div class="wrap">
+      <div class="svc-head reveal">
+        <div>
+          <p class="eyebrow">Qué hacemos</p>
+          <h2 id="t-servicios">Tres herramientas, <span class="mark">un mismo objetivo</span>: que tu equipo deje de copiar y pegar.</h2>
+        </div>
+        <p>No vendemos licencias ni plataformas cerradas. Construimos sobre tu correo, tu ERP y tus hojas de cálculo, y te dejamos todo documentado.</p>
+      </div>
+
+      <article class="svc reveal">
+        <span class="n">01</span>
+        <div>
+          <h3>Agentes de IA</h3>
+          <p>Responden a clientes, clasifican correos, leen documentos y preparan borradores. Cuando no están seguros, preguntan a una persona antes de actuar.</p>
+          <ul class="tags" aria-label="Ejemplos"><li>atención al cliente</li><li>lectura de facturas</li><li>presupuestos</li></ul>
+        </div>
+        <div class="artifact chat" aria-label="Ejemplo de conversación con un agente">
+          <p><span class="who">Cliente · 18:42</span>¿Me podéis decir cuándo llega el pedido 4471?</p>
+          <p class="bot"><span class="who">Agente</span>Sale mañana de Zaragoza y llegará el jueves antes de las 14:00. Te envío el número de seguimiento por correo.</p>
+        </div>
+      </article>
+
+      <article class="svc reveal">
+        <span class="n">02</span>
+        <div>
+          <h3>Automatizaciones</h3>
+          <p>Unimos las herramientas que ya pagas para que los datos pasen solos de una a otra. Con n8n, en tu propio servidor si lo prefieres, y sin depender de nosotros para cambiarlas.</p>
+          <ul class="tags" aria-label="Ejemplos"><li>n8n</li><li>ERP y CRM</li><li>alertas</li></ul>
+        </div>
+        <div class="artifact" aria-label="Ejemplo de flujo de automatización">
+          <div class="nodes"><span>Formulario web</span><i aria-hidden="true">→</i><span>CRM</span><i aria-hidden="true">→</i><span>Asignar comercial</span><i aria-hidden="true">→</i><span>Aviso en Slack</span></div>
+          <p>Cada contacto nuevo, atendido en menos de cinco minutos.</p>
+        </div>
+      </article>
+
+      <article class="svc reveal">
+        <span class="n">03</span>
+        <div>
+          <h3>Paneles a medida</h3>
+          <p>Las cifras que miras cada lunes, en una sola pantalla y actualizadas solas. Sin exportar a Excel ni esperar al cierre del mes.</p>
+          <ul class="tags" aria-label="Ejemplos"><li>ventas</li><li>tesorería</li><li>producción</li></ul>
+        </div>
+        <div class="artifact mini" role="img" aria-label="Ejemplo de panel: cobros pendientes 42.300 euros, margen 31 por ciento, ventas de las últimas 12 semanas en ascenso">
+          <div class="kpi"><b>42.300 €</b><span>cobros pendientes</span></div>
+          <div class="kpi"><b>31 %</b><span>margen del mes</span></div>
+          <svg viewBox="0 0 300 64" preserveAspectRatio="none" aria-hidden="true"><polyline points="0,52 27,48 54,50 81,40 108,42 135,34 162,36 189,26 216,28 243,18 270,20 300,10" fill="none" stroke="#1d5c45" stroke-width="2" vector-effect="non-scaling-stroke"/><line x1="0" y1="63" x2="300" y2="63" stroke="#cfc6b2" vector-effect="non-scaling-stroke"/></svg>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section class="process" id="proceso" aria-labelledby="t-proceso">
+    <div class="wrap">
+      <h2 id="t-proceso" class="reveal">De la primera llamada a algo que funciona, en semanas, no en trimestres.</h2>
+      <div class="ruler" id="ruler">
+        <span class="fill" aria-hidden="true"></span>
+        <ol>
+        <li><span class="when">Semana 0</span><h3>Diagnóstico</h3><p>Nos sentamos con quien hace el trabajo y elegimos el proceso que más horas se come.</p></li>
+        <li><span class="when">Semanas 1–2</span><h3>Prototipo</h3><p>En dos semanas tienes una versión funcionando con tus datos reales, no una maqueta.</p></li>
+        <li><span class="when">Semanas 3–4</span><h3>Despliegue</h3><p>Lo pasamos a producción, formamos al equipo y dejamos manuales que se entienden.</p></li>
+        <li><span class="when">Después</span><h3>Acompañamiento</h3><p>Revisamos cada mes qué funciona, qué falla y cuál es el siguiente proceso.</p></li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <section class="numbers" aria-labelledby="t-cifras">
+    <div class="wrap">
+      <h2 id="t-cifras" class="reveal">Lo que ha pasado hasta ahora.</h2>
+      <div class="grid reveal">
+        <div class="stat"><b>1.200<small>h/año</small></b><p>ahorradas de media por cliente, medidas antes y después.</p></div>
+        <div class="stat"><b>14<small>días</small></b><p>hasta el primer prototipo con datos reales.</p></div>
+        <div class="stat"><b>38</b><p>pymes trabajando con nosotros, de la logística a la clínica dental.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="quote" aria-label="Testimonio">
+    <div class="wrap">
+      <figure class="reveal">
+        <blockquote><p>Pensábamos que la IA era para empresas grandes. En un mes dejamos de perseguir albaranes y ahora la oficina cierra a su hora.</p></blockquote>
+        <figcaption><strong>Lucía Ferrer</strong><span>Directora de operaciones, Transportes Ferrer · Valencia</span></figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="faq" id="preguntas" aria-labelledby="t-faq">
+    <div class="wrap cols">
+      <div>
+        <h2 id="t-faq">Lo que suelen preguntarnos en la primera llamada.</h2>
+      </div>
+      <div>
+        <details>
+          <summary>¿Necesito tener conocimientos técnicos?<span class="pm" aria-hidden="true"></span></summary>
+          <p>No. Tú nos explicas cómo trabajáis hoy y nosotros nos ocupamos de la parte técnica. Al final te enseñamos a usarlo y a pedir cambios.</p>
+        </details>
+        <details>
+          <summary>¿Qué pasa con nuestros datos?<span class="pm" aria-hidden="true"></span></summary>
+          <p>Se quedan en tus herramientas o en servidores en la Unión Europea. Firmamos un contrato de encargo de tratamiento y cumplimos el RGPD.</p>
+        </details>
+        <details>
+          <summary>¿Cuánto cuesta empezar?<span class="pm" aria-hidden="true"></span></summary>
+          <p>El diagnóstico es gratuito. El prototipo tiene un precio cerrado que conoces antes de empezar, y si no te convence no seguimos.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+</main>
+
+<section class="close" id="cierre" aria-labelledby="t-cierre">
+  <div class="wrap">
+    <h2 id="t-cierre">¿Qué tarea <em>no quieres volver a hacer</em>?</h2>
+    <p>Cuéntanosla en una llamada de treinta minutos. Te diremos si se puede automatizar, cuánto tiempo te ahorra y cuánto cuesta.</p>
+    <a class="btn btn--primary" href="mailto:hola@symplia.es?subject=Quiero%20agendar%20una%20llamada">Agenda una llamada</a>
+    <a class="link alt" href="mailto:hola@symplia.es">hola@symplia.es</a>
+    <footer>
+      <span>© 2026 Symplia · Automatización de operaciones para pymes</span>
+      <ul>
+        <li><a href="/aviso-legal">Aviso legal</a></li>
+        <li><a href="/privacidad">Privacidad</a></li>
+        <li><a href="https://www.linkedin.com/company/symplia" rel="noopener">LinkedIn</a></li>
+      </ul>
+    </footer>
+  </div>
+</section>
+
+<script>
+(function(){
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var items = document.querySelectorAll('#flow li');
+  if (reduce || !('IntersectionObserver' in window)) {
+    items.forEach(function(li){ li.classList.add('on'); });
+    return;
+  }
+  document.documentElement.classList.add('js');
+  // 1) El hero cuenta su historia una vez: cada paso se enciende en orden.
+  items.forEach(function(li, i){ setTimeout(function(){ li.classList.add('on'); }, 500 + i * 450); });
+  // 2) Revelados discretos y la regla del proceso que se dibuja al entrar.
+  var io = new IntersectionObserver(function(entries){
+    entries.forEach(function(e){ if (e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } });
+  }, { rootMargin: '0px 0px -10% 0px' });
+  document.querySelectorAll('.reveal, #ruler').forEach(function(el){ io.observe(el); });
+})();
+</script>
+</body>
+</html>

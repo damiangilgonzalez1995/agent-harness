@@ -1,0 +1,89 @@
+<h2><code>overview</code> · versión 4: cuadrados, fondo claro, menos bolsa</h2>
+<p class="subtitle">Todo son cuadrados: las zonas grandes ocupan 2×2 y las pequeñas 1×1. Los colores son suaves, sin porcentajes de bolsa; solo una flecha discreta si la zona ha empeorado o mejorado. Datos inventados.</p>
+
+<style>
+  .wrap{font-size:12px;color:#1d1d1f;background:#f6f5f2;border-radius:14px;padding:16px}
+  .top{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+  .kpi{flex:1 1 120px;background:#fff;border:1px solid #e6e3dc;border-radius:12px;padding:10px 12px}
+  .kpi small{color:#6b6a66;font-size:11px}
+  .kpi b{display:block;font-size:22px;margin-top:2px;font-variant-numeric:tabular-nums}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));grid-auto-flow:dense;gap:8px}
+  .sq{aspect-ratio:1/1;border-radius:12px;padding:10px;display:flex;flex-direction:column;justify-content:space-between;border:1px solid #0000000d}
+  .sq.x2{grid-column:span 2;grid-row:span 2}
+  .sq .n{font-weight:650;font-size:12.5px;line-height:1.2}
+  .sq.x2 .n{font-size:17px}
+  .sq .when{font-size:18px;font-weight:700;font-variant-numeric:tabular-nums}
+  .sq.x2 .when{font-size:28px}
+  .sq .meta{font-size:11px;color:#00000099;line-height:1.3}
+  .sq .sk{font-family:ui-monospace,monospace;font-size:10.5px;color:#00000080}
+  .tr{font-size:11px;margin-left:4px}
+  .ok{background:#dff3e6}.ok .when{color:#1f7a45}
+  .mid{background:#fdf0d5}.mid .when{color:#a5670a}
+  .bad{background:#fbe0dc}.bad .when{color:#b3372c}
+  .never{background:#fff;border:1.5px dashed #c9c6be}.never .when{color:#8a8780}
+  .charts{display:grid;grid-template-columns:2fr 1fr;gap:10px;margin-top:14px}
+  .panel{background:#fff;border:1px solid #e6e3dc;border-radius:12px;padding:10px 12px}
+  .panel h4{margin:0 0 6px;font-size:12px;color:#6b6a66;font-weight:600}
+  .legend{display:flex;gap:14px;margin-top:10px;font-size:11px;color:#6b6a66;flex-wrap:wrap}
+  .legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+</style>
+
+<div class="wrap">
+  <div class="top">
+    <div class="kpi"><small>Salud global</small><b>68 <span style="color:#b3372c;font-size:13px">↓</span></b></div>
+    <div class="kpi"><small>Zonas que piden revisión</small><b style="color:#b3372c">5</b></div>
+    <div class="kpi"><small>Commits sin revisar</small><b>17</b></div>
+    <div class="kpi"><small>Preguntas abiertas</small><b>11</b></div>
+    <div class="kpi"><small>Revisado hasta</small><b style="font-family:ui-monospace,monospace;font-size:18px">PR #43</b></div>
+  </div>
+
+  <div class="grid">
+    <div class="sq x2 bad"><div class="n">Endpoints API</div><div><div class="when">3 sin revisar<span class="tr">↓</span></div><div class="meta">nuevos desde PR #41 · 24 rutas en total</div><div class="sk">secure-coding · hace 23 días</div></div></div>
+    <div class="sq x2 ok"><div class="n">Frontend / UI</div><div><div class="when">hace 4 días<span class="tr">↑</span></div><div class="meta">31 componentes · 2 commits desde entonces</div><div class="sk">revision-interfaz</div></div></div>
+    <div class="sq bad"><div class="n">Base de datos / RLS</div><div><div class="when">nunca</div><div class="meta">2 tablas sin política</div></div></div>
+    <div class="sq bad"><div class="n">Seguridad global</div><div><div class="when">23 d</div><div class="meta">17 commits después</div></div></div>
+    <div class="sq mid"><div class="n">Documentación</div><div><div class="when">31 d</div><div class="meta">4 docs no cuadran</div></div></div>
+    <div class="sq mid"><div class="n">Conexiones / puertos</div><div><div class="when">19 d</div><div class="meta">1 servicio nuevo</div></div></div>
+    <div class="sq ok"><div class="n">Tests</div><div><div class="when">72%</div><div class="meta">cobertura</div></div></div>
+    <div class="sq ok"><div class="n">Código / PR</div><div><div class="when">ayer</div><div class="meta">hasta PR #43</div></div></div>
+    <div class="sq ok"><div class="n">IA / prompts</div><div><div class="when">6 d</div><div class="meta">evals al día</div></div></div>
+    <div class="sq ok"><div class="n">Dependencias</div><div><div class="when">6 d</div><div class="meta">0 vulnerabilidades</div></div></div>
+    <div class="sq ok"><div class="n">Secretos</div><div><div class="when">0</div><div class="meta">en el código</div></div></div>
+    <div class="sq mid"><div class="n">Hardening</div><div><div class="when">36 d</div><div class="meta">toca mensual</div></div></div>
+    <div class="sq mid"><div class="n">Observabilidad</div><div><div class="when">27 d</div><div class="meta">2 rutas sin trazas</div></div></div>
+    <div class="sq ok"><div class="n">Migraciones</div><div><div class="when">al día</div><div class="meta">versionadas</div></div></div>
+    <div class="sq ok"><div class="n">CI / despliegue</div><div><div class="when">2 d</div><div class="meta">verde</div></div></div>
+    <div class="sq ok"><div class="n">Accesibilidad</div><div><div class="when">9 d</div><div class="meta">1 aviso menor</div></div></div>
+    <div class="sq never"><div class="n">Backups</div><div><div class="when">—</div><div class="meta">sin decidir</div></div></div>
+    <div class="sq never"><div class="n">Rendimiento</div><div><div class="when">nunca</div><div class="meta">sin medir</div></div></div>
+  </div>
+  <div class="legend">
+    <span><i style="background:#dff3e6"></i>al día</span>
+    <span><i style="background:#fdf0d5"></i>se va alejando</span>
+    <span><i style="background:#fbe0dc"></i>pide revisión</span>
+    <span><i style="background:#fff;border:1.5px dashed #c9c6be"></i>nunca revisado</span>
+  </div>
+
+  <div class="charts">
+    <div class="panel"><h4>Salud global y código nuevo · últimas 8 semanas</h4>
+      <svg viewBox="0 0 400 120" width="100%" height="120">
+        <g fill="#e8e5de">
+          <rect x="18" y="90" width="22" height="20" rx="3"/><rect x="66" y="80" width="22" height="30" rx="3"/><rect x="114" y="95" width="22" height="15" rx="3"/><rect x="162" y="70" width="22" height="40" rx="3"/>
+          <rect x="210" y="85" width="22" height="25" rx="3"/><rect x="258" y="60" width="22" height="50" rx="3"/><rect x="306" y="55" width="22" height="55" rx="3"/><rect x="354" y="50" width="22" height="60" rx="3"/>
+        </g>
+        <polyline fill="none" stroke="#1f7a45" stroke-width="2.5" stroke-linejoin="round" points="29,40 77,34 125,28 173,30 221,24 269,38 317,46 365,52"/>
+        <circle cx="365" cy="52" r="4" fill="#1f7a45"/>
+        <text x="4" y="118" fill="#8a8780" font-size="9">barras = commits · línea = salud</text>
+      </svg></div>
+    <div class="panel"><h4>Revisiones este mes</h4>
+      <svg viewBox="0 0 200 120" width="100%" height="120">
+        <g font-size="10" fill="#444">
+          <text x="0" y="16">code-review</text><rect x="84" y="7" width="100" height="11" rx="3" fill="#8fd1a8"/>
+          <text x="0" y="38">revision-interfaz</text><rect x="84" y="29" width="60" height="11" rx="3" fill="#8fd1a8"/>
+          <text x="0" y="60">security-scan</text><rect x="84" y="51" width="20" height="11" rx="3" fill="#f0a49b"/>
+          <text x="0" y="82">secure-coding</text><rect x="84" y="73" width="20" height="11" rx="3" fill="#f0a49b"/>
+          <text x="0" y="104">docs</text><rect x="84" y="95" width="6" height="11" rx="3" fill="#f0a49b"/>
+        </g>
+      </svg></div>
+  </div>
+</div>

@@ -1,0 +1,74 @@
+<h2><code>overview</code> · versión 2: cajitas de frescura + mapa por áreas</h2>
+<p class="subtitle">Arriba, cuándo se revisó cada nivel por última vez; el color sale de cuánto tiempo ha pasado y de cuánto código ha cambiado desde entonces. Debajo, el mapa A con los puntos de las imágenes.</p>
+
+<style>
+  .dash{font-size:13px;line-height:1.4}
+  .fresh{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-bottom:8px}
+  .box{border-radius:10px;padding:10px 12px;border:1px solid #8884;position:relative}
+  .box .lvl{font-size:11px;text-transform:uppercase;letter-spacing:.06em;opacity:.75}
+  .box .when{font-size:18px;font-weight:700;margin:2px 0}
+  .box .meta{font-size:11px;opacity:.75}
+  .box .skill{font-size:11px;font-family:monospace;opacity:.85}
+  .g{background:#2e9e5b22;border-color:#2e9e5b88}.g .when{color:#2e9e5b}
+  .y{background:#d48a0022;border-color:#d48a0088}.y .when{color:#d48a00}
+  .r{background:#d0443a22;border-color:#d0443a88}.r .when{color:#d0443a}
+  .n{background:#8882;border-style:dashed}.n .when{opacity:.6}
+  .legend{display:flex;gap:14px;font-size:11px;opacity:.8;margin:2px 0 16px;flex-wrap:wrap}
+  .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px;vertical-align:middle}
+  .areas{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+  .tile{border:1px solid #8884;border-radius:10px;padding:10px 12px;background:#8881}
+  .tile h4{margin:0 0 6px;font-size:13px;display:flex;justify-content:space-between}
+  .item{display:flex;justify-content:space-between;gap:8px;padding:3px 0;border-bottom:1px dashed #8883;font-size:12px}
+  .ok{color:#2e9e5b}.warn{color:#d48a00}.bad{color:#d0443a}.mute{opacity:.55}
+  .tag{font-size:10px;font-family:monospace;padding:1px 5px;border-radius:4px;background:#8882}
+</style>
+
+<div class="dash">
+  <div class="fresh">
+    <div class="box r"><div class="lvl">Seguridad</div><div class="when">hace 23 días</div><div class="skill">security-scan</div><div class="meta">17 commits desde entonces</div></div>
+    <div class="box r"><div class="lvl">Endpoints</div><div class="when">3 sin revisar</div><div class="skill">secure-coding</div><div class="meta">nuevos desde PR #41</div></div>
+    <div class="box n"><div class="lvl">Base de datos / RLS</div><div class="when">nunca</div><div class="skill">supabase</div><div class="meta">2 tablas nuevas</div></div>
+    <div class="box y"><div class="lvl">Hardening global</div><div class="when">hace 36 días</div><div class="skill">hardening</div><div class="meta">toca mensual</div></div>
+    <div class="box g"><div class="lvl">Frontend / UI</div><div class="when">hace 4 días</div><div class="skill">revision-interfaz</div><div class="meta">2 commits desde entonces</div></div>
+    <div class="box g"><div class="lvl">Dependencias</div><div class="when">hace 6 días</div><div class="skill">security-scan</div><div class="meta">lockfile sin cambios</div></div>
+    <div class="box y"><div class="lvl">Conexiones / puertos</div><div class="when">hace 19 días</div><div class="skill">deployment</div><div class="meta">1 servicio nuevo</div></div>
+    <div class="box g"><div class="lvl">Código / PR</div><div class="when">ayer</div><div class="skill">code-review</div><div class="meta">hasta PR #43</div></div>
+  </div>
+  <div class="legend">
+    <span><i class="dot" style="background:#2e9e5b"></i>reciente y sin cambios relevantes</span>
+    <span><i class="dot" style="background:#d48a00"></i>se va alejando</span>
+    <span><i class="dot" style="background:#d0443a"></i>caducado o con código nuevo sin revisar</span>
+    <span><i class="dot" style="background:#888"></i>nunca revisado</span>
+  </div>
+
+  <div class="areas">
+    <div class="tile"><h4>Seguridad <span class="tag">10 agujeros</span></h4>
+      <div class="item"><span>Rate limiting</span><span class="ok">✓</span></div>
+      <div class="item"><span>Claves fuera del código (.env)</span><span class="ok">✓</span></div>
+      <div class="item"><span>Secretos en Vercel/Supabase/GitHub</span><span class="ok">✓</span></div>
+      <div class="item"><span>Límites por IP</span><span class="warn">? abierta</span></div>
+      <div class="item"><span>Consultas parametrizadas</span><span class="ok">✓</span></div>
+      <div class="item"><span>Validación en el servidor</span><span class="bad">✗ 3 rutas</span></div>
+      <div class="item"><span>RLS: cada usuario sus datos</span><span class="bad">✗ sin revisar</span></div>
+      <div class="item"><span>Hash y datos cifrados</span><span class="ok">✓</span></div>
+      <div class="item"><span>Sesiones que vencen</span><span class="warn">? abierta</span></div>
+      <div class="item"><span>CORS solo tu dominio</span><span class="ok">✓</span></div></div>
+    <div class="tile"><h4>Backend <span class="tag">FastAPI · 24 rutas</span></h4>
+      <div class="item"><span>Rutas con auth</span><span class="ok">21/24</span></div>
+      <div class="item"><span>Errores y timeouts de la IA</span><span class="warn">? abierta</span></div>
+      <div class="item"><span>Idempotencia (doble envío)</span><span class="mute">sin decidir</span></div>
+      <div class="item"><span>Límites de gasto por usuario</span><span class="warn">? abierta</span></div></div>
+    <div class="tile"><h4>Frontend <span class="tag">Preact · 31 componentes</span></h4>
+      <div class="item"><span>Refresh a mitad de flujo</span><span class="warn">? abierta</span></div>
+      <div class="item"><span>Estado: dónde vive</span><span class="ok">✓ decidido</span></div>
+      <div class="item"><span>Vacío / error / carga</span><span class="ok">✓</span></div>
+      <div class="item"><span>Rutas protegidas</span><span class="ok">✓</span></div>
+      <div class="item"><span>Secretos en el bundle</span><span class="ok">✓ ninguno</span></div>
+      <div class="item"><span>Hidratación</span><span class="mute">n/a (SPA)</span></div></div>
+    <div class="tile"><h4>Base de datos <span class="tag">Supabase · 12 tablas</span></h4>
+      <div class="item"><span>Multitenant</span><span class="ok">✓ columna empresa</span></div>
+      <div class="item"><span>RLS</span><span class="bad">✗ 2 tablas sin política</span></div>
+      <div class="item"><span>Migraciones versionadas</span><span class="ok">✓</span></div>
+      <div class="item"><span>Backups</span><span class="mute">sin decidir</span></div></div>
+  </div>
+</div>

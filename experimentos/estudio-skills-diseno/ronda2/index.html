@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PROTOTIPO — estudio de skills de diseño · ronda 2 (app)</title>
+<style>
+html,body{margin:0;height:100%;background:#111}
+iframe{border:0;width:100%;height:100%;display:block}
+.bar{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);display:flex;align-items:center;gap:10px;
+background:#ff2d75;color:#fff;font:600 14px/1 system-ui;padding:8px 10px;border-radius:999px;box-shadow:0 8px 30px #0008;z-index:9}
+.bar button{all:unset;cursor:pointer;width:30px;height:30px;display:grid;place-items:center;border-radius:50%;background:#0003}
+.bar button:focus-visible{outline:2px solid #fff}
+</style></head><body>
+<iframe id="f" title="Variante"></iframe>
+<div class="bar" role="toolbar" aria-label="Cambiar variante">
+<button id="p" aria-label="Anterior">←</button><span id="l" aria-live="polite"></span><button id="n" aria-label="Siguiente">→</button></div>
+<script>
+const V=[['A','Control: sin skill'],['B','Flujo actual (flujo-interfaz)'],['C','Flujo propuesto: 4 estaciones'],['D','Flujo propuesto + look glass-ui'],['E','glass-ui protagonista']];
+let i=Math.max(0,V.findIndex(v=>v[0]===new URLSearchParams(location.search).get('variant')));
+function go(k){i=(k+V.length)%V.length;const[c,n]=V[i];f.src='variantes/'+c+'.html';l.textContent=c+' — '+n;
+history.replaceState(null,'','?variant='+c)}
+p.onclick=()=>go(i-1);n.onclick=()=>go(i+1);
+addEventListener('keydown',e=>{if(e.target.closest('input,textarea,[contenteditable]'))return;if(e.key==='ArrowLeft')go(i-1);if(e.key==='ArrowRight')go(i+1)});
+go(i);
+</script></body></html>

@@ -1,0 +1,27 @@
+[320px] scrollWidth=320 innerWidth=320 ok 
+[320px] objetivos <44px: ninguno
+[360px] scrollWidth=360 innerWidth=360 ok 
+[360px] objetivos <44px: ninguno
+[390px] scrollWidth=390 innerWidth=390 ok 
+[390px] objetivos <44px: ninguno
+[430px] scrollWidth=430 innerWidth=430 ok 
+[430px] objetivos <44px: ninguno
+[semántica] h1=1 esquema=1,2,3,3,3,2,3,3,3,3,2,2,2,2 saltos=0 sin-nombre=0 img-sin-alt=0 landmarks header:1 nav:2 main:1 footer:1 secciones-sin-nombre=0 lang=es
+[teclado] A:Saltar al contenid(solid) → A:Symplia(solid) → A:Qué hacemos(solid) → A:Cómo trabajamos(solid) → A:Resultados(solid) → A:Preguntas(solid)
+[contraste light 1440] todo AA
+[contraste light 390] todo AA
+[contraste dark 1440] todo AA
+[contraste dark 390] todo AA
+[reduced-motion] elementos ocultos/a mitad: ninguno · h1 partido=false · raíles=translate3d(0px, 0px, 0px) scaleX(1) scaleY(1) / translate3d(0px, 0px, 0px) scaleX(1) scaleY(1)
+[bucle] al hacer scroll: máx. rAF pedidos por frame=1 en 96 frames, suscriptores=0
+[bucle] quieta 1 s después: frames rAF=0 suscriptores=0 ticker activo=false
+[bucle] pestaña oculta → ticker activo=false
+[menú light] abierto: expanded=true inert=false foco-dentro=true("01Qué hacemos") caja=0/844 vh=844 main-inert=true scroll-lock=hidden opacidad=1
+[menú light] contraste: todo AA
+[menú light] Escape: expanded=false inert=true visibilidad=hidden foco=menu-toggle
+[menú light] enlace Resultados: top sección=72px foco=#titulo-resultados expanded=false
+[menú dark] abierto: expanded=true inert=false foco-dentro=true("01Qué hacemos") caja=0/844 vh=844 main-inert=true scroll-lock=hidden opacidad=1
+[menú dark] contraste: todo AA
+[menú dark] Escape: expanded=false inert=true visibilidad=hidden foco=menu-toggle
+[menú dark] enlace Resultados: top sección=72px foco=#titulo-resultados expanded=false
+[handle] dos clics seguidos → "Un despacho de asesoría recibe la docume…" opacidad=0.999958

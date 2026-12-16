@@ -1,0 +1,80 @@
+<h2><code>overview</code> · versión 3: mapa de calor estilo bolsa</h2>
+<p class="subtitle">Tamaño = cuánto pesa la zona (código + cambios recientes). Color = salud de la revisión. Flecha = cuánto ha subido o bajado desde la semana pasada. Datos inventados.</p>
+
+<style>
+  .wrap{font-size:12px;color:#eee;background:#111;border-radius:12px;padding:14px}
+  .top{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+  .kpi{flex:1 1 120px;background:#1c1c1c;border-radius:10px;padding:10px 12px}
+  .kpi small{opacity:.6;text-transform:uppercase;letter-spacing:.06em;font-size:10px}
+  .kpi b{display:block;font-size:22px;margin-top:2px}
+  .up{color:#3ccf7a}.down{color:#ff5a4e}
+  .tm{display:grid;grid-template-columns:repeat(12,1fr);grid-auto-rows:46px;gap:3px;grid-auto-flow:dense}
+  .c{border-radius:4px;padding:6px 8px;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;color:#fff}
+  .c .n{font-weight:700;font-size:12px;line-height:1.1}
+  .c .v{font-size:11px;opacity:.92;font-variant-numeric:tabular-nums}
+  .c .s{font-size:10px;opacity:.75;font-family:monospace}
+  .c.big .n{font-size:16px}.c.big .v{font-size:13px}
+  .g3{background:#1e8c4e}.g2{background:#2a6e45}.g1{background:#2f4f3c}
+  .z{background:#3a3a3a}
+  .r1{background:#5a2f2f}.r2{background:#8c2f2a}.r3{background:#c0352b}
+  .charts{display:grid;grid-template-columns:2fr 1fr;gap:10px;margin-top:12px}
+  .panel{background:#1c1c1c;border-radius:10px;padding:10px 12px}
+  .panel h4{margin:0 0 6px;font-size:12px;opacity:.8;font-weight:600}
+  .legend{display:flex;gap:4px;align-items:center;margin-top:10px;font-size:10px;opacity:.75}
+  .legend i{display:inline-block;width:26px;height:10px;border-radius:2px}
+</style>
+
+<div class="wrap">
+  <div class="top">
+    <div class="kpi"><small>Salud global</small><b>68 <span class="down" style="font-size:13px">▼ 7</span></b></div>
+    <div class="kpi"><small>Zonas en rojo</small><b class="down">5</b></div>
+    <div class="kpi"><small>Commits sin revisar</small><b>17</b></div>
+    <div class="kpi"><small>Preguntas abiertas</small><b>11 <span class="up" style="font-size:13px">▼ 3</span></b></div>
+    <div class="kpi"><small>Revisado hasta</small><b style="font-family:monospace;font-size:18px">PR #43</b></div>
+  </div>
+
+  <div class="tm">
+    <div class="c r3 big" style="grid-column:span 4;grid-row:span 3"><div class="n">Endpoints API</div><div><div class="v">▼ 18% · 3 rutas sin revisar</div><div class="s">secure-coding · hace 23 d</div></div></div>
+    <div class="c g3 big" style="grid-column:span 3;grid-row:span 3"><div class="n">Frontend / UI</div><div><div class="v">▲ 6% · 31 componentes</div><div class="s">revision-interfaz · hace 4 d</div></div></div>
+    <div class="c r2" style="grid-column:span 3;grid-row:span 2"><div class="n">Base de datos / RLS</div><div><div class="v">▼ 12% · 2 tablas sin política</div><div class="s">supabase · nunca</div></div></div>
+    <div class="c r1" style="grid-column:span 2;grid-row:span 2"><div class="n">Documentación</div><div><div class="v">▼ 9% · 4 docs desfasados</div><div class="s">docs agent · hace 31 d</div></div></div>
+    <div class="c g2" style="grid-column:span 3;grid-row:span 1"><div class="n">Tests</div><div class="v">▲ 3% · cobertura 72%</div></div>
+    <div class="c g1" style="grid-column:span 2;grid-row:span 1"><div class="n">Dependencias</div><div class="v">▲ 1% · 0 CVE</div></div>
+    <div class="c r2" style="grid-column:span 3;grid-row:span 2"><div class="n">Seguridad global</div><div><div class="v">▼ 11% · 17 commits</div><div class="s">security-scan · hace 23 d</div></div></div>
+    <div class="c g2" style="grid-column:span 3;grid-row:span 2"><div class="n">IA / prompts</div><div><div class="v">▲ 4% · evals al día</div><div class="s">agent-eval · hace 6 d</div></div></div>
+    <div class="c r1" style="grid-column:span 2;grid-row:span 2"><div class="n">Conexiones / puertos</div><div><div class="v">▼ 5% · 1 servicio nuevo</div><div class="s">hace 19 d</div></div></div>
+    <div class="c g1" style="grid-column:span 2;grid-row:span 1"><div class="n">Secretos</div><div class="v">= 0 en el código</div></div>
+    <div class="c z" style="grid-column:span 2;grid-row:span 1"><div class="n">Backups</div><div class="v">sin decidir</div></div>
+    <div class="c g3" style="grid-column:span 2;grid-row:span 1"><div class="n">Código / PR</div><div class="v">▲ 8% · ayer</div></div>
+    <div class="c r1" style="grid-column:span 2;grid-row:span 1"><div class="n">Observabilidad</div><div class="v">▼ 2%</div></div>
+    <div class="c g1" style="grid-column:span 2;grid-row:span 1"><div class="n">Accesibilidad</div><div class="v">▲ 2%</div></div>
+    <div class="c z" style="grid-column:span 2;grid-row:span 1"><div class="n">Rendimiento</div><div class="v">nunca</div></div>
+    <div class="c g2" style="grid-column:span 2;grid-row:span 1"><div class="n">CI / despliegue</div><div class="v">▲ 1%</div></div>
+    <div class="c g2" style="grid-column:span 2;grid-row:span 1"><div class="n">Migraciones</div><div class="v">= al día</div></div>
+  </div>
+  <div class="legend">peor <i class="r3"></i><i class="r2"></i><i class="r1"></i><i class="z"></i><i class="g1"></i><i class="g2"></i><i class="g3"></i> mejor · gris = nunca revisado</div>
+
+  <div class="charts">
+    <div class="panel"><h4>Salud global vs. código nuevo · últimas 8 semanas</h4>
+      <svg viewBox="0 0 400 120" width="100%" height="120">
+        <g fill="#444">
+          <rect x="18" y="90" width="22" height="20"/><rect x="66" y="80" width="22" height="30"/><rect x="114" y="95" width="22" height="15"/><rect x="162" y="70" width="22" height="40"/>
+          <rect x="210" y="85" width="22" height="25"/><rect x="258" y="60" width="22" height="50"/><rect x="306" y="55" width="22" height="55"/><rect x="354" y="50" width="22" height="60"/>
+        </g>
+        <polyline fill="none" stroke="#3ccf7a" stroke-width="2.5" points="29,40 77,34 125,28 173,30 221,24 269,38 317,46 365,52"/>
+        <g fill="#3ccf7a"><circle cx="365" cy="52" r="4"/></g>
+        <text x="370" y="46" fill="#eee" font-size="10" text-anchor="end">68</text>
+        <text x="4" y="118" fill="#888" font-size="9">barras = commits · línea = salud</text>
+      </svg></div>
+    <div class="panel"><h4>Revisiones lanzadas · este mes</h4>
+      <svg viewBox="0 0 200 120" width="100%" height="120">
+        <g font-size="10" fill="#ccc">
+          <text x="0" y="16">code-review</text><rect x="80" y="7" width="100" height="11" rx="2" fill="#3ccf7a"/>
+          <text x="0" y="38">revision-interfaz</text><rect x="80" y="29" width="60" height="11" rx="2" fill="#3ccf7a"/>
+          <text x="0" y="60">security-scan</text><rect x="80" y="51" width="20" height="11" rx="2" fill="#ff5a4e"/>
+          <text x="0" y="82">secure-coding</text><rect x="80" y="73" width="20" height="11" rx="2" fill="#ff5a4e"/>
+          <text x="0" y="104">docs agent</text><rect x="80" y="95" width="6" height="11" rx="2" fill="#ff5a4e"/>
+        </g>
+      </svg></div>
+  </div>
+</div>

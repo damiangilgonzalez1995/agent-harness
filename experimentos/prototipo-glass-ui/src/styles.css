@@ -1,0 +1,213 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-dot: "Doto", ui-monospace, monospace;
+}
+
+:root {
+  --bg-0: #0B0C10;
+  --bg-1: #14161B;
+  --canvas: #ECECEE;
+  --ink: #F5F5F7;
+  --ink-dim: rgb(255 255 255 / .62);
+  --glass: rgb(255 255 255 / .08);
+  --glass-edge: rgb(255 255 255 / .2);
+
+  --grad-sun:   linear-gradient(135deg, #FFB020 0%, #FF5C8A 55%, #8B5CF6 100%);
+  --grad-ember: linear-gradient(160deg, #FF7A45 0%, #E5195E 100%);
+  --grad-aqua:  linear-gradient(160deg, #9AD0FF 0%, #2B7BFF 100%);
+  --grad-dusk:  linear-gradient(160deg, #3B2F8F 0%, #C0509A 100%);
+  --grad-pastel: linear-gradient(120deg, #FFD3B8 0%, #FFB8D2 50%, #D9C8FF 100%);
+
+  --r-pill: 9999px;
+  --r-card: 32px;
+  --r-tile: 20px;
+
+  --shadow-float: 0 10px 30px rgb(0 0 0 / .35), 0 2px 6px rgb(0 0 0 / .25);
+  --ease-out: cubic-bezier(.22, 1, .36, 1);
+  --grain-url: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .55 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+
+@layer base {
+html, body, #root { height: 100%; }
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  background: #050507;
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+}
+button { cursor: pointer; font: inherit; color: inherit; background: none; border: 0; padding: 0; }
+input { font: inherit; color: inherit; }
+
+:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+.light :focus-visible { outline-color: #0B0C10; }
+
+}
+
+@layer components {
+/* ---------- escenario y marco ---------- */
+.stage {
+  min-height: 100dvh;
+  display: grid; place-items: center;
+  padding: 84px 24px 40px;
+  background:
+    radial-gradient(60% 50% at 50% 0%, #1a1c24 0%, transparent 70%),
+    #050507;
+}
+.phone {
+  position: relative;
+  width: 390px; height: 844px;
+  border-radius: 54px;
+  overflow: hidden;
+  background: var(--bg-0);
+  box-shadow: 0 0 0 10px #17181d, 0 0 0 11px #2a2c33, 0 50px 100px rgb(0 0 0 / .6);
+}
+@media (max-width: 520px) {
+  .stage { padding: 0; display: block; }
+  .phone { width: 100vw; height: 100dvh; border-radius: 0; box-shadow: none; }
+}
+
+.screen { position: absolute; inset: 0; overflow: hidden; }
+.scroll {
+  position: absolute; inset: 0;
+  overflow-y: auto; overflow-x: hidden;
+  scrollbar-width: none;
+}
+.scroll::-webkit-scrollbar { display: none; }
+
+/* ---------- barra de variantes (fuera del diseño) ---------- */
+.switcher {
+  position: fixed; top: 18px; left: 50%; translate: -50% 0; z-index: 100;
+  display: flex; align-items: center; gap: 4px;
+  padding: 4px; border-radius: 9999px;
+  background: #000; color: #fff;
+  font-family: ui-monospace, "Cascadia Code", Consolas, monospace; font-size: 13px;
+  box-shadow: 0 0 0 1px #333, 0 8px 24px rgb(0 0 0 / .5);
+}
+.switcher button { width: 34px; height: 34px; border-radius: 9999px; display: grid; place-items: center; }
+.switcher button:hover { background: #222; }
+.switcher span { min-width: 170px; text-align: center; letter-spacing: .02em; }
+
+/* ---------- cristal (§6.1) ---------- */
+.glass {
+  position: relative;
+  background: linear-gradient(135deg, rgb(255 255 255 / .2), rgb(255 255 255 / .05));
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  backdrop-filter: blur(20px) saturate(180%);
+  border: 1px solid var(--glass-edge);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / .38),
+    inset 0 -1px 0 rgb(0 0 0 / .22),
+    var(--shadow-float);
+}
+/* mismo aspecto sin backdrop-filter (para no pasar de ~4 superficies con blur) */
+.glass-flat {
+  position: relative;
+  background: linear-gradient(135deg, rgb(255 255 255 / .1), rgb(255 255 255 / .04));
+  border: 1px solid rgb(255 255 255 / .12);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .14);
+}
+.glass-pill { border-radius: var(--r-pill); }
+.glass-card { border-radius: var(--r-card); }
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass { background: rgb(28 30 38 / .88); }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .glass, .lens { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; background: #24262e !important; }
+}
+
+/* ---------- grano (§6.4) ---------- */
+.grain-layer, .grain::after {
+  position: absolute; inset: 0; pointer-events: none;
+  background-image: var(--grain-url);
+  mix-blend-mode: overlay;
+  opacity: .35;
+}
+.grain { position: relative; isolation: isolate; overflow: hidden; }
+.grain::after { content: ""; z-index: 1; }
+
+/* ---------- fondo CSS sin WebGL (§7.2) ---------- */
+.css-backdrop { position: absolute; inset: 0; overflow: hidden; background: #14161B; }
+.css-backdrop i {
+  position: absolute; width: 70%; aspect-ratio: 1; border-radius: 50%;
+  filter: blur(70px); opacity: .9; mix-blend-mode: screen;
+  animation: drift 18s ease-in-out infinite alternate;
+}
+.css-backdrop i:nth-child(1) { top: -10%; left: -15%; }
+.css-backdrop i:nth-child(2) { bottom: -15%; right: -10%; animation-delay: -6s; }
+.css-backdrop i:nth-child(3) { top: 35%; left: 20%; animation-delay: -12s; }
+.css-backdrop i:nth-child(4) { top: 60%; left: -20%; animation-delay: -3s; }
+@keyframes drift { to { transform: translate3d(12%, 8%, 0) scale(1.15); } }
+@media (prefers-reduced-motion: reduce) { .css-backdrop i { animation: none; } }
+
+/* ---------- píldora de métrica (§6.2) ---------- */
+.metric-pill {
+  position: relative;
+  aspect-ratio: 2 / 1;
+  border-radius: var(--r-pill);
+  padding: 0 22px;
+  display: flex; flex-direction: column; justify-content: center; gap: 2px;
+  text-align: left;
+  color: var(--ink);
+  background:
+    linear-gradient(160deg, rgb(255 255 255 / .3), rgb(255 255 255 / 0) 50%),
+    linear-gradient(0deg, rgb(0 0 0 / .14), rgb(0 0 0 / .14)),
+    var(--tint);
+  border: 1px solid rgb(255 255 255 / .3);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / .5),
+    inset 0 -2px 6px rgb(0 0 0 / .15),
+    0 12px 28px rgb(80 10 30 / .3);
+  isolation: isolate;
+}
+.metric-pill::after {
+  content: ""; position: absolute; inset: 5px; z-index: -1;
+  border-radius: inherit;
+  border: 1.5px dashed rgb(255 255 255 / .42);
+  pointer-events: none;
+}
+.metric-pill .top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.metric-pill .label { font-size: 11px; font-weight: 500; letter-spacing: .04em; opacity: .92; }
+.metric-pill .delta {
+  font-size: 10px; font-weight: 500; padding: 1px 7px; border-radius: 9999px;
+  border: 1px solid rgb(255 255 255 / .4); background: rgb(255 255 255 / .16);
+  white-space: nowrap;
+}
+
+.dot-number { display: inline-flex; align-items: baseline; gap: 4px; line-height: 1; white-space: nowrap; }
+.dot-digits { font-family: var(--font-dot); font-weight: 800; font-variant-numeric: tabular-nums; }
+.dot-number .unit { font-size: 11px; font-weight: 500; opacity: .85; }
+
+/* ---------- lente (§6.3) ---------- */
+.lens {
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 25%, rgb(255 255 255 / .35), rgb(255 255 255 / .06) 60%);
+  -webkit-backdrop-filter: blur(14px) saturate(200%);
+  backdrop-filter: blur(14px) saturate(200%);
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / .45),
+    inset 6px 8px 14px rgb(255 255 255 / .22),
+    inset -6px -8px 14px rgb(120 0 60 / .18),
+    0 10px 24px rgb(0 0 0 / .25);
+}
+.has-lens .lens {
+  background: radial-gradient(circle at 30% 25%, rgb(255 255 255 / .3), rgb(255 255 255 / .02) 60%);
+  -webkit-backdrop-filter: url(#lens) blur(1px) saturate(160%);
+  backdrop-filter: url(#lens) blur(1px) saturate(160%);
+}
+
+/* ---------- chips en titular (§6.6) ---------- */
+.inline-chip {
+  display: inline-flex; align-items: center; vertical-align: middle;
+  padding: .42em .85em; line-height: 1; margin: 0 .1em;
+  border-radius: 9999px; font-size: .36em; font-weight: 500; letter-spacing: 0; color: #fff;
+  background: var(--grad-ember);
+  position: relative; top: -.08em;
+}
+
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+}
