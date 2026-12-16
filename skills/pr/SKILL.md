@@ -1,6 +1,6 @@
 ---
 name: pr
-description: "Use when writing a PR body or opening a PR: a short plain-language story of what was broken or missing and why it changed, a visual summary, before/after evidence, the merge danger (one-way or two-way door, blast radius), and a title checked against the repo's CI title rule before `gh pr create`."
+description: "Use when writing a PR body or opening a PR: a short plain-language story of what was broken or missing and why it changed, a visual summary, before/after evidence, the merge danger (one-way or two-way door, blast radius), and a title checked against the repo's CI title rule before `gh pr create`. Also when to close the issue it resolves."
 tags: ["pull-request", "review", "evidence", "risk"]
 profiles: [minimal, core, ui, full]
 origin: damiangil
@@ -232,6 +232,16 @@ Antes de `gh pr create`, comprueba que el título pasa el check de CI del repo. 
 - No digas «PR lista» hasta verlo en verde. Si aún corre, di que sigue pendiente.
 - Si `gh pr checks` dice «no checks reported» un rato después, mira `gh run list --branch <rama>` y dilo: el CI no arrancó.
 - Nunca fusiones, aunque todo esté verde. Fusionar lo decide una persona.
+
+### Cuándo se cierra un issue
+
+Un issue se cierra cuando lo que lo resuelve **está en la rama principal**, nunca antes.
+
+- Con `Fixes #N` (o `Closes #N`) en el cuerpo, GitHub lo cierra solo al fusionar la PR en la rama por defecto. No lo cierres tú.
+- Si se fusionó sin esa línea, a otra rama, o el trabajo no pasó por PR: ciérralo a mano justo después de comprobarlo, diciendo qué lo resolvió: `gh issue close N --comment "Resuelto en #PR / <commit>: <una línea>"`.
+- Abrir la PR, terminar el código en una rama o que pasen los tests no cierra nada. Si la PR se cierra sin fusionar, el issue sigue abierto.
+- Lo que no se va a hacer se cierra con `gh issue close N --reason "not planned" --comment "<por qué>"`, y solo con el visto bueno del usuario.
+- En tickets de archivo local (`to-tickets`), el equivalente es `status: completed`, que se pone al fusionar.
 
 ### Si un check falla
 
