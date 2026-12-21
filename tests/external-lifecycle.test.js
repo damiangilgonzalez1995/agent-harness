@@ -37,7 +37,7 @@ const external = (catalog = [entry()]) => ({
 });
 
 const project = () => mkdtempSync(join(tmpdir(), 'rsc-external-life-'));
-const IDS = ['orient', 'ext-skill'];
+const IDS = ['orient', 'suggest', 'ext-skill'];
 const install = (cwd, target = 'claude', catalog) => applyInstall({ skillIds: IDS, target, cwd, home: cwd, external: external(catalog) });
 const report = (cwd, catalog = [entry()]) => doctor({ target: 'claude', home: cwd, cwd, externalCatalog: catalog });
 

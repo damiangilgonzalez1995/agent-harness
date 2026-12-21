@@ -626,9 +626,11 @@ export function removeTargetInstall({ target, home, cwd = process.cwd() }) {
     ...(state.commands || []).map((name) => commandPath(target, cwd, name)).filter(Boolean),
     paths.stateFile,
   ];
+  // Una externa instalada es una ubicación gestionada: lo prueba el catálogo, o el lock que escribió el instalador.
+  const externalLock = readExternalLock(cwd);
   const declaredLocationsAreExact = Object.entries(state.skills || {}).every(([id, entry]) =>
     /^[a-z0-9][a-z0-9._-]*$/i.test(id)
-    && (isOwnSkill(id) || externalEntries().some((e) => e.id === id))
+    && (isOwnSkill(id) || externalEntries().some((e) => e.id === id) || Object.hasOwn(externalLock, id))
     && (entry.files || []).every((file) => resolve(file) === resolve(paths.skillDir(id))))
     && (state.agents || []).every((name) => {
       if (!allAgentNames().includes(name)) return false;
