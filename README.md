@@ -742,7 +742,7 @@ En Claude Code quedan activados `skins`, `savvy-progress`, `context-bar`, `promp
 >
 > Después, reinicia Claude Code. ¿No quieres el aviso en un proyecto? Crea `.rsc/.no-plugin-check`.
 
-En cifras: 316 skills, 34 agentes y 43 entradas de comando, para 17 asistentes
+En cifras: 316 skills, 35 agentes y 43 entradas de comando, para 17 asistentes
 (Claude Code, Codex, Cursor, Copilot, Gemini…). Detalle en la [referencia técnica](docs/referencia-tecnica.md).
 
 ---

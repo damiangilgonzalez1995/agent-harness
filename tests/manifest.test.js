@@ -13,7 +13,7 @@ test('manifest lists all skills with required fields', () => {
 
 test('manifest publishes the complete agent and command surfaces with source receipts', () => {
   const m = buildManifest();
-  assert.equal(m.counts.agents, 34);
+  assert.equal(m.counts.agents, 35);
   assert.equal(m.counts.commands, 43);
   assert.equal(m.counts.fixedCommands, 10);
   assert.equal(m.agents.length, m.counts.agents);

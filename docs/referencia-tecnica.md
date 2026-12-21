@@ -274,7 +274,7 @@ Las superficies más ricas son, a propósito, más estrechas que el soporte de s
 | Windsurf, Cline, Roo | no soportado | sí | no soportada |
 | Antigravity, Zed, Continue, Amp, Jules, Aider | no soportado | no soportado | no soportada |
 
-`manifest.json` es el inventario público generado: 34 agentes (5 base + 29 especialistas
+`manifest.json` es el inventario público generado: 35 agentes (6 base + 29 especialistas
 selectivos) y 43 entradas de comando (10 fijas + 33 alias de stack). "No soportado" significa que
 rsc no escribe nada para esa superficie; no imita una función del proveedor con un fichero sin
 verificar.

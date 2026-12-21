@@ -2,7 +2,7 @@
   "version": "1.3.6",
   "counts": {
     "skills": 316,
-    "agents": 34,
+    "agents": 35,
     "commands": 43,
     "fixedCommands": 10
   },
@@ -6561,6 +6561,18 @@
       "skills": [
         "kotlin-android"
       ]
+    },
+    {
+      "id": "lector-masivo",
+      "description": "Cheap read-only reader (light tier: Haiku on Claude). Use to read and answer questions about large files, long logs or whole folders without loading them into the main context. Returns findings with file and line; edits nothing.",
+      "role": "refuter",
+      "tier": "light",
+      "tools": [
+        "Read",
+        "Grep",
+        "Glob"
+      ],
+      "skills": []
     },
     {
       "id": "mle-reviewer",
