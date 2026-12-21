@@ -294,7 +294,7 @@ test('resolverDesignMd: una ruta que existe, o un slug ya bajado en .rsc/design-
 test('resolverDesignMd: un slug sin bajar dice el comando exacto y una ruta rara no se trata como slug', () => {
   const raiz = tmp();
   assert.throws(() => resolverDesignMd('stripe', { cwd: raiz }), (e) => /design-md get stripe/.test(e.message));
-  assert.throws(() => resolverDesignMd('../../etc/passwd', { cwd: raiz }), /no existe|no es un slug/i);
+  assert.throws(() => resolverDesignMd('../../no-hay-nada-aqui/passwd', { cwd: raiz }), /no existe|no es un slug/i);
   assert.throws(() => resolverDesignMd('', { cwd: raiz }), /--design-md/);
   assert.throws(() => resolverDesignMd('no-existe.md', { cwd: raiz }), /no existe/i);
 });

@@ -448,5 +448,5 @@ export function resolverDesignMd(valor, { cwd = process.cwd() } = {}) {
     if (existsSync(f)) return { texto: readFileSync(f, 'utf8'), ruta: f };
     if (dirname(d) === d) break;
   }
-  throw new Error(`no existe ${valor} como fichero ni en .rsc/design-md/${valor}.md. Si es de la colección, bájalo primero (verifica su hash) y mídelo: npx @damiangilgonzalez1995/harness design-md get ${valor}  y  design-md check ${valor}`);
+  throw new Error(`no existe ${valor} como fichero ni en .rsc/design-md/${valor}.md. Si es de la colección, bájalo primero (verifica su hash) y mídelo: npx @damiangilgonzalez/harness design-md get ${valor}  y  design-md check ${valor}`);
 }
