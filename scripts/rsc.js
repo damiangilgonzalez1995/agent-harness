@@ -42,7 +42,7 @@ if (['--version', '-v', 'version'].includes(rawArgv[0])) {
 // `rsc --help` — answered before anything runs, like --version. It used to fall through to the bare
 // command, which in a project with a harness means "sync it": asking for help rewrote files (#27).
 const USAGE = [
-  'Use: npx @damiangilgonzalez/harness onboard | reassess | add <id...> | install --profile <p> | consult "<text>" | list | capabilities [--full|gap-log] | audit | registry refresh | doctor | sync | memory <on|off|status|save|resume|learn|metrics> | sello <on|off|status|…> | worktrees [new <nombre> [--branch <rama>] | reap [path|--merged] [--confirm]] | backups | restore <id|latest> | upgrade | repair | uninstall <id> | purge | recipes <list|show <id>|get <id> --to <dir>>',
+  'Use: npx @damiangilgonzalez/harness onboard | reassess | add <id...> | install --profile <p> | consult "<text>" | list | capabilities [--full|gap-log] | audit | registry refresh | doctor | sync | memory <on|off|status|save|resume|learn|metrics> | sello <on|off|status|…> | worktrees [new <nombre> [--branch <rama>] | reap [path|--merged] [--confirm]] | backups | restore <id|latest> | upgrade | repair | uninstall <id> | purge | recipes <list|show <id>|get <id> --to <dir>> | design-md <list|get|check>',
   'Any command takes --target <claude|codex|cursor|copilot|gemini|…> (comma-separate for several)',
   '   → without it, rsc uses the assistant already installed here; if two are, it asks instead of guessing.',
   '',
@@ -54,7 +54,7 @@ if (['--help', '-h', 'help'].includes(rawArgv[0])) {
 const GLOBAL_VALUE_FLAGS = new Set([
   '--target', '--technical-level', '--accompaniment', '--project-kind', '--goal', '--goal-base64', '--software-scope', '--accept-plan',
 ]);
-const COMMANDS = new Set(['onboard', 'reassess', 'add', 'install', 'consult', 'catalog', 'audit', 'list', 'doctor', 'memory', 'knowledge-sync', 'sync', 'backups', 'restore', 'upgrade', 'registry', 'worktrees', 'capabilities', 'review', 'sello', 'repair', 'uninstall', 'purge', 'recipes']);
+const COMMANDS = new Set(['onboard', 'reassess', 'add', 'install', 'consult', 'catalog', 'audit', 'list', 'doctor', 'memory', 'knowledge-sync', 'sync', 'backups', 'restore', 'upgrade', 'registry', 'worktrees', 'capabilities', 'review', 'sello', 'repair', 'uninstall', 'purge', 'recipes', 'design-md']);
 function positionalTokens(input) {
   const out = [];
   for (let i = 0; i < input.length; i++) {
@@ -656,6 +656,19 @@ async function main() {
   if (cmd === 'recipes') {
     const { runRecipes } = await import('./lib/recipes.js');
     process.exitCode = await runRecipes(rawArgv);
+    return;
+  }
+  // La colección DESIGN.md de marcas reales (skills/design/scripts/design-md.mjs). Tampoco necesita
+  // asistente ni harness: va por aquí porque una copia instalada del skill no tiene a su lado el
+  // módulo de contraste del harness, y desde el paquete sí.
+  if (cmd === 'design-md') {
+    const { main: runDesignMd } = await import('../skills/design/scripts/design-md.mjs');
+    const rest = [];
+    for (let i = rawArgv.indexOf('design-md') + 1; i < rawArgv.length; i++) {
+      if (rawArgv[i] === '--target') { i++; continue; }
+      rest.push(rawArgv[i]);
+    }
+    process.exitCode = await runDesignMd(rest);
     return;
   }
   // One resolution for every command, doctor included: `doctor` used to resolve on its
