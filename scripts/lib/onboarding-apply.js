@@ -6,6 +6,7 @@ import { applyInstall, pruneSharedBases, removeTargetInstall } from '../install-
 import { targetPaths } from '../../targets/index.js';
 import { targetHasAgents } from '../../targets/agents.js';
 import { readState } from './state.js';
+import { loadExternalCatalog } from './external-catalog.js';
 import { readManifest, writeManifest } from './manifest-file.js';
 import { encodeGoal, identifyPlan } from './onboarding.js';
 import { createBackup, restoreBackup } from './backups.js';
@@ -154,12 +155,20 @@ export function writeOnboardingDocuments(cwd, plan, planId, previousRecord = nul
   }
 }
 
-export function verifyOnboarding(cwd, plan, planId) {
+// `externalCatalog` se inyecta solo en los tests. Una skill EXTERNA (ADR-001) que el plan nombra y que no está
+// instalada porque la descarga falló (sin red, GitHub caído) no es una diferencia con el plan aceptado: es un
+// problema de descarga, que el instalador ya avisó y que `rsc add <id>` o el próximo update reintentan. Contarla
+// como diferencia hacía que un onboarding sin conexión se revirtiera entero. El otro sentido NO se perdona: una
+// externa instalada que el plan no nombra, o una skill propia que falta, siguen siendo diferencias.
+export function verifyOnboarding(cwd, plan, planId, { externalCatalog = loadExternalCatalog() } = {}) {
   const differences = [];
+  const externalIds = new Set(externalCatalog.map((e) => e.id));
   if (identifyPlan(plan) !== planId) differences.push('persisted plan identity differs from its canonical content');
   for (const target of plan.policy.targets) {
     const state = readState(targetPaths(target, undefined, cwd).stateFile);
-    if (!sameSet(Object.keys(state.skills || {}), plan.policy.skills)) differences.push(`${target}: installed skills differ from accepted policy`);
+    const installed = Object.keys(state.skills || {});
+    const expected = plan.policy.skills.filter((id) => installed.includes(id) || !externalIds.has(id));
+    if (!sameSet(installed, expected)) differences.push(`${target}: installed skills differ from accepted policy`);
     if (!sameSet(state.agents || [], expectedAgentsFor(target, plan))) differences.push(`${target}: installed agents differ from accepted policy`);
     if (state.policy?.alwaysOn !== plan.policy.alwaysOn) differences.push(`${target}: always-on policy differs`);
     if (state.policy?.codeHooks !== plan.policy.codeHooks) differences.push(`${target}: code-hook policy differs`);
@@ -209,7 +218,7 @@ export function verifyOnboarding(cwd, plan, planId) {
   return differences;
 }
 
-export async function applyAcceptedOnboarding({ cwd = process.cwd(), plan, planId, now = new Date(), apply = applyInstall }) {
+export async function applyAcceptedOnboarding({ cwd = process.cwd(), plan, planId, now = new Date(), apply = applyInstall, externalCatalog }) {
   if (identifyPlan(plan) !== planId) throw new Error('RSC_PLAN_CHANGED: regenerate the plan and ask the user to accept the new id');
   const previousManifest = readManifest(cwd);
   const previousReceipt = previousManifest?.onboarding;
@@ -275,7 +284,7 @@ export async function applyAcceptedOnboarding({ cwd = process.cwd(), plan, planI
       agents: [...(plan.policy.agents || [])],
       onboarding: receipt,
     });
-    const differences = verifyOnboarding(cwd, plan, planId);
+    const differences = verifyOnboarding(cwd, plan, planId, externalCatalog ? { externalCatalog } : undefined);
     if (differences.length) throw new Error(differences.join('; '));
     return receipt;
   } catch (error) {

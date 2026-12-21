@@ -238,6 +238,16 @@ test('revalida repo y path del entry: nada de URLs raras', async () => {
   }
 });
 
+test('revalida el id: un id con ruta no llega a ningún sitio', async () => {
+  for (const id of ['../x', 'a/b', 'A', '', undefined]) {
+    const { dest } = sandbox();
+    const fetchImpl = fakeFetch(okRoutes());
+    const r = await fetchExternalSkill({ entry: entryFor(FILES, { id }), dest, fetchImpl });
+    assert.equal(r.ok, false, JSON.stringify(id));
+    assert.equal(fetchImpl.calls.length, 0);
+  }
+});
+
 test('una entrada sin SKILL.md no es una skill: se rechaza antes de descargar', async () => {
   const { dest } = sandbox();
   const files = { 'README.md': 'x' };

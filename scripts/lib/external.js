@@ -27,6 +27,7 @@ const RAW_HOST = 'https://raw.githubusercontent.com';
 const REPO_SEGMENT = /^(?!\.{1,2}$)[A-Za-z0-9_.-]+$/;
 const PATH_SEGMENT = /^(?!\.{1,2}$)[^/\\:?#%\x00-\x1f]+$/;
 const SHA256_RE = /^[0-9a-f]{64}$/;
+const ID_RE = /^[a-z0-9][a-z0-9-]*$/;
 
 const segmentsOk = (p, { allowEmpty = false } = {}) => {
   if (typeof p !== 'string') return false;
@@ -45,6 +46,7 @@ export class Fail extends Error {}
 // null si la entrada es descargable; si no, el motivo en una frase.
 function refuse(entry) {
   if (!entry || typeof entry !== 'object') return 'la entrada del catálogo externo no es un objeto';
+  if (typeof entry.id !== 'string' || !ID_RE.test(entry.id)) return `id no válido: ${JSON.stringify(entry.id)}`;
   if (!repoOk(entry.repo)) return `repo no válido (tiene que ser owner/name): ${JSON.stringify(entry.repo)}`;
   if (typeof entry.commit !== 'string' || !COMMIT_RE.test(entry.commit)) {
     return `commit no válido: tiene que ser un SHA completo de 40 hex, nunca una rama ni un tag (${JSON.stringify(entry.commit)})`;
