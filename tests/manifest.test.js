@@ -49,7 +49,7 @@ test('bro is present in every default profile', () => {
 });
 
 
-test('every recommends entry in every skill points to a skill directory that actually exists', async () => {
+test('every recommends entry in every skill points to a skill that actually exists (a skills/ directory or an external entry)', async () => {
   const { readdirSync, readFileSync, statSync } = await import('node:fs');
   const { join } = await import('node:path');
   const { fileURLToPath } = await import('node:url');
@@ -60,7 +60,10 @@ test('every recommends entry in every skill points to a skill directory that act
     try { return statSync(join(SKILLS, d)).isDirectory() && statSync(join(SKILLS, d, 'SKILL.md')).isFile(); }
     catch { return false; }
   });
-  const known = new Set(ids);
+  // Las skills externas (external/skills.json) no tienen carpeta en skills/, pero build-manifest las cuenta
+  // como conocidas: una skill propia puede recomendar una (revision-interfaz -> modern-web-guidance).
+  const { loadExternalCatalog } = await import('../scripts/lib/external-catalog.js');
+  const known = new Set([...ids, ...loadExternalCatalog().map((e) => e.id)]);
   const dangling = [];
   for (const id of ids) {
     const fm = parseFrontmatter(readFileSync(join(SKILLS, id, 'SKILL.md'), 'utf8'));
@@ -68,5 +71,5 @@ test('every recommends entry in every skill points to a skill directory that act
       if (!known.has(r)) dangling.push(`${id} -> ${r}`);
     }
   }
-  assert.deepEqual(dangling, [], `recommends pointing at skills/ directories that do not exist (build-manifest silently drops these):\n${dangling.join('\n')}`);
+  assert.deepEqual(dangling, [], `recommends pointing at skills that do not exist (build-manifest silently drops these):\n${dangling.join('\n')}`);
 });

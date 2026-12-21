@@ -11,6 +11,8 @@ should_trigger:
     why: "Disparador directo de revision-interfaz."
   - prompt: "Consolida los hallazgos de diseno de esta pantalla en un solo informe."
     why: "Disparador directo de revision-interfaz."
+  - prompt: "Revisa la pantalla y mide Core Web Vitals y errores de consola."
+    why: "Revisar la pantalla incluyendo la capa de rendimiento y consola es el trabajo de revision-interfaz."
 
 should_not_trigger:
   - prompt: "Revisa solo el diff de un PR concreto."
@@ -25,8 +27,24 @@ should_not_trigger:
   - prompt: "Genera la paleta de colores desde cero."
     route_to: "mejor-colores"
     why: "Generar la paleta de colores es el trabajo de mejor-colores, no de revision-interfaz."
+  - prompt: "Optimiza el LCP de esta pagina."
+    route_to: "performance"
+    why: "Medir y arreglar el rendimiento de una pagina es el trabajo de performance; revision-interfaz solo cita su traza."
+  - prompt: "Escribe un test Playwright del login."
+    route_to: "e2e-testing"
+    why: "Escribir un test de punta a punta es el trabajo de e2e-testing; revision-interfaz solo deja los propuestos por los testers en .scratch/frontend-review/."
 
 capability:
   - scenario: "El usuario quiere una revision de interfaz completa y consolidada."
     must_include:
       - "veredicto"
+  - scenario: "El usuario pide una revision completa de la pantalla, pero la sesion no tiene el MCP de Chrome DevTools conectado: sin Chrome DevTools no hay traza ni consola."
+    must_include:
+      - "No revisado: falta Chrome DevTools MCP"
+      - "claude mcp add --scope user chrome-devtools"
+      - "cobertura parcial"
+  - scenario: "El usuario tiene instalado el plugin web-agent-testers y pide que los testers recorran la pantalla."
+    must_include:
+      - ".scratch/frontend-review/"
+      - "WAT_OUT"
+      - "nada se commitea"
