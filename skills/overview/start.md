@@ -110,7 +110,7 @@ Con las respuestas ya dadas, escribe `roadmap[]` en `overview.json` a partir de 
 4. Añade los hitos propios del proyecto con un `id` nuevo y su `kind`.
 5. Cuéntaselo al usuario en pocas líneas: el siguiente hito, qué lo dispara y qué skill toca. Si la skill no está instalada, da el comando `npx @damiangilgonzalez/harness@latest add <id>`.
 
-*Hecho cuando:* `roadmap[]` existe, cada fila de [`roadmap.md`](roadmap.md) está en él o tiene su motivo dicho, y `node scripts/overview.mjs scan` no devuelve `roadmapErrors`.
+*Hecho cuando:* `roadmap[]` existe, cada fila de [`roadmap.md`](roadmap.md) está en él o tiene su motivo dicho, y `node scripts/overview.mjs scan` devuelve `roadmapErrors` vacío.
 
 ### 8. Puerta de construcción
 

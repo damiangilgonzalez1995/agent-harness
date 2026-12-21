@@ -270,6 +270,6 @@ encargo.
 | [tunel-ngrok](../skills/tunel-ngrok/) | Abre el front local en el móvil por un túnel de ngrok, sin desplegar. Va en la base. |
 | [hardening](../skills/hardening/) | Auditoría de seguridad y privacidad por zonas (SOC 2, ISO 27001, ISO 27701); tú decides qué se arregla. Va en la base. |
 | [no-me-rayes](../skills/no-me-rayes/) | Obliga a responder en viñetas con emojis: hecho, ahora, bloqueos y resumen. Va en la base. |
-| [overview](../skills/overview/) | Arranca un proyecto con preguntas y comprobaciones senior por rondas, y luego dice qué zonas piden revisión y qué está revisado con el contenido de hoy. Va en la base. |
+| [overview](../skills/overview/) | Arranca un proyecto con preguntas y comprobaciones senior por rondas (también con «grill to start»), deja un roadmap de qué skill toca en cada momento y luego dice qué zonas piden revisión y qué está revisado con el contenido de hoy. Va en la base. |
 | [copypasta](../skills/copypasta/) | Lista las plantillas del recetario CopyPasta-Kitchen (API, agente, RAG, auth, frontend…) y copia solo la que hace falta, en vez de inventar la estructura. Va en la base. |
 | [ai-act](../skills/ai-act/) | Qué exige el Reglamento europeo de IA a tu producto: rol, nivel de riesgo, obligaciones con fecha, revisión del código por zonas y esqueletos de anexo IV, instrucciones de uso y FRIA. No es asesoría jurídica; tú decides qué se arregla. |

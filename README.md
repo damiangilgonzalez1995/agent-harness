@@ -509,12 +509,14 @@ Te dice el estado del proyecto de un vistazo: qué zonas (seguridad, base de dat
 
 | Modo | Para qué |
 |---|---|
-| `/overview start` | Al empezar un proyecto: te pregunta por rondas lo que conviene decidir pronto (multitenant, sesiones, accesos, secretos, backups…) y siembra las zonas. Antes de preguntar, mira lo que ya se ve en el código. |
+| `/overview start` | Al empezar un proyecto: te pregunta por rondas lo que conviene decidir pronto (multitenant, sesiones, accesos, secretos, backups…) y siembra las zonas y un roadmap de qué skill toca en cada momento. Antes de preguntar, mira lo que ya se ve en el código. También se lanza con «grill to start». |
 | `/overview scan` | Qué zonas piden revisión ahora, con los fallos primero y la skill que toca para cada una. |
 | `/overview show` | Abre el dashboard: un HTML local, sin servidor. |
 | `/overview informe` | Te cuenta lo que está mal como te lo contaría un amigo: qué ha visto, qué pasa si no lo arreglas y para qué sirve arreglarlo. |
 
 **El registro es automático.** Cada vez que lanzas una skill de revisión (`code-review`, `security-scan`, `secure-coding`…), apunta qué archivos se revisaron y con qué contenido. Si un archivo cambia después, deja de contar como revisado. El registro va en git, en `docs/overview/`, así que funciona con ramas en paralelo y merges.
+
+**El roadmap dice qué skill toca ahora.** `/overview start` deja en `overview.json` una lista de hitos con la señal que los dispara y la skill o el agente que toca: con cinco o más pantallas, `redesign`; con la primera tabla, `db-migrations` y `hardening`; antes de lanzar, `frontend-reviewer`. El scan marca como «toca ahora» los que ya ve en el código, el dashboard los enseña arriba y, al abrir sesión, sale una línea solo cuando un hito pasa a tocar. No lleva fechas: ordena por señal, no por calendario.
 
 #### El dashboard
 
