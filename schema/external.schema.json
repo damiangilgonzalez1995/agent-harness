@@ -1,0 +1,49 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$comment": "Catálogo de skills de terceros (external/skills.json). El código de la skill NO viaja en el paquete: solo el repo, el commit, la lista de ficheros y su sha256. Ver docs/adr/ADR-001.",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["id", "repo", "commit", "path", "license", "description", "files"],
+    "properties": {
+      "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$", "maxLength": 64 },
+      "repo": { "type": "string", "pattern": "^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$", "maxLength": 140 },
+      "commit": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{40}$",
+        "$comment": "SHA completo. Nunca una rama ni un tag: una rama cambia sin que nadie lo revise."
+      },
+      "path": {
+        "type": "string",
+        "maxLength": 300,
+        "pattern": "^$|^(?!\\.{1,2}(?:/|$))[^/\\\\:?#%\\x00-\\x1f]+(?:/(?!\\.{1,2}(?:/|$))[^/\\\\:?#%\\x00-\\x1f]+)*$",
+        "$comment": "Carpeta de la skill dentro del repo, relativa y sin '..'. Vacío = la skill está en la raíz del repo."
+      },
+      "license": { "type": "string", "minLength": 1, "maxLength": 100 },
+      "description": { "type": "string", "minLength": 10, "maxLength": 1024 },
+      "tags": { "type": "array", "items": { "type": "string" } },
+      "recommends": { "type": "array", "items": { "type": "string" } },
+      "profiles": { "type": "array", "items": { "enum": ["minimal", "core", "ui", "full"] } },
+      "files": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 100,
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["path", "sha256"],
+          "properties": {
+            "path": {
+              "type": "string",
+              "maxLength": 300,
+              "pattern": "^(?!\\.{1,2}(?:/|$))[^/\\\\:?#%\\x00-\\x1f]+(?:/(?!\\.{1,2}(?:/|$))[^/\\\\:?#%\\x00-\\x1f]+)*$",
+              "$comment": "Relativa a la carpeta de la skill: sin '/' inicial, sin '..', sin '\\', sin unidad de disco."
+            },
+            "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+          }
+        }
+      }
+    }
+  }
+}

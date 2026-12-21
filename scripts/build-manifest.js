@@ -4,6 +4,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import Ajv from 'ajv';
 import { parseFrontmatter } from './lib/frontmatter.js';
 import { fenceBalance } from './lib/skill-lint.js';
+import { loadExternalCatalog, validateExternalCatalog } from './lib/external-catalog.js';
 import { allAgentNames, agentByName } from '../targets/agents.js';
 import { fixedCommands, resolveCommands } from '../targets/commands.js';
 
@@ -88,6 +89,16 @@ export function validateFrontmatter() {
   return errors;
 }
 
+// El catálogo externo (external/skills.json) se valida contra su esquema y contra las carpetas de
+// skills/: un id repetido o una entrada sin commit fijado no puede llegar a npm.
+export function validateExternal() {
+  try {
+    return validateExternalCatalog(loadExternalCatalog(), { skillIds: skillDirs() });
+  } catch (err) {
+    return [`external/skills.json: no se puede leer (${err.message})`];
+  }
+}
+
 // A skill body whose code-block delimiters do not pair renders half its content as one code block,
 // and every other gate stays green while it happens. Deterministic defect, deterministic check —
 // and it lives here so `prepublishOnly` can never ship one.
@@ -122,10 +133,11 @@ function main() {
   const arg = process.argv[2];
   const out = join(ROOT, 'manifest.json');
   if (arg === '--validate') {
-    const errs = [...validateFrontmatter(), ...validateBodies()];
+    const errs = [...validateFrontmatter(), ...validateBodies(), ...validateExternal()];
     if (errs.length) { console.error(errs.join('\n')); process.exit(1); }
     console.log('frontmatter OK');
     console.log('skill bodies OK (code-block delimiters balanced)');
+    console.log(`external catalog OK (${loadExternalCatalog().length} entries)`);
     const w = descriptionWeight();
     console.log(
       `description weight: ${(w.total / 1024).toFixed(1)} KB across ${w.count} skills `
