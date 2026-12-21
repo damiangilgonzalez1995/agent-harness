@@ -1,7 +1,8 @@
 ---
 name: revision-interfaz
-description: "Combines all the `mejor-*` skills into a single interface review covering accessibility, layout, copy, typography, color, and visual polish, and consolidates a verdict ordered by impact."
+description: "Combines all the `mejor-*` skills into a single interface review covering accessibility, layout, copy, typography, color, and visual polish, adds optional running-page layers (current web APIs, performance and console, persona journeys), and consolidates a verdict ordered by impact."
 tags: ["ui-review", "accessibility", "design-audit"]
+recommends: [performance, e2e-testing, modern-web-guidance]
 profiles: [ui, full]
 origin: damiangil
 ---
@@ -10,7 +11,7 @@ origin: damiangil
 
 Esta skill ejecuta una revision multidisciplinar. Enruta la interfaz a cada skill `mejor-*`, recoge sus evidencias y consolida un unico veredicto ordenado.
 
-Lo unico que le pertenece es la orquestacion. Las reglas de accesibilidad son de `mejor-accesibilidad`, la estructura de `mejor-layout`, el texto de `mejor-redaccion`, la tipografia de `mejor-tipografia`, el color de `mejor-colores`, y el acabado visual y el movimiento de `mejor-ui`. Nunca dupliques ni sobreescribas sus reglas aqui.
+Lo unico que le pertenece es la orquestacion. Las reglas de accesibilidad son de `mejor-accesibilidad`, la estructura de `mejor-layout`, el texto de `mejor-redaccion`, la tipografia de `mejor-tipografia`, el color de `mejor-colores`, y el acabado visual y el movimiento de `mejor-ui`. Las capas en ejecucion tienen tambien su dueno: las APIs web actuales son de `modern-web-guidance`, el rendimiento de `performance` y los tests de `e2e-testing`. Nunca dupliques ni sobreescribas sus reglas aqui.
 
 La revision acotada a un cambio (trabajo sin commitear, ramas, pull requests) es de `revision-de-cambios`, que resuelve el alcance y clasifica los hallazgos antes de devolver la revision aqui.
 
@@ -58,6 +59,8 @@ Revisa en este orden, para que los fallos de cimientos no queden tapados por el 
 4. `mejor-tipografia`
 5. `mejor-colores`
 6. `mejor-ui`
+
+Despues van las tres capas en ejecucion (seccion `Capas en ejecucion`, mas abajo), que se tratan igual: cada una con su dueno y `No revisado` si falta su pieza.
 
 De cada skill de dominio cargada aqui, coge sus principios, sus referencias y sus comprobaciones de verificacion. Su escala de severidad y su formato son para uso independiente; el formato consolidado, la severidad compartida y el tope de hallazgos de este fichero los sustituyen.
 
@@ -121,13 +124,66 @@ Ejecuta las comprobaciones seguras y relevantes que ofrezca el proyecto. Inspecc
 
 ### 10. Revisa sin mutar, por defecto
 
-Trata una peticion de revision como de solo lectura. No edites codigo salvo que el usuario tambien te pida implementar los hallazgos. Cuando lo haga, conserva el informe consolidado como alcance del cambio y vuelve a ejecutar la verificacion relevante despues.
+Trata una peticion de revision como de solo lectura. No edites codigo salvo que el usuario tambien te pida implementar los hallazgos. Cuando lo haga, conserva el informe consolidado como alcance del cambio y vuelve a ejecutar la verificacion relevante despues. Lo que generen las capas en ejecucion (capturas, trazas, tests propuestos) va solo a `.scratch/frontend-review/`.
+
+## Capas en ejecucion
+
+Despues de los seis dominios, aplica tres capas que miran la interfaz funcionando. Se tratan como un dominio mas (principio 4): cada una tiene su dueno y, si falta su pieza, la capa sale `No revisado` con su nombre y la linea para activarla. Nunca se rellena de memoria ni se sustituye por una vecina.
+
+Una capa se usa cuando su pieza esta disponible: la skill instalada, el plugin activo o el MCP conectado. Con la pieza, esta pone la evidencia y el dueno pone la regla; aqui no se copia ninguna.
+
+### APIs web actuales (`modern-web-guidance`)
+
+Para cada patron hecho a mano en el alcance (dialogos, menus emergentes, formularios, transiciones, scroll con animacion), consulta `modern-web-guidance`, no tu memoria. Si la plataforma ya lo da, es un hallazgo del paso 2 del principio 7 (usar la plataforma) y la guia que lo respalda va en **Por que**. La fila lleva el dominio `APIs web`.
+
+Si falta, la capa sale `No revisado: falta modern-web-guidance` y das esta linea:
+
+```
+npx @damiangilgonzalez/harness@latest add modern-web-guidance
+```
+
+### Rendimiento y consola (Chrome DevTools, dueno `performance`)
+
+Con el MCP `chrome-devtools` conectado y `performance` cargada, abre la pantalla en marcha (solo con el comando de desarrollo o de vista previa que documente el proyecto, y paralo al terminar) y recoge la traza de rendimiento, los mensajes de consola y la red. DevTools mide; el umbral y el arreglo son de `performance`.
+
+Un hallazgo de rendimiento cita la traza o la medida (pagina, condicion y valor); sin ella es `No verificado`, no hallazgo. Un error de consola entra por el dominio que lo explica y, si ninguno lo explica, como `Rendimiento`.
+
+Si falta el MCP, la capa sale `No revisado: falta Chrome DevTools MCP` y das esta linea (la version va fijada a proposito):
+
+```
+claude mcp add --scope user chrome-devtools -- npx -y chrome-devtools-mcp@1.17.0
+```
+
+Si falta `performance`, sale `No revisado: falta performance`: sin su umbral, la traza no se juzga.
+
+### Recorridos con perfiles (`web-agent-testers`, dueno `e2e-testing`)
+
+Con el plugin activo, lanza su skill `test-site` sobre la web en marcha, local o de pruebas del propio proyecto, nunca produccion. Cada tester usa la web como una persona distinta, en escritorio y en movil, y encuentra bloqueos que ni el codigo ni una captura muestran.
+
+- Los testers son subagentes (uno por perfil): quien ya es un subagente no puede lanzarlos. Entonces la capa sale `No revisado: los testers se lanzan desde la conversacion principal`, con la orden `/web-agent-testers:test-site <url>`.
+- Lo que generen va a `.scratch/frontend-review/`, nunca al codigo del proyecto. El plugin escribe por defecto en `web-agent-testers/` en la raiz del proyecto, asi que fija `WAT_OUT=.scratch/frontend-review/testers` en cada orden `wat` antes de lanzarlo. Ignora su sugerencia de tocar `.gitignore` o de guardar los tests en el repositorio: revisar no edita ni commitea.
+- La primera vez descarga Playwright y tres navegadores fuera del proyecto: pide el visto bueno del usuario antes.
+- Un hallazgo de los testers va al dominio que lo explica (un campo sin etiqueta es de `mejor-accesibilidad`); el que ningun dominio explica, un camino roto, es de `Recorridos`. La calidad del test es de `e2e-testing`; sin esa skill, los tests propuestos se listan como `No verificado`. Quedan propuestos y nada se commitea.
+
+Si falta el plugin, la capa sale `No revisado: falta web-agent-testers` y das estas lineas (la primera fija el marketplace al commit revisado):
+
+```
+claude plugin marketplace add pierridotite/web-agent-testers@af8259752a2d8677729275ee9f6a389a05f626a5
+claude plugin install web-agent-testers@web-agent-testers --scope user
+```
+
+### Que entra en la tabla
+
+Un hallazgo de capa entra en la misma tabla unica, con la misma escala de severidad (principio 6) y dentro del tope de 15. No hay una tabla por capa, y los disparadores de escalado siguen mandando.
 
 ## Antes de terminar
 
 | Error | Arreglo |
 | --- | --- |
 | Seis informes de dominio inconexos | Una unica tabla de hallazgos ordenada |
+| Capa en ejecucion rellenada de memoria porque falta su pieza | `No revisado: falta <pieza>` y la linea para activarla |
+| Hallazgo de rendimiento sin traza ni medida | `No verificado`, no hallazgo |
+| Tests de los testers escritos en el proyecto | Solo en `.scratch/frontend-review/` |
 | Afirmacion visual deducida solo del codigo | Inspecciona el estado renderizado, o marcalo como no verificado |
 | Huecos silenciosos de cobertura | Muestra que dominios y estados se inspeccionaron de verdad |
 | Skill propietaria ausente tratada como cubierta | Marca el dominio `No revisado` y nombra la skill |
@@ -137,9 +193,23 @@ Trata una peticion de revision como de solo lectura. No edites codigo salvo que 
 
 ## Formato de salida
 
-Abre con el alcance resuelto y una tabla de cobertura por dominio (`Revisado` / `No revisado` con el motivo). Sigue la tabla de hallazgos:
+Abre con el alcance resuelto y una tabla de cobertura con una fila por cada uno de los 6 dominios y de las 3 capas (`Revisado` / `No revisado` con el motivo):
+
+| Dominio o capa | Cobertura |
+| --- | --- |
+| `mejor-accesibilidad` | Revisado |
+| `mejor-layout` | Revisado |
+| `mejor-redaccion` | Revisado |
+| `mejor-tipografia` | Revisado |
+| `mejor-colores` | Revisado |
+| `mejor-ui` | Revisado |
+| APIs web (`modern-web-guidance`) | Revisado |
+| Rendimiento y consola (Chrome DevTools) | No revisado: falta Chrome DevTools MCP |
+| Recorridos con perfiles (`web-agent-testers`) | Revisado |
+
+Sigue la tabla de hallazgos. La columna Dominio lleva un dominio, o `APIs web`, `Rendimiento` o `Recorridos`:
 
 | Severidad | Dominio | Ubicacion | Antes | Despues | Por que |
 | --- | --- | --- | --- | --- | --- |
 
-Cierra con la verificacion ejecutada y el veredicto: `Bloquear` si queda alguna `ALTA`, `Aprobar` en caso contrario, dejando el resto en la tabla como trabajo pendiente.
+Cierra con la verificacion ejecutada y el veredicto: `Bloquear` si queda alguna `ALTA`, `Aprobar` en caso contrario, dejando el resto en la tabla como trabajo pendiente. Si alguna fila de cobertura es `No revisado`, el veredicto lo dice (`Aprobar con cobertura parcial: falta Chrome DevTools MCP`) y nunca afirma cobertura completa.

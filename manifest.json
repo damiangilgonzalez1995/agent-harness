@@ -4861,13 +4861,17 @@
     },
     {
       "id": "revision-interfaz",
-      "description": "Combines all the `mejor-*` skills into a single interface review covering accessibility, layout, copy, typography, color, and visual polish, and consolidates a verdict ordered by impact.",
+      "description": "Combines all the `mejor-*` skills into a single interface review covering accessibility, layout, copy, typography, color, and visual polish, adds optional running-page layers (current web APIs, performance and console, persona journeys), and consolidates a verdict ordered by impact.",
       "tags": [
         "ui-review",
         "accessibility",
         "design-audit"
       ],
-      "recommends": [],
+      "recommends": [
+        "performance",
+        "e2e-testing",
+        "modern-web-guidance"
+      ],
       "profiles": [
         "ui",
         "full"
