@@ -35,6 +35,7 @@ export const PROJECT_OPT_OUTS = [
 
 /** Decisions of one machine: never written to the manifest, never applied from it. */
 export const MACHINE_OPT_OUTS = [
+  'chrome-devtools', // the Chrome DevTools MCP: printed, never wired; connecting it is one person's call
   'context7',   // an MCP connection is machine wiring, and its consent is individual
   'git',        // only fires with no .git/, which a clone cannot be
   'harness',    // "not offered again ON THIS MACHINE" — the bootstrap's own words

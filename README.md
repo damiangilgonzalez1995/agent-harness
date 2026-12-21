@@ -279,6 +279,19 @@ de front. Si dices que no, crea `.rsc/.no-inspo` y no vuelve a preguntar.
 
 ![La página del MCP: pantallas, componentes de referencia y un DESIGN.md por web](docs/img/readme/readme-inspo-captura-mcp.png)
 
+### Depurar la página en vivo: Chrome DevTools MCP
+
+Para ver la consola, la red y las trazas de rendimiento de una página abierta, el agente puede usar el MCP de
+[Chrome DevTools](https://github.com/ChromeDevTools/chrome-devtools-mcp) (BSD-3-Clause). **El harness no lo
+conecta por ti**: en un proyecto de front, la primera vez que hay que depurar o medir una página te da el
+comando, con la versión fijada (nunca `@latest`), y lo ejecutas tú:
+
+```bash
+claude mcp add --scope user chrome-devtools -- npx -y chrome-devtools-mcp@1.17.0
+```
+
+Reinicia Claude Code y comprueba con `/mcp`. Si dices que no, crea `.rsc/.no-chrome-devtools` y no vuelve a preguntar.
+
 ### Sin diseño propio: la colección DESIGN.md de marcas reales
 
 [awesome-design-md](https://github.com/VoltAgent/awesome-design-md) (licencia MIT) reúne 134 `DESIGN.md`
