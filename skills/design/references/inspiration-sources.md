@@ -40,6 +40,17 @@ rather than the pixels. If you need a local alternative with no outside service,
 [awwwards-mcp](https://www.npmjs.com/package/awwwards-mcp) runs on your machine
 (`claude mcp add awwwards -- npx -y awwwards-mcp`, Node 22.13 or later).
 
+## A system already measured: the DESIGN.md collection
+
+> Checked **2026-12-21**: MIT, 134 files from public sites, pinned to commit `f263c87` in
+> `design-md-index.json`. Nothing ships in the package: each file is downloaded on demand and verified.
+
+[VoltAgent/awesome-design-md](https://github.com/VoltAgent/awesome-design-md) is not a gallery to browse.
+It is a source of candidates that arrive with their colours, type scale and components already extracted, so
+it replaces opening and measuring a site (`starting-point.md` §2). It lends a visual language, never a
+brand, and a few entries are not offered by default. How to use it, the brand limit and the font
+substitutions: `design-md-collection.md`.
+
 ## A whole page to beat
 
 The default bucket. Use it when the goal is a site or landing and you need something to converge on.

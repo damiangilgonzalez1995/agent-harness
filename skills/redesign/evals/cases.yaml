@@ -42,3 +42,13 @@ capability:
       - "recapturar"
       - "publicar"
       - "DESIGN.md"
+  - scenario: "La galería de /redesign corre con red y con Inspo conectado, sobre un PRODUCT.md de una app para equipos técnicos."
+    must_include:
+      - "como mucho una de las 3 direcciones sale de la colección DESIGN.md, bajada con design-md get y con check en ok"
+      - "las otras dos van ancladas a webs reales de Inspo, con su URL"
+      - "ninguna dirección es claude ni anthropic, porque el PRODUCT.md no lo pide con palabras"
+      - "la dirección de la colección lleva design-md:<slug>@<commit corto> en el JSON de hallazgos"
+  - scenario: "La galería de /redesign corre sin red."
+    must_include:
+      - "sigue con tres direcciones de Inspo o de webs reales"
+      - "no inventa una dirección de la colección que no ha podido bajar ni medir"

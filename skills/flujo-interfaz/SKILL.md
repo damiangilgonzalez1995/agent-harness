@@ -64,6 +64,11 @@ clave) con `! claude mcp add --transport http --scope user inspo https://inspomc
 reinicie Claude Code y compruebe `/mcp`. Espera la respuesta; si dice que no, crea `.rsc/.no-inspo`
 y sigue. Mas fuentes en `design/references/inspiration-sources.md`.
 
+**Proyecto nuevo sin diseno propio: punto de partida.** Si el proyecto no tiene identidad ni registro de
+estilo, `design/references/starting-point.md` propone hasta tres candidatos: webs de Inspo o una coleccion
+DESIGN.md de marcas reales (`design/references/design-md-collection.md`), que se baja, se mide el contraste
+y entra marcado `propuesto`. De una marca se toma el lenguaje visual, nunca el nombre, el logo ni los textos.
+
 ## Paso 2 · Espectaculo, solo si toca
 
 `sitios-calidad-premio` para un lanzamiento, un portafolio o algo que tiene que impresionar: GSAP,
@@ -145,6 +150,7 @@ optimista— es de `ui-engineering`, no de las skills de diseno. Las mecanicas d
 | Landing nueva | `diseno-landing` -> `animar` -> `revision-interfaz` |
 | Dashboard o pantalla nueva | `ingeniero-diseno-web` -> `revision-interfaz` |
 | No se me ocurre nada / bloqueo creativo | Inspo MCP (`search_screens`) -> elegir una referencia -> `design-loop` |
+| Proyecto nuevo sin diseno / no se por donde empezar | punto de partida de `design` (`starting-point.md`: Inspo o coleccion DESIGN.md) -> direccion |
 | Pantalla que parece hecha por IA | `impeccable critique` (o `tastemaker` auditar) -> `leyes-de-percepcion` |
 | Antes de publicar | `impeccable audit` -> `polish` -> `revision-interfaz` -> `break-ui` |
 | Un flujo pierde usuarios a mitad | `leyes-de-retencion` -> `mejor-redaccion` -> `mejor-accesibilidad` |

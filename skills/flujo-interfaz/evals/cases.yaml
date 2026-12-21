@@ -11,6 +11,8 @@ should_trigger:
     why: "Pide el orden de la cadena de interfaz, que es lo que flujo-interfaz define."
   - prompt: "Which design skill should lead this new app screen, and what comes after?"
     why: "Disparador directo de flujo-interfaz en ingles: direccion primero, resto despues."
+  - prompt: "Empiezo un proyecto nuevo, no tengo diseno y no se por donde empezar con la interfaz."
+    why: "Sin diseno ni referencias: flujo-interfaz manda al punto de partida de design (Inspo o coleccion DESIGN.md)."
 
 should_not_trigger:
   - prompt: "Revisa esta pantalla y dame un informe ordenado por severidad."
@@ -36,3 +38,8 @@ capability:
       - "sin historia de esta conversacion"
       - "recapturar"
       - "publicar"
+  - scenario: "El usuario empieza un proyecto nuevo sin diseno y no sabe por donde empezar."
+    must_include:
+      - "punto de partida"
+      - "coleccion DESIGN.md"
+      - "propuesto"

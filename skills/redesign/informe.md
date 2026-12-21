@@ -47,7 +47,7 @@ Cada agente de análisis deja `hallazgos/<agente>.json` con esta forma:
   - **tipografia:** `escala_actual` y `escala_propuesta` (nombre, tamaño, interlineado y peso de cada nivel) y las `fuentes`.
   - **color:** `paleta_actual` y `paleta_propuesta` (token, hex y uso), y `contrastes` (par de colores, ratio y si pasa AA).
   - **movimiento:** `animaciones` (dónde, qué hace, si se queda, se cambia o se quita) y `curvas` (nombre, `cubic-bezier` y duración).
-  - **galeria:** `direcciones`, tres, cada una con nombre, idea en una frase, paleta, fuentes y referencias.
+  - **galeria:** `direcciones`, tres, cada una con nombre, idea en una frase, paleta, fuentes y referencias. Una referencia es una URL; como mucho una dirección viene de la colección DESIGN.md y entonces su referencia es `design-md:<slug>@<commit corto>`.
 
 ## Qué entregas
 

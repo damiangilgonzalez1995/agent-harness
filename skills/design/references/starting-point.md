@@ -30,7 +30,7 @@ At most **three** candidates. Each one gets a name, one line on why it fits *thi
 on when it would be the wrong choice. Then **wait**. No answer → take the most demanding one and say so.
 
 Sources are in `inspiration-sources.md`; the tier-1 set and the dated-looking list are in
-`trends-2026.md`. **Only propose what you can actually open** — that registry marks several sources as
+`trends-2026.md`; real-brand `DESIGN.md` files, already measured, are in `design-md-collection.md`. **Only propose what you can actually open** — that registry marks several sources as
 bot-blocked, and a bar that cannot be fetched dies in the loop's preflight.
 
 | Building | Candidate bars | Wrong choice when |
@@ -41,6 +41,11 @@ bot-blocked, and a bar that cannot be fetched dies in the loop's preflight.
 | Portfolio / editorial | [Awwwards](https://www.awwwards.com) · [Recent](https://recent.design) · [One Page Love](https://onepagelove.com) | Anything with a conversion target: award craft routinely costs LCP and the 5s test |
 | E-commerce | [Minimal Gallery](https://minimal.gallery) for restraint · [Nicely Done](https://nicelydone.club) for real product surfaces | The catalogue is huge and the real problem is search and filtering, not the hero |
 | Docs | [Stripe docs](https://docs.stripe.com) · [Material 3](https://m3.material.io) on states | Reading is not the job — it is a reference table, so density beats calm |
+
+**The collection is a source too.** A `DESIGN.md` from `design-md-collection.md` counts inside the same three,
+never as a fourth, and only under `none` in §0. For one of those, "open the reference" and "measure it" (§2)
+are two commands: `npx @damiangilgonzalez/harness design-md get <slug>`, then `design-md check <slug>`.
+A `falla` or an `ilegible` is not proposed. It lends a visual language, never a brand.
 
 Nothing here fits what they are building? **Say so and interview.** Do not stretch the nearest row: a bar
 chosen because it was closest is the vague bar that makes the loop approve everything on round one.
