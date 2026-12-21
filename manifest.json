@@ -2,7 +2,7 @@
   "version": "1.3.6",
   "counts": {
     "skills": 317,
-    "agents": 35,
+    "agents": 36,
     "commands": 43,
     "fixedCommands": 10
   },
@@ -6497,6 +6497,20 @@
       ],
       "skills": [
         "flutter"
+      ]
+    },
+    {
+      "id": "frontend-reviewer",
+      "description": "Frontend reviewer: loads and follows the revision-interfaz skill to review a built screen, flow or front end, and can start the web to inspect it without editing code. NOT fixing what it finds, NOT framework code review (react-reviewer, vue-reviewer), NOT a substitute for revision-de-cambios on a diff.",
+      "role": "ui-reviewer",
+      "tier": "balanced",
+      "tools": [
+        "read",
+        "search",
+        "shell"
+      ],
+      "skills": [
+        "revision-interfaz"
       ]
     },
     {

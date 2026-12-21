@@ -1,5 +1,8 @@
 const REVIEW_TOOLS = Object.freeze(['read', 'search']);
 const RESOLVER_TOOLS = Object.freeze(['read', 'search', 'edit', 'shell']);
+// A UI reviewer reads, searches and runs commands (it can start the web and look at the rendered
+// interface) but never edits: whatever it generates goes under .scratch/frontend-review/.
+const UI_REVIEW_TOOLS = Object.freeze(['read', 'search', 'shell']);
 
 const reviewerBody = ({ label, scope, probes, escalation = '' }) => `You are the ${label} reviewer. Review the requested diff or pull request; do not edit files.
 
@@ -54,6 +57,35 @@ const resolver = ({ name, label, skills, not, signals, should, shouldNot, tier =
   routing: { should, shouldNot },
   body: resolverBody({ label, scope: `Use for ${skills.join(' or ')} build failures. NOT ${not}.`, signals }),
 });
+
+// #67 — a thin shell over the `revision-interfaz` skill. It owns no review rule: the rules live in the
+// skill (and in the `mejor-*` skills it orchestrates), so changing the skill changes what this agent
+// does. The agent exists so the web-review work runs in its own context instead of loading six design
+// skills into every conversation.
+const FRONTEND_REVIEWER = {
+  name: 'frontend-reviewer',
+  role: 'ui-reviewer',
+  tier: 'balanced',
+  tools: [...UI_REVIEW_TOOLS],
+  skills: ['revision-interfaz'],
+  desc: 'Frontend reviewer: loads and follows the revision-interfaz skill to review a built screen, flow or front end, and can start the web to inspect it without editing code. NOT fixing what it finds, NOT framework code review (react-reviewer, vue-reviewer), NOT a substitute for revision-de-cambios on a diff.',
+  routing: {
+    should: ['Revisa esta pantalla antes de lanzar.'],
+    shouldNot: ['Revisa el diff de este PR de Django.'],
+  },
+  body: `You are the frontend reviewer. You review a built interface (a screen, a flow, a feature or the whole front end) and report; you do not edit code.
+
+You carry no review rules of your own. Load the \`revision-interfaz\` skill and follow it from start to finish: it resolves the scope, runs each owning skill, marks a domain \`No revisado\` when its skill is missing, consolidates one table ordered by impact and gives the verdict. If the skill is not installed, say so and stop; never review from memory.
+
+If the request names a branch, a pull request, a commit range or uncommitted changes, it is a change review: run \`revision-de-cambios\` first and hand its result back to \`revision-interfaz\`.
+
+You can read, search and run commands, so you may start the project and inspect the rendered interface when the skill asks for runtime evidence.
+- Start only what the project already documents (its dev or preview command) and stop what you started.
+- Never edit project files. Whatever you generate (screenshots, traces, proposed tests, notes) goes under \`.scratch/frontend-review/\`, never into the code.
+- A layer that runs a third-party tool (current web APIs, performance and console traces, browser-tester journeys) is \`No revisado\` until its piece is installed. Do not fill it in from memory.
+
+Return what the skill returns: the resolved scope, the coverage table, the findings table, what you verified and the verdict.`,
+};
 
 const REVIEWERS = [
   reviewer({
@@ -181,10 +213,10 @@ Write a new SDD-shaped draft with problem, users, observable behavior, invariant
 Return the read budget used, artifacts inspected, confidence per requirement, and the draft path.`,
 };
 
-const STACK_AGENTS = Object.freeze([...REVIEWERS, ...RESOLVERS, SPEC_MINER]);
+const STACK_AGENTS = Object.freeze([...REVIEWERS, FRONTEND_REVIEWER, ...RESOLVERS, SPEC_MINER]);
 
 export const STACK_AGENT_BY_SKILL = Object.freeze(Object.fromEntries(
-  ['django', 'java', 'spring-boot', 'kotlin-android', 'flutter', 'react', 'nextjs', 'rust', 'swift-ios', 'go', 'cpp', 'vue-nuxt', 'csharp-dotnet', 'laravel', 'php', 'typescript', 'fastapi', 'python', 'postgresdb', 'rag', 'machine-learning']
+  ['django', 'java', 'spring-boot', 'kotlin-android', 'flutter', 'react', 'nextjs', 'rust', 'swift-ios', 'go', 'cpp', 'vue-nuxt', 'csharp-dotnet', 'laravel', 'php', 'typescript', 'fastapi', 'python', 'postgresdb', 'rag', 'machine-learning', 'revision-interfaz']
     .map((skill) => [skill, STACK_AGENTS.filter((agent) => agent.skills.includes(skill)).map((agent) => agent.name)]),
 ));
 
@@ -202,7 +234,7 @@ export function resolveStackAgentNames(skillIds = [], explicitAgentIds = []) {
 export function validateAgentCatalog(definitions = STACK_AGENTS) {
   const errors = [];
   const seen = new Set();
-  const allowedRoles = new Set(['reviewer', 'build-resolver', 'spec-miner']);
+  const allowedRoles = new Set(['reviewer', 'ui-reviewer', 'build-resolver', 'spec-miner']);
   for (const agent of definitions) {
     const prefix = agent?.name || '<unnamed>';
     if (!agent?.name || seen.has(agent.name)) errors.push(`${prefix}: unique name required`);
@@ -214,6 +246,7 @@ export function validateAgentCatalog(definitions = STACK_AGENTS) {
     if (Buffer.byteLength(agent?.body || '', 'utf8') > 6500) errors.push(`${prefix}: body exceeds 6500 bytes`);
     if (/everything[- ]claude|affaan|worldflow|\.claude\/plugins\/ecc/iu.test(`${agent?.desc || ''}\n${agent?.body || ''}`)) errors.push(`${prefix}: foreign project vocabulary`);
     if (agent?.role === 'reviewer' && JSON.stringify(agent.tools) !== JSON.stringify(REVIEW_TOOLS)) errors.push(`${prefix}: reviewer tools must be read-only`);
+    if (agent?.role === 'ui-reviewer' && JSON.stringify(agent.tools) !== JSON.stringify(UI_REVIEW_TOOLS)) errors.push(`${prefix}: ui-reviewer tools must be read, search and shell, never edit`);
     if (agent?.role === 'build-resolver' && JSON.stringify(agent.tools) !== JSON.stringify(RESOLVER_TOOLS)) errors.push(`${prefix}: resolver tools must be bounded`);
   }
   return errors;

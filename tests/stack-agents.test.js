@@ -15,6 +15,7 @@ const EXPECTED_NEW = [
   'django-build-resolver', 'django-reviewer',
   'fastapi-reviewer',
   'flutter-build-resolver', 'flutter-reviewer',
+  'frontend-reviewer',
   'go-build-resolver', 'go-reviewer',
   'java-build-resolver', 'java-reviewer',
   'kotlin-build-resolver', 'kotlin-reviewer',
@@ -32,7 +33,7 @@ const EXPECTED_NEW = [
   'vue-reviewer',
 ].sort();
 
-test('stack catalog exposes exactly the 29 approved new agents', () => {
+test('stack catalog exposes exactly the 30 approved new agents', () => {
   assert.equal(typeof agents.stackAgentNames, 'function');
   assert.deepEqual(agents.stackAgentNames().sort(), EXPECTED_NEW);
 });
@@ -120,5 +121,72 @@ test('the specialized bodies carry their discriminating stack attacks', () => {
   for (const [name, patterns] of Object.entries(cases)) {
     const body = agents.agentByName(name).body;
     for (const pattern of patterns) assert.match(body, pattern, `${name}: ${pattern}`);
+  }
+});
+
+// #67 — el revisor de frontend es una cáscara fina sobre `revision-interfaz`: no trae reglas, manda
+// cargar la skill. Su rol (`ui-reviewer`) lee, busca y ejecuta comandos, pero no edita.
+const UI_TOOLS = ['read', 'search', 'shell'];
+
+test('frontend-reviewer se instala con revision-interfaz y con ningún stack de código', () => {
+  const extra = (skills) => agents.resolveAgentNames(skills, []).filter((id) => !agents.BASE_AGENT_NAMES.includes(id));
+  assert.deepEqual(extra(['revision-interfaz']), ['frontend-reviewer']);
+  assert.ok(!extra(['react', 'nextjs', 'vue-nuxt']).includes('frontend-reviewer'));
+  assert.ok(agents.allAgentNames().includes('frontend-reviewer'));
+});
+
+test('el rol ui-reviewer acepta read+search+shell y rechaza edit, y exige su frontera', () => {
+  const real = agents.agentByName('frontend-reviewer');
+  assert.equal(real.role, 'ui-reviewer');
+  assert.deepEqual(real.tools, UI_TOOLS);
+  assert.deepEqual(agents.validateAgentCatalog([real]), []);
+
+  const withEdit = { ...real, tools: [...UI_TOOLS, 'edit'] };
+  assert.ok(agents.validateAgentCatalog([withEdit]).some((e) => e.includes('frontend-reviewer') && /ui-reviewer/.test(e) && /edit|tools/.test(e)));
+  const readOnly = { ...real, tools: ['read', 'search'] };
+  assert.ok(agents.validateAgentCatalog([readOnly]).some((e) => e.includes('frontend-reviewer')), 'sin shell no puede arrancar la web');
+  const noBoundary = { ...real, desc: real.desc.replace(/\bNOT\b.*$/u, '') };
+  assert.ok(agents.validateAgentCatalog([noBoundary]).some((e) => e.includes('NOT')));
+});
+
+test('la frontera dice lo que el revisor no es: arreglar, revisar código de framework, sustituir revision-de-cambios', () => {
+  const { desc, routing } = agents.agentByName('frontend-reviewer');
+  const boundary = desc.slice(desc.indexOf('NOT '));
+  assert.match(boundary, /fix/i);
+  assert.match(boundary, /framework/i);
+  assert.match(boundary, /revision-de-cambios/);
+  assert.ok(routing.should.some((c) => /antes de lanzar/i.test(c)), 'should: «revisa esta pantalla antes de lanzar»');
+  assert.ok(routing.shouldNot.some((c) => /diff de este PR de Django/i.test(c)), 'shouldNot: «revisa el diff de este PR de Django»');
+});
+
+test('el cuerpo apunta a las skills y no copia ninguna regla de las mejor-*', () => {
+  const { body } = agents.agentByName('frontend-reviewer');
+  assert.match(body, /revision-interfaz/);
+  assert.match(body, /revision-de-cambios/);
+  assert.match(body, /\.scratch\/frontend-review\//);
+  assert.match(body, /No revisado/);
+  assert.ok(Buffer.byteLength(body, 'utf8') < 6500);
+  // Ningún disparador de escalado de revision-interfaz ni regla de una skill dueña.
+  for (const copied of [/prefers-reduced-motion/i, /320\s?px/i, /200\s?%/, /contraste/i, /foco visible/i, /nombre accesible/i, /ALTA/, /mejor-accesibilidad/]) {
+    assert.doesNotMatch(body, copied, String(copied));
+  }
+});
+
+test('frontend-reviewer se escribe en los 8 destinos con read, search y shell, sin edit', () => {
+  for (const target of agents.AGENT_TARGET_IDS) {
+    const cwd = mkdtempSync(join(tmpdir(), `rsc-ui-${target}-`));
+    agents.writeAgents(target, cwd, 'balanced', ['frontend-reviewer']);
+    const path = agents.agentPath(target, cwd, 'frontend-reviewer');
+    assert.ok(existsSync(path), `${target}: frontend-reviewer`);
+    const text = readFileSync(path, 'utf8');
+    if (path.endsWith('.json')) {
+      assert.deepEqual(JSON.parse(text).tools, UI_TOOLS);
+    } else if (path.endsWith('.toml')) {
+      assert.match(text, /^tools = \["read", "search", "shell"\]$/m);
+    } else if (target === 'opencode') {
+      assert.match(text, /^tools:\n {2}read: true\n {2}search: true\n {2}shell: true$/m);
+    } else {
+      assert.match(text, /^tools: \[read, search, shell\]$/m);
+    }
   }
 });
