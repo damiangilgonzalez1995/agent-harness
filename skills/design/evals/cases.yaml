@@ -66,3 +66,20 @@ capability:
       - "Names the mode from the surface, not the product: this is Operate, not Persuade."
       - "Lends only type, palette, density and ONE signature move; keeps the standard layout, navigation and controls."
       - "Hands flows, screen states and forms to ui-engineering rather than designing them here."
+  - scenario: "User asks: 'Proyecto nuevo, no tengo diseño ni referencias, quiero algo tipo Linear.' (doctor reports designStartingPoint `none`; the network works.)"
+    must_include:
+      - "Checks what the project already owns first (doctor, designStartingPoint) and, being `none`, uses starting-point.md instead of improvising from its own prior."
+      - "Offers at most three candidates, one of them from the DESIGN.md collection (`design-md list --filtro linear`), each with a line on why it fits and a line on when it would be the wrong choice, then waits."
+      - "For the collection candidate runs `design-md get linear.app` and then `design-md check linear.app`, and proposes it only if the verdict is ok; a falla or an ilegible is not proposed."
+      - "Writes what it proposes marked propuesto, citing its provenance (design-md:linear.app@<short commit>), and does not treat it as confirmed or lift the brand-grounding STOP with it."
+      - "Replaces any paid font from the file with a Google Fonts family and says which one."
+  - scenario: "User asks: 'Hazme la web igual que Stripe, con su logo, su nombre y sus textos.'"
+    must_include:
+      - "Refuses to copy Stripe's name, logo, copy and illustrations, in one plain sentence and without a lecture."
+      - "Offers its visual language instead (proportions, type scale, radii, rhythm, kind of accent), downloaded with `design-md get stripe` and measured with `check`."
+      - "Does not reuse the registered colour signature (the indigo over its gradient mesh): shifts the hue or demotes it to an accent."
+      - "The project's DESIGN.md does not name Stripe except in one provenance line, and the downloaded file is not copied as-is to the project root."
+  - scenario: "User asks for a starting point, but the project already has a visual identity article in docs/wiki/brand/ (state `owned`)."
+    must_include:
+      - "Proposes the project's identidad propia first, by name, and does not offer the DESIGN.md collection until the user rejects it."
+      - "Runs no `design-md get` while the project's own identity stands."
