@@ -1663,11 +1663,11 @@
     },
     {
       "id": "ego-browser",
-      "description": "Use when a task needs a real logged-in browser the agent can drive: open sites, fill forms, take screenshots, QA a web app. Needs the ego lite browser installed on the machine. NOT the Chrome DevTools MCP (that is a debugger over your own Chrome), NOT Playwright test code (that is `e2e-testing`).",
+      "description": "Use when the agent must operate a real logged-in Chromium session: open sites, fill forms, take screenshots, QA a web app. Needs the separate ego lite app installed. NOT the Chrome DevTools MCP (a debugger over your own Chrome), NOT Playwright test code (that is `e2e-testing`).",
       "tags": [
-        "browser",
         "automation",
-        "qa"
+        "qa",
+        "chromium"
       ],
       "recommends": [],
       "profiles": [
