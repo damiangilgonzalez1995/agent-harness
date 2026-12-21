@@ -12,6 +12,13 @@ import { fetchExternalSkill } from '../scripts/lib/external.js';
 import { targetPaths } from '../targets/index.js';
 import { buildManifest } from '../scripts/build-manifest.js';
 import { copyRepo } from './helpers/repo-copy.js';
+import { loadExternalCatalog } from '../scripts/lib/external-catalog.js';
+
+// El suelo del flujo lleva ya externas REALES (tdd, diagnosing-bugs, codebase-design; ADR-002). Estos tests inyectan un
+// catálogo de mentira con una sola externa, así que su suelo es el propio más esa: con las reales dentro, una id que
+// el catálogo inyectado no conoce se trataría como skill propia y no existe en skills/.
+const REAL_EXTERNAL = new Set(loadExternalCatalog().map((e) => e.id));
+const OWN_FLOOR = CODE_FLOW_FLOOR.filter((id) => !REAL_EXTERNAL.has(id));
 
 // Ningún test de este fichero toca la red: el descargador es un doble inyectado (`external.download`) o el
 // real con un `fetch` de mentira. Es el mismo contrato que usa `rsc add`, `install` y `update`.
@@ -276,7 +283,7 @@ test('un perfil trae las externas que lo declaran, y solo esas', () => {
 
 test('una externa del suelo del flujo llega con cualquier perfil que cablea el gate, no con minimal', () => {
   const m = manifestWith(entry({ profiles: undefined }));
-  const floor = [...CODE_FLOW_FLOOR, 'ext-skill'];
+  const floor = [...OWN_FLOOR, 'ext-skill'];
   assert.ok(profileInstallIds(m, 'core', { floor }).includes('ext-skill'));
   assert.ok(profileInstallIds(m, 'ui', { floor }).includes('ext-skill'));
   assert.ok(!profileInstallIds(m, 'minimal', { floor }).includes('ext-skill'), 'minimal no cablea el gate: no recibe el flujo');
@@ -284,7 +291,7 @@ test('una externa del suelo del flujo llega con cualquier perfil que cablea el g
 
 test('--without quita una del perfil, también del suelo del flujo', () => {
   const m = manifestWith(entry({ profiles: ['core'] }));
-  const floor = [...CODE_FLOW_FLOOR, 'ext-skill'];
+  const floor = [...OWN_FLOOR, 'ext-skill'];
   assert.ok(!profileInstallIds(m, 'core', { floor, without: ['ext-skill'] }).includes('ext-skill'));
 });
 
@@ -300,7 +307,7 @@ test('withCodeFlowFloor acepta un suelo distinto y respeta codeHooks: false', ()
 });
 
 test('update: una externa del suelo del flujo se descarga con sync, y si falla el resto del update sigue', async () => {
-  const floor = [...CODE_FLOW_FLOOR, 'ext-skill'];
+  const floor = [...OWN_FLOOR, 'ext-skill'];
   const declare = (cwd) => writeManifest(cwd, {
     targets: ['claude'], skills: ['orient', 'suggest', 'to-spec'], ownSkills: [], catalogVersion: '1.2.2', tier: null, optOuts: [],
   });
@@ -330,7 +337,7 @@ test('update --dry-run: lista la descarga y no llama al descargador', async () =
   const cwd = project();
   writeManifest(cwd, { targets: ['claude'], skills: ['orient', 'suggest', 'to-spec'], ownSkills: [], catalogVersion: '1.2.2', tier: null, optOuts: [] });
   const { external, calls } = setup();
-  const r = await syncInstalled({ target: 'claude', home: cwd, cwd, external, codeFlowFloor: [...CODE_FLOW_FLOOR, 'ext-skill'], dryRun: true });
+  const r = await syncInstalled({ target: 'claude', home: cwd, cwd, external, codeFlowFloor: [...OWN_FLOOR, 'ext-skill'], dryRun: true });
   assert.deepEqual(r.externals.map((e) => e.id), ['ext-skill']);
   assert.deepEqual(calls, []);
 });
