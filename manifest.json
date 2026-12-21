@@ -1,7 +1,7 @@
 {
   "version": "1.3.6",
   "counts": {
-    "skills": 316,
+    "skills": 317,
     "agents": 35,
     "commands": 43,
     "fixedCommands": 10
@@ -4107,8 +4107,31 @@
       ]
     },
     {
+      "id": "presentaciones-web",
+      "description": "Use when building an interactive web presentation: one self-contained HTML deck (Bolt Slides engine, React) that opens with a double click or a shared link, with click-by-click builds, animated diagrams, an animated background and presenter mode, to sell a proposal or to teach a class. NOT an editable .pptx or a PDF (that is `presentations`), NOT the investor fundraising story (that is `pitch-deck`), NOT a written commercial proposal (that is `proposals`), NOT a landing page (that is `diseno-landing`).",
+      "tags": [
+        "presentations",
+        "slides",
+        "web-deck",
+        "bolt-slides",
+        "animation"
+      ],
+      "recommends": [
+        "presentations",
+        "pitch-deck",
+        "proposals",
+        "course-builder",
+        "course-storytelling",
+        "replicate-images"
+      ],
+      "profiles": [
+        "ui",
+        "full"
+      ]
+    },
+    {
       "id": "presentations",
-      "description": "Use when building, theming, or exporting a presentation deck — pitch, sales, keynote, board/QBR, leave-behind one-pager — from slide structure to a token-based theme to PDF or editable PPTX (Marp, Slidev, python-pptx). NOT the words (that is `marketing`), NOT the visual tokens (that is `design`), NOT the investor story arc (that is `pitch-deck`).",
+      "description": "Use when building, theming, or exporting a presentation deck — pitch, sales, keynote, board/QBR, leave-behind one-pager — from slide structure to a token-based theme to PDF or editable PPTX (Marp, Slidev, python-pptx). NOT the words (that is `marketing`), NOT the visual tokens (that is `design`), NOT the investor story arc (that is `pitch-deck`), NOT an interactive single-HTML web deck with click builds (that is `presentaciones-web`).",
       "tags": [
         "presentations",
         "pptx",

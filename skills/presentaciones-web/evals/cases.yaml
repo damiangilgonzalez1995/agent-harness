@@ -1,0 +1,57 @@
+skill: presentaciones-web
+
+should_trigger:
+  - prompt: "Hazme una presentación web para mandar por enlace a un cliente, con las fases del proyecto y el precio."
+    why: "Deck web de venta que se comparte por enlace: es el uso central de presentaciones-web."
+  - prompt: "Necesito slides para mi clase de mañana sobre webhooks, con diagramas que se animen paso a paso."
+    why: "Deck de enseñanza con diagramas animados por clic (Build): segundo modo de la skill."
+  - prompt: "Quiero una presentación interactiva en un solo HTML que se abra con doble clic, con modo presentador."
+    why: "Un único HTML sin servidor y modo presentador describen el motor Bolt Slides sin nombrarlo."
+  - prompt: "Make me a web deck for my talk, with an animated background and code windows."
+    why: "Deck web en inglés con fondo animado y ventanas de código."
+  - prompt: "Las diapositivas de mi curso se ven planas. Dales movimiento: fondo vivo y que cada clic encienda un paso del flujo."
+    why: "Fondo animado y diagramas con Build son parte obligatoria de esta skill."
+  - prompt: "Convierte este dossier de propuesta en una presentación navegable con maquetas dentro del navegador."
+    why: "Propuesta comercial como deck web con BrowserFrame; no es el documento escrito."
+
+should_not_trigger:
+  - prompt: "Quiero el .pptx editable de la revisión trimestral para que finanzas lo retoque en PowerPoint."
+    route_to: "presentations"
+    why: "PowerPoint editable o PDF es el trabajo de presentations, no de un deck web."
+  - prompt: "Prepara el deck para la ronda seed: el relato, qué va en cada slide y qué métricas enseñar."
+    route_to: "pitch-deck"
+    why: "El relato para inversores lo decide pitch-deck; esta skill solo diseña y anima diapositivas web."
+  - prompt: "Redacta la propuesta comercial del rediseño web, con alcance, precio y condiciones."
+    route_to: "proposals"
+    why: "La propuesta escrita (documento) es de proposals."
+  - prompt: "Haz una landing con scroll animado para vender mi curso."
+    route_to: "diseno-landing"
+    why: "Una página de venta con scroll no es un deck de diapositivas."
+  - prompt: "Diseña el temario de mi curso: módulos, lecciones y qué se evalúa."
+    route_to: "course-builder"
+    why: "Qué se enseña y en qué orden es de course-builder; esta skill lo pone en diapositivas."
+  - prompt: "Grábame un vídeo explicativo de 60 segundos con motion graphics."
+    route_to: "none"
+    why: "Un vídeo no es un deck; ninguna skill hermana lo cubre."
+
+capability:
+  - scenario: "El usuario pide una presentación web para presentar una propuesta comercial a un cliente."
+    must_include:
+      - "Pregunta o infiere el modo (venta) y lee solo references/venta.md, no la guía de enseñanza."
+      - "Ejecuta crear-deck.mjs con un tema elegido (--tema) y nunca cae en el tema clásico sin que el usuario lo pida."
+      - "No inventa cifras, nombres de clientes ni logos que el usuario no haya dado."
+      - "Compila con vite.single.config.ts y revisa con capturas.mjs antes de entregar la ruta absoluta de dist-single/index.html."
+  - scenario: "El usuario pide un deck para una clase de 30 minutos sobre webhooks."
+    must_include:
+      - "Lee references/ensenanza.md y no la guía de venta."
+      - "Pone diapositivas-pregunta antes de la respuesta, un ejemplo resuelto antes del ejercicio y Build en el diagrama del flujo."
+      - "Usa un fondo animado de references/fondos-y-diagramas.md con prefers-reduced-motion."
+      - "Cierra con un resumen y una tarea."
+  - scenario: "El usuario no dice si quiere venta o enseñanza ni qué estilo."
+    must_include:
+      - "Pregunta en una sola tanda lo que falta (modo, audiencia, duración, estilo) en lugar de elegir por su cuenta."
+      - "Ofrece los temas propios (noche, dia) o los de su marca, y deja crema + verde + serif solo si lo pide con palabras."
+  - scenario: "El usuario tiene un DESIGN.md o una guía de marca en docs/wiki/brand/."
+    must_include:
+      - "Saca colores y fuentes de esa marca y los pone en los valores de :root de tokens.css sin tocar el motor."
+      - "Indica al usuario de dónde salen los colores."
