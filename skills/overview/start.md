@@ -92,7 +92,7 @@ Si el proyecto tiene varios perfiles, terceros o sistemas, publica el mapa de [`
 
 ### 6. Preguntar por rondas
 
-Sigue el método de rondas de la skill `grilling`, con preguntas numeradas y tu recomendación en cada una. Cada ronda lleva la frontera, hasta 7 preguntas: las decisiones cuyos prerrequisitos ya están resueltos. Empieza por alcance, responsabilidades y perfiles (incluido `multitenant`), porque de ahí cuelga lo demás.
+Sigue el método de rondas de la skill `grilling`, con preguntas numeradas y tu recomendación en cada una. Cada ronda lleva la frontera, hasta 7 preguntas: las decisiones cuyos prerrequisitos ya están resueltos. Empieza por alcance, responsabilidades, perfiles (incluido `multitenant`) y pantallas (`screens-inventory`), porque de ahí cuelga lo demás, también el roadmap.
 
 Pregunta solo lo que sea una decisión. Los hechos los averiguas tú, y lo que depende de un tercero va al mensaje único para el interlocutor del proyecto. Si no consta quién es el interlocutor, esa es tu primera pregunta.
 

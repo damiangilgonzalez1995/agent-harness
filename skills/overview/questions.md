@@ -63,8 +63,8 @@ Por cada pieza (base de datos, autenticación, modelos, servidor, dominio): ¿ex
 
 - `profiles` **Bloquea: ¿qué perfiles hay y qué hace cada uno?** ¿En qué momento se cruzan? [fuentes, tercero]
 - `multitenant` **¿Es multitenant?** ¿Lo usarán varias empresas a la vez, cada una con sus datos aislados, o es para una sola? Si lo es: cómo se separa cada empresa (columna en cada tabla, esquema o base distinta), quién da de alta una empresa nueva y qué se comparte entre todas. Decidirlo tarde obliga a rehacer tablas, permisos y login. [usuario]
-- `devices` ¿Qué dispositivo usa cada perfil? ¿Un usuario por móvil o móviles compartidos? [fuentes, usuario]
-- `visibility` ¿Qué ve y qué no ve cada perfil? [fuentes, usuario]
+- `devices` ¿En qué plataformas se usa: web, móvil, escritorio? ¿Qué dispositivo usa cada perfil? ¿Un usuario por móvil o móviles compartidos? [fuentes, usuario]
+- `visibility` ¿Qué ve y qué no ve cada perfil, y qué puede hacer? Dibújalo como una matriz perfil × acción (ver, crear, editar, borrar, aprobar): de ahí salen las reglas de permisos. [fuentes, usuario]
 - `auth-owner` **¿Quién se ocupa de la autenticación?** ¿Quién da de alta y de baja? ¿Registro abierto o lista cerrada? [usuario]
 - `login-method` ¿Cómo entra cada perfil: correo y contraseña, PIN, enlace, SSO? [usuario, tercero]
 - `session` ¿Dónde se guarda la sesión, qué la protege y cuándo caduca? ¿Cómo sale uno de la sesión? [usuario, defecto]
@@ -80,6 +80,7 @@ Dibújalo por perfil y de principio a fin antes de pedir decisiones (el mapa opc
 - `flow-real-world` **Bloquea: en cada paso, ¿qué tiene que existir ya en el mundo real?** Etiquetas, QR, dispositivos, ficheros, personas. ¿Existe hoy, quién lo pone y para cuándo? Si un documento lo da por hecho, no lo des por confirmado. [tercero]
 - `flow-fallback` ¿Qué se hace si eso no llega a tiempo? [defecto]
 - `flow-screens` ¿Qué ve el usuario en cada paso, incluido cuando algo falla? [usuario]
+- `flow-forms` ¿Qué formularios o cuestionarios hay? De cada uno: campos, cuáles son obligatorios, qué se valida y qué pasa al enviarlo con errores o a medias. [usuario]
 - `flow-corrections` ¿Qué puede corregir o deshacer el usuario, y hasta cuándo? ¿Lo que escribió, lo que le propuso el sistema, lo ya confirmado? [usuario]
 - `flow-reopen` ¿Un cambio sobre algo ya hecho reabre el trabajo o crea otro? [usuario]
 - `flow-duplicates` ¿Qué pasa si registra dos veces lo mismo, o si dos personas hacen lo mismo a la vez? ¿Quién decide y qué se avisa? [usuario]
@@ -120,10 +121,12 @@ Solo cuando lo anterior está claro.
 - `stack-version` ¿Qué stack se usa y qué versión? Una estable y probada, nunca la recién salida. [usuario]
 - `queue` ¿Hace falta cola? ¿Basta con la base de datos? [usuario]
 - `reuse` ¿Qué se reutiliza de lo que ya existe? [comprobar]
+- `integrations` ¿Con qué terceros se integra: pagos, correo, CRM, calendario, almacenamiento? De cada uno: qué se le pide y qué entorno de pruebas tiene. Las cuentas y claves se comprueban en `accounts-exist`. [usuario, comprobar]
 - `deploy` Se empieza en local. El despliegue solo se trata si el usuario lo pide o si hay una restricción que condicione el diseño. [usuario]
 
 ## `frontend` — Interfaz
 
+- `screens-inventory` **¿Cuántas pantallas o páginas hay, y cuáles?** La lista, con el nombre de cada una y qué perfil la ve. No es `flow-screens` (qué ve en cada paso) ni `routes` (cuáles están protegidas): es el inventario, y de él sale el roadmap, que con 5 o más pantallas distintas pide `redesign`. [usuario]
 - `design-first` ¿Se diseña antes de montar? ¿Con qué herramienta? ¿Hay prototipos desechables antes del diseño final? [usuario]
 - `screens-device` ¿Qué pantalla se usa en móvil y cuál en ordenador? [fuentes, usuario]
 - `components` ¿Qué componentes se repiten, y de qué librería salen o se hacen a mano? [usuario]

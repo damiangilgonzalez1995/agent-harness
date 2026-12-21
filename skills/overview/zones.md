@@ -69,7 +69,7 @@ La primera skill de `reviewSkills` es la que recomienda `scan` cuando la zona pi
 
 - El motor lee `zones[]`, `questions[]` (para el KPI de preguntas abiertas) y las verificaciones de zona de `verifications[]`; el resto lo escribe y lee el agente.
 - `questions[].state`: `verified`, `documented`, `contradiction`, `proposal`, `external`, `open` o `decided` (los siete estados de [`start.md`](start.md)). `notApplicable: true` marca la que no aplica, con el motivo en `answer`.
-- `questions[].zone` es el grupo de [`questions.md`](questions.md) (`problem`, `users`, `frontend`…).
+- `questions[].zone` es el grupo de [`questions.md`](questions.md). Grupos de `questions[].zone`: `problem`, `data-access`, `accounts`, `users`, `flow`, `jobs`, `conversation`, `output`, `stack`, `frontend`, `ai`, `mobile`, `database`, `tests`, `security`, `organization`.
 - `verifications[]` guarda dos tipos de entrada:
   - las de `start`, de acceso a sistemas: `{what, result, evidence, at}`, con `result` `verified`, `failed` o `untested`;
   - las de zona, que deja `scan` tras su subagente: `{zone, date, agent, ok, notes[]}`. `ok` dice si los docs cuadran con el código de la zona. El dashboard enseña la última de cada zona.

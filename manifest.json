@@ -3871,7 +3871,7 @@
     },
     {
       "id": "overview",
-      "description": "Use when starting a project ('empezar proyecto', 'bajar a tierra'): settle the senior questions and checks by rounds and seed the review zones. Or for the 'project overview', 'estado del proyecto', 'qué falta por revisar': which zones need review, judged by current file content (blob sha). Or the 'informe' of what is wrong, told as a story. NOT a security audit (that is `hardening`), NOT a diff scan (that is `security-scan`), NOT a data dashboard (that is `dashboard`).",
+      "description": "Use when starting a project ('empezar proyecto', 'grill to start', 'bajar a tierra') or when lost about which skill to run now ('qué skill uso ahora'): settle the senior questions and checks by rounds and seed the review zones. Or for the 'project overview', 'estado del proyecto', 'qué falta por revisar': which zones need review, judged by current file content (blob sha). Or the 'informe' of what is wrong, told as a story. NOT a security audit (that is `hardening`), NOT a diff scan (that is `security-scan`), NOT a data dashboard (that is `dashboard`).",
       "tags": [
         "overview",
         "project-status",
