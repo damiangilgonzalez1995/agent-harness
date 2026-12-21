@@ -42,6 +42,13 @@ en español) y un boceto en Mermaid que solo indica la estructura: el diseño fi
 Todas en `docs/img/readme/`. Los esquemas de la guía, en `docs/img/` (sustituyen a los SVG
 actuales).
 
+> **Fuentes HTML.** Los diagramas del método y las imágenes con cifras (`readme-00`, `-01`, `-04`,
+> `-10`, `-15`, `-16`, `-39` y `docs/img/00`–`05`) se dibujan en HTML y se renderizan a PNG: las
+> fuentes están en [`docs/design/fuentes/`](fuentes/) y se regeneran con
+> `node docs/design/fuentes/render.mjs`. Usan la variante `papel` de esta paleta, con acento ocre
+> (`#8A5A0B`) y verde azulado (`#2F5E5A`) para la cadena grande. Si cambia el método o una cifra,
+> se edita el HTML, no el PNG.
+
 ---
 
 # Parte 1 · README
@@ -52,7 +59,7 @@ Portada. Título grande y una frase.
 
 - Título: **harness**
 - Frase: *Tú decides qué construir. El harness le da a tu agente el método, la memoria y los reflejos.*
-- Pie pequeño: `npx @damiangilgonzalez/harness@latest` · Claude Code · 294 skills
+- Pie pequeño: `npx @damiangilgonzalez/harness@latest` · Claude Code · 327 skills · 36 agentes
 - Visual: un agente (un cursor o un pequeño robot de línea) dentro de un arnés de escalada hecho de
   cinco cintas de colores, una por pieza: memoria, herramientas, conocimiento, reglas y método.
 
@@ -68,7 +75,7 @@ ejemplo en mono.
 | Pieza | Línea | Ejemplo |
 |---|---|---|
 | Memoria | Recuerda el proyecto entre sesiones | `docs/wiki/` · diario de sesión |
-| Conocimiento | Sabe el oficio de cada tarea | 294 skills |
+| Conocimiento | Sabe el oficio de cada tarea | 327 skills · 36 agentes |
 | Método | Una cadena fija para construir | `grill-with-docs` → `implement` |
 | Reglas | Reflejos que evitan desastres | hooks: gate, `danger-guard` |
 | Herramientas | Brazos para tocar tu mundo | plugins y MCP |
@@ -140,7 +147,7 @@ flowchart TD
   A[Quiero construir algo] --> T{¿Tamaño?}
   T -->|una línea| X[Hazlo sin más]
   T -->|pequeño| P{¿Idea clara?}
-  P -->|verde| BS[brainstorming] --> IM[implement]
+  P -->|verde| BS[grilling] --> IM[implement]
   P -->|hay plan| G1[grill-with-docs] --> IM
   T -->|grande| W{¿Se ve el camino?}
   W -->|sí| G2[grill-with-docs] --> SP[to-spec]
@@ -245,11 +252,11 @@ tu-proyecto/
 
 **Cuatro perfiles, uno dentro de otro.** Círculos concéntricos con la cifra grande en cada anillo:
 
-- `minimal` · **9** skills: lo imprescindible (`orient`, `suggest`, `bro`, `init`, `harness`,
-  `teach`, `eli5`, `show-me`, `unslop`)
-- `core` · **36**: más el método completo
-- `ui` · **55**: más las de diseño de interfaz
-- `full` · **294**: todo el catálogo
+- `minimal` · **18** skills: la base (`orient`, `suggest`, `overview`, `pr`, `sweep`, `init`…)
+- `core` · **49**: más el método completo y seguridad
+- `ui` · **89**: más todo lo de interfaz
+- `full` · **108**: más juegos, automatización y extras
+- fuera de los perfiles, el resto del catálogo (**327** en total) llega bajo demanda
 
 Nota: *Empiezas pequeño. El harness te propone una skill cuando la tarea la pide.*
 
@@ -387,42 +394,41 @@ Al lado, tres síntomas que lo justifican: *el hook se ejecuta dos veces*, *una 
 
 ### `readme-15-catalogo.png` · 1600 × 1100
 
-**294 skills, por dominio.** Treemap o mosaico de baldosas, con el tamaño proporcional a la cifra.
-Las dos baldosas propias (catálogo personal) van destacadas en `acento`.
+**327 skills, por dominio.** Treemap o mosaico de baldosas, con el tamaño proporcional a la cifra.
+La baldosa del catálogo propio va destacada. Cifras contadas en `docs/catalogo.md`.
 
 | Dominio | Skills |
 |---|---|
+| Catálogo propio · método e interfaz | 66 |
 | Frameworks y stacks | 30 |
-| Catálogo propio · flujo de trabajo | 23 |
 | Crecer un canal (YouTube, TikTok, LinkedIn, Medium) | 21 |
 | Llevar un negocio | 20 |
 | Mercado y marca | 19 |
-| Catálogo propio · diseño de interfaz | 18 |
 | Bases de datos | 17 |
+| IA · integrarla | 13 |
 | Conectar y automatizar | 13 |
-| IA · integrarla | 12 |
+| Calidad y seguridad | 12 |
 | Lenguajes | 11 |
 | Desarrollo de juegos | 11 |
 | Desplegar · plataformas | 11 |
-| Calidad y seguridad | 10 |
 | Conocimiento y meta | 10 |
-| Devops | 9 |
+| Desplegar · devops | 9 |
+| Diseño y contenido | 9 |
+| Núcleo y control | 8 |
 | Datos y analítica | 8 |
 | IA · entrenarla | 8 |
-| Diseño y contenido | 8 |
-| Núcleo y control | 7 |
 | IA · ejecutarla | 7 |
 | Financiación | 6 |
+| Movimiento e interfaz | 6 |
 | Legal y privacidad | 5 |
 | Plataformas de automatización | 5 |
-| Movimiento e interfaz | 3 |
 | Spec-driven | 2 |
 
 ---
 
 ### `readme-16-plugins.png` · 1600 × 700
 
-**Plugins que vienen de serie.** Cuatro tarjetas: nombre, de dónde sale y una línea.
+**Plugins que vienen de serie.** Seis tarjetas: nombre, de dónde sale y una línea.
 
 | Plugin | Origen | Para qué |
 |---|---|---|
@@ -430,6 +436,8 @@ Las dos baldosas propias (catálogo personal) van destacadas en `acento`.
 | `skins` | hellosverre | temas y tarjetas en la terminal, `/skin` |
 | `savvy-progress` | claude-kit | barra de progreso y panel de subagentes |
 | `cache-tax` | karanb192 | mantiene caliente la caché del prompt (gasta tokens) |
+| `prompt-enhancer` | harness-mods | Enhance reescribe el borrador antes de enviarlo |
+| `where-am-i` | harness-mods | resumen vivo encima del prompt; `/where` da uno largo |
 
 ---
 
