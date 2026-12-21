@@ -89,8 +89,9 @@ export function validateExternalCatalog(entries, { skillIds = [] } = {}) {
       for (const file of entry.files) {
         const p = file?.path;
         if (typeof p !== 'string') continue;
-        if (paths.has(p)) errors.push(`${label}: files repetido: ${p}`);
-        paths.add(p);
+        const key = p.normalize('NFC').toLowerCase();
+        if (paths.has(key)) errors.push(`${label}: files repetido (mismo nombre salvo mayúsculas o forma Unicode): ${p}`);
+        paths.add(key);
       }
       const hasSkillMd = entry.files.some((f) => f?.path === 'SKILL.md');
       if (entry.files.length && !hasSkillMd) errors.push(`${label}: files tiene que incluir SKILL.md, o lo descargado no es una skill`);

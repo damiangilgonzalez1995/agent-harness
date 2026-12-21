@@ -171,3 +171,8 @@ test('npm run validate falla con una entrada mala y pasa con una buena', () => {
     rmSync(tmpRoot, { recursive: true, force: true });
   }
 });
+
+test('el catálogo rechaza ficheros que solo cambian en mayúsculas (chocan en Windows y macOS)', () => {
+  const errs = errorsOf([entry({ files: [{ path: 'SKILL.md', sha256: HASH }, { path: 'skill.md', sha256: HASH }] })]);
+  assert.ok(errs.some((e) => /repetido/.test(e)), errs.join('\n'));
+});

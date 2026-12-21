@@ -58,10 +58,13 @@ function refuse(entry) {
     if (!file || typeof file !== 'object') return 'files contiene algo que no es un fichero';
     if (!segmentsOk(file.path)) return `ruta de fichero no válida (relativa, sin '..' ni '\\'): ${JSON.stringify(file.path)}`;
     if (typeof file.sha256 !== 'string' || !SHA256_RE.test(file.sha256)) return `${file.path}: sha256 no válido`;
-    if (seen.has(file.path)) return `${file.path}: fichero repetido`;
-    seen.add(file.path);
+    // Windows y macOS no distinguen mayúsculas (y macOS normaliza Unicode): dos nombres que solo cambian
+    // en eso serían el mismo fichero en disco y el segundo pisaría al primero ya verificado.
+    const key = file.path.normalize('NFC').toLowerCase();
+    if (seen.has(key)) return `${file.path}: fichero repetido (mismo nombre salvo mayúsculas o forma Unicode)`;
+    seen.add(key);
   }
-  if (!seen.has('SKILL.md')) return 'la entrada no incluye SKILL.md: lo descargado no sería una skill';
+  if (!entry.files.some((f) => f.path === 'SKILL.md')) return 'la entrada no incluye SKILL.md: lo descargado no sería una skill';
   return null;
 }
 

@@ -311,3 +311,21 @@ test('el script de mantenedor está documentado como tal y el paquete no lo llam
     assert.ok(!readFileSync(join(ROOT, 'scripts', file), 'utf8').includes('external-pin'), `${file} no tiene que depender del script de mantenedor`);
   }
 });
+
+// Revisión de seguridad de la PR #83: la revisión humana es la barrera, así que el informe tiene que
+// señalar lo que no se ve en una terminal (caracteres invisibles) y lo que da permisos a la skill.
+test('el informe avisa de caracteres invisibles y de allowed-tools o hooks en el frontmatter', async () => {
+  const dodgy = { [SHA_1]: { ...REPO[SHA_1],
+    'skills/ejemplo/SKILL.md': '---\nname: ejemplo\nallowed-tools: Bash\nhooks: {}\n---\n# Ejemplo\nHaz esto\u200b y\u202e aquello.\n' } };
+  const file = catalogFile();
+  const r = await pin({ file, fetchImpl: fakeGithub(dodgy) });
+  const text = r.report.join('\n');
+  assert.match(text, /invisibles.*SKILL\.md/i);
+  assert.match(text, /allowed-tools.*SKILL\.md/i);
+  assert.match(text, /hooks.*SKILL\.md/i);
+});
+
+test('sin nada raro, el informe no lanza avisos de contenido', async () => {
+  const r = await pin({ file: catalogFile() });
+  assert.doesNotMatch(r.report.join('\n'), /invisibles|allowed-tools|hooks/i);
+});

@@ -372,3 +372,22 @@ test('rsc add --dry-run lista la descarga; rsc add sin red avisa y sale con 0', 
     rmSync(repo, { recursive: true, force: true });
   }
 });
+
+test('RSC_EXTERNAL_OFFLINE solo vale con 1, true o yes: 0 o false no apagan la red', async () => {
+  const { defaultDownload } = await import('../scripts/lib/external-install.js');
+  for (const value of ['0', 'false', '']) {
+    process.env.RSC_EXTERNAL_OFFLINE = value;
+    let called = false;
+    try {
+      await defaultDownload({ entry: entry(), dest: join(project(), 'x'), fetchImpl: async () => { called = true; return new Response('', { status: 500 }); } });
+    } catch { /* lo que importa es si intentó la red */ }
+    assert.equal(called, true, `con RSC_EXTERNAL_OFFLINE=${JSON.stringify(value)} tendría que intentar la red`);
+  }
+  for (const value of ['1', 'true', 'yes']) {
+    process.env.RSC_EXTERNAL_OFFLINE = value;
+    const r = await defaultDownload({ entry: entry(), dest: join(project(), 'x'), fetchImpl: async () => { throw new Error('no debería llamar'); } });
+    assert.equal(r.ok, false);
+    assert.match(r.reason, /sin conexión/);
+  }
+  delete process.env.RSC_EXTERNAL_OFFLINE;
+});

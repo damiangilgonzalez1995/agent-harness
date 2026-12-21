@@ -320,3 +320,23 @@ test('una respuesta sin flujo, solo con arrayBuffer, también se limita y se ver
   assert.equal(huge.ok, false);
   assert.match(huge.reason, /límite/);
 });
+
+// Revisión de seguridad de la PR #83: en Windows y macOS 'SKILL.md' y 'skill.md' son el mismo fichero,
+// así que el segundo pisaría al primero y lo instalado no sería lo que se verificó con ese nombre.
+test('rechaza dos ficheros cuyo nombre solo cambia en mayúsculas o en la forma Unicode', async () => {
+  for (const twin of ['skill.md', 'SKILL.MD']) {
+    const files = { 'SKILL.md': FILES['SKILL.md'], [twin]: 'otro texto\n' };
+    const { root, dest } = sandbox();
+    const r = await fetchExternalSkill({ entry: entryFor(files), dest, fetchImpl: fakeFetch(okRoutes(files)) });
+    assert.equal(r.ok, false, `${twin} tendría que chocar con SKILL.md`);
+    assert.match(r.reason, /repetido/);
+    assert.equal(existsSync(dest), false);
+    assert.deepEqual(leftovers(root), []);
+  }
+  const nfc = 'gui\u00e1.md';
+  const nfd = 'guia\u0301.md';
+  const files = { 'SKILL.md': FILES['SKILL.md'], [nfc]: 'a\n', [nfd]: 'b\n' };
+  const { dest } = sandbox();
+  const r = await fetchExternalSkill({ entry: entryFor(files), dest, fetchImpl: fakeFetch(okRoutes(files)) });
+  assert.equal(r.ok, false);
+});

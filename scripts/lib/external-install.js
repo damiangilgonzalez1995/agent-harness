@@ -14,7 +14,7 @@ export const externalMarkFor = (entry) => `ext:${entry.commit}`;
 // El descargador por defecto. RSC_EXTERNAL_OFFLINE=1 salta las externas sin intentar la red: sirve en un
 // avión y en cualquier test que ejecute una instalación real con el catálogo del paquete.
 export async function defaultDownload(args) {
-  if (process.env.RSC_EXTERNAL_OFFLINE) return { ok: false, reason: 'modo sin conexión (RSC_EXTERNAL_OFFLINE está activo)' };
+  if (/^(1|true|yes)$/i.test(process.env.RSC_EXTERNAL_OFFLINE || '')) return { ok: false, reason: 'modo sin conexión (RSC_EXTERNAL_OFFLINE está activo)' };
   return fetchExternalSkill(args);
 }
 

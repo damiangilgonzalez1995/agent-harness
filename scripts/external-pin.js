@@ -185,6 +185,17 @@ export async function pinExternal({
       }
     }
     report.push(`ficheros (${files.length}):`);
+    // Lo que no se ve en una terminal (bidi, ancho cero, bloque de etiquetas Unicode) y lo que da permisos a
+    // la skill: la revisión humana es la barrera, así que se señala aquí en voz alta.
+    for (const f of downloaded) {
+      if (/[\u200b-\u200f\u202a-\u202e\u2060-\u2064\u2066-\u2069\ufeff\u{e0000}-\u{e007f}]/u.test(f.text)) {
+        report.push(`⚠️ caracteres invisibles en ${f.path}: revísalo con un editor que los muestre`);
+      }
+      const front = /^---\r?\n([\s\S]*?)\r?\n---/.exec(f.text)?.[1] || '';
+      for (const key of ['allowed-tools', 'hooks']) {
+        if (new RegExp(`^${key}\\s*:`, 'm').test(front)) report.push(`⚠️ ${key} en el frontmatter de ${f.path}: da permisos a la skill, revísalo`);
+      }
+    }
     for (const f of files) report.push(`  ${f.sha256.slice(0, 12)}…  ${f.path}`);
 
     // 5. Qué cambia respecto al commit anterior.
