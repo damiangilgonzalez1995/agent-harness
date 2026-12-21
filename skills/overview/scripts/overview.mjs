@@ -23,6 +23,7 @@
 //     openQuestions: n,                    // questions[] con state 'open' en overview.json
 //     openFindings: n,                     // suma de zones[].findings: fallos abiertos
 //     lastCoveredPr: { number, source: 'review'|'merge'|'gh' } | null,
+//     roadmapDue: n,                       // hitos del roadmap en 'due' (toca ahora); eje aparte de las zonas
 //   },
 //   zones: [{
 //     id, label, reviewSkills: [id], cadenceDays: n|null, checks: [...],   // checks tal cual del config
@@ -39,7 +40,18 @@
 //     color: 'green'|'amber'|'red'|'never',
 //   }],
 //   verifications: [{ zone, date, agent, ok, notes: [] }],   // las de zona de overview.json
+//   roadmap: [{ id, milestone, signal, kind: 'auto'|'manual', skill, state: 'pending'|'due'|'done',
+//               since: ISO|null,            // desde cuándo toca (solo los 'auto' que se han visto 'due')
+//               installed: bool|null,       // la skill está en .rsc.json (null si no hay manifiesto)
+//               source, updated }],         // los hitos de overview.json, con el estado ya calculado
+//   roadmapErrors: [string],                // avisos de formato de roadmap[]; un hito roto no se calcula
 // }
+//
+// Roadmap: un hito `auto` pasa a 'due' cuando su señal aparece (tablas, auth y endpoints sin cubrir, o
+// el umbral de ficheros de página) y a 'done' cuando se registra una revisión de su skill desde
+// entonces; mientras tanto sigue 'due' aunque otra skill cubra el archivo. El «desde cuándo» se guarda
+// en state.json (lo escribe el scan completo, lo lee también el rápido). Un hito `manual` nunca cambia
+// por scan. El roadmap no entra en la salud ni en el color de ninguna zona.
 //
 // checks[] viaja tal cual; el subagente de `scan` le pone status 'pass'|'fail'|'unknown'|'na' y date.
 //
@@ -78,33 +90,48 @@ const ROADMAP_ID_RE = /^[a-z0-9][a-z0-9-]*$/;
 // Umbral por defecto de la señal `pages`: ficheros de página o de ruta de interfaz distintos. Una fila
 // con `threshold` lo cambia.
 export const PAGES_THRESHOLD = 5;
+const PAGE_FILES = [
+  /(?:^|\/)app\/(?:.*\/)?page\.[cm]?[jt]sx?$/, // Next, app router
+  /(?:^|\/)pages\/(?!api\/)(?:.*\/)?(?!_)[^/]+\.(?:[jt]sx?|vue|svelte|astro|mdx?)$/, // Next/Nuxt/Astro, pages/
+  /(?:^|\/)routes\/(?:.*\/)?\+page\.svelte$/, // SvelteKit
+  /(?:^|\/)screens\/(?:.*\/)?[^/]+\.(?:[jt]sx?|vue|svelte|dart|kt|swift)$/, // móvil
+  /(?:^|\/)(?:views|routes)\/(?:.*\/)?[^/]+\.(?:vue|svelte|astro)$/,
+];
+const TEST_FILE = /\.(?:test|spec)\.[^/]+$|(?:^|\/)__tests__\//;
+/** ¿Es un fichero de página o de ruta de interfaz? Es lo que cuenta la señal `pages`. */
+export const isPageFile = (path) => !TEST_FILE.test(path) && PAGE_FILES.some((re) => re.test(path));
 
 /**
- * Valida `roadmap[]` de overview.json. Devuelve la lista de errores en español (vacía si todo vale);
+ * Revisa `roadmap[]` de overview.json: `errors` son avisos en español (vacía si todo vale) y `valid`
+ * los hitos que se pueden calcular (un id repetido o un campo roto deja fuera solo ese hito).
  * `undefined` (sin roadmap) es válido: un overview.json anterior al roadmap sigue funcionando.
  */
-export function validateRoadmap(roadmap) {
-  if (roadmap === undefined || roadmap === null) return [];
-  if (!Array.isArray(roadmap)) return ['roadmap debe ser una lista (array) de hitos'];
+export function auditRoadmap(roadmap) {
+  if (roadmap === undefined || roadmap === null) return { errors: [], valid: [] };
+  if (!Array.isArray(roadmap)) return { errors: ['roadmap debe ser una lista (array) de hitos'], valid: [] };
   const errors = [];
+  const valid = [];
   const seen = new Set();
   roadmap.forEach((row, i) => {
     if (!row || typeof row !== 'object' || Array.isArray(row)) { errors.push(`roadmap[${i}]: cada hito debe ser un objeto`); return; }
     const name = `roadmap[${i}]${typeof row.id === 'string' && row.id ? ` (${row.id})` : ''}`;
-    if (typeof row.id !== 'string' || !ROADMAP_ID_RE.test(row.id)) errors.push(`${name}: id «${row.id ?? ''}» no vale; usa minúsculas, números y guiones`);
-    else if (seen.has(row.id)) errors.push(`${name}: id «${row.id}» repetido`);
-    else seen.add(row.id);
-    if (typeof row.milestone !== 'string' || !row.milestone.trim()) errors.push(`${name}: milestone vacío; di en una frase qué hito es`);
-    if (!ROADMAP_KINDS.includes(row.kind)) errors.push(`${name}: kind «${row.kind ?? ''}» no vale; usa auto o manual`);
-    if (typeof row.signal !== 'string' || !row.signal.trim()) errors.push(`${name}: signal vacío; nombra la señal que dispara el hito`);
-    else if (row.kind === 'auto' && !ROADMAP_SIGNALS.includes(row.signal)) errors.push(`${name}: signal «${row.signal}» no la ve el motor; las automáticas son ${ROADMAP_SIGNALS.join(', ')}`);
-    if (typeof row.skill !== 'string' || !SKILL_ID_RE.test(row.skill)) errors.push(`${name}: skill «${row.skill ?? ''}» no vale; es el id de una skill o de un agente`);
-    if (!ROADMAP_STATES.includes(row.state)) errors.push(`${name}: state «${row.state ?? ''}» no vale; usa pending, due o done`);
-    if (row.threshold !== undefined && !(Number.isInteger(row.threshold) && row.threshold >= 1)) errors.push(`${name}: threshold «${row.threshold}» no vale; es un entero de 1 o más`);
-    for (const key of ['source', 'updated']) if (row[key] !== undefined && typeof row[key] !== 'string') errors.push(`${name}: ${key} debe ser texto`);
+    const bad = [];
+    if (typeof row.id !== 'string' || !ROADMAP_ID_RE.test(row.id)) bad.push(`${name}: id «${row.id ?? ''}» no vale; usa minúsculas, números y guiones`);
+    else if (seen.has(row.id)) bad.push(`${name}: id «${row.id}» repetido`);
+    if (typeof row.milestone !== 'string' || !row.milestone.trim()) bad.push(`${name}: milestone vacío; di en una frase qué hito es`);
+    if (!ROADMAP_KINDS.includes(row.kind)) bad.push(`${name}: kind «${row.kind ?? ''}» no vale; usa auto o manual`);
+    if (typeof row.signal !== 'string' || !row.signal.trim()) bad.push(`${name}: signal vacío; nombra la señal que dispara el hito`);
+    else if (row.kind === 'auto' && !ROADMAP_SIGNALS.includes(row.signal)) bad.push(`${name}: signal «${row.signal}» no la ve el motor; las automáticas son ${ROADMAP_SIGNALS.join(', ')}`);
+    if (typeof row.skill !== 'string' || !SKILL_ID_RE.test(row.skill)) bad.push(`${name}: skill «${row.skill ?? ''}» no vale; es el id de una skill o de un agente`);
+    if (!ROADMAP_STATES.includes(row.state)) bad.push(`${name}: state «${row.state ?? ''}» no vale; usa pending, due o done`);
+    if (row.threshold !== undefined && !(Number.isInteger(row.threshold) && row.threshold >= 1)) bad.push(`${name}: threshold «${row.threshold}» no vale; es un entero de 1 o más`);
+    for (const key of ['source', 'updated']) if (row[key] !== undefined && typeof row[key] !== 'string') bad.push(`${name}: ${key} debe ser texto`);
+    if (typeof row.id === 'string') seen.add(row.id);
+    if (bad.length) errors.push(...bad); else valid.push(row);
   });
-  return errors;
+  return { errors, valid };
 }
+export const validateRoadmap = (roadmap) => auditRoadmap(roadmap).errors;
 
 // Umbrales de color. Por debajo de RED_BELOW falta más de la mitad: rojo aunque nada pese. Entre
 // RED_BELOW y GREEN_FROM pide revisión pero no es urgente. El rojo es sobre todo para lo que pesa
@@ -216,6 +243,9 @@ function prPaths(root, main) {
 
 const stamp = (d) => d.toISOString().replace(/[-:]/g, '').replace(/\.\d+Z$/, 'Z').replace(/^(\d{4})(\d{2})(\d{2})/, '$1-$2-$3');
 
+// Hitos `auto` aún abiertos que nombran la skill: los `manual` y los `done` no abren la puerta.
+const namedByRoadmap = (cfg, skill) => auditRoadmap(cfg.roadmap).valid.some((r) => r.kind === 'auto' && r.state !== 'done' && r.skill === skill);
+
 /**
  * Escribe una revisión nueva en docs/overview/reviews/. Devuelve { path, file, review } o null si
  * no hay nada que registrar (sin overview.json, skill inválida o que no revisa ninguna zona).
@@ -226,7 +256,9 @@ export function record({ root = process.cwd(), skill, scope, pr, now = new Date(
   const cfg = readConfig(root);
   if (!cfg) return null;
   const zones = cfg.zones.filter((z) => Array.isArray(z.reviewSkills) && z.reviewSkills.includes(skill));
-  if (!zones.length) return null;
+  // Una skill que ninguna zona revisa (`redesign`) puede ser la de un hito del roadmap: entonces queda
+  // una revisión «de hito», sin zonas ni archivos, que es la prueba de que se lanzó.
+  if (!zones.length && !namedByRoadmap(cfg, skill)) return null;
   // Sin git no hay blob sha: una revisión vacía solo sería ruido.
   if (git(root, ['rev-parse', '--is-inside-work-tree']) === null) return null;
 
@@ -482,6 +514,80 @@ function colorOf({ reviewed, total, coverage, ageDays, cadenceDays, weighty, fai
   return 'green';
 }
 
+// ─── Roadmap ──────────────────────────────────────────────────────────────────────────────────────
+// Qué skills y agentes están instalados, según `.rsc.json` (la declaración del proyecto) y, para
+// Claude, los directorios de skills y agentes. Sin manifiesto y sin directorio no se puede saber: null.
+function installedSet(root) {
+  const manifest = readJson(join(root, '.rsc.json'));
+  if (!manifest || typeof manifest !== 'object') return null;
+  const list = (v) => (Array.isArray(v) ? v.filter((x) => typeof x === 'string') : []);
+  return new Set([...list(manifest.skills), ...list(manifest.ownSkills), ...list(manifest.agents)]);
+}
+function isInstalled(root, set, id) {
+  if (existsSync(join(root, '.claude', 'skills', id, 'SKILL.md')) || existsSync(join(root, '.claude', 'agents', `${id}.md`))) return true;
+  return set ? set.has(id) : null;
+}
+
+// Estado de cada hito del roadmap. `prev` es el del state.json anterior: de ahí sale «desde cuándo»
+// toca, que es lo que hace falta para saber si una revisión es posterior. Un hito reabierto a mano
+// (overview.json con `updated` posterior a ese momento) empieza de cero.
+function computeRoadmap({ root, cfg, zones, blobs, reviews, now }) {
+  const { errors, valid } = auditRoadmap(cfg.roadmap);
+  if (!valid.length) return { roadmap: [], roadmapErrors: errors };
+  const prev = new Map();
+  const saved = readJson(join(root, ...STATE_REL));
+  if (saved && Array.isArray(saved.roadmap)) for (const r of saved.roadmap) if (r && typeof r.id === 'string') prev.set(r.id, r);
+  const has = (kind) => zones.some((z) => z.uncoveredWeighty.some((w) => w.kind === kind));
+  const pages = [...blobs.keys()].filter(isPageFile).length;
+  const signals = {
+    tables: has('table'),
+    auth: has('auth'),
+    endpoints: zones.some((z) => z.uncoveredEndpoints.length > 0),
+  };
+  const manifest = installedSet(root);
+  const roadmap = valid.map((row) => {
+    let state = row.state;
+    let since = null;
+    if (row.kind === 'auto' && row.state !== 'done') {
+      const before = prev.get(row.id);
+      const reopened = Boolean(before?.since && typeof row.updated === 'string' && row.updated > before.since.slice(0, 10));
+      since = before?.since && !reopened ? before.since : null;
+      const signal = row.signal === 'pages' ? pages >= (row.threshold ?? PAGES_THRESHOLD) : signals[row.signal];
+      if (!since && (signal || row.state === 'due')) since = now.toISOString();
+      if (!since) state = 'pending';
+      else state = reviews.some((r) => r.skill === row.skill && typeof r.at === 'string' && r.at >= since) ? 'done' : 'due';
+    }
+    return {
+      id: row.id, milestone: row.milestone, signal: row.signal, kind: row.kind, skill: row.skill, state, since,
+      installed: isInstalled(root, manifest, row.skill),
+      source: typeof row.source === 'string' ? row.source : null, updated: typeof row.updated === 'string' ? row.updated : null,
+    };
+  });
+  return { roadmap, roadmapErrors: errors };
+}
+
+const SEEN_REL = ['.rsc', 'overview', 'roadmap-seen.json'];
+
+/**
+ * El aviso de sesión del roadmap: los hitos que han pasado a `due` desde la última vez que se avisó.
+ * Guarda en `.rsc/overview/roadmap-seen.json` los que ya están `due`, y olvida los que dejan de
+ * estarlo (si vuelven, vuelven a avisar). Nunca lanza: si no puede escribir, avisa igual.
+ */
+export function roadmapNews({ root = process.cwd(), state } = {}) {
+  try {
+    const due = Array.isArray(state?.roadmap) ? state.roadmap.filter((r) => r && r.state === 'due' && typeof r.id === 'string') : [];
+    const seenFile = join(resolve(root), ...SEEN_REL);
+    const seen = new Set(Array.isArray(readJson(seenFile)?.ids) ? readJson(seenFile).ids : []);
+    const news = due.filter((r) => !seen.has(r.id)).map((r) => ({ id: r.id, milestone: r.milestone, skill: r.skill }));
+    const ids = due.map((r) => r.id).sort();
+    const previous = [...seen].sort();
+    if (ids.length !== previous.length || ids.some((id, i) => id !== previous[i])) {
+      try { mkdirSync(join(seenFile, '..'), { recursive: true }); writeFileSync(seenFile, JSON.stringify({ ids }, null, 2) + '\n'); } catch { /* sin permiso: avisa igual */ }
+    }
+    return news;
+  } catch { return []; }
+}
+
 /**
  * Calcula el estado de cada zona y lo escribe en .rsc/overview/state.json. Devuelve el estado o
  * null si el proyecto no tiene overview.json. `fast` es el modo para el aviso de sesión.
@@ -607,6 +713,8 @@ export function scan({ root = process.cwd(), fast = false, gh = true, now = new 
     };
   });
 
+  const { roadmap, roadmapErrors } = computeRoadmap({ root, cfg, zones, blobs, reviews, now });
+
   const weight = (z) => Math.max(z.files, 1);
   const weightSum = zones.reduce((n, z) => n + weight(z), 0);
   const health = weightSum ? Math.round(zones.reduce((n, z) => n + z.health * weight(z), 0) / weightSum) : 100;
@@ -619,6 +727,7 @@ export function scan({ root = process.cwd(), fast = false, gh = true, now = new 
     openQuestions: questions.filter((q) => q && q.state === 'open').length,
     openFindings: zones.reduce((n, z) => n + z.findings.length, 0),
     lastCoveredPr: lastCoveredPr(root, reviews, { full, gh }),
+    roadmapDue: roadmap.filter((r) => r.state === 'due').length,
   };
 
   const state = {
@@ -631,6 +740,8 @@ export function scan({ root = process.cwd(), fast = false, gh = true, now = new 
     kpis,
     zones,
     verifications,
+    roadmap,
+    roadmapErrors,
   };
   // El rápido no escribe nada: corre en el Worker del arranque, que puede cortarlo a medias, y su
   // estado (sin endpoints) no debe acabar en el dashboard.
@@ -762,6 +873,20 @@ function squareHtml({ z, big }) {
     // En 1×1 no caben las dos líneas: la de docs sustituye a `meta`, que sigue en el aria-label.
     + `${docs && !big ? '' : `<span class="meta">${esc(text.meta)}</span>`}${big && text.skill ? `<span class="sk">${esc(text.skill)}</span>` : ''}`
     + `${docs ? `<span class="vf"><i class="dot ${docs.tone}"></i><span>${esc(docs.text)}${docs.day ? ` · <span class="d">${esc(docs.day)}</span>` : ''}</span></span>` : ''}</span></a>`;
+}
+
+// «Siguiente en el roadmap»: los hitos que tocan ahora, con la skill y, si no está instalada, el
+// comando para añadirla. Sin hitos due ni errores no hay franja: un dashboard sin nada que decir no
+// la enseña. Todo el texto viene de overview.json, así que pasa por esc().
+function roadmapHtml(state) {
+  const due = (Array.isArray(state.roadmap) ? state.roadmap : []).filter((r) => r && r.state === 'due');
+  const errors = Array.isArray(state.roadmapErrors) ? state.roadmapErrors : [];
+  if (!due.length && !errors.length) return '';
+  const items = due.map((r) => `<li><span class="m">${esc(r.milestone)}</span><code class="sk">${esc(r.skill)}</code>`
+    + `${r.installed === false ? `<code class="cmd">npx @damiangilgonzalez/harness@latest add ${esc(r.skill)}</code>` : ''}</li>`);
+  return `<section class="road" aria-label="Siguiente en el roadmap"><h2>Siguiente en el roadmap</h2>`
+    + `${items.length ? `<ul>${items.join('')}</ul>` : ''}`
+    + `${errors.length ? `<p class="warn">${esc(plural(errors.length, 'hito', 'hitos'))} del roadmap con errores, sin calcular: ${esc(errors.join(' · '))}</p>` : ''}</section>`;
 }
 
 function kpisHtml(state, history) {
@@ -960,6 +1085,15 @@ code,.mono,.p{font-family:ui-monospace,"Cascadia Mono",Menlo,Consolas,monospace}
 .kpi b.warn{color:var(--bad-ink)}
 .kpi b.mono{font-size:18px;line-height:30px}
 .kpi .of{font-size:12px;font-weight:500;color:var(--ink3);margin-left:4px}
+.road{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin-bottom:14px}
+.road h2{margin:0 0 4px;font-size:12px;font-weight:600;color:var(--ink2)}
+.road ul{list-style:none;margin:0;padding:0}
+.road li{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;padding:6px 0;border-top:1px solid #f0eee9;overflow-wrap:anywhere}
+.road li:first-child{border-top:0}
+.road .m{font-weight:600}
+.road .sk{font-size:12px;color:var(--ok-ink)}
+.road .cmd{font-size:11.5px;color:var(--ink2);background:var(--bg);border-radius:6px;padding:1px 6px}
+.road .warn{margin:6px 0 0;color:var(--bad-ink);font-size:12px}
 .tr{font-size:13px;margin-left:4px}.tr.up{color:var(--ok-ink)}.tr.down{color:var(--bad-ink)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));grid-auto-flow:dense;gap:8px}
 .sq{aspect-ratio:1/1;min-width:0;border-radius:12px;padding:10px;display:flex;flex-direction:column;justify-content:space-between;
@@ -1099,6 +1233,7 @@ function dashboardHtml({ project, state, history }) {
 <main class="page">
 <header class="head"><h1>overview <span>· ${esc(project || 'proyecto')}</span></h1><p>${esc(meta)}</p></header>
 ${kpisHtml(state, history)}
+${roadmapHtml(state)}
 <section aria-label="Zonas">
 <div class="grid">${layoutZones(zones).map(squareHtml).join('')}</div>
 <div class="legend">${legend}</div>

@@ -30,7 +30,9 @@ const emitBody = hook.session_id
 const has = (...p) => existsSync(join(root, ...p));
 
 // overview: el scan rápido arranca ya, en un hilo aparte, y corre mientras se hacen las comprobaciones
-// locales. Solo el aviso (una vez por sesión) lo necesita. El motor viaja como hermano en
+// locales. Solo el aviso (una vez por sesión) lo necesita. Devuelve { red, news }: las zonas en rojo y
+// los hitos del roadmap que han pasado a `due` desde la última vez (el motor lo recuerda en
+// .rsc/overview/roadmap-seen.json, así que la sesión siguiente no los repite). El motor viaja como hermano en
 // .rsc/overview.mjs; si falta, falla o se pasa del tope (~800 ms), el aviso se calla. El scan es
 // síncrono (git), así que el tope solo es real en un Worker que se puede terminar.
 // Una vez por sesión de verdad: solo con source=startup. compact, resume y clear reutilizan el
@@ -40,7 +42,7 @@ const OVERVIEW_BUDGET_MS = Number(process.env.RSC_OVERVIEW_BUDGET_MS) || 800;
 // arranque, y si falta el import rompería el hook entero en vez de callar solo el aviso.
 const OVERVIEW_CONFIG = ['docs', 'overview', 'overview.json'];
 const overviewNotice = emitBody && (hook.source || 'startup') === 'startup';
-const overviewRed = overviewNotice && has(...OVERVIEW_CONFIG) ? new Promise((done) => {
+const overviewScan = overviewNotice && has(...OVERVIEW_CONFIG) ? new Promise((done) => {
   let worker;
   const timer = setTimeout(() => { done(null); worker?.terminate().catch(() => {}); }, OVERVIEW_BUDGET_MS);
   try {
@@ -48,11 +50,13 @@ const overviewRed = overviewNotice && has(...OVERVIEW_CONFIG) ? new Promise((don
       const { parentPort, workerData } = require('node:worker_threads');
       import(workerData.engine)
         .then((m) => { const s = m.scan({ root: workerData.root, fast: true, gh: false });
-          parentPort.postMessage(s ? s.zones.filter((z) => z.color === 'red').map((z) => z.id) : null); })
+          let news = [];
+          try { news = s && m.roadmapNews ? m.roadmapNews({ root: workerData.root, state: s }) : []; } catch {}
+          parentPort.postMessage(s ? { red: s.zones.filter((z) => z.color === 'red').map((z) => z.id), news } : null); })
         .catch(() => parentPort.postMessage(null));`,
     { eval: true, workerData: { engine: new URL('./overview.mjs', import.meta.url).href, root }, stdout: true, stderr: true });
     worker.unref();
-    worker.once('message', (red) => { clearTimeout(timer); done(red); worker.terminate().catch(() => {}); });
+    worker.once('message', (msg) => { clearTimeout(timer); done(msg); worker.terminate().catch(() => {}); });
     worker.once('error', () => { clearTimeout(timer); done(null); });
   } catch { clearTimeout(timer); done(null); }
 }) : Promise.resolve(null);
@@ -310,12 +314,21 @@ Opt out with .rsc/.no-copypasta-hint.
 
 // overview: una línea si alguna zona está en rojo. Ya va deduplicada entre scopes (emitBody). Dice
 // «en rojo» y no «piden revisión»: el KPI del dashboard con ese nombre cuenta también el ámbar.
+// Y otra, aparte, solo si un hito del roadmap ha pasado a `due` desde la última sesión.
 try {
-  const red = await overviewRed;
+  const found = await overviewScan;
+  const red = found?.red;
   if (Array.isArray(red) && red.length) {
     const n = red.length;
     out(`
 overview: ${n} ${n === 1 ? 'zona' : 'zonas'} en rojo (${red.join(', ')}) — \`/overview scan\`
+`);
+  }
+  const news = Array.isArray(found?.news) ? found.news.filter((h) => h && typeof h.milestone === 'string' && typeof h.skill === 'string') : [];
+  if (news.length) {
+    const shown = news.slice(0, 2).map((h) => `«${h.milestone.slice(0, 60)}» → \`${h.skill}\``).join(', ');
+    out(`
+overview: toca ahora en el roadmap: ${shown}${news.length > 2 ? ` (+${news.length - 2})` : ''} — \`/overview show\`
 `);
   }
 } catch { /* el aviso nunca frena el arranque */ }

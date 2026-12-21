@@ -17,7 +17,8 @@ El motor es `scripts/overview.mjs`: Node sin dependencias, por CLI o como módul
 
 - `docs/overview/overview.json`, en git: `zones[]` (`id`, `label`, `paths` con globs, `reviewSkills`, `cadenceDays`, `checks`), que es lo que lee el motor, y lo que escribe `start` (`questions[]`, `sources[]`, `verifications[]`, `hiddenZones[]`, `roadmap[]`, `pendingMessage`). Esquema completo en [`zones.md`](zones.md).
 - `docs/overview/reviews/<fecha>-<skill>-<commit>.json`, en git: una revisión por archivo, con `skill`, `at`, `branch`, `commit`, `scope`, `pr` opcional, `zones` y `files` (`{path: blob sha}`). Un archivo por revisión evita conflictos al mergear ramas.
-- `.rsc/overview/state.json`, fuera de git: el estado calculado (`kpis` y `zones[]`; la forma exacta está en la cabecera de `overview.mjs`).
+- `.rsc/overview/state.json`, fuera de git: el estado calculado (`kpis`, `zones[]` y `roadmap[]`; la forma exacta está en la cabecera de `overview.mjs`).
+- `.rsc/overview/roadmap-seen.json`, fuera de git: los hitos del roadmap que ya están `due` y de los que ya se avisó al abrir sesión, para no repetir el aviso.
 - `.rsc/overview/history.json`, fuera de git: una foto `{week, health, commits}` por semana ISO.
 - `.rsc/overview/overview.html`, fuera de git: el dashboard que genera `show`.
 - `.rsc/overview/informe.html`, fuera de git: el informe que escribe el modo `informe`.
@@ -69,11 +70,14 @@ node scripts/overview.mjs scan [--fast] [--no-gh] [--root .]
   - `table`: `CREATE TABLE` o `ALTER TABLE` en `.sql`, archivos bajo `migrations/`, `alembic/versions/` o `supabase/migrations/`, `prisma/schema.prisma` y `op.create_table`;
   - `auth`: rutas con `auth`, `login`, `session`, `jwt`, `token`, `permission`, `rls` o `policy` en el nombre o el directorio (estilos, docs e imágenes no cuentan).
 - KPIs: `health` (0–100, cobertura ponderada por archivos, con techo de 80 si caduca o los docs no cuadran, y de 40 con algo de peso sin cubrir o un `check` en `fail`; nunca revisada vale 0), `openFindings` (fallos abiertos), `zonesNeedingReview`, `uncoveredFiles`, `uncoveredEndpoints`, `openQuestions` y `lastCoveredPr` (del campo `pr` de las revisiones, de los merge commits de ramas revisadas y de `gh` si está; `--no-gh` lo salta).
-- `--fast` es el modo del aviso de sesión: mismos colores (fallos incluidos), sin endpoints, sin merges ni `gh`, y sin escribir `state.json` ni la historia: solo devuelve el estado. `render` nunca reutiliza un estado rápido ni uno ilegible; si es el caso, hace antes el scan completo.
+- `--fast` es el modo del aviso de sesión: mismos colores (fallos incluidos), sin endpoints, sin merges ni `gh`, y sin escribir `state.json` ni la historia: solo devuelve el estado. Calcula también el roadmap; la señal de endpoints solo la ve el scan completo, y un hito que ya estaba `due` sigue así. `render` nunca reutiliza un estado rápido ni uno ilegible; si es el caso, hace antes el scan completo.
 - Cuenta el resultado así, sin mezclar los dos ejes:
   1. **Fallos abiertos primero**, uno por línea: zona, comprobación y `note`. No digas «en verde» ni «al día» de una zona con fallos.
   2. Después, la cobertura: una línea por zona que pida revisión, con su `recommendedSkill` (con un fallo abierto, la `skill` del check que falla; si no, la primera de `reviewSkills` que nunca se lanzó en la zona, o la de revisión más antigua).
-  - Si la `recommendedSkill` no está instalada en el proyecto, da el comando para añadirla: `npx @damiangilgonzalez/harness@latest add <id>`.
+  3. Al final, el roadmap: los hitos `due` de `roadmap[]`, uno por línea, con su `milestone` y la `skill` que toca. Es otro eje: no cambia el color ni la salud de ninguna zona.
+  - Si la `recommendedSkill` (o la `skill` de un hito) no está instalada en el proyecto, da el comando para añadirla: `npx @damiangilgonzalez/harness@latest add <id>`.
+- Roadmap (`roadmap[]` de `overview.json`, si lo hay; sin él, todo funciona igual): [`roadmap.md`](roadmap.md) dice qué señal dispara cada hito. Un hito `auto` pasa a `due` cuando el motor ve su señal (tabla o migración, auth o endpoint sin cubrir, o 5 ficheros de página) y a `done` cuando se registra una revisión de su `skill` después; un hito `manual` solo cambia cuando lo cambia el usuario o `start`. `state.roadmap[]` lleva el estado calculado, `since` (desde cuándo toca), `installed` y `roadmapErrors` con los avisos de formato; el KPI `roadmapDue` cuenta los `due`. Una skill que ninguna zona revisa pero que nombra un hito `auto` (`redesign`) deja igualmente una revisión sin archivos al lanzarse, que es lo que cierra el hito.
+- Aviso de sesión: la línea de las zonas en rojo, y otra solo cuando un hito pasa a `due` desde la última vez que se avisó (`roadmap-seen.json`); si no hay hitos nuevos, no sale nada.
 
 ### Después del motor: docs y comprobaciones
 
@@ -100,7 +104,8 @@ node scripts/overview.mjs render [--no-gh] [--root .]
 - `render` solo genera el HTML a partir del `state.json` que haya; si no hay, hace antes el scan.
 - Es un único HTML estático: se abre con doble clic (`file://`), sin servidor ni librerías, y lleva el estado incrustado en `<script type="application/json" id="overview-state">`.
 - Arriba van los KPIs (salud global, fallos abiertos, zonas que piden revisión, archivos sin cubrir, preguntas abiertas y última PR cubierta). Debajo, un cuadrado de color por zona: las de más peso (urgencia × archivos) ocupan 2×2, como mucho 3. Al final, dos gráficas: salud y commits por semana, y revisiones de este mes por skill.
+- Entre los KPIs y las zonas, si hay hitos `due`, va la franja «Siguiente en el roadmap»: cada hito con su skill y, si no está instalada, el comando `npx @damiangilgonzalez/harness@latest add <id>`.
 - El cuadrado de `docs` dice si los docs cuadran y cuándo pasó el agente de docs.
 - Una zona con fallos dice «N fallos» en su cuadrado, en rojo (o ámbar si solo son docs que no cuadran).
 - Al pulsar un cuadrado se abre su detalle. Abre con los fallos abiertos; después, endpoints, archivos de peso y archivos sin cubrir, última verificación, comprobaciones, historial de revisiones y skill recomendada. Se enlaza directo con `overview.html#zone=<id>`.
-- Después de abrirlo, di primero los fallos abiertos y luego, en una línea, qué zonas piden revisión y con qué skill: puede que el usuario no mire el HTML.
+- Después de abrirlo, di primero los fallos abiertos y luego, en una línea, qué zonas piden revisión y con qué skill, y al final el siguiente hito del roadmap si lo hay: puede que el usuario no mire el HTML.
