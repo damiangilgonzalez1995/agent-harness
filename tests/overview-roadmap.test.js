@@ -4,7 +4,7 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { record, render, roadmapNews, scan } from '../skills/overview/scripts/overview.mjs';
-import { DAY, commit, put, repo, reviewsOf, zone } from './fixtures/overview-fixture.js';
+import { DAY, commit, git, put, repo, reviewsOf, zone } from './fixtures/overview-fixture.js';
 
 // #68 ticket 06 — el motor marca como `due` (toca ahora) los hitos del roadmap cuya señal ya sabe ver,
 // los cierra cuando se registra una revisión de su skill, y los enseña. Dos ejes aparte: el roadmap
@@ -179,27 +179,41 @@ test('si el usuario reabre un hito en overview.json (updated posterior), se calc
   assert.equal(byId(scan({ root, now: at(10), ...OPTS }), 'db-hardening').state, 'pending');
 });
 
-test('record escribe una revisión «de hito» para una skill que ninguna zona revisa pero un hito auto nombra', () => {
+test('record no escribe nada para una skill que ninguna zona revisa, la nombre o no un hito auto (#82)', () => {
   const root = repo({ config: config([row('redesign', 'pages', 'redesign')]), files: { 'README.md': 'x\n' } });
-  const out = record({ root, skill: 'redesign', scope: 'global', now: T0 });
-  assert.ok(out, 'redesign nombra un hito auto');
-  assert.deepEqual(out.review.zones, []);
-  assert.deepEqual(out.review.files, {});
-  assert.equal(record({ root, skill: 'bro', scope: 'global' }), null, 'una skill que nadie nombra sigue sin escribir nada');
-  // Un hito manual o ya hecho no abre la puerta.
-  const manual = repo({ config: config([row('x', 'launch', 'frontend-reviewer', { kind: 'manual' }), row('y', 'pages', 'redesign', { state: 'done' })]), files: { 'README.md': 'x\n' } });
-  assert.equal(record({ root: manual, skill: 'frontend-reviewer', scope: 'global' }), null);
-  assert.equal(record({ root: manual, skill: 'redesign', scope: 'global' }), null);
-  assert.deepEqual(reviewsOf(manual), []);
+  assert.equal(record({ root, skill: 'redesign', scope: 'global', now: T0 }), null, 'una revisión sin zonas ni archivos no prueba nada');
+  assert.equal(record({ root, skill: 'bro', scope: 'global' }), null);
+  assert.deepEqual(reviewsOf(root), []);
 });
 
-test('redesign: con cinco pantallas toca, y tras lanzar la skill queda done', () => {
+test('redesign: lanzar la skill no cierra el hito; solo lo cierra quien deja su resultado en overview.json (#82)', () => {
   const root = repo({ config: config([row('redesign', 'pages', 'redesign')]), files: { 'README.md': 'x\n' } });
   for (const n of [1, 2, 3, 4, 5]) put(root, `app/p${n}/page.tsx`, 'x\n');
   commit(root, 'cinco');
   assert.equal(byId(scan({ root, now: at(1), ...OPTS }), 'redesign').state, 'due');
+  // El hook apunta la skill al lanzarla, antes de que haga nada: eso no es evidencia.
   record({ root, skill: 'redesign', scope: 'global', now: at(2) });
-  assert.equal(byId(scan({ root, now: at(2), ...OPTS }), 'redesign').state, 'done');
+  assert.equal(byId(scan({ root, now: at(2), ...OPTS }), 'redesign').state, 'due');
+  assert.equal(scan({ root, now: at(2), ...OPTS }).kpis.roadmapDue, 1);
+  // La evidencia es el resultado: la skill (o el usuario) pasa el hito a done en overview.json con su fuente.
+  writeFileSync(join(root, 'docs', 'overview', 'overview.json'), JSON.stringify(config([row('redesign', 'pages', 'redesign', { state: 'done', source: 'docs/redesign/2026-12-03/informe.html', updated: '2026-12-03' })])));
+  const done = scan({ root, now: at(3), ...OPTS });
+  assert.equal(byId(done, 'redesign').state, 'done');
+  assert.equal(done.kpis.roadmapDue, 0);
+});
+
+test('una revisión sin archivos no cierra el hito, ni de una skill que sí revisa una zona (scope pr sin cambios en la zona)', () => {
+  const root = repo({ config: config([row('db-hardening', 'tables', 'hardening')]), files: { 'supabase/migrations/001.sql': 'create table t (id int);\n', 'README.md': 'x\n' } });
+  git(root, 'checkout', '-q', '-b', 'feat/solo-docs');
+  put(root, 'README.md', 'cambio fuera de la zona\n');
+  commit(root, 'docs');
+  assert.equal(byId(scan({ root, now: at(1), ...OPTS }), 'db-hardening').state, 'due');
+  const out = record({ root, skill: 'hardening', scope: 'pr', now: at(2) });
+  assert.deepEqual(out.review.files, {}, 'la PR no toca nada de la zona database: revisión sin archivos');
+  assert.equal(byId(scan({ root, now: at(2), ...OPTS }), 'db-hardening').state, 'due');
+  // Una revisión con archivos sí lo cierra.
+  record({ root, skill: 'hardening', scope: 'global', now: at(3) });
+  assert.equal(byId(scan({ root, now: at(3), ...OPTS }), 'db-hardening').state, 'done');
 });
 
 test('installed: dice si la skill está en .rsc.json; sin manifiesto es null', () => {
