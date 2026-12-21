@@ -39,6 +39,18 @@ if (['--version', '-v', 'version'].includes(rawArgv[0])) {
   process.stdout.write(`${lines.join('\n')}\n`);
   process.exit(0);
 }
+// `rsc --help` — answered before anything runs, like --version. It used to fall through to the bare
+// command, which in a project with a harness means "sync it": asking for help rewrote files (#27).
+const USAGE = [
+  'Use: npx @damiangilgonzalez/harness onboard | reassess | add <id...> | install --profile <p> | consult "<text>" | list | capabilities [--full|gap-log] | audit | registry refresh | doctor | sync | memory <on|off|status|save|resume|learn|metrics> | sello <on|off|status|…> | worktrees [new <nombre> [--branch <rama>] | reap [path|--merged] [--confirm]] | backups | restore <id|latest> | upgrade | repair | uninstall <id> | purge | recipes <list|show <id>|get <id> --to <dir>>',
+  'Any command takes --target <claude|codex|cursor|copilot|gemini|…> (comma-separate for several)',
+  '   → without it, rsc uses the assistant already installed here; if two are, it asks instead of guessing.',
+  '',
+].join('\n');
+if (['--help', '-h', 'help'].includes(rawArgv[0])) {
+  process.stdout.write(USAGE);
+  process.exit(0);
+}
 const GLOBAL_VALUE_FLAGS = new Set([
   '--target', '--technical-level', '--accompaniment', '--project-kind', '--goal', '--goal-base64', '--software-scope', '--accept-plan',
 ]);
@@ -396,7 +408,7 @@ async function selectAgents() {
     id: t.id,
     label: `${t.label}  (${t.hint})${t.id === detected ? '   ⟵ detected here' : ''}`,
   }));
-  const chosen = await pickFrom('Which assistants do you want to install for? (space to toggle, a = all)', items);
+  const chosen = await pickFrom('Which assistants do you want to install for? (space to toggle, a = all; enter alone picks the highlighted one)', items, { enterPicksCurrent: true });
   if (chosen === null) return null;          // esc → back to the main menu
   return chosen.length ? chosen : [detected];
 }
@@ -658,6 +670,7 @@ async function main() {
       const picked = await pickFrom(
         'Two assistants are installed here. Which one do you mean?',
         resolved.ambiguous.map((id) => ({ id, label: `${targetLabel(id)}  (${listInstalled({ target: id }).length} skills)` })),
+        { enterPicksCurrent: true },
       );
       if (!picked || !picked.length) return void say('Cancelled — nothing was touched.');
       targets = picked;
@@ -1302,9 +1315,7 @@ async function main() {
       return void (await runPurge(argv.includes('--dry-run'), argv.includes('--with-docs')));
     default:
       say(`rsc: unknown command '${cmd}'.`);
-      say('Use: npx @damiangilgonzalez/harness onboard | reassess | add <id...> | install --profile <p> | consult "<text>" | list | capabilities [--full|gap-log] | audit | registry refresh | doctor | sync | memory <on|off|status|save|resume|learn|metrics> | sello <on|off|status|…> | worktrees [new <nombre> [--branch <rama>] | reap [path|--merged] [--confirm]] | backups | restore <id|latest> | upgrade | repair | uninstall <id> | purge | recipes <list|show <id>|get <id> --to <dir>>');
-      say('Any command takes --target <claude|codex|cursor|copilot|gemini|…> (comma-separate for several)');
-      say('   → without it, rsc uses the assistant already installed here; if two are, it asks instead of guessing.');
+      process.stdout.write(USAGE);
       process.exitCode = 1;
   }
 }

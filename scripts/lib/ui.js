@@ -188,7 +188,15 @@ function tuiSelect(question, options) {
 }
 
 // Multi-select: ↑↓ move, space toggle, a = all, enter confirm. Viewport scrolls.
-function tuiChecklist(title, items) {
+// What Enter returns. With `enterPicksCurrent`, an empty selection means the highlighted row: in a
+// one-answer-is-normal picker (which assistant?), pressing Enter on «Claude Code» without toggling it
+// is a choice, not a refusal. Reading it as "none" let the caller fill in a default instead (#27).
+export function checklistResult(sel, cur, items, opts = {}) {
+  if (!sel.size && opts.enterPicksCurrent && items[cur]) return [items[cur].id];
+  return [...sel].sort((x, y) => x - y).map((idx) => items[idx].id);
+}
+
+function tuiChecklist(title, items, opts = {}) {
   return new Promise((resolve) => {
     const VISIBLE = Math.min(items.length, 12);
     const sel = new Set();
@@ -217,7 +225,7 @@ function tuiChecklist(title, items) {
       else if (key.name === 'down' || key.name === 'j') { cur = (cur + 1) % items.length; render(); }
       else if (key.name === 'space') { sel.has(cur) ? sel.delete(cur) : sel.add(cur); render(); }
       else if (str === 'a') { if (sel.size === items.length) sel.clear(); else items.forEach((_, idx) => sel.add(idx)); render(); }
-      else if (key.name === 'return') { stop(); resolve([...sel].sort((x, y) => x - y).map((idx) => items[idx].id)); }
+      else if (key.name === 'return') { stop(); resolve(checklistResult(sel, cur, items, opts)); }
       else if (key.name === 'escape') { stop(); resolve(null); }              // back without changing
       else if (key.ctrl && key.name === 'c') { stop(); stdout.write('\n'); process.exit(130); } // hard quit
     });
@@ -250,9 +258,9 @@ export async function confirm(question) {
 }
 
 // Public: multi-select. items: array of strings or { id, label }. Returns ids.
-export async function pickFrom(title, items) {
+export async function pickFrom(title, items, opts = {}) {
   const norm = items.map((it) => (typeof it === 'string' ? { id: it, label: it } : it));
-  if (interactive()) return tuiChecklist(title, norm);
+  if (interactive()) return tuiChecklist(title, norm, opts);
   // Fallback: comma-separated numbers.
   say(`\n${title}`);
   norm.forEach((it, i) => say(`  ${String(i + 1).padStart(2)}) ${it.label}`));
