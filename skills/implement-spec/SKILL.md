@@ -4,6 +4,7 @@ description: "Implement the result of /to-spec and /to-tickets in code, orchestr
 tags: ["implementation", "spec", "tickets", "subagents", "orchestration"]
 profiles: [core, ui, full]
 origin: damiangil
+upstream: "mattpocock/skills (MIT)"
 ---
 
 Te han dado una spec. Esa spec debería tener tickets asociados que describen cómo implementarla. Si no los tiene, **para**: lanza `to-tickets` sobre la spec y vuelve aquí con el grafo ya publicado. Sin tickets no hay frontera que repartir, y esto se convierte en una implementación a ciegas.

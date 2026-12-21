@@ -1,7 +1,7 @@
 {
   "version": "1.3.6",
   "counts": {
-    "skills": 322,
+    "skills": 325,
     "agents": 36,
     "commands": 43,
     "fixedCommands": 10
@@ -803,6 +803,20 @@
       ]
     },
     {
+      "id": "codebase-design",
+      "description": "Use when designing or improving a module's interface: deep modules, seams, adapters, finding deepening opportunities. Shared vocabulary that tdd consults when the interface shape is in doubt. NOT writing the tests (tdd), NOT cleaning working code without changing its structure (simplify-code).",
+      "tags": [
+        "design",
+        "architecture",
+        "workflow"
+      ],
+      "recommends": [],
+      "profiles": [],
+      "source": "external",
+      "upstream": "mattpocock/skills@6634aff",
+      "license": "MIT"
+    },
+    {
       "id": "codebase-onboarding",
       "description": "Use when you land in an unfamiliar or inherited codebase and must get productive fast: a breadth-first map of entry points, request flow, module ownership, hidden side effects (cron, webhooks, workers) and churn hotspots, committed as CODEBASE-MAP.md. NOT a deep audit of one module (that is `analyze`) or chasing one failure (that is `debug`).",
       "tags": [
@@ -1399,6 +1413,19 @@
         "nextjs"
       ],
       "profiles": []
+    },
+    {
+      "id": "diagnosing-bugs",
+      "description": "Use when something is broken, throwing, failing or slow and the cause is unknown: build a tight reproduction loop first, then rank hypotheses and instrument. NOT designing the reaction to a class of failures (error-handling), NOT behaviour-preserving cleanup (simplify-code), NOT verified reasoning on advice or analysis (fable-operator).",
+      "tags": [
+        "debugging",
+        "workflow"
+      ],
+      "recommends": [],
+      "profiles": [],
+      "source": "external",
+      "upstream": "mattpocock/skills@6634aff",
+      "license": "MIT"
     },
     {
       "id": "digitalocean",
@@ -5562,6 +5589,22 @@
         "github-actions"
       ],
       "profiles": []
+    },
+    {
+      "id": "tdd",
+      "description": "Use when building a feature or fixing a bug test-first: agree the seams with the user, then red-green one vertical slice at a time, testing behaviour through public interfaces. Reference for what a good test is and how to mock. NOT working out why something broke (diagnosing-bugs), NOT the whole ticket workflow (implement).",
+      "tags": [
+        "tdd",
+        "testing",
+        "workflow"
+      ],
+      "recommends": [
+        "codebase-design"
+      ],
+      "profiles": [],
+      "source": "external",
+      "upstream": "mattpocock/skills@6634aff",
+      "license": "MIT"
     },
     {
       "id": "teach",

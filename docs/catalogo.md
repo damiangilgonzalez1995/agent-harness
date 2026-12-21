@@ -1,6 +1,6 @@
 # Catálogo de skills
 
-322 skills, agrupadas por lo que quieres hacer. Cada enlace abre la carpeta de la skill y su
+325 skills, agrupadas por lo que quieres hacer. Cada enlace abre la carpeta de la skill y su
 `SKILL.md`. Ninguna hace falta llamarla a mano: se activa sola cuando la tarea encaja.
 
 Para instalar una: `rsc add <id>`. Para que te recomiende: `rsc consult "lo que quieres hacer"`.
@@ -211,6 +211,9 @@ dentro de `grill-with-docs`.
 |---|---|
 | [implement-spec](../skills/implement-spec/) | Construye una spec entera desde su grafo de `to-tickets`: subagentes en paralelo en worktrees, una rama de integración y `code-review` al final. |
 | [implement](../skills/implement/) | Construye el trabajo pequeño (una sentada, un ticket) con TDD. Lo grande va por `implement-spec`. |
+| `tdd` · externa · mattpocock/skills@6634aff · MIT | Test primero: acuerda las costuras con la persona y avanza un test y un trozo de código cada vez. Es el TDD que usan `implement` e `implement-spec`. |
+| `diagnosing-bugs` · externa · mattpocock/skills@6634aff · MIT | Los bugs entran por aquí: primero un bucle que reproduce el fallo, luego hipótesis ordenadas y trazas. |
+| `codebase-design` · externa · mattpocock/skills@6634aff · MIT | El vocabulario de módulos profundos y costuras que `tdd` consulta cuando la forma de la interfaz está en duda. |
 
 ### 3 · Interfaz
 

@@ -4,6 +4,7 @@ description: "Implements a piece of work from a spec or a set of tickets."
 tags: ["implementation", "spec", "tickets"]
 profiles: [core, ui, full]
 origin: damiangil
+upstream: "mattpocock/skills (MIT)"
 ---
 
 

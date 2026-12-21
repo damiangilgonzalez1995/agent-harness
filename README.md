@@ -782,16 +782,16 @@ si el proyecto tiene la skill de su dominio (`codebase-onboarding`, `seo-geo`, `
 fijado a un commit revisado (hace falta Claude Code 2.1.324 o posterior). Un `false` tuyo en `enabledPlugins` se respeta, y
 el aviso de arriba te da el comando para instalarlos.
 
-En cifras: 322 skills, 36 agentes y 43 entradas de comando, para 17 asistentes
+En cifras: 325 skills, 36 agentes y 43 entradas de comando, para 17 asistentes
 (Claude Code, Codex, Cursor, Copilot, Gemini…). Detalle en la [referencia técnica](docs/referencia-tecnica.md).
 
 ---
 
 ## Catálogo
 
-![322 skills por dominio](docs/img/readme/readme-15-catalogo.png)
+![325 skills por dominio](docs/img/readme/readme-15-catalogo.png)
 
-322 skills en 25 dominios: software, negocio, contenido, datos e IA.
+325 skills en 25 dominios: software, negocio, contenido, datos e IA.
 Cada una se activa sola cuando la tarea encaja.
 
 **[Ver el catálogo completo →](docs/catalogo.md)** · [Referencia técnica](docs/referencia-tecnica.md) ·
