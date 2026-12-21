@@ -11,6 +11,11 @@
       "architecture",
       "workflow"
     ],
+    "profiles": [
+      "core",
+      "ui",
+      "full"
+    ],
     "files": [
       {
         "path": "SKILL.md",
@@ -36,6 +41,11 @@
     "tags": [
       "debugging",
       "workflow"
+    ],
+    "profiles": [
+      "core",
+      "ui",
+      "full"
     ],
     "files": [
       {
@@ -242,6 +252,11 @@
     ],
     "recommends": [
       "codebase-design"
+    ],
+    "profiles": [
+      "core",
+      "ui",
+      "full"
     ],
     "files": [
       {

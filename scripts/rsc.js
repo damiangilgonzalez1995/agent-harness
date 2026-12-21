@@ -18,7 +18,7 @@ import { diagnose, repair } from './lib/repair.js';
 import { DEFAULT_SKILL_FLOOR, profileInstallIds, withDefaultSkillFloor } from './lib/default-skill-floor.js';
 import { readManifest, writeManifest } from './lib/manifest-file.js';
 import { versionReport } from './lib/versions.js';
-import { pendingPlugins, pluginCommands } from '../targets/plugin-check.mjs';
+import { pendingPlugins, pluginCommands, retiredPluginsEnabled, retiredPluginsNotice } from '../targets/plugin-check.mjs';
 import {
   normalizeOnboarding, missingOnboardingFields, scanProject,
   buildOnboardingPlan, decodeGoal, encodeGoal, identifyPlan, recommendDeferredComponents,
@@ -543,6 +543,9 @@ function printContextBudget(b) {
 }
 
 async function syncDeclared(targets, dry = false) {
+  // Un plugin que el harness activaba y ya no (superpowers, ADR-002): el update lo quita de settings.json del
+  // proyecto y lo dice una vez. Se mira antes de sincronizar, porque después ya no está.
+  const retired = targets.includes('claude') ? retiredPluginsEnabled(process.cwd()) : [];
   for (const t of targets) {
     const result = await syncInstalled({ target: t, dryRun: dry });
     const verb = dry ? 'Would sync' : 'Synced';
@@ -552,6 +555,8 @@ async function syncDeclared(targets, dry = false) {
       for (const p of result.paths) say(`  ${p}`);
     }
   }
+  const notice = retiredPluginsNotice(retired);
+  if (notice) say(`\n${dry ? 'Would note' : 'Note'}: ${notice}`);
 }
 
 // Las skills externas se descargan de su repo al instalar: con --dry-run se ve qué y de dónde, sin red.

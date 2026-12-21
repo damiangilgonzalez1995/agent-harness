@@ -85,3 +85,20 @@ test('THIRD_PARTY_NOTICES nombra las tres como «no distribuidas aquí» y cita 
   assert.match(block, /MIT/);
   assert.ok(block.includes(byId('tdd').commit), 'falta el commit completo');
 });
+
+test('entran en los perfiles con flujo (core, ui, full) y no en minimal: un onboarding de software las planifica', async () => {
+  const { skillsForProfile } = await import('../scripts/lib/manifest.js');
+  const m = buildManifest();
+  for (const id of Object.keys(EXPECTED)) {
+    for (const p of ['core', 'ui', 'full']) assert.ok(skillsForProfile(m, p).includes(id), `${id} falta en ${p}`);
+    assert.ok(!skillsForProfile(m, 'minimal').includes(id), `${id} no debe ir en minimal (sin gate no hay flujo)`);
+  }
+  const { buildOnboardingPlan, scanProject } = await import('../scripts/lib/onboarding.js');
+  const plan = buildOnboardingPlan(
+    { schemaVersion: 1, technicalLevel: 'technical', accompaniment: 'L1', projectKind: 'software', softwareScope: 'growing',
+      goal: 'construir la api de cobros', targets: ['claude'] },
+    { schemaVersion: 1, signals: ['manifest:go.mod'], stacks: ['go'], complexitySignals: [], sourceFileCount: 40, parentHarness: null },
+  );
+  for (const id of Object.keys(EXPECTED)) assert.ok(plan.policy.skills.includes(id), `el plan no trae ${id}`);
+  assert.ok(typeof scanProject === 'function');
+});

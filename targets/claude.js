@@ -291,9 +291,12 @@ export function wireHook(paths, sourceMd, policy = {}) {
   // Lo que alguien puso en `false` a mano es una decisión suya, también para los plugins opcionales:
   // se anota antes de que `policy.plugins` pise nada y se devuelve al final.
   const switchedOffByHand = Object.entries(settings.enabledPlugins || {}).filter(([, on]) => on === false).map(([id]) => id);
-  if (policy.plugins?.length) {
+  // Un recibo de onboarding aceptado antes de retirar un plugin sigue trayéndolo en `policy.plugins`: el recibo
+  // está protegido por hash y no se reescribe, así que el filtro va aquí, donde se consume.
+  const planned = (policy.plugins || []).filter((id) => !RETIRED_CLAUDE_CODE_MODS.includes(id));
+  if (planned.length) {
     settings.enabledPlugins ||= {};
-    for (const id of policy.plugins) settings.enabledPlugins[id] = true;
+    for (const id of planned) settings.enabledPlugins[id] = true;
   }
 
   // Los mods de Claude Code van en cada install y update, se use el flujo o no. Con el marketplace

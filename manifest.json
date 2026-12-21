@@ -811,7 +811,11 @@
         "workflow"
       ],
       "recommends": [],
-      "profiles": [],
+      "profiles": [
+        "core",
+        "ui",
+        "full"
+      ],
       "source": "external",
       "upstream": "mattpocock/skills@6634aff",
       "license": "MIT"
@@ -1422,7 +1426,11 @@
         "workflow"
       ],
       "recommends": [],
-      "profiles": [],
+      "profiles": [
+        "core",
+        "ui",
+        "full"
+      ],
       "source": "external",
       "upstream": "mattpocock/skills@6634aff",
       "license": "MIT"
@@ -5601,7 +5609,11 @@
       "recommends": [
         "codebase-design"
       ],
-      "profiles": [],
+      "profiles": [
+        "core",
+        "ui",
+        "full"
+      ],
       "source": "external",
       "upstream": "mattpocock/skills@6634aff",
       "license": "MIT"
