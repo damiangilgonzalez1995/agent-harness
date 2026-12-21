@@ -182,7 +182,7 @@ Todo lo que va antes del código. Lo que sale es una spec y un plan, no una idea
 | [to-questionnaire](../skills/to-questionnaire/) | Convierte una decisión que no puedes tomar solo en un cuestionario para quien sí puede. |
 | [prototype](../skills/prototype/) | Un prototipo desechable para responder a una pregunta de diseño. |
 | [to-tickets](../skills/to-tickets/) | Parte el trabajo en tickets de una sentada, con sus bloqueos. |
-| [claude-project-setup](../skills/claude-project-setup/) | `CLAUDE.md`, reglas, comandos y agentes. Una vez por repo. |
+| [claude-project-setup](../skills/claude-project-setup/) | `CLAUDE.md`, reglas, comandos y agentes. Una vez por repo. Personal: lee una guía privada de Notion; fuera de los perfiles. |
 
 `grilling`, `grill-me` y `domain-modeling` se instalan pero casi nunca se llaman a mano: corren
 dentro de `grill-with-docs`.

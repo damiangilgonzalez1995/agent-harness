@@ -2,7 +2,6 @@
 name: claude-project-setup
 description: "Use when starting a new project, initializing a repository for Claude Code, or when the user asks to configure CLAUDE.md, rules, commands, skills, or agents for a project."
 tags: ["setup", "claude-code", "project-init"]
-profiles: [core, ui, full]
 origin: damiangil
 ---
 
@@ -28,6 +27,7 @@ Use this skill when:
    - Use the MCP tool `mcp__claude_ai_Notion__notion-fetch` with ID: `34187201f6958042af22fd647d8e0409`
    - **Important**: Always fetch fresh — do NOT use cached content, as the guide updates frequently
    - This ensures you're applying the latest best practices and conventions
+   - **If the fetch fails** (no Notion connector, or the page is not shared with this account: it is the author's private guide), say so in one line and do not improvise the guide. Route instead: a new project → `init`; writing or reorganizing `CLAUDE.md` / `AGENTS.md` → `harness`.
 
 2. **Read and understand** the full Notion page content:
    - Review the structure recommendations
