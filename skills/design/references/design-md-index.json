@@ -1,0 +1,1218 @@
+{
+  "repo": "VoltAgent/awesome-design-md",
+  "commit": "f263c872e7ca1d41581cfee762df0017ce9018cc",
+  "license": "MIT",
+  "entries": [
+    {
+      "slug": "1win",
+      "categoria": "Media & Consumer Tech",
+      "descripcion": "Crypto casino and sportsbook. Near-black canvas, vivid green action color, dense game-tile rails",
+      "path": "design-md/1win/DESIGN.md",
+      "sha256": "64d02d344cb16d68b6882054f35e3bfb7241ad60dc8b7f84f6636a7d1379496a",
+      "bytes": 23906,
+      "por_defecto": true
+    },
+    {
+      "slug": "airbnb",
+      "categoria": "E-commerce & Retail",
+      "descripcion": "Travel marketplace. Warm coral accent, photography-driven, rounded UI",
+      "path": "design-md/airbnb/DESIGN.md",
+      "sha256": "add34130d67209ad105346d60fe2b290728b9711683969db4b7760e29477a5fe",
+      "bytes": 30517,
+      "por_defecto": true
+    },
+    {
+      "slug": "airtable",
+      "categoria": "Design & Creative Tools",
+      "descripcion": "Spreadsheet-database hybrid. Colorful, friendly, structured data aesthetic",
+      "path": "design-md/airtable/DESIGN.md",
+      "sha256": "1d225e511213044d3c705bde50265ad010932bfd8a15740a144dd4f480128889",
+      "bytes": 35266,
+      "por_defecto": true
+    },
+    {
+      "slug": "algolia",
+      "categoria": "Backend, Database & DevOps",
+      "descripcion": "Search and discovery API. Midnight-navy bands, tightly tracked Sora headlines, electric-blue gradient CTAs",
+      "path": "design-md/algolia/DESIGN.md",
+      "sha256": "a18f43e4a0f64829e2643fde44f819410a65ea7a20340f600cf4015c5a2d4108",
+      "bytes": 32325,
+      "por_defecto": true
+    },
+    {
+      "slug": "aljazeera",
+      "categoria": "Media & Consumer Tech",
+      "descripcion": "Global news network. Flat white paper, dense Roboto headlines, orange signature and live red",
+      "path": "design-md/aljazeera/DESIGN.md",
+      "sha256": "37614fc72658ffa30faca01049bd1efa8a9baafa4750501405eeea66f149466a",
+      "bytes": 28031,
+      "por_defecto": true
+    },
+    {
+      "slug": "anthropic",
+      "categoria": "AI & LLM Platforms",
+      "descripcion": "AI safety lab. Warm ivory paper, sans lead-ins running into serif sentences, oat-toned pills",
+      "path": "design-md/anthropic/DESIGN.md",
+      "sha256": "4dc13ad8ce02ba5d4c19492fb68371945fec7d7ea1b25b6aa4a392b18b2890b1",
+      "bytes": 30674,
+      "por_defecto": false,
+      "motivo": "Marfil cálido con serif en las frases: el cliché crema + serif que el harness evita."
+    },
+    {
+      "slug": "apple",
+      "categoria": "Media & Consumer Tech",
+      "descripcion": "Consumer electronics. Premium white space, SF Pro, cinematic imagery",
+      "path": "design-md/apple/DESIGN.md",
+      "sha256": "83fbc614443a9b3d7569e9956a43e7b8740f9d0f939f58b8154f7a7cec3002b2",
+      "bytes": 37096,
+      "por_defecto": true
+    },
+    {
+      "slug": "arc",
+      "categoria": "Productivity & SaaS",
+      "descripcion": "Web browser. Single-page farewell letter, handwritten signature band, soft Exposure serif",
+      "path": "design-md/arc/DESIGN.md",
+      "sha256": "110a3ea874a631ec18ff415634f3494d1c7b02bcfaa6bb491bbd030d4a4c5287",
+      "bytes": 22800,
+      "por_defecto": true
+    },
+    {
+      "slug": "basecamp",
+      "categoria": "Productivity & SaaS",
+      "descripcion": "Project management. Document-like pages on rotating pastel canvases, yellow marker highlights",
+      "path": "design-md/basecamp/DESIGN.md",
+      "sha256": "5f3dd3f563e05a6994dd1dd1d896b3dc60becea926e404e6167976dc16cba97b",
+      "bytes": 42969,
+      "por_defecto": true
+    },
+    {
+      "slug": "binance",
+      "categoria": "Fintech & Crypto",
+      "descripcion": "Crypto exchange. Bold Binance Yellow on monochrome, trading-floor urgency",
+      "path": "design-md/binance/DESIGN.md",
+      "sha256": "378ff97d568ccbc316519b9d45a29d6649ed8961c9c486c3ed4cea7501d72371",
+      "bytes": 39918,
+      "por_defecto": true
+    },
+    {
+      "slug": "bitbucket",
+      "categoria": "Developer Tools & IDEs",
+      "descripcion": "Git code hosting. One saturated Atlassian blue, Charlie Display headlines, pill CTAs, angled color bands",
+      "path": "design-md/bitbucket/DESIGN.md",
+      "sha256": "a33c1ac43f3c4cd38788003933130c93d3a9c9691e44975dfc568fc4027432e8",
+      "bytes": 33222,
+      "por_defecto": true
+    },
+    {
+      "slug": "bmw",
+      "categoria": "Automotive",
+      "descripcion": "Luxury automotive. Dark premium surfaces, precise German engineering aesthetic",
+      "path": "design-md/bmw/DESIGN.md",
+      "sha256": "b7268279e7c98e85fb80890e06765f4ee8340ba1ea1ccb5a8a5b134de43dac3e",
+      "bytes": 27907,
+      "por_defecto": true
+    },
+    {
+      "slug": "bmw-m",
+      "categoria": "Automotive",
+      "descripcion": "Performance automotive. Motorsport-inspired contrast, M color accents, precision-driven layout",
+      "path": "design-md/bmw-m/DESIGN.md",
+      "sha256": "824a1707c0a8d1609d72477d0fa211b9ebe4bdeb3e1fd701790af7b7bb669a4a",
+      "bytes": 30697,
+      "por_defecto": true
+    },
+    {
+      "slug": "bugatti",
+      "categoria": "Automotive",
+      "descripcion": "Luxury hypercar. Cinema-black canvas, monochrome austerity, monumental display type",
+      "path": "design-md/bugatti/DESIGN.md",
+      "sha256": "375f0a20ada88cdee5e995ca7edcfbd584ddf5f887024deebd1bc75bfd55b1bc",
+      "bytes": 28535,
+      "por_defecto": true
+    },
+    {
+      "slug": "cal",
+      "categoria": "Productivity & SaaS",
+      "descripcion": "Open-source scheduling. Clean neutral UI, developer-oriented simplicity",
+      "path": "design-md/cal/DESIGN.md",
+      "sha256": "8cd21b7d67e94c899843d517f4b426e4fee33d47354a433d6a63ebcf79d5a654",
+      "bytes": 31176,
+      "por_defecto": true
+    },
+    {
+      "slug": "character",
+      "categoria": "AI & LLM Platforms",
+      "descripcion": "AI companion chat. Quiet zinc-grey shell, single near-black pill CTA, floating sign-up card",
+      "path": "design-md/character/DESIGN.md",
+      "sha256": "eed55fd768502058846e32f7ba25423393d62bb09f26bb1929debb024f9c5b6d",
+      "bytes": 25191,
+      "por_defecto": true
+    },
+    {
+      "slug": "chase",
+      "categoria": "Fintech & Crypto",
+      "descripcion": "Consumer banking. Saturated Chase Blue, separate account-opening green, Open Sans throughout",
+      "path": "design-md/chase/DESIGN.md",
+      "sha256": "39714c3cf7a9eee76d997a0dc04cdd75c8e17367ea0ce4bc0da623947532f0b5",
+      "bytes": 40484,
+      "por_defecto": true
+    },
+    {
+      "slug": "circleci",
+      "categoria": "Backend, Database & DevOps",
+      "descripcion": "CI/CD platform. Cool-grey bands with deep navy panels, light Inter headlines",
+      "path": "design-md/circleci/DESIGN.md",
+      "sha256": "3143afd66184ebb15089ab63f280ab5ef94aac314c04817b4d67f1444a8f1b8a",
+      "bytes": 33560,
+      "por_defecto": true
+    },
+    {
+      "slug": "claude",
+      "categoria": "AI & LLM Platforms",
+      "descripcion": "Anthropic's AI assistant. Warm terracotta accent, clean editorial layout",
+      "path": "design-md/claude/DESIGN.md",
+      "sha256": "3d972f34f8d4f33b442fa28220cf3b7ca2f13c0a97c468e3988148f82521f9df",
+      "bytes": 33586,
+      "por_defecto": false,
+      "motivo": "Acento terracota con maquetación editorial: el cliché crema + terracota que el harness evita."
+    },
+    {
+      "slug": "clay",
+      "categoria": "Design & Creative Tools",
+      "descripcion": "Creative agency. Organic shapes, soft gradients, art-directed layout",
+      "path": "design-md/clay/DESIGN.md",
+      "sha256": "1abd803a207fbe950a06e155adcd6013c2e149b13e7b88844f5069f9d3d99eb3",
+      "bytes": 25705,
+      "por_defecto": true
+    },
+    {
+      "slug": "clickhouse",
+      "categoria": "Backend, Database & DevOps",
+      "descripcion": "Fast analytics database. Yellow-accented, technical documentation style",
+      "path": "design-md/clickhouse/DESIGN.md",
+      "sha256": "50987e29b603cc7503ebe724af810fcf43845e96fdd4083e0fbe5fe00d2cdd2e",
+      "bytes": 25986,
+      "por_defecto": true
+    },
+    {
+      "slug": "cohere",
+      "categoria": "AI & LLM Platforms",
+      "descripcion": "Enterprise AI platform. Vibrant gradients, data-rich dashboard aesthetic",
+      "path": "design-md/cohere/DESIGN.md",
+      "sha256": "1c49a5a5f88d43841d4f4afa33831328d47a5715048700a3b75086a822575883",
+      "bytes": 20020,
+      "por_defecto": true
+    },
+    {
+      "slug": "coinbase",
+      "categoria": "Fintech & Crypto",
+      "descripcion": "Crypto exchange. Clean blue identity, trust-focused, institutional feel",
+      "path": "design-md/coinbase/DESIGN.md",
+      "sha256": "c8c67800dd7f58fcc87ed7d267a3bba862e3419e499e8a66d67731a69d2de1d6",
+      "bytes": 25853,
+      "por_defecto": true
+    },
+    {
+      "slug": "composio",
+      "categoria": "Backend, Database & DevOps",
+      "descripcion": "Tool integration platform. Modern dark with colorful integration icons",
+      "path": "design-md/composio/DESIGN.md",
+      "sha256": "e7db886dabecca61f29b83e8f46d7a1e8a43889d30b81bc6e48162ccaafcbb2f",
+      "bytes": 20606,
+      "por_defecto": true
+    },
+    {
+      "slug": "cursor",
+      "categoria": "Developer Tools & IDEs",
+      "descripcion": "AI-first code editor. Sleek dark interface, gradient accents",
+      "path": "design-md/cursor/DESIGN.md",
+      "sha256": "a3db9b3019dc2f514fdee7cd0ca0a5232c0bd0119e23178e8eebaf6916258d9d",
+      "bytes": 21771,
+      "por_defecto": true
+    },
+    {
+      "slug": "databricks",
+      "categoria": "Backend, Database & DevOps",
+      "descripcion": "Data and AI platform. White and warm-stone bands, deep navy-teal sections, DM Sans and DM Mono",
+      "path": "design-md/databricks/DESIGN.md",
+      "sha256": "a2dbd34d69b113df580bac3b5a35991905ca6d68ffeaf71f56c2abea7edf95ed",
+      "bytes": 32335,
+      "por_defecto": true
+    },
+    {
+      "slug": "deepseek",
+      "categoria": "AI & LLM Platforms",
+      "descripcion": "Open-weight LLM lab. Glass prompt box in a pale blue sky, thin Montserrat headlines",
+      "path": "design-md/deepseek/DESIGN.md",
+      "sha256": "b82600e89950e0bdca21cefce5f5c997bdb749bc2055ed3532b78800ddc0c880",
+      "bytes": 27080,
+      "por_defecto": true
+    },
+    {
+      "slug": "dell-1996",
+      "categoria": "Retro Web · DESIGN.md Nostalgia",
+      "descripcion": "Catalog-era enterprise web. Literal black page frame, flat color-block \"ribbon cards\", chunky Helvetica-Black titles over Times Roman body, and hand-cut GIF stickers (NEW! bursts, award seals, beveled product photos).",
+      "path": "design-md/dell-1996/DESIGN.md",
+      "sha256": "e186c614b1223fe7015670472ac6bc84b5b3fdd5de5325b3ce5bfb7fbe9c8d6e",
+      "bytes": 34592,
+      "por_defecto": true
+    },
+    {
+      "slug": "deloitte",
+      "categoria": "Enterprise & Consulting",
+      "descripcion": "Global consultancy. Charcoal navigation, photographic hero scrims, decisive teal accent",
+      "path": "design-md/deloitte/DESIGN.md",
+      "sha256": "08252e901a83ff66a75540f566f7736483a3982225e4e4c88088ab8bf2104827",
+      "bytes": 26902,
+      "por_defecto": true
+    },
+    {
+      "slug": "dji",
+      "categoria": "Media & Consumer Tech",
+      "descripcion": "Drone and camera maker. Studio product tiles, engineering-blue pills, tight Open Sans",
+      "path": "design-md/dji/DESIGN.md",
+      "sha256": "c8a57520b87286869a88cdd2c07f21080ebda9fb3eee315b11d95c752582c1a9",
+      "bytes": 42268,
+      "por_defecto": true
+    },
+    {
+      "slug": "docker",
+      "categoria": "Backend, Database & DevOps",
+      "descripcion": "Container platform. Warm off-white with near-black and electric-blue bands, GT Planar type",
+      "path": "design-md/docker/DESIGN.md",
+      "sha256": "2b773b97a21436f50873139865348541f2a9bcba001544ac0a09070b8d8df01b",
+      "bytes": 37614,
+      "por_defecto": true
+    },
+    {
+      "slug": "dribbble",
+      "categoria": "Design & Creative Tools",
+      "descripcion": "Designer showcase and hiring. Gallery-first white pages, Mona Sans, near-black pills, pink accents",
+      "path": "design-md/dribbble/DESIGN.md",
+      "sha256": "694910453ace5c1a8f1445bdfec5654d874a9dd9db8769031ee90dcb8b527adc",
+      "bytes": 30985,
+      "por_defecto": true
+    },
+    {
+      "slug": "elevenlabs",
+      "categoria": "AI & LLM Platforms",
+      "descripcion": "AI voice platform. Dark cinematic UI, audio-waveform aesthetics",
+      "path": "design-md/elevenlabs/DESIGN.md",
+      "sha256": "3b359acfaafadbb499c7ed3eebe813a76e0be497a7157b77de207fe275068a66",
+      "bytes": 20943,
+      "por_defecto": true
+    },
+    {
+      "slug": "expo",
+      "categoria": "Developer Tools & IDEs",
+      "descripcion": "React Native platform. Dark theme, tight letter-spacing, code-centric",
+      "path": "design-md/expo/DESIGN.md",
+      "sha256": "1be7e129b6f75afaa12318a7c51ab22f6f74a214dec22c4827cecc519f112363",
+      "bytes": 21660,
+      "por_defecto": true
+    },
+    {
+      "slug": "ferrari",
+      "categoria": "Automotive",
+      "descripcion": "Luxury automotive. Chiaroscuro black-white editorial, Ferrari Red with extreme sparseness",
+      "path": "design-md/ferrari/DESIGN.md",
+      "sha256": "1199e2832641cac7e384aaf3b1f3db87f992240cea5d3d1eee04d9dc00acb17c",
+      "bytes": 24365,
+      "por_defecto": true
+    },
+    {
+      "slug": "figma",
+      "categoria": "Design & Creative Tools",
+      "descripcion": "Collaborative design tool. Vibrant multi-color, playful yet professional",
+      "path": "design-md/figma/DESIGN.md",
+      "sha256": "716ce8431f47eb8b8135552710e3c4d538bccccf1202e4ceac5428c9aada9972",
+      "bytes": 32316,
+      "por_defecto": true
+    },
+    {
+      "slug": "framer",
+      "categoria": "Design & Creative Tools",
+      "descripcion": "Website builder. Bold black and blue, motion-first, design-forward",
+      "path": "design-md/framer/DESIGN.md",
+      "sha256": "a5d47dddacf5a04577cec0be6fe0fc53b7402254c7686874af3e59bcc7588cb4",
+      "bytes": 29119,
+      "por_defecto": true
+    },
+    {
+      "slug": "gamma",
+      "categoria": "Productivity & SaaS",
+      "descripcion": "AI presentations. Starry navy night to bright sky gradients, rounded ES Build display type",
+      "path": "design-md/gamma/DESIGN.md",
+      "sha256": "a14988b87351f8176f51bb3684b9557b88ebb3dc2ffa1816090a07239647a139",
+      "bytes": 28326,
+      "por_defecto": true
+    },
+    {
+      "slug": "gemini",
+      "categoria": "AI & LLM Platforms",
+      "descripcion": "Google's AI assistant. Warm off-white chat shell, floating prompt pill, soft sky-blue glow",
+      "path": "design-md/gemini/DESIGN.md",
+      "sha256": "7643bf46e1286786fc133481d05f501fc1515180b1b72cd73c3585e204c8c74f",
+      "bytes": 23726,
+      "por_defecto": true
+    },
+    {
+      "slug": "ghost",
+      "categoria": "Media & Consumer Tech",
+      "descripcion": "Open-source publishing. Bold Inter, white, slate and navy bands, small black 6px buttons",
+      "path": "design-md/ghost/DESIGN.md",
+      "sha256": "a38e0be87f38c296247a0bd0459406c7026b2fde7d74a5ba7e4a9e24a342f400",
+      "bytes": 28624,
+      "por_defecto": true
+    },
+    {
+      "slug": "gitbook",
+      "categoria": "Productivity & SaaS",
+      "descripcion": "Documentation platform. Paper-white pages, warm near-black pills, hot-orange headline highlight",
+      "path": "design-md/gitbook/DESIGN.md",
+      "sha256": "7c6e34b935470065efdda5b0299896755ef529ed212b0917c684954757e98df0",
+      "bytes": 30644,
+      "por_defecto": true
+    },
+    {
+      "slug": "github",
+      "categoria": "Developer Tools & IDEs",
+      "descripcion": "Code hosting platform. Graph-paper grid framing, light and pure-black themes, Mona Sans headlines",
+      "path": "design-md/github/DESIGN.md",
+      "sha256": "13b1a4816cb5ccedf4003238ddd1049fd8764ba7b9941bf6ca1a9fb10c52c358",
+      "bytes": 39921,
+      "por_defecto": true
+    },
+    {
+      "slug": "gitlab",
+      "categoria": "Developer Tools & IDEs",
+      "descripcion": "DevSecOps platform. Square-cornered graphite and paper-white bands, GitLab Sans, gradient accents",
+      "path": "design-md/gitlab/DESIGN.md",
+      "sha256": "d70969ae8affad227f678ee7a5959ed22e7166b876354ff682e2f73aac8d5a97",
+      "bytes": 38491,
+      "por_defecto": true
+    },
+    {
+      "slug": "hashicorp",
+      "categoria": "Backend, Database & DevOps",
+      "descripcion": "Infrastructure automation. Enterprise-clean, black and white",
+      "path": "design-md/hashicorp/DESIGN.md",
+      "sha256": "d2df9be72d867e48d318fd18db04e60a78357c27e392ab921fc2ba7f46951442",
+      "bytes": 28023,
+      "por_defecto": true
+    },
+    {
+      "slug": "hp",
+      "categoria": "Media & Consumer Tech",
+      "descripcion": "PC and printer maker. Pure white canvas, HP Electric Blue signal CTA, geometric Forma DJR Micro, blue chevron decorations",
+      "path": "design-md/hp/DESIGN.md",
+      "sha256": "4c9a248046684bdde5311a0c9881814f50e2381c2b0f3c75b02a35fc64bc8bb8",
+      "bytes": 36335,
+      "por_defecto": true
+    },
+    {
+      "slug": "huggingface",
+      "categoria": "AI & LLM Platforms",
+      "descripcion": "AI model hub. Developer-dense white hub, black pill buttons, IBM Plex Mono repo names",
+      "path": "design-md/huggingface/DESIGN.md",
+      "sha256": "37c836fa1a62045253c5450600a803b3bfd7746f37d34727ed1c23072088f176",
+      "bytes": 44951,
+      "por_defecto": true
+    },
+    {
+      "slug": "ibm",
+      "categoria": "Media & Consumer Tech",
+      "descripcion": "Enterprise technology. Carbon design system, structured blue palette",
+      "path": "design-md/ibm/DESIGN.md",
+      "sha256": "46f6fd65b5e7524fed1133b9b3c0dd619f9a0f145fbb2b87f3675c701a88f3bd",
+      "bytes": 26481,
+      "por_defecto": true
+    },
+    {
+      "slug": "intercom",
+      "categoria": "Productivity & SaaS",
+      "descripcion": "Customer messaging. Friendly blue palette, conversational UI patterns",
+      "path": "design-md/intercom/DESIGN.md",
+      "sha256": "962be23cd947e87a86b2ffbc0440e9d0808243a6ef3af2aa04e8e7cc04d48ba3",
+      "bytes": 23278,
+      "por_defecto": true
+    },
+    {
+      "slug": "jenkins",
+      "categoria": "Developer Tools & IDEs",
+      "descripcion": "Open-source automation server. Document-first white pages, charcoal top bar, cerulean footer",
+      "path": "design-md/jenkins/DESIGN.md",
+      "sha256": "2095cd5e7652741f6d71a027288b7132c5e11e73fd2d70d0a6017bec6a89f1e3",
+      "bytes": 28557,
+      "por_defecto": true
+    },
+    {
+      "slug": "jobright",
+      "categoria": "AI & LLM Platforms",
+      "descripcion": "AI job-hunting platform. Spring-mint green, black pill buttons, condensed Titillium headlines",
+      "path": "design-md/jobright/DESIGN.md",
+      "sha256": "9e682194e3f846915164189538741133ab1e2779730677e92d28f873f782999b",
+      "bytes": 26861,
+      "por_defecto": true
+    },
+    {
+      "slug": "kraken",
+      "categoria": "Fintech & Crypto",
+      "descripcion": "Crypto trading platform. Purple-accented dark UI, data-dense dashboards",
+      "path": "design-md/kraken/DESIGN.md",
+      "sha256": "41bcbd5642c926a549f0d50f1151484c5776b4536233240c8415cfb79bcf1f38",
+      "bytes": 4350,
+      "por_defecto": true
+    },
+    {
+      "slug": "lamborghini",
+      "categoria": "Automotive",
+      "descripcion": "Luxury automotive. True black cathedral, gold accent, LamboType custom Neo-Grotesk",
+      "path": "design-md/lamborghini/DESIGN.md",
+      "sha256": "9aa68c53b481a0befdf72859db5625f85454122294509989aa58414aaee04b34",
+      "bytes": 21119,
+      "por_defecto": true
+    },
+    {
+      "slug": "langchain",
+      "categoria": "AI & LLM Platforms",
+      "descripcion": "Agent engineering platform. Near-black canvas lit in ice blue, ultra-light headlines, monospaced UI voice",
+      "path": "design-md/langchain/DESIGN.md",
+      "sha256": "32d5bf2dbaa2374e338227ef063950e8c93ee21e70ba2449855d408c1de96050",
+      "bytes": 34262,
+      "por_defecto": true
+    },
+    {
+      "slug": "linear.app",
+      "categoria": "Productivity & SaaS",
+      "descripcion": "Project management for engineers. Ultra-minimal, precise, purple accent",
+      "path": "design-md/linear.app/DESIGN.md",
+      "sha256": "30bd30e72c48a16e4bdbd010f2d1c85fab657c6fae3cc85389399aab10f9cb5f",
+      "bytes": 24354,
+      "por_defecto": true
+    },
+    {
+      "slug": "loom",
+      "categoria": "Productivity & SaaS",
+      "descripcion": "Async video messaging. Crisp white paper, confident cobalt blue, pillowy rounded surfaces",
+      "path": "design-md/loom/DESIGN.md",
+      "sha256": "fd7db1b91ac78b49ac19502ad2bc2eb0e424a21fea927fbbca40969e7d447e8f",
+      "bytes": 30834,
+      "por_defecto": true
+    },
+    {
+      "slug": "lovable",
+      "categoria": "Developer Tools & IDEs",
+      "descripcion": "AI full-stack builder. Playful gradients, friendly dev aesthetic",
+      "path": "design-md/lovable/DESIGN.md",
+      "sha256": "92790895c833104072643929ba56ebbf42c8f88ffb7bff1926462545d0ace6c7",
+      "bytes": 17384,
+      "por_defecto": true
+    },
+    {
+      "slug": "mastercard",
+      "categoria": "Fintech & Crypto",
+      "descripcion": "Global payments network. Warm cream canvas, orbital pill shapes, editorial warmth",
+      "path": "design-md/mastercard/DESIGN.md",
+      "sha256": "e76ceaa187f43bd24b8338d2b2314e71e9225b36492e40f32a55782281a10437",
+      "bytes": 26995,
+      "por_defecto": true
+    },
+    {
+      "slug": "mckinsey",
+      "categoria": "Enterprise & Consulting",
+      "descripcion": "Management consulting. Light oversized headlines, full-bleed photography, zero-radius corners",
+      "path": "design-md/mckinsey/DESIGN.md",
+      "sha256": "d7052c09ccbf64a001cc1dd18c428bcf8c6761393370851f328b37a4263824a4",
+      "bytes": 29770,
+      "por_defecto": true
+    },
+    {
+      "slug": "mercury",
+      "categoria": "Fintech & Crypto",
+      "descripcion": "Startup banking platform. Ink-violet night world, indigo action pill, light custom sans",
+      "path": "design-md/mercury/DESIGN.md",
+      "sha256": "dabb3683422a9841369b0db53ff13ed375b0b6f019157a5c90e9fca165cc111f",
+      "bytes": 25065,
+      "por_defecto": true
+    },
+    {
+      "slug": "meta",
+      "categoria": "E-commerce & Retail",
+      "descripcion": "Tech retail store. Photography-first, binary light/dark surfaces, Meta Blue CTAs",
+      "path": "design-md/meta/DESIGN.md",
+      "sha256": "306dfad97c006d47b134fb0dbd55ff68d3baa526844d6eb37346373c9ef35339",
+      "bytes": 37986,
+      "por_defecto": true
+    },
+    {
+      "slug": "midjourney",
+      "categoria": "AI & LLM Platforms",
+      "descripcion": "AI image generation. Midnight-indigo landing in JetBrains Mono, glass pill buttons, near-white app shell",
+      "path": "design-md/midjourney/DESIGN.md",
+      "sha256": "54a20b3c30d41502b1e2b4f15b17f0d30fc8e67ffe3dc31bff6ebe307c55609e",
+      "bytes": 33688,
+      "por_defecto": true
+    },
+    {
+      "slug": "minimax",
+      "categoria": "AI & LLM Platforms",
+      "descripcion": "AI model provider. Bold dark interface with neon accents",
+      "path": "design-md/minimax/DESIGN.md",
+      "sha256": "2658b96488bb629749259b152c5ba2912a0e8feb6a03477e265879abd9264c50",
+      "bytes": 37920,
+      "por_defecto": true
+    },
+    {
+      "slug": "mintlify",
+      "categoria": "Productivity & SaaS",
+      "descripcion": "Documentation platform. Clean, green-accented, reading-optimized",
+      "path": "design-md/mintlify/DESIGN.md",
+      "sha256": "754ffcf35dcd39ef8aef450085ce936aaca5b872ff92caa66be99e91a5c3d5ec",
+      "bytes": 44083,
+      "por_defecto": true
+    },
+    {
+      "slug": "miro",
+      "categoria": "Design & Creative Tools",
+      "descripcion": "Visual collaboration. Bright yellow accent, infinite canvas aesthetic",
+      "path": "design-md/miro/DESIGN.md",
+      "sha256": "87c71f76297277d64f9679e015a50da88e72d86d7b41badf8733eae1e4cde335",
+      "bytes": 36542,
+      "por_defecto": true
+    },
+    {
+      "slug": "mistral.ai",
+      "categoria": "AI & LLM Platforms",
+      "descripcion": "Open-weight LLM provider. French-engineered minimalism, purple-toned",
+      "path": "design-md/mistral.ai/DESIGN.md",
+      "sha256": "40e2c692d72c54bae1e43446e2d059b71d773668d39d71ccb7ededa9fa07d145",
+      "bytes": 35508,
+      "por_defecto": true
+    },
+    {
+      "slug": "mixpanel",
+      "categoria": "Backend, Database & DevOps",
+      "descripcion": "Product analytics. Pale hairline-ruled pages, Garnett type, prismatic violet-to-coral glow",
+      "path": "design-md/mixpanel/DESIGN.md",
+      "sha256": "b6794899dc9abaf659021c18249039e8a6600d8b9baff3e6acca5d06f77ebd3a",
+      "bytes": 26592,
+      "por_defecto": true
+    },
+    {
+      "slug": "monday",
+      "categoria": "Productivity & SaaS",
+      "descripcion": "Work OS. Heavy Poppins display, electric-indigo CTA, multi-status accent palette",
+      "path": "design-md/monday/DESIGN.md",
+      "sha256": "cd4032a3d605c1776a08cbdd733cd60dd463e1e29c9f88fc38e7d2cbf73733f9",
+      "bytes": 30855,
+      "por_defecto": true
+    },
+    {
+      "slug": "mongodb",
+      "categoria": "Backend, Database & DevOps",
+      "descripcion": "Document database. Green leaf branding, developer documentation focus",
+      "path": "design-md/mongodb/DESIGN.md",
+      "sha256": "4523f10efd5ccd46f9aeac3b98626e24bcf907bc0c1e46500cb0e3920f932e71",
+      "bytes": 32077,
+      "por_defecto": true
+    },
+    {
+      "slug": "mydealz",
+      "categoria": "E-commerce & Retail",
+      "descripcion": "German deals community. Dense white-card feed, hot and cold voting pill, brand green",
+      "path": "design-md/mydealz/DESIGN.md",
+      "sha256": "598698a1bd0824260d57eb21f728b79cd702916f918de2b6f39b3720ba727872",
+      "bytes": 25797,
+      "por_defecto": true
+    },
+    {
+      "slug": "nerdwallet",
+      "categoria": "Fintech & Crypto",
+      "descripcion": "Personal finance comparison platform. Deep spruce green, mint washes, near-square corners",
+      "path": "design-md/nerdwallet/DESIGN.md",
+      "sha256": "478475273beb642f0661fb1aef7107bac5cde69250794bc148b28ee2c61960c7",
+      "bytes": 36240,
+      "por_defecto": true
+    },
+    {
+      "slug": "netlify",
+      "categoria": "Backend, Database & DevOps",
+      "descripcion": "Web deployment platform. Large rounded white stages, tight Systemia headlines, electric-cyan pill",
+      "path": "design-md/netlify/DESIGN.md",
+      "sha256": "8cabce6204145e2ec9ab9a358532c7b0ed2fabd22af078e14388ad8fb13538c4",
+      "bytes": 33219,
+      "por_defecto": true
+    },
+    {
+      "slug": "nike",
+      "categoria": "E-commerce & Retail",
+      "descripcion": "Athletic retail. Monochrome UI, massive uppercase Futura, full-bleed photography",
+      "path": "design-md/nike/DESIGN.md",
+      "sha256": "d2a3d363665839e2ddc15c91b8a9f3e92b1962ff55a7ca5d964ab3bb88b8186c",
+      "bytes": 36697,
+      "por_defecto": true
+    },
+    {
+      "slug": "nintendo-2001",
+      "categoria": "Retro Web · DESIGN.md Nostalgia",
+      "descripcion": "Y2K \"console chrome\" web. Brushed-periwinkle beveled metal panels, a halftone-dotted carbon nav glowing amber, outlined Arial-Black box-art wordmarks over circuit-board hero fields, and a pixel Mario welcome bubble.",
+      "path": "design-md/nintendo-2001/DESIGN.md",
+      "sha256": "9630af17090d5c39ba9d8b5915a597a96c7552efe1422b3b8c3f31fb3e636716",
+      "bytes": 38977,
+      "por_defecto": true
+    },
+    {
+      "slug": "notion",
+      "categoria": "Productivity & SaaS",
+      "descripcion": "All-in-one workspace. Warm minimalism, serif headings, soft surfaces",
+      "path": "design-md/notion/DESIGN.md",
+      "sha256": "fa9d6e78216d8f3e5d3990709ca2de6bc2e268e945bb94f255fd1bfb15455266",
+      "bytes": 35176,
+      "por_defecto": true
+    },
+    {
+      "slug": "nuxt",
+      "categoria": "Developer Tools & IDEs",
+      "descripcion": "Vue framework. Dark-native neutrals, Outfit display type, single mint-green accent",
+      "path": "design-md/nuxt/DESIGN.md",
+      "sha256": "534c612c7a4db88aee3b6c1263d92c5a8ad800fd350509ab0a894e7ccca7a813",
+      "bytes": 44037,
+      "por_defecto": true
+    },
+    {
+      "slug": "nvidia",
+      "categoria": "Media & Consumer Tech",
+      "descripcion": "GPU computing. Green-black energy, technical power aesthetic",
+      "path": "design-md/nvidia/DESIGN.md",
+      "sha256": "d649be85daf075c98a17071e707e3901c6e19150044a81716acd01ef1169cc83",
+      "bytes": 35591,
+      "por_defecto": true
+    },
+    {
+      "slug": "ollama",
+      "categoria": "AI & LLM Platforms",
+      "descripcion": "Run LLMs locally. Terminal-first, monochrome simplicity",
+      "path": "design-md/ollama/DESIGN.md",
+      "sha256": "3f36f897e5aad870344dd97e282c8f125ad208dc99449bb08dd38b9259d2f451",
+      "bytes": 32747,
+      "por_defecto": true
+    },
+    {
+      "slug": "openai",
+      "categoria": "AI & LLM Platforms",
+      "descripcion": "AI research and products. Editorial near-monochrome stage, black ink on paper white, full-bleed imagery",
+      "path": "design-md/openai/DESIGN.md",
+      "sha256": "9f758c5bcf24f7bbb226a164b659c828f076d6b8b7edca49ca6a5ddd7245192e",
+      "bytes": 29035,
+      "por_defecto": true
+    },
+    {
+      "slug": "opencode.ai",
+      "categoria": "AI & LLM Platforms",
+      "descripcion": "AI coding platform. Developer-centric dark theme",
+      "path": "design-md/opencode.ai/DESIGN.md",
+      "sha256": "d1a8893c4b8ac90b1e86230eee2effa8bd15add3582853477920e32432336dda",
+      "bytes": 32647,
+      "por_defecto": true
+    },
+    {
+      "slug": "oracle",
+      "categoria": "Backend, Database & DevOps",
+      "descripcion": "Enterprise cloud and database software. Warm neutral ladder, charcoal-only actions, red saved for the wordmark",
+      "path": "design-md/oracle/DESIGN.md",
+      "sha256": "23f03014c1654ff72e9a2185f1c3d1f3b51eabc8124c14f6ddd51b17a36a85a6",
+      "bytes": 42525,
+      "por_defecto": true
+    },
+    {
+      "slug": "oura",
+      "categoria": "Media & Consumer Tech",
+      "descripcion": "Smart ring wellness brand. Warm paper cream, editorial serif, earth-tone accents",
+      "path": "design-md/oura/DESIGN.md",
+      "sha256": "8674dbeb48bf7e3ff5271e79a6222084118ba1630db4a2199d1492568850fa08",
+      "bytes": 31798,
+      "por_defecto": false,
+      "motivo": "Crema de papel, serif editorial y acentos de tierra: el cliché crema + serif que el harness evita."
+    },
+    {
+      "slug": "palantir",
+      "categoria": "Enterprise & Consulting",
+      "descripcion": "Data and defense software. Stark dark industrial system, technical monospace details",
+      "path": "design-md/palantir/DESIGN.md",
+      "sha256": "e204a1203ce06d17fcccb9f2d8d5709ad3866beab84ad80023ac10d462119eb5",
+      "bytes": 43924,
+      "por_defecto": true
+    },
+    {
+      "slug": "paypal",
+      "categoria": "Fintech & Crypto",
+      "descripcion": "Digital payments. Monochrome-first, colossal weight-900 headlines, full-bleed color moments",
+      "path": "design-md/paypal/DESIGN.md",
+      "sha256": "e25883279aa0d17fa9fc638020ac8ed26e470670fc8edcac02e4552692ea8da3",
+      "bytes": 26571,
+      "por_defecto": true
+    },
+    {
+      "slug": "perplexity",
+      "categoria": "AI & LLM Platforms",
+      "descripcion": "AI answer engine. Near-white app shell, teal-navy ink instead of black, translucent tonal fills",
+      "path": "design-md/perplexity/DESIGN.md",
+      "sha256": "b38558853e1d0a9674a92a929125d1102a4a1d83d7be99c107304fd1183e83b5",
+      "bytes": 39025,
+      "por_defecto": true
+    },
+    {
+      "slug": "pinterest",
+      "categoria": "Media & Consumer Tech",
+      "descripcion": "Visual discovery platform. Red accent, masonry grid, image-first",
+      "path": "design-md/pinterest/DESIGN.md",
+      "sha256": "26a202fd244e9213d5e2475d81581828da1dd97e089e44639d9783d04f96e4a8",
+      "bytes": 36392,
+      "por_defecto": true
+    },
+    {
+      "slug": "planetscale",
+      "categoria": "Backend, Database & DevOps",
+      "descripcion": "Serverless database. Plain-text manual look, single 16px monospace size, ASCII diagrams",
+      "path": "design-md/planetscale/DESIGN.md",
+      "sha256": "8650bd2ae5ceaca24b0d2d23c3b995d34e832122f12edc8625ff4b3ba4a6516f",
+      "bytes": 31090,
+      "por_defecto": true
+    },
+    {
+      "slug": "playstation",
+      "categoria": "Media & Consumer Tech",
+      "descripcion": "Gaming console retail. Three-surface channel layout, cyan hover-scale interaction",
+      "path": "design-md/playstation/DESIGN.md",
+      "sha256": "2a56c109af6cb847fa091b768f719b498ac56b582d010860e73ea5fb72a1590d",
+      "bytes": 39766,
+      "por_defecto": true
+    },
+    {
+      "slug": "posthog",
+      "categoria": "Backend, Database & DevOps",
+      "descripcion": "Product analytics. Playful hedgehog branding, developer-friendly dark UI",
+      "path": "design-md/posthog/DESIGN.md",
+      "sha256": "01f497f751d56296bfcd5eb8806325a4bb4786d364941ec6e65c65fa9ee6d362",
+      "bytes": 40498,
+      "por_defecto": true
+    },
+    {
+      "slug": "prisma",
+      "categoria": "Backend, Database & DevOps",
+      "descripcion": "TypeScript ORM and database. Soft white cards on paper grain, near-black pills, Sora display",
+      "path": "design-md/prisma/DESIGN.md",
+      "sha256": "63dfc91e799dc987a15af825c1b7a615d51d5a4b70dea40974795e35e8a6b666",
+      "bytes": 38581,
+      "por_defecto": true
+    },
+    {
+      "slug": "ramp",
+      "categoria": "Fintech & Crypto",
+      "descripcion": "Spend management. Near-monochrome white and stone, one grotesque face, acid-lime primary",
+      "path": "design-md/ramp/DESIGN.md",
+      "sha256": "ccad6e0129e50f0a339e22224670e84a4d7835a3033931372cbef990b9022579",
+      "bytes": 24002,
+      "por_defecto": true
+    },
+    {
+      "slug": "raycast",
+      "categoria": "Developer Tools & IDEs",
+      "descripcion": "Productivity launcher. Sleek dark chrome, vibrant gradient accents",
+      "path": "design-md/raycast/DESIGN.md",
+      "sha256": "6e2c5137e4d914b70996d589688374a801b6f29a35c9c019c22abb5e0170bda3",
+      "bytes": 41275,
+      "por_defecto": true
+    },
+    {
+      "slug": "renault",
+      "categoria": "Automotive",
+      "descripcion": "French automotive. Vivid aurora gradients, NouvelR proprietary typeface, zero-radius buttons",
+      "path": "design-md/renault/DESIGN.md",
+      "sha256": "b343df9a67e57f248e9eee704f52b17dff9cf6a46d1dc9f8d7ab36741940db59",
+      "bytes": 30076,
+      "por_defecto": true
+    },
+    {
+      "slug": "replicate",
+      "categoria": "AI & LLM Platforms",
+      "descripcion": "Run ML models via API. Clean white canvas, code-forward",
+      "path": "design-md/replicate/DESIGN.md",
+      "sha256": "c22062d7b4174bf9ced7bc61c48389086cf6eed96a958e098ee70389893b0a15",
+      "bytes": 31495,
+      "por_defecto": true
+    },
+    {
+      "slug": "replit",
+      "categoria": "Developer Tools & IDEs",
+      "descripcion": "AI app builder and IDE. Warm cream canvas, glowing prompt box, orange actions, peach bento tiles",
+      "path": "design-md/replit/DESIGN.md",
+      "sha256": "a6a30dcdd66f2b50480404eb9cc8030802b8c38674e6eebf60627e0336c1a76a",
+      "bytes": 30770,
+      "por_defecto": false,
+      "motivo": "Lienzo crema con acciones naranja: el cliché crema + terracota que el harness evita."
+    },
+    {
+      "slug": "resend",
+      "categoria": "Productivity & SaaS",
+      "descripcion": "Email API for developers. Minimal dark theme, monospace accents",
+      "path": "design-md/resend/DESIGN.md",
+      "sha256": "99536f1b2380511a539f7f3466d46d351e4bf35a5af0c0df395bdc20af05c9be",
+      "bytes": 31461,
+      "por_defecto": true
+    },
+    {
+      "slug": "retool",
+      "categoria": "Developer Tools & IDEs",
+      "descripcion": "Internal-tools builder. Warm charcoal and bone, light Saans headlines, bone pill buttons, hairline grids",
+      "path": "design-md/retool/DESIGN.md",
+      "sha256": "d4e0efba9e26856c61e423d734994d0897d20f9b2ed3eef276e3475c2284b1a4",
+      "bytes": 35809,
+      "por_defecto": true
+    },
+    {
+      "slug": "revolut",
+      "categoria": "Fintech & Crypto",
+      "descripcion": "Digital banking. Sleek dark interface, gradient cards, fintech precision",
+      "path": "design-md/revolut/DESIGN.md",
+      "sha256": "b7fa8473315541f5d7e7d76f68a77105d255e6dae00d31d5eb34621d1d52de59",
+      "bytes": 32034,
+      "por_defecto": true
+    },
+    {
+      "slug": "runwayml",
+      "categoria": "AI & LLM Platforms",
+      "descripcion": "AI creative-tools platform with an editorial film-festival aesthetic — cinematic dark heroes, paper-white reading bands, single proprietary sans, and pure black pill CTAs.",
+      "path": "design-md/runwayml/DESIGN.md",
+      "sha256": "b0e69bf643f89bb57ac0b82a3bf025e59ff1478c244cb0528ad1e38b3f80dac9",
+      "bytes": 14353,
+      "por_defecto": true
+    },
+    {
+      "slug": "sanity",
+      "categoria": "Backend, Database & DevOps",
+      "descripcion": "Headless content platform with a dark-first editorial marketing surface — 112px display type, IBM Plex Mono technical eyebrows, and a single coral-red accent reserved for the highest-priority CTA.",
+      "path": "design-md/sanity/DESIGN.md",
+      "sha256": "ea1c442de2b23443f79af46524a81f33951606c8ff043ea9c25ba886264fbdd8",
+      "bytes": 21231,
+      "por_defecto": true
+    },
+    {
+      "slug": "sap",
+      "categoria": "Productivity & SaaS",
+      "descripcion": "Enterprise business software. White canvas, flat blue bands, application-frame chrome",
+      "path": "design-md/sap/DESIGN.md",
+      "sha256": "f14c951d6112efce488f56d189b9bcdf58f5b9f87ae1e2ee68f062e6a6967d97",
+      "bytes": 33615,
+      "por_defecto": true
+    },
+    {
+      "slug": "sentry",
+      "categoria": "Backend, Database & DevOps",
+      "descripcion": "Error monitoring. Dark dashboard, data-dense, pink-purple accent",
+      "path": "design-md/sentry/DESIGN.md",
+      "sha256": "655c91d7d23b5e869a966b7f1b63ae650567ad5d69003cfc64b0ee62c8e02c1f",
+      "bytes": 35444,
+      "por_defecto": true
+    },
+    {
+      "slug": "shopify",
+      "categoria": "E-commerce & Retail",
+      "descripcion": "E-commerce platform. Dark-first cinematic, neon green accent, ultra-light display type",
+      "path": "design-md/shopify/DESIGN.md",
+      "sha256": "495e89b8d0a1848ded013c040f7a2ae62077e9d87fc4385350e25dee02ccdb38",
+      "bytes": 27067,
+      "por_defecto": true
+    },
+    {
+      "slug": "sketch",
+      "categoria": "Design & Creative Tools",
+      "descripcion": "Mac design tool. Reckless serif over Inter, soft grey canvases, glossy black pills with pastel halos",
+      "path": "design-md/sketch/DESIGN.md",
+      "sha256": "7bf9a0b1cbc73d7fc2c92114f2dceed8102ab649743796f6219d70257684e83b",
+      "bytes": 30709,
+      "por_defecto": true
+    },
+    {
+      "slug": "slack",
+      "categoria": "Productivity & SaaS",
+      "descripcion": "Workplace messaging. Deep aubergine primary, cream-lavender hero gradients, pill CTAs.",
+      "path": "design-md/slack/DESIGN.md",
+      "sha256": "03cb243015a2e11d0faf05caba7f3d0c7fda6839b1f5ce707a23e8d46d1a11bd",
+      "bytes": 24529,
+      "por_defecto": true
+    },
+    {
+      "slug": "snowflake",
+      "categoria": "Backend, Database & DevOps",
+      "descripcion": "Data cloud. White and cool-grey bands, one sky-blue action color, heavy Texta display type",
+      "path": "design-md/snowflake/DESIGN.md",
+      "sha256": "7c4500f04df3476e6490976cdc1248d02025b01a76af192ac814653a0b5c3302",
+      "bytes": 39278,
+      "por_defecto": true
+    },
+    {
+      "slug": "spacex",
+      "categoria": "Media & Consumer Tech",
+      "descripcion": "Space technology. Stark black and white, full-bleed imagery, futuristic",
+      "path": "design-md/spacex/DESIGN.md",
+      "sha256": "495450c79faab54d12d677649ca0a2c30a60f64f536a802e945ad54185c5baad",
+      "bytes": 19679,
+      "por_defecto": true
+    },
+    {
+      "slug": "spotify",
+      "categoria": "Media & Consumer Tech",
+      "descripcion": "Music streaming. Vibrant green on dark, bold type, album-art-driven",
+      "path": "design-md/spotify/DESIGN.md",
+      "sha256": "72e964a6cf551d0603f9854f2f42ee08e97ad4d9e17e037f50f6233508288295",
+      "bytes": 12955,
+      "por_defecto": true
+    },
+    {
+      "slug": "squareup",
+      "categoria": "Fintech & Crypto",
+      "descripcion": "Commerce platform. High-contrast display serif, geometric sans, Square Blue pill CTAs",
+      "path": "design-md/squareup/DESIGN.md",
+      "sha256": "3d63019d59f2e6f17b5244a4eb4c8ed55cc511e7e53a54019ecb3a57b3753fee",
+      "bytes": 37031,
+      "por_defecto": true
+    },
+    {
+      "slug": "starbucks",
+      "categoria": "E-commerce & Retail",
+      "descripcion": "Coffee retail flagship. Four-tier earth-green system, warm cream canvas, proprietary SoDoSans typography",
+      "path": "design-md/starbucks/DESIGN.md",
+      "sha256": "e20338ee10226c63cf2588207288c08e12d60754a53f681657adaf364dfe8fa7",
+      "bytes": 37329,
+      "por_defecto": false,
+      "motivo": "Lienzo crema con verde tierra: el cliché crema + verde que el harness evita."
+    },
+    {
+      "slug": "storybook",
+      "categoria": "Developer Tools & IDEs",
+      "descripcion": "UI component workshop. Midnight-navy home with pink and blue glows, bright white catalog pages",
+      "path": "design-md/storybook/DESIGN.md",
+      "sha256": "0615ee0b5048745215b8a42fee63edfa740b6a4caf626b1735ef79596c38d9d9",
+      "bytes": 37345,
+      "por_defecto": true
+    },
+    {
+      "slug": "stripe",
+      "categoria": "Fintech & Crypto",
+      "descripcion": "Payment infrastructure. Signature purple gradients, weight-300 elegance",
+      "path": "design-md/stripe/DESIGN.md",
+      "sha256": "5c8806b7dd3e0c2554ccba9d1e2a7c78e7c6e50e44fcf6ff5daea6026f8a9ed9",
+      "bytes": 24606,
+      "por_defecto": true
+    },
+    {
+      "slug": "suno",
+      "categoria": "Media & Consumer Tech",
+      "descripcion": "AI music creation. Near-black listening room, ivory pill buttons, Editorial New serif",
+      "path": "design-md/suno/DESIGN.md",
+      "sha256": "e38b83820c80b8036a3cd71b03e4915c7ab47bb23b37a736f504cc366b972c17",
+      "bytes": 30528,
+      "por_defecto": true
+    },
+    {
+      "slug": "supabase",
+      "categoria": "Backend, Database & DevOps",
+      "descripcion": "Open-source Firebase alternative. Dark emerald theme, code-first",
+      "path": "design-md/supabase/DESIGN.md",
+      "sha256": "f57287d7f44d59e8169dc4b4304ff03c1a2efb37f5433b9c04460caae7710880",
+      "bytes": 21315,
+      "por_defecto": true
+    },
+    {
+      "slug": "superhuman",
+      "categoria": "Developer Tools & IDEs",
+      "descripcion": "Fast email client. Premium dark UI, keyboard-first, purple glow",
+      "path": "design-md/superhuman/DESIGN.md",
+      "sha256": "3640298bd2957aee80ce88eb465a7541ba835ec105cba364a6a621d885c7f34f",
+      "bytes": 21877,
+      "por_defecto": true
+    },
+    {
+      "slug": "svelte",
+      "categoria": "Developer Tools & IDEs",
+      "descripcion": "Web framework. Editorial near-white paper, DM Serif Display headlines, manual-like reading pages",
+      "path": "design-md/svelte/DESIGN.md",
+      "sha256": "63fc3efd1c5823941527dae84024c10999c783862bcce0c84dd6c7f4a344cf42",
+      "bytes": 26758,
+      "por_defecto": true
+    },
+    {
+      "slug": "tailwindcss",
+      "categoria": "Developer Tools & IDEs",
+      "descripcion": "Utility-first CSS framework. White drafting sheet with faint rules, huge tight Inter headlines",
+      "path": "design-md/tailwindcss/DESIGN.md",
+      "sha256": "c3e9249e4aaa277a28085079c23d36dbf3b12a96ca962b51e059076823e081b4",
+      "bytes": 37627,
+      "por_defecto": true
+    },
+    {
+      "slug": "tesla",
+      "categoria": "Automotive",
+      "descripcion": "Electric vehicles. Radical subtraction, cinematic full-viewport photography, Universal Sans",
+      "path": "design-md/tesla/DESIGN.md",
+      "sha256": "19f2f7e6073d708f46d2512e6bab3c7c417cf2b4d9f57ff6ec6f2e056ea942b0",
+      "bytes": 22212,
+      "por_defecto": true
+    },
+    {
+      "slug": "theverge",
+      "categoria": "Media & Consumer Tech",
+      "descripcion": "Tech editorial media. Acid-mint and ultraviolet accents, Manuka display type",
+      "path": "design-md/theverge/DESIGN.md",
+      "sha256": "5da2c3116e6845826b043ac115a80896a399efda2cebc0188981fba2ef9bb526",
+      "bytes": 28368,
+      "por_defecto": true
+    },
+    {
+      "slug": "threads",
+      "categoria": "Media & Consumer Tech",
+      "descripcion": "Social app by Meta. Monochrome content-first shell, black pill buttons, hairline post rows",
+      "path": "design-md/threads/DESIGN.md",
+      "sha256": "4a00346edc664fd0e2cfd54e2e85774a1a2cd30da04f9b184e9c0756dcba5413",
+      "bytes": 20844,
+      "por_defecto": true
+    },
+    {
+      "slug": "todoist",
+      "categoria": "Productivity & SaaS",
+      "descripcion": "Task manager. Warm off-white page, Graphik headlines, single tactile red action",
+      "path": "design-md/todoist/DESIGN.md",
+      "sha256": "0be6ff3182724ff0fc805c9d8cab5bcf224daa2de1fb23e7f6dd00f4091f2f41",
+      "bytes": 26887,
+      "por_defecto": true
+    },
+    {
+      "slug": "together.ai",
+      "categoria": "AI & LLM Platforms",
+      "descripcion": "Open-source AI infrastructure. Technical, blueprint-style design",
+      "path": "design-md/together.ai/DESIGN.md",
+      "sha256": "aee472c583f55a2f2c7ee1c403a96dddadb3ff6dc518335451f431e313bf43cf",
+      "bytes": 38343,
+      "por_defecto": true
+    },
+    {
+      "slug": "uber",
+      "categoria": "Media & Consumer Tech",
+      "descripcion": "Mobility platform. Bold black and white, tight type, urban energy",
+      "path": "design-md/uber/DESIGN.md",
+      "sha256": "f30d2257d2d090790332d00ccb16cd2516c3c6008be61ad2ce83c4e991bcc803",
+      "bytes": 34760,
+      "por_defecto": true
+    },
+    {
+      "slug": "v0",
+      "categoria": "AI & LLM Platforms",
+      "descripcion": "AI app builder. Near-monochrome off-white canvas, single prompt box, tightly tracked Geist headlines",
+      "path": "design-md/v0/DESIGN.md",
+      "sha256": "24b4072237e43242667cf2f04102fc36488bd0bc55355552666c6598213b1632",
+      "bytes": 31492,
+      "por_defecto": true
+    },
+    {
+      "slug": "vercel",
+      "categoria": "Developer Tools & IDEs",
+      "descripcion": "Frontend deployment platform. Black and white precision, Geist font",
+      "path": "design-md/vercel/DESIGN.md",
+      "sha256": "d0951b93c2b4ce9840c715c9f9b3e58a386c6c58ae5cc0f804dec3b116b95bd8",
+      "bytes": 41405,
+      "por_defecto": true
+    },
+    {
+      "slug": "vite",
+      "categoria": "Developer Tools & IDEs",
+      "descripcion": "Frontend build tool. Dark hairline-ruled cells, grainy electric-violet texture",
+      "path": "design-md/vite/DESIGN.md",
+      "sha256": "ddec49468d57259da41b3d11bff8518f13d0f2c33f4a849b1f1e20c522ab964d",
+      "bytes": 31070,
+      "por_defecto": true
+    },
+    {
+      "slug": "vodafone",
+      "categoria": "Media & Consumer Tech",
+      "descripcion": "Global telecom brand. Monumental uppercase display, Vodafone Red chapter bands",
+      "path": "design-md/vodafone/DESIGN.md",
+      "sha256": "293a40951e654283978fa744b24177a159d8f2a60f402bc735bf081618af0ef6",
+      "bytes": 28106,
+      "por_defecto": true
+    },
+    {
+      "slug": "voltagent",
+      "categoria": "AI & LLM Platforms",
+      "descripcion": "AI agent framework. Void-black canvas, emerald accent, terminal-native",
+      "path": "design-md/voltagent/DESIGN.md",
+      "sha256": "4457887741ae5e965e205282b03c4bff83e47dd7a03cd7f38c64623a17569fcd",
+      "bytes": 25915,
+      "por_defecto": true
+    },
+    {
+      "slug": "warp",
+      "categoria": "Developer Tools & IDEs",
+      "descripcion": "Modern terminal. Dark IDE-like interface, block-based command UI",
+      "path": "design-md/warp/DESIGN.md",
+      "sha256": "5b1201f7b1b4e72570d148d1f980fd1cb35e6e4122d48dd271787aa3538a25ad",
+      "bytes": 24438,
+      "por_defecto": true
+    },
+    {
+      "slug": "webflow",
+      "categoria": "Design & Creative Tools",
+      "descripcion": "Visual web builder. Blue-accented, polished marketing site aesthetic",
+      "path": "design-md/webflow/DESIGN.md",
+      "sha256": "9230c7b3951371fc2edc04958962e32bb7ec9a9b703aa6b72eaf5c7991b7c984",
+      "bytes": 28179,
+      "por_defecto": true
+    },
+    {
+      "slug": "wired",
+      "categoria": "Media & Consumer Tech",
+      "descripcion": "Tech magazine. Paper-white broadsheet density, custom serif, ink-blue links",
+      "path": "design-md/wired/DESIGN.md",
+      "sha256": "eb439dcc573401dc30583f40e7eef8a60b769232da59e524de6dce56d5c3593e",
+      "bytes": 23661,
+      "por_defecto": true
+    },
+    {
+      "slug": "wise",
+      "categoria": "Fintech & Crypto",
+      "descripcion": "International money transfer. Bright green accent, friendly and clear",
+      "path": "design-md/wise/DESIGN.md",
+      "sha256": "442df0ad7380efd8712f5574bdca34a73cfb41a2a43454ff459863a6258af547",
+      "bytes": 24586,
+      "por_defecto": true
+    },
+    {
+      "slug": "x.ai",
+      "categoria": "AI & LLM Platforms",
+      "descripcion": "Elon Musk's AI lab. Stark monochrome, futuristic minimalism",
+      "path": "design-md/x.ai/DESIGN.md",
+      "sha256": "9c9ef45d8c0c3b9a7622833cdff8bd125ed6bf296a82cc7274215276706e52eb",
+      "bytes": 21781,
+      "por_defecto": true
+    },
+    {
+      "slug": "ysl",
+      "categoria": "E-commerce & Retail",
+      "descripcion": "Luxury fashion house. Severe black-on-white storefront, small uppercase Helvetica, square corners",
+      "path": "design-md/ysl/DESIGN.md",
+      "sha256": "61ec5add8245f1500ffed10c27a3b1266b422af1d3a59e2ee96c524067050e75",
+      "bytes": 18161,
+      "por_defecto": true
+    },
+    {
+      "slug": "zapier",
+      "categoria": "Productivity & SaaS",
+      "descripcion": "Automation platform. Warm orange, friendly illustration-driven",
+      "path": "design-md/zapier/DESIGN.md",
+      "sha256": "9aee43ba8ece1b4fd0753b4cad0a29f3497331882fa376f0dd4fea8a018c32fc",
+      "bytes": 22995,
+      "por_defecto": true
+    }
+  ]
+}
