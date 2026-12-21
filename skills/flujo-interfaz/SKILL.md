@@ -108,7 +108,10 @@ que falla. Vale para cualquier fallo; si es un efecto de movimiento sin nombre, 
   (accesibilidad, rendimiento, responsive, de P0 bloqueante a P3 pulido) -> `polish` (la pasada
   final antes de publicar).
 - **Siempre:** `revision-interfaz` orquesta las seis `mejor-*` (layout, tipografia, colores,
-  accesibilidad, ui, redaccion) y consolida un unico informe ordenado por severidad. Invoca una
+  accesibilidad, ui, redaccion) y consolida un unico informe ordenado por severidad. Para lanzarla
+  como revision aparte, **pide `frontend-reviewer`**: es el agente que la carga y la sigue, y puede
+  arrancar la web para ver la pantalla renderizada. Si el destino no tiene agentes, carga
+  `revision-interfaz` directamente: es la misma revision. Invoca una
   `mejor-*` suelta solo para una duda puntual de su terreno. Si ya corriste `impeccable audit`, no
   repitas accesibilidad: usa `revision-interfaz` para lo que el audit no cubre (copy, tipografia,
   color).

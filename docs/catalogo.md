@@ -253,6 +253,7 @@ encargo.
 | [code-review](../skills/code-review/) | Dos ejes en paralelo: los estándares del repo y la spec. |
 | [revision-de-cambios](../skills/revision-de-cambios/) | Revisa el cambio, lee las líneas borradas y clasifica cada hallazgo. Solo si tocó pantalla. |
 | [revision-interfaz](../skills/revision-interfaz/) | Pasa las seis skills `mejor-*` como un único informe con veredicto. Solo si tocó pantalla. |
+| `frontend-reviewer` (agente) | **Para revisar el frontend, lanza este.** Carga `revision-interfaz` en su propio contexto y puede arrancar la web para ver la pantalla; no edita. Usa en su lugar `accessibility` para arreglar WCAG, `performance` para medir y arreglar el rendimiento, `e2e-testing` para escribir pruebas de punta a punta y `break-ui` para probar la pantalla con datos extremos. |
 | [pr](../skills/pr/) | Escribe el cuerpo de la PR: resumen visual, evidencia de antes y después, y el peligro de fusión (puerta de una o dos direcciones, radio de impacto). |
 | [handoff](../skills/handoff/) | Compacta la sesión en un documento de traspaso. Opcional. |
 

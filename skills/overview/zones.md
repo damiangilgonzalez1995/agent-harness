@@ -17,7 +17,7 @@ Los globs los interpreta `scripts/overview.mjs`: `**/` es cero o más carpetas, 
 | id | label | paths | reviewSkills | cadenceDays | Se oculta si |
 |---|---|---|---|---|---|
 | `api-endpoints` | Endpoints API | `**/routers/**`, `**/routes/**`, `**/api/**`, `**/controllers/**`, `**/endpoints/**`, `app/**/route.ts`, `app/**/route.js`, `pages/api/**` | `security-scan`, `secure-coding`, `api-design` | 30 | No hay backend ni rutas de API |
-| `frontend` | Frontend | `**/components/**`, `**/hooks/**`, `**/pages/**`, `app/**/*.tsx`, `app/**/*.jsx`, `src/**/*.tsx`, `src/**/*.jsx`, `**/*.vue`, `**/*.svelte`, `**/*.astro` | `ui-engineering`, `code-review` | 30 | No hay framework de interfaz |
+| `frontend` | Frontend | `**/components/**`, `**/hooks/**`, `**/pages/**`, `app/**/*.tsx`, `app/**/*.jsx`, `src/**/*.tsx`, `src/**/*.jsx`, `**/*.vue`, `**/*.svelte`, `**/*.astro` | `ui-engineering`, `revision-interfaz`, `code-review` | 30 | No hay framework de interfaz |
 | `database` | Base de datos (RLS y migraciones) | `**/migrations/**`, `supabase/**`, `prisma/**`, `**/*.sql`, `**/models/**` | `db-migrations`, `supabase`, `security-scan` | 30 | No hay base de datos |
 | `security` | Seguridad | `**/auth/**`, `**/*auth*`, `**/middleware*`, `**/security/**`, `**/permissions/**` | `security-scan`, `secure-coding`, `hardening` | 30 | Nunca |
 | `secrets` | Secretos y configuración | `.env.example`, `**/config/**`, `**/settings*`, `**/*secret*`, `.github/workflows/**` | `security-scan`, `secure-coding` | 30 | Nunca |

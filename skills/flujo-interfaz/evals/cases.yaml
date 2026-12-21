@@ -18,6 +18,9 @@ should_not_trigger:
   - prompt: "Revisa esta pantalla y dame un informe ordenado por severidad."
     route_to: "revision-interfaz"
     why: "Revisar la pantalla es el trabajo de revision-interfaz, no de flujo-interfaz, que solo enruta."
+  - prompt: "La pantalla de incidencias ya esta construida, revisala antes de lanzar."
+    route_to: "revision-interfaz"
+    why: "Una pantalla ya construida se revisa con revision-interfaz (agente frontend-reviewer), no se enruta a una skill de construccion."
   - prompt: "Donde guardo el estado de este formulario, en la URL o en el componente?"
     route_to: "ui-engineering"
     why: "La arquitectura de la interfaz es el trabajo de ui-engineering, no de flujo-interfaz."
@@ -43,3 +46,7 @@ capability:
       - "punto de partida"
       - "coleccion DESIGN.md"
       - "propuesto"
+  - scenario: "El usuario dice que la pantalla ya esta construida y pide que alguien la revise antes de lanzar."
+    must_include:
+      - "frontend-reviewer"
+      - "revision-interfaz"
