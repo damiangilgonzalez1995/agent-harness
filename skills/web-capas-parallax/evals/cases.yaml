@@ -1,0 +1,49 @@
+skill: web-capas-parallax
+
+should_trigger:
+  - prompt: "Monta una landing con una escena por capas: montañas al fondo, el reloj en el centro y hojas delante, que se muevan distinto al hacer scroll."
+    why: "Escena por capas con parallax: el uso central de la skill."
+  - prompt: "Tengo las capas del hero en WebP. Haz que cada una se desplace a su ritmo con el scroll y que respete reducir movimiento."
+    why: "Capas ya hechas, movimiento por capa y prefers-reduced-motion: pasos 3, 4 y 6."
+  - prompt: "Quiero un efecto de profundidad en la portada: fondo lento, sujeto fijo y primer plano más rápido."
+    why: "Reparto de profundidad por plano sin nombrar la palabra parallax."
+  - prompt: "Build a parallax hero with layered images that works on mobile without jank."
+    why: "Parallax por capas en inglés con la condición de móvil y rendimiento."
+  - prompt: "El parallax de mi web va a tirones en el iPhone y no sé por qué."
+    why: "Diagnóstico de rendimiento de capas en móvil: background-attachment, filter, JS que toca layout."
+  - prompt: "Haz un selector de color para el producto: tres variantes apiladas que cambian con un fundido, sobre una escena con capas."
+    why: "Variante de color sobre una escena por capas: plan de capas y fundido de opacity."
+
+should_not_trigger:
+  - prompt: "¿Cuánto debe durar la transición de un modal y con qué curva?"
+    route_to: "motion-craft"
+    why: "Duraciones y curvas de la interfaz son de motion-craft."
+  - prompt: "Anima la apertura de este menú desplegable para que se sienta vivo."
+    route_to: "animar"
+    why: "Construir una animación concreta es de animar."
+  - prompt: "Hazme una web de calidad de premio con coreografía GSAP, shaders de Three.js y un hero cinematográfico."
+    route_to: "sitios-calidad-premio"
+    why: "Un sitio de premio con GSAP y shaders es de sitios-calidad-premio; esta skill solo cubre las capas con parallax."
+  - prompt: "Genera la imagen del hero y sepárala en capas con Nano Banana."
+    route_to: "nano-banana"
+    why: "Fabricar y separar las imágenes es de nano-banana; esta skill monta la web con ellas."
+  - prompt: "Haz un formulario de contacto con validación."
+    route_to: "none"
+    why: "Fuera del alcance: no hay capas ni scroll."
+
+capability:
+  - scenario: "La persona pide una portada con escena por capas y parallax, y tiene tres capas en PNG de 1,5 MB cada una."
+    must_include:
+      - "Hace primero el plan de capas con un --prof por capa entre 0 y 2 y el hueco del titular, antes de escribir código."
+      - "Convierte las capas a WebP y fija width, height y alt vacío en cada imagen."
+      - "Mueve solo transform (con animation-timeline y el respaldo en JS), nunca top, margin ni background-position."
+      - "Con prefers-reduced-motion: reduce no se mueve ninguna capa."
+  - scenario: "La persona dice que la escena va a tirones en móvil y se ve cortada abajo al girar el teléfono."
+    must_include:
+      - "Revisa con revisar-capas.mjs y mira background-attachment: fixed, filter, will-change en exceso y listeners de scroll sin passive."
+      - "Usa 100svh en lugar de 100vh y reduce --rango y el peso de las imágenes en móvil."
+      - "Comprueba con capturas en 390 x 844, con y sin reducir movimiento, y que no haya scroll horizontal."
+  - scenario: "El proyecto ya usa GSAP ScrollTrigger para el scroll y la persona pide añadir una escena por capas."
+    must_include:
+      - "No añade un segundo motor de scroll ni carga parallax.js: mueve las capas desde ScrollTrigger con la misma fórmula."
+      - "Respeta prefers-reduced-motion también en esa línea de tiempo."

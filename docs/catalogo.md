@@ -1,6 +1,6 @@
 # Catálogo de skills
 
-317 skills, agrupadas por lo que quieres hacer. Cada enlace abre la carpeta de la skill y su
+319 skills, agrupadas por lo que quieres hacer. Cada enlace abre la carpeta de la skill y su
 `SKILL.md`. Ninguna hace falta llamarla a mano: se activa sola cuando la tarea encaja.
 
 Para instalar una: `rsc add <id>`. Para que te recomiende: `rsc consult "lo que quieres hacer"`.
@@ -96,7 +96,7 @@ conector del harness). Complementan a `automation-flows` (diseño visual y JSON 
 
 ## 🤖 IA · integrarla
 
-[building-agents](../skills/building-agents/) · [rag](../skills/rag/) · [embeddings-search](../skills/embeddings-search/) · [prompt-engineering](../skills/prompt-engineering/) · [llm-pipeline](../skills/llm-pipeline/) · [agent-eval](../skills/agent-eval/) · [chatbot](../skills/chatbot/) · [ai-media](../skills/ai-media/) · [replicate-images](../skills/replicate-images/) · [structured-extraction](../skills/structured-extraction/) · [agent-safety](../skills/agent-safety/) · [cost-tracking](../skills/cost-tracking/)
+[building-agents](../skills/building-agents/) · [rag](../skills/rag/) · [embeddings-search](../skills/embeddings-search/) · [prompt-engineering](../skills/prompt-engineering/) · [llm-pipeline](../skills/llm-pipeline/) · [agent-eval](../skills/agent-eval/) · [chatbot](../skills/chatbot/) · [ai-media](../skills/ai-media/) · [replicate-images](../skills/replicate-images/) · [nano-banana](../skills/nano-banana/) · [structured-extraction](../skills/structured-extraction/) · [agent-safety](../skills/agent-safety/) · [cost-tracking](../skills/cost-tracking/)
 
 ## 🛰️ IA · ejecutarla
 
@@ -216,6 +216,7 @@ encargo.
 | [ingeniero-diseno-web](../skills/ingeniero-diseno-web/) | Lleva el encargo entero: dirección de arte, un sistema de diseño declarado, puntos de control y una crítica puntuada. |
 | [diseno-landing](../skills/diseno-landing/) | Una landing de conversión de principio a fin: estructura, textos y un sistema visual estricto. |
 | [sitios-calidad-premio](../skills/sitios-calidad-premio/) | Sitios cinematográficos: GSAP, un único motor de scroll suave, Three.js solo con propósito. |
+| [web-capas-parallax](../skills/web-capas-parallax/) | Escenas por capas con parallax: plan de profundidad, solo transform, reducir movimiento y móvil comprobados. |
 | [animar](../skills/animar/) | Decide en orden si animar, para qué, con qué, qué propiedades, qué curva y qué duración. |
 | [diseno-apple](../skills/diseno-apple/) | Movimiento fluido y físico: muelles, interrupciones, traspaso de velocidad, materiales. |
 | [mejor-layout](../skills/mejor-layout/) | Agrupación, alineación, orden de lectura, breakpoints, RTL. |

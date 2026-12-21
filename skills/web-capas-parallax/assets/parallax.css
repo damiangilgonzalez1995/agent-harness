@@ -1,0 +1,62 @@
+/*
+ * parallax.css: una escena por capas con profundidad.
+ *
+ * Cada capa lleva su profundidad en `--prof` (en el atributo style de la propia capa):
+ *   0    fondo lejano: recorre todo el rango y se nota lento respecto a la página
+ *   1    se mueve con la página (no hay parallax)
+ *   >1   primer plano: va más rápido que la página (hasta 2)
+ * `--rango` es lo que se desplaza una capa lejana, en px, entre que la escena entra y sale.
+ * Fuera de 0 a 2 la capa deja ver su borde: `scripts/revisar-capas.mjs` lo avisa.
+ *
+ * Solo se anima `transform`. Con `animation-timeline` el navegador lo hace sin JS y fuera del hilo
+ * principal; sin él, `parallax.js` hace lo mismo con requestAnimationFrame. Con
+ * `prefers-reduced-motion: reduce` no se mueve nada.
+ */
+
+.capas {
+  --rango: 120px;
+  position: relative;
+  min-height: 100svh;      /* svh: la barra del navegador móvil no recorta la escena */
+  overflow: clip;          /* no crea un contenedor de scroll, a diferencia de hidden */
+  isolation: isolate;
+  view-timeline: --escena block;
+}
+
+.capa {
+  --prof: 1;
+  position: absolute;
+  left: 0;
+  top: calc(var(--rango) * -1);               /* sobra un rango por arriba y otro por abajo */
+  width: 100%;
+  height: calc(100% + var(--rango) * 2);      /* así el recorrido nunca enseña el borde */
+  object-fit: cover;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* Los titulares van siempre por delante de las capas, con sombra suave para leerse sobre cualquiera. */
+.capas > .titular {
+  position: relative;
+  z-index: 1;
+  text-shadow: 0 2px 24px rgb(0 0 0 / 0.35);
+}
+
+@media (max-width: 640px) {
+  .capas { --rango: 56px; }   /* en móvil, menos recorrido: menos píxeles que mover y menos mareo */
+}
+
+@keyframes capa-profundidad {
+  from { transform: translate3d(0, calc(var(--rango) * (1 - var(--prof)) * -1), 0); }
+  to   { transform: translate3d(0, calc(var(--rango) * (1 - var(--prof))), 0); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .capa {
+      animation: capa-profundidad linear both;
+      animation-timeline: --escena;
+      animation-range: cover;
+      will-change: transform;
+    }
+  }
+}
