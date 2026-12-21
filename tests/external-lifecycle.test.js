@@ -166,3 +166,12 @@ test('reconciliar un plan sobre una instalación con externas no se atasca (remo
     'una externa instalada es una ubicación gestionada, no una ruta ajena');
   assert.equal(existsSync(join(cwd, '.claude', 'skills', 'ext-skill')), false);
 });
+
+test('pruneSharedBases (el cierre de un onboarding) también limpia el lock de lo que ya no se pide', async () => {
+  const { pruneSharedBases } = await import('../scripts/install-apply.js');
+  const cwd = project();
+  await install(cwd);
+  pruneSharedBases({ cwd, skillIds: ['orient', 'suggest'] });
+  assert.equal(existsSync(join(cwd, '.rsc', 'skills', 'ext-skill')), false);
+  assert.equal(readExternalLock(cwd)['ext-skill'], undefined, 'sin base no hay procedencia que guardar');
+});

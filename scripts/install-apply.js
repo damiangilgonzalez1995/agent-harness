@@ -686,13 +686,17 @@ export function removeTargetInstall({ target, home, cwd = process.cwd() }) {
 
 export function pruneSharedBases({ cwd = process.cwd(), skillIds = [] }) {
   const versions = readBaseVersions(cwd);
+  const lock = readExternalLock(cwd);
   const wanted = new Set(skillIds);
   for (const id of Object.keys(versions)) {
     if (wanted.has(id)) continue;
     rmSync(baseDir(id, cwd), { recursive: true, force: true });
     delete versions[id];
+    // La procedencia de una externa vive y muere con su base.
+    delete lock[id];
   }
   writeBaseVersions(cwd, versions);
+  writeExternalLock(cwd, lock);
 }
 
 // `external` y `codeFlowFloor` se inyectan solo en los tests; en producción son el catálogo del paquete y
