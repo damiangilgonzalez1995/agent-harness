@@ -178,8 +178,8 @@ recuerda el gate de cada turno:
 
 ![La filosofía: desarrollo guiado por spec](img/00-filosofia.png)
 
-Siempre: `superpowers:test-driven-development` y `superpowers:verification-before-completion`.
-Los bugs empiezan en `superpowers:systematic-debugging`.
+Siempre, al construir: `tdd`. Antes de decir que algo está hecho, ejecutar las comprobaciones y
+enseñar la salida. Los bugs entran por `diagnosing-bugs`.
 
 ### 1 · Planificar
 

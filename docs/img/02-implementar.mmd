@@ -27,8 +27,8 @@ flowchart TD
     IS --> Q
     Q -->|"es un dato externo"| RS["<b>research</b>"]
     RS --> Q
-    Q -->|"falla algo"| DBG["<b>superpowers:systematic-debugging</b>"]
+    Q -->|"falla algo"| DBG["<b>diagnosing-bugs</b><br/>reproduce el fallo primero"]
     DBG --> Q
     Q -->|"es una decisión<br/>de producto"| BACK(["Parar.<br/>Volver a la spec"])
-    Q -->|no| VER["<b>superpowers:verification-before-completion</b>"]
+    Q -->|no| VER["<b>Ejecuta las comprobaciones</b><br/>y enseña la salida"]
     VER --> OUT(["Revisar"])

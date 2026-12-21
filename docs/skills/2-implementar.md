@@ -44,11 +44,12 @@ Ticket #42.
 
 ## Siempre con TDD
 
-Da igual la vía: `superpowers:test-driven-development`. Primero el test que falla, después el
-código que lo hace pasar.
+Da igual la vía: `tdd`, la skill de mattpocock/skills que se descarga al instalar. Primero el test
+que falla, después el código que lo hace pasar; las costuras (seams) donde se prueba se acuerdan
+antes del primer test.
 
-Antes de decir que algo está hecho, `superpowers:verification-before-completion`: ejecutar las
-comprobaciones y enseñar la salida. "Debería funcionar" no es una prueba.
+Antes de decir que algo está hecho, ejecutar las comprobaciones y enseñar la salida: es una regla
+de `implement` e `implement-spec`. "Debería funcionar" no es una prueba.
 
 ---
 
@@ -68,7 +69,7 @@ Tres casos, y se resuelven distinto:
 | Qué ha aparecido | Qué hacer |
 |---|---|
 | No sé cómo se comporta una herramienta externa | `research`, y sigues |
-| Algo falla y no sé por qué | `superpowers:systematic-debugging`: reproducir y probar la causa antes de tocar nada |
+| Algo falla y no sé por qué | `diagnosing-bugs`: un bucle que reproduce el fallo y probar la causa antes de tocar nada |
 | Es una decisión de producto | **Para.** Vuelve a la spec y actualízala |
 
 El tercero es el que se hace mal: se decide sobre la marcha, no queda escrito, y en la revisión

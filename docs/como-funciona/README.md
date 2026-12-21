@@ -17,6 +17,6 @@ Claude Code, por sí solo, empieza cada conversación en blanco. Este harness le
 
 Este proyecto es un fork de [rsc-harness](https://github.com/ericrisco/rsc-harness), de Eric Risco. Las diferencias que afectan a lo que cuentan estos documentos:
 
-- La cadena de especificación original (`specify` → `plan` → `tasks` → `ship`) se ha sustituido por otro flujo: aclarar primero con `grill-with-docs` o `wayfinder`, y después una cadena según el tamaño: lo pequeño se aclara con `superpowers:brainstorming` o `grill-with-docs` y se construye con `implement`; lo grande pasa por `to-spec`, `to-tickets` e `implement-spec`. Las decisiones van a `write-adr` en `docs/adr/`, y todo se revisa con `code-review` y se abre con `pr` antes de fusionar.
+- La cadena de especificación original (`specify` → `plan` → `tasks` → `ship`) se ha sustituido por otro flujo: aclarar primero con `grill-with-docs` o `wayfinder`, y después una cadena según el tamaño: lo pequeño se aclara con `grilling` o `grill-with-docs` y se construye con `implement`; lo grande pasa por `to-spec`, `to-tickets` e `implement-spec`. Las decisiones van a `write-adr` en `docs/adr/`, y todo se revisa con `code-review` y se abre con `pr` antes de fusionar.
 - La documentación del proyecto vive en `docs/`, no en `02-DOCS/`.
 - El catálogo incluye las skills propias del autor del fork, junto a las del original que no se solapan con ellas.

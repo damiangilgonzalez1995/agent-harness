@@ -21,7 +21,6 @@ const ALLOWED = new Map([
   ['tests/no-duplicate-skills.test.js', 'comentario que cita la spec histórica de docs/superpowers/specs/ (una ruta, no una dependencia)'],
   ['tests/result-envelope.test.js', 'idem'],
   ['targets/plugin-check.mjs', 'RETIRED_PLUGINS: el id del plugin retirado y el aviso del update que dice cómo desinstalarlo'],
-  ['CHANGELOG.md', 'el historial cuenta lo que pasó'],
   ['docs/adr/ADR-001-entradas-externas-en-el-catalogo.md', 'ADR aceptado: no se edita para cambiar de opinión, y cita la decisión de sacar superpowers'],
   ['docs/adr/ADR-002-superpowers-fuera-del-harness.md', 'es la decisión'],
   ['THIRD_PARTY_NOTICES.md', 'el aviso de mattpocock/skills dice a qué plugin sustituyen las tres externas'],
