@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- render: 1920x2440 -> ../../img/readme/readme-04-metodo.png · regenerar con: node docs/design/fuentes/render.mjs readme-04-metodo -->
+<meta name="render" content="1920x2440 ../../img/readme/readme-04-metodo.png">
+<title>La cadena depende del tamaño</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=block" rel="stylesheet">
+<style>
+  /* ===== TOKENS · dirección de arte de docs/design/brief-imagenes.md (variante «papel») ===== */
+  :root{
+    --bg:#FDF6E3; --dot:#E6D8B6; --surface:#FFFBF2; --surface-2:#F6ECD6;
+    --ink:#1F1B16; --ink-2:#5C5244; --line:#E3D3AE; --link:#8C7F68;
+    --accent:#8A5A0B; --accent-soft:#F3E3C0;          /* ocre: el camino principal */
+    --accent-2:#2F5E5A; --accent-2-soft:#DCE9E4;      /* verde azulado: la cadena grande */
+    --ok:#2E7D4F; --warn:#B7791F; --bad:#A8382B; --bad-soft:#F6DED6;
+    --font-head:"Fraunces", Georgia, serif;
+    --font-body:"Instrument Sans", "Segoe UI", sans-serif;
+    --font-mono:"JetBrains Mono", Consolas, monospace;
+    --shadow:0 1px 2px rgba(60,40,10,.06), 0 8px 24px rgba(60,40,10,.08);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;background:#2a251d;overflow:hidden}
+  .viewport{position:fixed;inset:0;display:grid;place-items:center}
+  .slide{
+    width:var(--W);height:var(--H);flex:none;position:relative;overflow:hidden;
+    background:radial-gradient(circle, var(--dot) 1.5px, transparent 1.75px) 0 0/32px 32px, var(--bg);
+    color:var(--ink);font-family:var(--font-body);font-size:28px;line-height:1.35;
+    padding:80px 96px;display:flex;flex-direction:column;transform-origin:center center;
+  }
+  html.render, html.render body{background:var(--bg)}
+  html.render .viewport{position:static;display:block}
+
+  .kicker{font-size:24px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);font-weight:600}
+  h1{font-family:var(--font-head);font-weight:600;font-size:72px;line-height:1.08;letter-spacing:-.01em;
+     margin-top:16px;max-width:1500px;text-wrap:balance;font-variation-settings:"opsz" 144}
+  .lede{font-size:32px;color:var(--ink-2);margin-top:16px;max-width:1400px;text-wrap:pretty}
+  .foot{margin-top:auto;font-size:26px;color:var(--ink-2)}
+
+  .stage{position:relative;flex:1}
+  .links{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:0}
+  .stage > *:not(.links):not(.lbl){position:relative;z-index:1}
+
+  .card{background:var(--surface);border:1.5px solid var(--line);border-radius:24px;padding:32px;box-shadow:var(--shadow)}
+  .ico{width:56px;height:56px;border-radius:16px;display:grid;place-items:center;flex:none;
+       background:color-mix(in srgb,var(--accent) 12%,transparent);color:var(--accent)}
+  .ico svg{width:28px;height:28px}
+  .ico.teal{background:color-mix(in srgb,var(--accent-2) 14%,transparent);color:var(--accent-2)}
+  .ico.ink{background:color-mix(in srgb,var(--ink) 8%,transparent);color:var(--ink)}
+  .ico.bad{background:color-mix(in srgb,var(--bad) 12%,transparent);color:var(--bad)}
+  .ico.inv{background:rgba(255,255,255,.18);color:#fff}
+
+  .chip{display:inline-flex;align-items:center;font-family:var(--font-mono);font-size:26px;line-height:1;font-weight:500;
+        padding:8px 16px;border-radius:12px;background:var(--surface-2);border:1.5px solid var(--line);color:var(--ink);white-space:nowrap}
+  .chip.acc{background:var(--accent-soft);border-color:color-mix(in srgb,var(--accent) 35%,transparent);color:#5E3D05}
+  .chip.teal{background:var(--accent-2-soft);border-color:color-mix(in srgb,var(--accent-2) 35%,transparent);color:#1F423F}
+  .chip.big{font-size:30px;padding:12px 20px}
+  .chip.sm{font-size:24px;padding:8px 12px}
+
+  .num{width:40px;height:40px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;
+       font-size:22px;font-weight:700;flex:none;font-family:var(--font-body)}
+  .num.acc{background:var(--accent)} .num.teal{background:var(--accent-2)}
+
+  .lbl{position:absolute;transform:translate(-50%,-50%);z-index:2;background:var(--bg);border:1.5px solid var(--line);text-align:left;
+       border-radius:16px;padding:4px 16px;font-size:24px;color:var(--ink-2);white-space:nowrap;line-height:1.3}
+  .lbl.acc{color:var(--accent);border-color:color-mix(in srgb,var(--accent) 35%,transparent)}
+  .lbl.teal{color:var(--accent-2);border-color:color-mix(in srgb,var(--accent-2) 35%,transparent)}
+  .lbl.bad{color:var(--bad);border-color:color-mix(in srgb,var(--bad) 35%,transparent)}
+
+  p code{font-family:var(--font-mono);font-size:.88em;color:var(--ink)}
+  .muted{color:var(--ink-2)}
+  .row{display:flex;align-items:center;gap:16px}
+  .col{display:flex;flex-direction:column;gap:16px}
+
+  /* entrada escalonada (se apaga en el render y con reduce-motion) */
+  .in{opacity:0;transform:translateY(12px);animation:in 450ms cubic-bezier(.2,.7,.2,1) forwards;animation-delay:calc(var(--i,0) * 70ms)}
+  .links path,.lbl{opacity:0;animation:fade 400ms ease forwards;animation-delay:600ms}
+  @keyframes in{to{opacity:1;transform:none}}
+  @keyframes fade{to{opacity:1}}
+  html.render .in, html.render .links path, html.render .lbl{animation:none;opacity:1;transform:none}
+  @media (prefers-reduced-motion:reduce){ .in,.links path,.lbl{animation:none;opacity:1;transform:none} }
+
+  .slide{--W:1920px;--H:2440px}
+
+  .stage{display:flex;flex-direction:column;align-items:center;gap:64px;margin-top:56px}
+  .start{width:1200px;display:flex;align-items:center;gap:24px;padding:24px 32px;border-style:dashed;border-width:2px;border-color:color-mix(in srgb,var(--accent) 40%,transparent)}
+  .start .t{font-size:24px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);font-weight:600}
+  .start p{font-size:28px;color:var(--ink-2)}
+  .start b{color:var(--ink);font-weight:600}
+  .q{background:var(--ink);color:var(--bg);border-radius:999px;padding:24px 48px;font-family:var(--font-head);font-size:40px;font-weight:600;box-shadow:var(--shadow)}
+  .lanes{display:grid;grid-template-columns:repeat(3,528px);gap:64px;align-items:stretch}
+  .lane{border-radius:32px;padding:32px;display:flex;flex-direction:column;gap:48px;border:2px solid var(--line);background:color-mix(in srgb,var(--surface) 70%,transparent)}
+  .lane.acc{border-color:color-mix(in srgb,var(--accent) 45%,transparent);background:color-mix(in srgb,var(--accent-soft) 45%,var(--bg))}
+  .lane.teal{border-color:color-mix(in srgb,var(--accent-2) 45%,transparent);background:color-mix(in srgb,var(--accent-2-soft) 55%,var(--bg))}
+  .lane header{display:flex;align-items:center;gap:16px}
+  .lane h2{font-family:var(--font-head);font-size:44px;font-weight:600;line-height:1}
+  .lane header p{font-size:24px;color:var(--ink-2);margin-top:8px}
+  .step{display:flex;gap:16px;align-items:flex-start;background:var(--surface);border:1.5px solid var(--line);border-radius:20px;padding:24px;box-shadow:var(--shadow)}
+  .step .num{margin-top:4px}
+  .sg{gap:8px;min-width:0}
+  .sg .what{font-size:24px;letter-spacing:.06em;text-transform:uppercase;font-weight:600;color:var(--ink-2)}
+  .sg p{font-size:26px;color:var(--ink-2);line-height:1.3}
+  .or{display:flex;flex-direction:column;gap:8px}
+  .or .o{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .or small{font-size:24px;color:var(--ink-2)}
+  .ou{font-size:24px;color:var(--ink-2);font-style:italic;font-family:var(--font-head)}
+  .end{margin-top:auto;font-size:24px;color:var(--ink-2);text-align:center;font-family:var(--font-head);font-style:italic}
+  .close{display:grid;grid-template-columns:repeat(3,528px);gap:64px;align-items:center}
+  .close .note{font-family:var(--font-head);font-style:italic;font-size:32px;color:var(--ink-2);text-align:right;line-height:1.25}
+  .fin{grid-column:2 / span 2;display:flex;align-items:center;justify-content:space-between;padding:32px;border-radius:32px;
+       border:2px solid var(--line);background:color-mix(in srgb,var(--surface-2) 60%,var(--bg))}
+  .cn{width:312px;display:flex;align-items:center;gap:16px;padding:24px}
+  .cn p{font-size:24px;color:var(--ink-2);margin-top:8px;line-height:1.25}
+  .cn.hero{background:var(--accent);border-color:var(--accent);color:#fff;width:296px;justify-content:center}
+  .always .it .chip{align-self:flex-start}
+  .ex{display:flex;flex-direction:column;gap:12px}
+  .ex .w{font-size:24px;letter-spacing:.06em;text-transform:uppercase;font-weight:600;color:var(--ink-2)}
+  .ex p{font-size:26px;color:var(--ink-2);display:flex;gap:12px;align-items:center}
+  .ex p::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--link);flex:none}
+  .cn.hero .h{font-family:var(--font-head);font-size:40px;font-weight:600}
+  .always{width:1728px;padding:32px 40px}
+  .always .t{font-size:24px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2);font-weight:600;margin-bottom:24px}
+  .always .g{display:grid;grid-template-columns:repeat(5,1fr);gap:32px}
+  .always .it{display:flex;flex-direction:column;gap:12px}
+  .always .it p{font-size:24px;color:var(--ink-2);line-height:1.3}
+  .always .ico{width:48px;height:48px;border-radius:14px}
+  .always .ico svg{width:24px;height:24px}
+
+</style>
+</head>
+<body>
+<div class="viewport">
+  <section class="slide" id="slide">
+    <div class="kicker">El método</div>
+    <h1>La cadena depende del tamaño de la tarea</h1>
+    <div class="stage" id="stage">
+      <svg class="links" id="links" aria-hidden="true"><defs><marker id="arrow-link" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="16" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M2 1.5 L10 6 L2 10.5" fill="none" stroke="var(--link)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></marker><marker id="arrow-acc" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="16" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M2 1.5 L10 6 L2 10.5" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></marker><marker id="arrow-teal" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="16" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M2 1.5 L10 6 L2 10.5" fill="none" stroke="var(--accent-2)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></marker><marker id="arrow-bad" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="16" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M2 1.5 L10 6 L2 10.5" fill="none" stroke="var(--bad)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></marker></defs></svg>
+
+      <div class="card start in" id="start" style="--i:0">
+        <span class="ico "><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16.24 7.76-1.804 5.411a2 2 0 0 1-1.265 1.265L7.76 16.24l1.804-5.411a2 2 0 0 1 1.265-1.265z" /><circle cx="12" cy="12" r="10" /></svg></span>
+        <div class="col" style="gap:4px">
+          <span class="t">Una vez, antes de empezar el proyecto</span>
+          <p><code class="chip acc">/overview start</code> &nbsp;o di <b>«grill to start»</b>: preguntas por rondas y un roadmap de qué skill toca y cuándo</p>
+        </div>
+      </div>
+
+      <div class="q in" id="q" style="--i:1">Y para cada tarea: ¿qué tamaño tiene?</div>
+
+      <div class="lanes">
+        <div class="lane in" id="l1" style="--i:2">
+          <header><span class="ico ink"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9" /><path d="M16.376 3.622a1 1 0 0 1 3.002 3.002L7.368 18.635a2 2 0 0 1-.855.506l-2.872.838a.5.5 0 0 1-.62-.62l.838-2.872a2 2 0 0 1 .506-.854z" /><path d="m15 5 3 3" /></svg></span><div><h2>Una línea</h2><p>errata, ajuste de config</p></div></header>
+          
+        <div class="step in" id="a1" style="--i:3">
+          <span class="num ">1</span>
+          <div class="col sg"><span class="what">Hazlo sin más</span><p>y di que te saltas la cadena</p></div>
+        </div>
+          <div class="ex"><span class="w">Por ejemplo</span><p>una errata en un texto</p><p>subir una versión</p><p>cambiar un valor de config</p></div>
+          <p class="end">sin spec, sin tickets, sin rodeos</p>
+        </div>
+
+        <div class="lane acc" id="l2" style="--i:3">
+          <header><span class="ico "><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2" /></svg></span><div><h2>Pequeño</h2><p>cabe en una sesión, un ticket</p></div></header>
+          
+        <div class="step in" id="b1" style="--i:4">
+          <span class="num acc">1</span>
+          <div class="col sg"><span class="what">Aclarar</span>
+            <div class="or"><div class="o"><code class="chip acc">grilling</code><small>la idea aún está verde</small></div>
+            <span class="ou">o</span>
+            <div class="o"><code class="chip acc">grill-with-docs</code><small>ya hay un plan</small></div></div></div>
+        </div>
+          
+        <div class="step in" id="b2" style="--i:5">
+          <span class="num acc">2</span>
+          <div class="col sg"><span class="what">Construir</span><div class="o row"><code class="chip acc">implement</code></div><p>en esta misma sesión</p></div>
+        </div>
+          <p class="end">sin spec escrita</p>
+        </div>
+
+        <div class="lane teal" id="l3" style="--i:4">
+          <header><span class="ico teal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z" /><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65" /><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65" /></svg></span><div><h2>Grande</h2><p>varias sesiones, muchas piezas</p></div></header>
+          
+        <div class="step in" id="c1" style="--i:5">
+          <span class="num teal">1</span>
+          <div class="col sg"><span class="what">Aclarar</span>
+            <div class="or"><div class="o"><code class="chip teal">grill-with-docs</code></div>
+            <span class="ou">o, sin camino claro,</span>
+            <div class="o"><code class="chip teal">wayfinder</code></div></div></div>
+        </div>
+          
+        <div class="step in" id="c2" style="--i:6">
+          <span class="num teal">2</span>
+          <div class="col sg"><div class="o row"><code class="chip teal">to-spec</code></div><p>sin spec no se programa</p></div>
+        </div>
+          
+        <div class="step in" id="c3" style="--i:7">
+          <span class="num teal">3</span>
+          <div class="col sg"><div class="o row"><code class="chip teal">to-tickets</code></div><p>grafo de tickets con bloqueos</p></div>
+        </div>
+          
+        <div class="step in" id="c4" style="--i:8">
+          <span class="num teal">4</span>
+          <div class="col sg"><div class="o row"><code class="chip teal">implement-spec</code></div><p>subagentes en paralelo</p></div>
+        </div>
+        </div>
+      </div>
+
+      <div class="close">
+        <p class="note">Al final, los dos caminos<br>se juntan en la revisión</p>
+        <div class="fin" id="fin">
+          <div class="card cn in" id="cr" style="--i:9"><span class="ico ink"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2" /><path d="M17 3h2a2 2 0 0 1 2 2v2" /><path d="M21 17v2a2 2 0 0 1-2 2h-2" /><path d="M7 21H5a2 2 0 0 1-2-2v-2" /><circle cx="12" cy="12" r="3" /><path d="m16 16-1.9-1.9" /></svg></span><div><code class="chip ">code-review</code><p>estándares + spec</p></div></div>
+          <div class="card cn in" id="pr" style="--i:10"><span class="ico ink"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="18" r="3" /><circle cx="6" cy="6" r="3" /><path d="M13 6h3a2 2 0 0 1 2 2v7" /><line x1="6" x2="6" y1="9" y2="21" /></svg></span><div><code class="chip ">pr</code><p>evidencia y peligro</p></div></div>
+          <div class="card cn hero in" id="mg" style="--i:11"><span class="ico inv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="18" r="3" /><circle cx="6" cy="6" r="3" /><path d="M6 21V9a9 9 0 0 0 9 9" /></svg></span><span class="h">Fusionar</span></div>
+        </div>
+      </div>
+
+      <div class="card always in" id="al" style="--i:12">
+        <div class="t">Siempre, en pequeño y en grande</div>
+        <div class="g">
+          <div class="it"><span class="ico ink"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2v7.527a2 2 0 0 1-.211.896L4.72 20.55a1 1 0 0 0 .9 1.45h12.76a1 1 0 0 0 .9-1.45l-5.069-10.127A2 2 0 0 1 14 9.527V2" /><path d="M8.5 2h7" /><path d="M7 16h10" /></svg></span><code class="chip sm">tdd</code><p>el test que falla va primero</p></div>
+          <div class="it"><span class="ico ink"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2v8l3-3 3 3V2" /><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20" /></svg></span><code class="chip sm">write-adr</code><p>cada decisión difícil de revertir</p></div>
+          <div class="it"><span class="ico ink"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="7" height="9" x="3" y="3" rx="1" /><rect width="7" height="5" x="14" y="3" rx="1" /><rect width="7" height="9" x="14" y="12" rx="1" /><rect width="7" height="5" x="3" y="16" rx="1" /></svg></span><code class="chip sm">flujo-interfaz</code><p>si toca pantalla: qué skill manda</p></div>
+          <div class="it"><span class="ico ink"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 2 1.88 1.88" /><path d="M14.12 3.88 16 2" /><path d="M9 7.13v-1a3.003 3.003 0 1 1 6 0v1" /><path d="M12 20c-3.3 0-6-2.7-6-6v-3a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v3c0 3.3-2.7 6-6 6" /><path d="M12 20v-9" /><path d="M6.53 9C4.6 8.8 3 7.1 3 5" /><path d="M6 13H2" /><path d="M3 21c0-2.1 1.7-3.9 3.8-4" /><path d="M20.97 5c0 2.1-1.6 3.8-3.5 4" /><path d="M22 13h-4" /><path d="M17.2 17c2.1.1 3.8 1.9 3.8 4" /></svg></span><code class="chip sm">diagnosing-bugs</code><p>reproduce el fallo antes de tocar</p></div>
+          <div class="it"><span class="ico ink"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 11 2-2-2-2" /><path d="M11 13h4" /><rect width="18" height="18" x="3" y="3" rx="2" ry="2" /></svg></span><code class="chip sm">enseña la salida</code><p>nada está hecho sin la prueba</p></div>
+        </div>
+      </div>
+
+    </div>
+
+  </section>
+</div>
+<script>
+window.LINKS = [{"from":"start","fs":"b","to":"q","ts":"t"},{"from":"q","fs":"b","to":"l1","ts":"t"},{"from":"q","fs":"b","to":"l2","ts":"t","tone":"acc"},{"from":"q","fs":"b","to":"l3","ts":"t","tone":"teal"},{"from":"b1","fs":"b","to":"b2","ts":"t","tone":"acc"},{"from":"c1","fs":"b","to":"c2","ts":"t","tone":"teal"},{"from":"c2","fs":"b","to":"c3","ts":"t","tone":"teal"},{"from":"c3","fs":"b","to":"c4","ts":"t","tone":"teal"},{"from":"l2","fs":"b","to":"fin","ts":"t","tone":"acc","to_off":-296},{"from":"l3","fs":"b","to":"fin","ts":"t","tone":"teal","to_off":296},{"from":"cr","fs":"r","to":"pr","ts":"l"},{"from":"pr","fs":"r","to":"mg","ts":"l"}];
+
+
+const RENDER = /[?&]render\b/.test(location.search);
+if (RENDER) document.documentElement.classList.add('render');
+const slide = document.getElementById('slide');
+let S = 1;
+function fit(){
+  if (RENDER) { S = 1; slide.style.transform = 'none'; return; }
+  const W = slide.offsetWidth, H = slide.offsetHeight;
+  S = Math.min(innerWidth / W, innerHeight / H);
+  slide.style.transform = 'scale(' + S + ')';
+}
+function box(el, base){
+  const r = el.getBoundingClientRect(), b = base.getBoundingClientRect();
+  return { x:(r.left-b.left)/S, y:(r.top-b.top)/S, w:r.width/S, h:r.height/S };
+}
+const DIR = { r:[1,0], l:[-1,0], t:[0,-1], b:[0,1] };
+function anchor(b, side, off){
+  off = off || 0;
+  if (side==='r') return [b.x+b.w, b.y+b.h/2+off];
+  if (side==='l') return [b.x, b.y+b.h/2+off];
+  if (side==='t') return [b.x+b.w/2+off, b.y];
+  return [b.x+b.w/2+off, b.y+b.h];
+}
+function route(L, p1, p2){
+  const fs = L.fs, ts = L.ts, H = s => s==='r'||s==='l';
+  if (L.via) return [p1, ...L.via.map(v => [v[0]==null?p1[0]:v[0], v[1]==null?p1[1]:v[1]]), p2];
+  if (fs===ts){
+    const out = L.out || 48;
+    if (fs==='r'){ const X=Math.max(p1[0],p2[0])+out; return [p1,[X,p1[1]],[X,p2[1]],p2]; }
+    if (fs==='l'){ const X=Math.min(p1[0],p2[0])-out; return [p1,[X,p1[1]],[X,p2[1]],p2]; }
+    if (fs==='t'){ const Y=Math.min(p1[1],p2[1])-out; return [p1,[p1[0],Y],[p2[0],Y],p2]; }
+    const Y=Math.max(p1[1],p2[1])+out; return [p1,[p1[0],Y],[p2[0],Y],p2];
+  }
+  if (H(fs) && H(ts)){
+    if (Math.abs(p1[1]-p2[1])<1) return [p1,p2];
+    const X = L.mx!=null ? L.mx : (p1[0]+p2[0])/2; return [p1,[X,p1[1]],[X,p2[1]],p2];
+  }
+  if (!H(fs) && !H(ts)){
+    if (Math.abs(p1[0]-p2[0])<1) return [p1,p2];
+    const Y = L.my!=null ? L.my : (p1[1]+p2[1])/2; return [p1,[p1[0],Y],[p2[0],Y],p2];
+  }
+  if (H(fs)) return [p1,[p2[0],p1[1]],p2];
+  return [p1,[p1[0],p2[1]],p2];
+}
+function rounded(pts, R){
+  let d = 'M'+pts[0][0]+','+pts[0][1];
+  for (let i=1;i<pts.length-1;i++){
+    const [ax,ay]=pts[i-1],[bx,by]=pts[i],[cx,cy]=pts[i+1];
+    const l1=Math.hypot(bx-ax,by-ay), l2=Math.hypot(cx-bx,cy-by);
+    const r=Math.min(R,l1/2,l2/2);
+    if (r<0.5){ d+=' L'+bx+','+by; continue; }
+    const sx=bx-(bx-ax)/l1*r, sy=by-(by-ay)/l1*r, ex=bx+(cx-bx)/l2*r, ey=by+(cy-by)/l2*r;
+    d+=' L'+sx+','+sy+' Q'+bx+','+by+' '+ex+','+ey;
+  }
+  const e=pts[pts.length-1]; return d+' L'+e[0]+','+e[1];
+}
+function draw(){
+  const stage = document.getElementById('stage');
+  const svg = document.getElementById('links');
+  svg.querySelectorAll('path.l').forEach(p=>p.remove());
+  stage.querySelectorAll('.lbl').forEach(p=>p.remove());
+  (window.LINKS||[]).forEach(L => {
+    const a = box(document.getElementById(L.from), stage), b = box(document.getElementById(L.to), stage);
+    const p1 = anchor(a, L.fs, L.fo), p2 = anchor(b, L.ts, L.to_off);
+    const gs = L.gs!=null ? L.gs : 4, ge = L.ge!=null ? L.ge : 8;
+    p1[0]+=DIR[L.fs][0]*gs; p1[1]+=DIR[L.fs][1]*gs;
+    p2[0]+=DIR[L.ts][0]*ge; p2[1]+=DIR[L.ts][1]*ge;
+    const pts = route(L, p1, p2);
+    const p = document.createElementNS('http://www.w3.org/2000/svg','path');
+    const tone = L.tone || 'link';
+    p.setAttribute('class','l '+(L.dash?'dash':''));
+    p.setAttribute('d', rounded(pts, L.r||16));
+    p.setAttribute('fill','none');
+    p.setAttribute('stroke','var(--'+(tone==='link'?'link':tone==='acc'?'accent':tone==='teal'?'accent-2':'bad')+')');
+    p.setAttribute('stroke-width', L.w || 2.5);
+    p.setAttribute('stroke-linecap','round'); p.setAttribute('stroke-linejoin','round');
+    if (L.dash) p.setAttribute('stroke-dasharray','2 10');
+    if (!L.noarrow) p.setAttribute('marker-end','url(#arrow-'+tone+')');
+    svg.appendChild(p);
+    if (L.label){
+      const len = p.getTotalLength(), pt = p.getPointAtLength(len*(L.at!=null?L.at:.5));
+      const t = document.createElement('div'); t.className='lbl '+(L.lc||'');
+      t.innerHTML=L.label; if (L.la) t.style.transform='translate(0,-50%)'; t.style.left=(pt.x+(L.lx||0))+'px'; t.style.top=(pt.y+(L.ly||0))+'px';
+      stage.appendChild(t);
+    }
+  });
+}
+function layout(){ fit(); draw(); if (window.after) window.after(); }
+document.fonts.ready.then(()=>{ layout(); document.documentElement.dataset.ready='1';
+  const st=document.getElementById('stage'); let mx=0; st.querySelectorAll(':scope > :not(.links), :scope > :not(.links) *').forEach(e=>{const r=e.getBoundingClientRect(); if(r.height) mx=Math.max(mx,r.bottom);});
+  const fo=slide.querySelector('.foot'); if(fo) mx=Math.max(mx,fo.getBoundingClientRect().bottom);
+  document.documentElement.dataset.need=Math.ceil((mx-slide.getBoundingClientRect().top)/S+80); });
+addEventListener('resize', layout);
+layout();
+
+</script>
+</body>
+</html>

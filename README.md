@@ -180,6 +180,8 @@ Son dos ideas encadenadas:
 
 ### Antes de empezar un proyecto: `/overview start`
 
+![/overview start: mira el código, pregunta por rondas (producto y arranque técnico) y deja las zonas a revisar y un roadmap de qué skill toca y cuándo](docs/img/readme/readme-39-overview-start.png)
+
 > [!IMPORTANT]
 > **Lo que no se decide al principio sale caro después.** Antes de escribir código, lanza
 > `/overview start` o di **«grill to start»**. Te pregunta por rondas lo que conviene decidir pronto
