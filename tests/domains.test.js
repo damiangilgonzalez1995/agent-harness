@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { DOMAINS, allDomainIds } from '../scripts/lib/domains.js';
+import { DOMAINS, domainGaps } from '../scripts/lib/domains.js';
+import { loadExternalCatalog } from '../scripts/lib/external-catalog.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SKILLS = join(ROOT, 'skills');
@@ -18,21 +19,15 @@ function skillDirs() {
   });
 }
 
-test('every skill on disk belongs to exactly one catalog domain', () => {
-  const onDisk = new Set(skillDirs());
-  const inDomains = allDomainIds();
-  const seen = new Set();
-  const dupes = [];
-  for (const id of inDomains) {
-    if (seen.has(id)) dupes.push(id);
-    seen.add(id);
-  }
-  const missing = [...onDisk].filter((id) => !seen.has(id));
-  const dead = inDomains.filter((id) => !onDisk.has(id));
+// Las skills externas no tienen carpeta en el paquete (viven en external/skills.json), pero son del catálogo
+// igual: la regla es la misma y solo cambia de dónde salen los ids.
+test('every skill (on disk or external) belongs to exactly one catalog domain', () => {
+  const ids = [...skillDirs(), ...loadExternalCatalog().map((e) => e.id)];
+  const { dupes, missing, dead } = domainGaps({ ids });
 
   assert.deepEqual(dupes, [], `skills listed in more than one domain: ${dupes.join(', ')}`);
-  assert.deepEqual(missing, [], `skills on disk missing from scripts/lib/domains.js (add them so the catalog grows): ${missing.join(', ')}`);
-  assert.deepEqual(dead, [], `domain ids that no longer exist on disk: ${dead.join(', ')}`);
+  assert.deepEqual(missing, [], `skills missing from scripts/lib/domains.js (add them so the catalog grows): ${missing.join(', ')}`);
+  assert.deepEqual(dead, [], `domain ids that no longer exist (neither on disk nor in external/skills.json): ${dead.join(', ')}`);
 });
 
 test('every domain has a title and at least one skill', () => {

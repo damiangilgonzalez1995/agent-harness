@@ -4,7 +4,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import Ajv from 'ajv';
 import { parseFrontmatter } from './lib/frontmatter.js';
 import { fenceBalance } from './lib/skill-lint.js';
-import { loadExternalCatalog, validateExternalCatalog } from './lib/external-catalog.js';
+import { loadExternalCatalog, validateExternalCatalog, externalUpstream } from './lib/external-catalog.js';
 import { allAgentNames, agentByName } from '../targets/agents.js';
 import { fixedCommands, resolveCommands } from '../targets/commands.js';
 
@@ -21,12 +21,15 @@ function skillDirs(base = SKILLS) {
   });
 }
 
-export function buildManifest() {
+// `external` y `skillsDir` se pueden inyectar para probar el manifest sin tocar el catálogo real.
+export function buildManifest({ external = loadExternalCatalog(), skillsDir = SKILLS } = {}) {
   const version = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8')).version;
-  const ids = skillDirs();
-  const known = new Set(ids);
-  const skills = ids.map((id) => {
-    const fm = parseFrontmatter(readFileSync(join(SKILLS, id, 'SKILL.md'), 'utf8'));
+  const ids = skillDirs(skillsDir);
+  const clash = external.filter((e) => ids.includes(e.id)).map((e) => e.id);
+  if (clash.length) throw new Error(`ids externos que coinciden con una carpeta de skills/: ${clash.join(', ')}`);
+  const known = new Set([...ids, ...external.map((e) => e.id)]);
+  const own = ids.map((id) => {
+    const fm = parseFrontmatter(readFileSync(join(skillsDir, id, 'SKILL.md'), 'utf8'));
     return {
       id,
       description: fm.description,
@@ -34,7 +37,20 @@ export function buildManifest() {
       recommends: (fm.recommends || []).filter((r) => known.has(r)),
       profiles: fm.profiles || [],
     };
-  }).sort((a, b) => a.id.localeCompare(b.id));
+  });
+  // Las externas no tienen carpeta en el paquete: entran con lo que dice su entrada. `upstream` y `license`
+  // son lo que `rsc catalog`, `rsc list` y docs/catalogo.md enseñan antes de que nadie descargue nada.
+  const outside = external.map((e) => ({
+    id: e.id,
+    description: e.description,
+    tags: e.tags || [],
+    recommends: (e.recommends || []).filter((r) => known.has(r)),
+    profiles: e.profiles || [],
+    source: 'external',
+    upstream: externalUpstream(e),
+    license: e.license,
+  }));
+  const skills = [...own, ...outside].sort((a, b) => a.id.localeCompare(b.id));
   const agents = allAgentNames().map((id) => {
     const agent = agentByName(id);
     return {

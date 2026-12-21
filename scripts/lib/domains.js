@@ -34,3 +34,21 @@ export const DOMAINS = [
 export function allDomainIds() {
   return DOMAINS.flatMap((d) => d.ids);
 }
+
+// La regla de arriba como función: `ids` es todo lo que el catálogo ofrece (las carpetas de skills/ y los
+// ids de external/skills.json), `domains` el reparto. Devuelve lo que se repite, lo que falta y lo que sobra.
+export function domainGaps({ ids, domains = DOMAINS }) {
+  const listed = domains.flatMap((d) => d.ids);
+  const known = new Set(ids);
+  const seen = new Set();
+  const dupes = [];
+  for (const id of listed) {
+    if (seen.has(id) && !dupes.includes(id)) dupes.push(id);
+    seen.add(id);
+  }
+  return {
+    dupes,
+    missing: [...known].filter((id) => !seen.has(id)),
+    dead: listed.filter((id) => !known.has(id)),
+  };
+}

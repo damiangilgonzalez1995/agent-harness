@@ -18,6 +18,9 @@ export const COMMIT_RE = /^[0-9a-f]{40}$/;
 export const shortCommit = (commit) => String(commit).slice(0, 7);
 export const externalUpstream = (entry) => `${entry.repo}@${shortCommit(entry.commit)}`;
 
+// Lo que se enseña junto a una skill externa (catálogo, listados, docs). Vacío para una skill propia.
+export const externalMark = (skill) => (skill?.source === 'external' ? `externa · ${skill.upstream} · ${skill.license}` : '');
+
 // Lista vacía si el fichero no existe: un paquete sin externas es un paquete válido. Un JSON roto SÍ
 // lanza: callar aquí dejaría pasar un catálogo corrupto como si estuviera vacío.
 export function loadExternalCatalog(file = EXTERNAL_FILE) {

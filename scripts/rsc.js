@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import { loadManifest, skillsForProfile } from './lib/manifest.js';
+import { externalMark } from './lib/external-catalog.js';
 import { detectTarget, installedTargets, resolveTargets, TARGETS } from '../targets/index.js';
 import { detectRepo } from './detect-repo.js';
 import { rank } from './consult.js';
@@ -772,7 +773,9 @@ async function main() {
       for (const sk of [...m.skills].sort((a, b) => a.id.localeCompare(b.id))) {
         const state = installed.has(sk.id) ? 'installed' : 'available';
         if (onlyAvailable && state === 'installed') continue;
-        say(`${sk.id}\t${state}\t${short(sk.description)}`);
+        // Una externa no viaja en el paquete: antes de pedirla, la persona ve de dónde vendría.
+        const mark = externalMark(sk);
+        say(`${sk.id}\t${state}\t${short(sk.description)}${mark ? `\t${mark}` : ''}`);
       }
       return;
     }
@@ -788,7 +791,8 @@ async function main() {
       return;
     }
     case 'list': {
-      const skills = listInstalled({ target }).map((id) => `skill\t${id}`);
+      const marks = new Map(loadManifest().skills.map((s) => [s.id, externalMark(s)]));
+      const skills = listInstalled({ target }).map((id) => `skill\t${id}${marks.get(id) ? `\t${marks.get(id)}` : ''}`);
       const agents = listInstalledAgents({ target }).map((agent) => `agent\t${agent.id}\t${agent.source}${agent.skills.length ? `:${agent.skills.join(',')}` : ''}`);
       const commands = listInstalledCommands({ target }).map((command) => `command\t${command.id}\t${command.path}`);
       return void say([...skills, ...agents, ...commands].join('\n') || '(nothing installed)');

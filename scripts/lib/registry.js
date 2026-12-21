@@ -45,13 +45,16 @@ export function buildRegistry({
 } = {}) {
   const installed = installedIds({ target, home, cwd });
   const skills = manifest.skills.map((skill) => {
-    const skillPath = resolve(catalogRoot, 'skills', skill.id, 'SKILL.md');
-    const available = existsSync(skillPath);
+    // Una externa no tiene carpeta en el paquete: se descarga al instalarla (ADR-001), así que está
+    // disponible sin que exista una ruta de catálogo que enseñar.
+    const external = skill.source === 'external';
+    const skillPath = external ? null : resolve(catalogRoot, 'skills', skill.id, 'SKILL.md');
+    const available = external || existsSync(skillPath);
     return {
       id: skill.id,
       trigger: skill.description,
       tags: skill.tags || [],
-      source: 'catalog',
+      source: external ? 'external' : 'catalog',
       path: skillPath,
       installed: installed.has(skill.id),
       available,
@@ -82,7 +85,7 @@ export function renderRegistryMarkdown(registry) {
     '| --- | --- | --- | --- | --- |',
   ];
   for (const skill of registry.skills) {
-    rows.push(`| ${skill.id} | ${yesNo(skill.installed)} | ${yesNo(skill.available)} | ${(skill.tags || []).join(', ')} | ${skill.path} |`);
+    rows.push(`| ${skill.id} | ${yesNo(skill.installed)} | ${yesNo(skill.available)} | ${(skill.tags || []).join(', ')} | ${skill.path ?? '(se descarga al instalar)'} |`);
   }
   return rows.join('\n') + '\n';
 }

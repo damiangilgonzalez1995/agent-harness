@@ -1,13 +1,14 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { execFileSync, spawnSync } from 'node:child_process';
-import { readFileSync, writeFileSync, mkdirSync, mkdtempSync, rmSync, symlinkSync, readdirSync, existsSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { readFileSync, writeFileSync, rmSync, readdirSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import {
   loadExternalCatalog, validateExternalCatalog, externalUpstream, shortCommit, EXTERNAL_FILE,
 } from '../scripts/lib/external-catalog.js';
+import { copyRepo } from './helpers/repo-copy.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SHA = 'a'.repeat(40);
@@ -151,15 +152,8 @@ test('el paquete npm lleva external/', () => {
 // llega a npm. Se prueba como programa principal sobre una copia, igual que build-manifest-cli.test.js,
 // para no tocar el external/skills.json real que leen otros tests en paralelo.
 test('npm run validate falla con una entrada mala y pasa con una buena', () => {
-  const tmpRoot = mkdtempSync(join(tmpdir(), 'rsc-external-validate-'));
+  const tmpRoot = copyRepo('rsc-external-validate-');
   try {
-    const files = execFileSync('git', ['ls-files'], { cwd: ROOT, encoding: 'utf8' }).split('\n').filter(Boolean);
-    for (const rel of files) {
-      const dest = join(tmpRoot, rel);
-      mkdirSync(dirname(dest), { recursive: true });
-      writeFileSync(dest, readFileSync(join(ROOT, rel)));
-    }
-    symlinkSync(join(ROOT, 'node_modules'), join(tmpRoot, 'node_modules'), 'junction');
     const script = join(tmpRoot, 'scripts', 'build-manifest.js');
     const run = () => spawnSync(process.execPath, [script, '--validate'], { cwd: tmpRoot, encoding: 'utf8' });
     const target = join(tmpRoot, 'external', 'skills.json');
