@@ -35,6 +35,9 @@ should_not_trigger:
   - prompt: "Generate a Postgres query to compute monthly churn so we have a number for the deck."
     route_to: "postgresdb"
     why: "A pure-SQL/data task belongs to postgresdb; the deck only consumes the resulting number. The mention of 'deck' is incidental, not a deck-building request."
+  - prompt: "Quiero una presentación web en un solo HTML para mandar por enlace, con diagramas que se animan con cada clic."
+    route_to: "presentaciones-web"
+    why: "Un deck web de un único HTML (React, Build por clic, modo presentador) es de presentaciones-web; esta skill es Marp/Slidev/PPTX y PDF."
 
 capability:
   - scenario: "User asks: 'Build a 6-slide seed pitch deck. Thesis: onboarding v2 is why we can raise now. We have churn and activation numbers. Export to PDF, and we may need an editable PPTX for the CFO.'"

@@ -1,6 +1,6 @@
 # Catálogo de skills
 
-316 skills, agrupadas por lo que quieres hacer. Cada enlace abre la carpeta de la skill y su
+317 skills, agrupadas por lo que quieres hacer. Cada enlace abre la carpeta de la skill y su
 `SKILL.md`. Ninguna hace falta llamarla a mano: se activa sola cuando la tarea encaja.
 
 Para instalar una: `rsc add <id>`. Para que te recomiende: `rsc consult "lo que quieres hacer"`.
@@ -143,7 +143,7 @@ prohíbe las APIs obsoletas, para que el agente deje de escribir código de Godo
 
 ## 🎨 Diseño y contenido
 
-[design-loop](../skills/design-loop/) · [design](../skills/design/) · [design-dna](../skills/design-dna/) · [presentations](../skills/presentations/) · [course-storytelling](../skills/course-storytelling/) · [course-builder](../skills/course-builder/) · [technical-writing](../skills/technical-writing/) · [translation-l10n](../skills/translation-l10n/)
+[design-loop](../skills/design-loop/) · [design](../skills/design/) · [design-dna](../skills/design-dna/) · [presentations](../skills/presentations/) · [presentaciones-web](../skills/presentaciones-web/) · [course-storytelling](../skills/course-storytelling/) · [course-builder](../skills/course-builder/) · [technical-writing](../skills/technical-writing/) · [translation-l10n](../skills/translation-l10n/)
 
 ## 🧠 Conocimiento y meta
 
