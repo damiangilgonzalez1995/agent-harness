@@ -73,3 +73,12 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
+
+## Externally pinned skills
+
+The skills listed in `external/skills.json` are **not distributed here**. The package carries only where each one
+comes from (repository, full commit SHA, file list and the sha256 of every file), a description written for this
+catalog and its license identifier. They are downloaded from the original repository, at that commit, when someone
+installs them, and every file is verified against its hash first. Each keeps its own license, which lives in its
+repository at the pinned commit; `node scripts/external-pin.js` prints it for the maintainer to confirm before an entry
+is added or bumped. See `docs/adr/ADR-001-entradas-externas-en-el-catalogo.md`.

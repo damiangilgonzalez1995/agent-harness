@@ -13,7 +13,10 @@ import {
 } from '../targets/agents.js';
 import { projectOptOuts } from '../targets/opt-outs.js';
 import { readState, writeState } from './lib/state.js';
-import { withCodeFlowFloor, withDefaultSkillFloor } from './lib/default-skill-floor.js';
+import { CODE_FLOW_FLOOR, withCodeFlowFloor, withDefaultSkillFloor } from './lib/default-skill-floor.js';
+import { loadExternalCatalog } from './lib/external-catalog.js';
+import { externalLockFile, readExternalLock, writeExternalLock } from './lib/external-lock.js';
+import { defaultDownload, ensureExternalBase, externalWarning, pendingExternalDownloads } from './lib/external-install.js';
 import { readManifest, writeManifest } from './lib/manifest-file.js';
 import { createBackup } from './lib/backups.js';
 import {
@@ -45,6 +48,33 @@ function readBaseVersions(cwd) {
 function writeBaseVersions(cwd, versions) {
   mkdirSync(dirname(baseVersionsFile(cwd)), { recursive: true });
   writeFileSync(baseVersionsFile(cwd), JSON.stringify(versions, null, 2) + '\n');
+}
+
+// Una skill externa (external/skills.json) no tiene carpeta en el paquete: se descarga de su repo al
+// instalarla (ADR-001). Si un id existiera en las dos partes, gana la propia: es lo que el paquete trae.
+const isOwnSkill = (id) => existsSync(join(ROOT, 'skills', id));
+const externalEntries = (catalog = loadExternalCatalog()) => catalog.filter((e) => !isOwnSkill(e.id));
+function externalIdsIn(skillIds, catalog) {
+  const ids = new Set(externalEntries(catalog).map((e) => e.id));
+  return skillIds.filter((id) => ids.has(id));
+}
+
+// Quita la base y el lock de las externas que ya no instala ningún asistente de este proyecto.
+// `exceptTarget` es el asistente que se está reconciliando ahora mismo y cuyo estado aún no está escrito.
+function releaseExternals({ cwd, ids, home, exceptTarget }) {
+  const lock = readExternalLock(cwd);
+  const versions = readBaseVersions(cwd);
+  let changed = false;
+  for (const id of ids) {
+    if (!lock[id] && !String(versions[id] || '').startsWith('ext:')) continue;
+    const held = TARGET_IDS.some((t) => t !== exceptTarget && readState(targetPaths(t, home, cwd).stateFile).skills?.[id]);
+    if (held) continue;
+    rmSync(baseDir(id, cwd), { recursive: true, force: true });
+    delete lock[id];
+    delete versions[id];
+    changed = true;
+  }
+  if (changed) { writeExternalLock(cwd, lock); writeBaseVersions(cwd, versions); }
 }
 
 // Materialize the real skill files into the project-local base. Copied once and reused;
@@ -97,12 +127,14 @@ export function generatedHookFiles({ target, cwd, policy }) {
     join(cwd, '.rsc', 'sello.mjs')];
 }
 
-export function managedPathsForInstall({ skillIds, agentIds = [], target, home, cwd, policy }) {
+export function managedPathsForInstall({ skillIds, agentIds = [], target, home, cwd, policy, catalog }) {
   const paths = targetPaths(target, home, cwd);
   const plan = planInstall({ skillIds, target, home, cwd, hooks: policy?.alwaysOn !== false });
   const out = [paths.stateFile, versionFile(cwd), baseVersionsFile(cwd)];
   // Knowledge/memory wiring also needs this shared dependency without suggest.
   if (target === 'claude') out.push(claudeBootstrapPath(cwd));
+  // El lock de procedencia de las externas entra en la copia de seguridad solo si hay alguna en juego.
+  if (externalIdsIn(skillIds, catalog).length) out.push(externalLockFile(cwd));
   if (policy?.context7 === false) out.push(join(cwd, '.rsc', '.no-context7'));
   if (policy?.memory !== false) out.push(...memoryManagedPaths(target, cwd));
   out.push(...knowledgeManagedPaths(target, cwd));
@@ -219,7 +251,13 @@ export function recordInManifest({ cwd, target, skillIds, agentIds = [], catalog
   });
 }
 
-export async function applyInstall({ skillIds = [], agentIds = [], target, home, cwd = process.cwd(), operation = 'install', dryRun = false, policy, onboarding }) {
+// `external` ({ catalog, download, notify }) se inyecta solo en los tests; por defecto es el catálogo del
+// paquete, el descargador verificado y un aviso por stderr.
+export async function applyInstall({ skillIds = [], agentIds = [], target, home, cwd = process.cwd(), operation = 'install', dryRun = false, policy, onboarding, external = {} }) {
+  const catalog = external.catalog ?? loadExternalCatalog();
+  const download = external.download ?? defaultDownload;
+  const notify = external.notify ?? ((message) => process.stderr.write(`${message}\n`));
+  const externalById = new Map(externalEntries(catalog).map((e) => [e.id, e]));
   // Read BEFORE anything can create it — the backup writes under `.rsc/`, and one line later the
   // answer would always be "yes, it exists". This single boolean is what separates a clone (the
   // declaration is the only thing that knows what the team decided) from a built machine (the
@@ -227,8 +265,12 @@ export async function applyInstall({ skillIds = [], agentIds = [], target, home,
   const fromScratch = !existsSync(join(cwd, '.rsc'));
   const paths = targetPaths(target, home, cwd);
   const plan = planInstall({ skillIds, target, home, cwd, hooks: policy?.alwaysOn !== false });
-  const managedPaths = managedPathsForInstall({ skillIds, agentIds, target, home, cwd, policy });
-  if (dryRun) return { dryRun: true, skills: skillIds, agents: agentIds, paths: managedPaths };
+  const managedPaths = managedPathsForInstall({ skillIds, agentIds, target, home, cwd, policy, catalog });
+  // Lo que se descargaría, sin tocar la red: la persona lo ve antes de aceptar.
+  if (dryRun) {
+    const externals = pendingExternalDownloads({ skillIds, catalog, cwd, baseVersions: readBaseVersions(cwd), ownIds: isOwnSkill });
+    return { dryRun: true, skills: skillIds, agents: agentIds, paths: managedPaths, externals };
+  }
   // Rebuild the declared decisions first, so everything below (the agent tier especially) reads
   // the state the team declared rather than the default it would otherwise assume.
   if (fromScratch) hydrateLocalDecisions(cwd, readManifest(cwd));
@@ -239,16 +281,34 @@ export async function applyInstall({ skillIds = [], agentIds = [], target, home,
   // syncs — a single global marker would be bumped by the first target and make later
   // targets skip refreshing their exclusive skills' bases.
   const baseVersions = readBaseVersions(cwd);
+  const lock = readExternalLock(cwd);
+  const lockBefore = JSON.stringify(lock);
+  const pruned = [];
   if (policy) {
     for (const id of Object.keys(state.skills || {})) {
       if (skillIds.includes(id)) continue;
       rmSync(paths.skillDir(id), { recursive: true, force: true });
       delete state.skills[id];
+      pruned.push(id);
     }
   }
+  // Una descarga que falla no tira la instalación: se avisa, se salta esa skill y el resto sigue.
+  const externalFailures = [];
   for (const step of plan) {
     if (step.kind === 'skill') {
-      const base = ensureBase(step.id, cwd, baseVersions);
+      const entry = externalById.get(step.id);
+      let base;
+      if (entry) {
+        const got = await ensureExternalBase({ entry, cwd, baseVersions, lock, download, notify });
+        if (!got.ok) {
+          externalFailures.push({ id: step.id, reason: got.reason });
+          notify(externalWarning(step.id, got.reason));
+          continue;
+        }
+        base = got.dest;
+      } else {
+        base = ensureBase(step.id, cwd, baseVersions);
+      }
       const files = await writeSkill(target, step.id, base, step.to);
       state.skills[step.id] = { files, base };
     } else if (step.kind === 'hook') {
@@ -256,6 +316,8 @@ export async function applyInstall({ skillIds = [], agentIds = [], target, home,
     }
   }
   writeBaseVersions(cwd, baseVersions);
+  if (JSON.stringify(lock) !== lockBefore) writeExternalLock(cwd, lock);
+  if (pruned.length) releaseExternals({ cwd, ids: pruned, home, exceptTarget: target });
   // Install the catalog's subagents for targets that support file-based agents (Claude
   // Code, Cursor, OpenCode, Gemini, Copilot, Junie, Kiro, Codex): `developer` plus the three
   // adversarial refuter lenses `review` dispatches at tier 2. They run at the balanced tier
@@ -316,7 +378,9 @@ export async function applyInstall({ skillIds = [], agentIds = [], target, home,
   writeState(paths.stateFile, state);
   mkdirSync(dirname(versionFile(cwd)), { recursive: true });
   writeFileSync(versionFile(cwd), CLI_VERSION + '\n');
-  recordInManifest({ cwd, target, skillIds, agentIds, onboarding });
+  // Lo que no se pudo bajar no consta como declarado: reintentarlo es `rsc add <id>` (o el próximo update).
+  const failedIds = new Set(externalFailures.map((f) => f.id));
+  recordInManifest({ cwd, target, skillIds: skillIds.filter((id) => !failedIds.has(id)), agentIds, onboarding });
   // The worktree cleanup's trigger. It lives in `.git/hooks/`, which is NOT cloned, so it has to be
   // (re)written by every operation that touches a user's repo — install, sync and repair all land
   // here. Target-agnostic on purpose: it is a git hook, not an assistant hook, and a cleanup that
@@ -340,7 +404,7 @@ export async function applyInstall({ skillIds = [], agentIds = [], target, home,
     if (existsSync(join(cwd, '.git'))) mergeHook = installMergeHook(cwd);
   } catch (err) { mergeHook = { installed: false, state: 'skipped', reason: err.message }; }
   ignoreLocalState(cwd, target);
-  return { ...state, backup, mergeHook };
+  return { ...state, backup, mergeHook, externalFailures };
 }
 
 // `.rsc/` holds local machine state — hook scripts, install markers, the sello's
@@ -542,6 +606,9 @@ export async function uninstall({ skillIds = [], agentIds = [], target, home, cw
     skills: manifest.skills.filter((id) => !skillIds.includes(id)),
     agents: manifest.agents.filter((id) => !agentIds.includes(id)),
   });
+  // Una externa se va entera: enlace (arriba), base, marca y entrada del lock, si ningún otro asistente la usa.
+  // El estado de este asistente ya está escrito, así que no hace falta excluirlo.
+  releaseExternals({ cwd, ids: skillIds, home });
   return [...new Set(removed)];
 }
 
@@ -559,9 +626,11 @@ export function removeTargetInstall({ target, home, cwd = process.cwd() }) {
     ...(state.commands || []).map((name) => commandPath(target, cwd, name)).filter(Boolean),
     paths.stateFile,
   ];
+  // Una externa instalada es una ubicación gestionada: lo prueba el catálogo, o el lock que escribió el instalador.
+  const externalLock = readExternalLock(cwd);
   const declaredLocationsAreExact = Object.entries(state.skills || {}).every(([id, entry]) =>
     /^[a-z0-9][a-z0-9._-]*$/i.test(id)
-    && existsSync(join(ROOT, 'skills', id))
+    && (isOwnSkill(id) || externalEntries().some((e) => e.id === id) || Object.hasOwn(externalLock, id))
     && (entry.files || []).every((file) => resolve(file) === resolve(paths.skillDir(id))))
     && (state.agents || []).every((name) => {
       if (!allAgentNames().includes(name)) return false;
@@ -617,16 +686,22 @@ export function removeTargetInstall({ target, home, cwd = process.cwd() }) {
 
 export function pruneSharedBases({ cwd = process.cwd(), skillIds = [] }) {
   const versions = readBaseVersions(cwd);
+  const lock = readExternalLock(cwd);
   const wanted = new Set(skillIds);
   for (const id of Object.keys(versions)) {
     if (wanted.has(id)) continue;
     rmSync(baseDir(id, cwd), { recursive: true, force: true });
     delete versions[id];
+    // La procedencia de una externa vive y muere con su base.
+    delete lock[id];
   }
   writeBaseVersions(cwd, versions);
+  writeExternalLock(cwd, lock);
 }
 
-export async function syncInstalled({ target, home, cwd = process.cwd(), dryRun = false }) {
+// `external` y `codeFlowFloor` se inyectan solo en los tests; en producción son el catálogo del paquete y
+// CODE_FLOW_FLOOR. Una externa del suelo del flujo se descarga aquí igual que una propia se copia.
+export async function syncInstalled({ target, home, cwd = process.cwd(), dryRun = false, external = {}, codeFlowFloor = CODE_FLOW_FLOOR }) {
   const paths = targetPaths(target, home, cwd);
   const state = readState(paths.stateFile);
   // The per-target state is machine wiring and does not travel, so a fresh clone has
@@ -650,16 +725,18 @@ export async function syncInstalled({ target, home, cwd = process.cwd(), dryRun 
   // something: a directory declaring nothing is not a harness missing its floor.
   // Lo mismo con el flujo del gate: si el gate está conectado, sus skills llegan con el update.
   const declared = declaredRaw.length
-    ? withCodeFlowFloor(withDefaultSkillFloor(declaredRaw), manifest?.onboarding?.plan?.policy)
+    ? withCodeFlowFloor(withDefaultSkillFloor(declaredRaw), manifest?.onboarding?.plan?.policy, codeFlowFloor)
     : declaredRaw;
   const declaredAgents = state.explicitAgents?.length ? state.explicitAgents : (manifest?.agents || []);
   if (!declared.length && !declaredAgents.length) return dryRun ? { dryRun: true, synced: [], syncedAgents: [], paths: [] } : { synced: [], syncedAgents: [], backup: null };
   if (dryRun) {
+    const catalog = external.catalog ?? loadExternalCatalog();
     return {
       dryRun: true,
       synced: declared,
       syncedAgents: declaredAgents,
-      paths: managedPathsForInstall({ skillIds: declared, agentIds: declaredAgents, target, home, cwd, policy: manifest?.onboarding?.plan?.policy }),
+      paths: managedPathsForInstall({ skillIds: declared, agentIds: declaredAgents, target, home, cwd, policy: manifest?.onboarding?.plan?.policy, catalog }),
+      externals: pendingExternalDownloads({ skillIds: declared, catalog, cwd, baseVersions: readBaseVersions(cwd), ownIds: isOwnSkill }),
     };
   }
   const nextState = await applyInstall({
@@ -671,8 +748,9 @@ export async function syncInstalled({ target, home, cwd = process.cwd(), dryRun 
     operation: 'sync',
     policy: manifest?.onboarding?.plan?.policy,
     onboarding: manifest?.onboarding,
+    external,
   });
-  return { synced: declared, syncedAgents: declaredAgents, backup: nextState.backup };
+  return { synced: declared, syncedAgents: declaredAgents, backup: nextState.backup, externalFailures: nextState.externalFailures };
 }
 
 // Remove EVERYTHING rsc put in this project: installed skills across all targets,

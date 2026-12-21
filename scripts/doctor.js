@@ -19,6 +19,8 @@ import { metricsSummary } from '../targets/session-memory-core.mjs';
 import { agentPath } from '../targets/agents.js';
 import { projectOptOuts } from '../targets/opt-outs.js';
 import { versionReport } from './lib/versions.js';
+import { loadExternalCatalog } from './lib/external-catalog.js';
+import { readExternalLock } from './lib/external-lock.js';
 
 // Gates the committed manifest says the team disarmed, still armed here. Read through the same
 // partition the installer uses, so a machine-only switch somebody's older rsc wrote into the
@@ -139,7 +141,10 @@ function worktreeCleanupStatus(root) {
 // Only one of those loses work.
 const CATALOG_ORIGINS = new Set(['risco', 'damiangil']);
 
-function ownSkillsIn(paths, declared = []) {
+// Una skill EXTERNA (ADR-001) es del catálogo aunque su SKILL.md no diga `origin:`: es texto de terceros y no
+// se toca. Su procedencia la da `.rsc/external.lock.json`, que escribe el instalador al descargarla; una
+// carpeta sin `origin:` y fuera del lock sigue siendo del usuario, como siempre.
+function ownSkillsIn(paths, declared = [], lock = {}) {
   const present = [];
   let dir;
   try { dir = dirname(paths.skillDir('_')); } catch { return { present, missing: [], declared }; }
@@ -159,7 +164,7 @@ function ownSkillsIn(paths, declared = []) {
       const head = readFileSync(md, 'utf8').slice(0, 2048);
       origin = (/^origin:\s*(\S+)\s*$/m.exec(head) || [])[1] || null;
     } catch { continue; }
-    if (!CATALOG_ORIGINS.has(origin)) present.push(entry.name);
+    if (!CATALOG_ORIGINS.has(origin) && !Object.hasOwn(lock, entry.name)) present.push(entry.name);
   }
   // Declared-but-absent stays meaningful for anyone who did fill the list by hand, and it is the
   // only half a derivation cannot cover: a file that is gone cannot describe itself.
@@ -167,7 +172,29 @@ function ownSkillsIn(paths, declared = []) {
   return { present: present.sort(), missing, declared };
 }
 
-export function doctor({ target, home, cwd }) {
+// Lo que el lock sabe de las externas instaladas frente a lo que el catálogo fija hoy. Un commit desfasado es
+// un aviso de actualización (`rsc add <id>` lo baja de nuevo), no una rotura; una carpeta que falta sí lo es.
+function externalReport({ root, paths, state, catalog }) {
+  const lock = readExternalLock(root);
+  const pinned = new Map(catalog.map((e) => [e.id, e]));
+  const out = { installed: [], stale: [], missing: [], retired: [] };
+  for (const id of Object.keys(lock).sort()) {
+    const { repo, commit, license } = lock[id] || {};
+    out.installed.push({ id, repo, commit, license });
+    // La base es de todos los asistentes; el enlace solo cuenta si este asistente la tiene instalada.
+    const expected = [join(root, '.rsc', 'skills', id), ...(state.skills?.[id] ? [paths.skillDir(id)] : [])];
+    const absent = expected.find((p) => !existsSync(p));
+    if (absent) out.missing.push({ id, path: absent, action: `Run \`rsc add ${id}\` to download it again.` });
+    const entry = pinned.get(id);
+    if (!entry) out.retired.push({ id, repo, commit, action: 'It is no longer in the catalog: keep it, or remove it with `rsc uninstall ' + id + '`.' });
+    else if (entry.commit !== commit) {
+      out.stale.push({ id, installed: commit, pinned: entry.commit, action: `The catalog pins a newer commit: run \`rsc add ${id}\` to update it.` });
+    }
+  }
+  return out;
+}
+
+export function doctor({ target, home, cwd, externalCatalog }) {
   const root = cwd || process.cwd();
   const paths = targetPaths(target, home, cwd);
   const state = readState(paths.stateFile);
@@ -226,7 +253,8 @@ export function doctor({ target, home, cwd }) {
     // carry a perfectly healthy harness and still never clean up, on every machine but the one that
     // ran the installer. Reported, never nagged about: `repair` is what puts it back (P6).
     worktreeCleanup: worktreeCleanupStatus(root),
-    ownSkills: ownSkillsIn(paths, readProjectManifest(root)?.ownSkills || []),
+    ownSkills: ownSkillsIn(paths, readProjectManifest(root)?.ownSkills || [], readExternalLock(root)),
+    external: externalReport({ root, paths, state, catalog: externalCatalog ?? loadExternalCatalog() }),
     sello: selloStatus(root),
     // Whether this harness has a design identity at all. `design` has always DECLARED that it
     // stops without one; until lib/design-identity.js nothing checked it (P2). Reported here,
@@ -263,7 +291,7 @@ export function doctor({ target, home, cwd }) {
   for (const [id, e] of Object.entries(state.skills)) {
     for (const f of e.files) if (!existsSync(f)) report.missing.push({ id, path: f, action: 'Run `npx @damiangilgonzalez/harness sync` to restore this managed skill.' });
   }
-  report.healthy = report.hookWired && !report.missing.length && !missingAgents.length && !missingCommands.length;
+  report.healthy = report.hookWired && !report.missing.length && !missingAgents.length && !missingCommands.length && !report.external.missing.length;
   return report;
 }
 

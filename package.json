@@ -37,6 +37,7 @@
     "scripts",
     "targets",
     "schema",
+    "external",
     "skills",
     "manifest.json",
     "!**/__pycache__/**",

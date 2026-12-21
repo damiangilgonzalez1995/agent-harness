@@ -107,6 +107,7 @@ rsc reassess                        # revisa los disparadores de lo aplazado; nu
 rsc add fastapi postgresdb           # instala skills concretas, por nombre
 rsc add youtube-api remotion-video   # …crecer un canal, editar con Remotion
 rsc add fastapi --target claude,codex   # en varios asistentes a la vez
+rsc add <id> --dry-run               # qué haría, y qué skills externas descargaría, sin tocar nada ni la red
 rsc install --profile minimal        # la base: orient + suggest + bro + unslop + show-me + eli5 + harness + init + teach + tunel-ngrok + hardening + no-me-rayes + overview + sweep + redesign + pr + retro + copypasta
 rsc install --profile core           # la base + el flujo SDD completo + seguridad (security-scan, secure-coding, agent-safety)
 rsc install --profile full           # todo (las 317 skills)
@@ -317,6 +318,27 @@ con la que se mide es `scripts/skill-rubric.md`.
 
 Los bugs, por las [issues de GitHub](https://github.com/damiangilgonzalez1995/rsc-harness/issues);
 las PRs que arreglan patrones de detección, endpoints de proveedores o erratas son bienvenidas.
+
+## Skills externas (descargadas, no copiadas)
+
+Hay skills de terceros que el paquete **no lleva dentro**: `external/skills.json` guarda solo de dónde salen
+(`repo`, un `commit` completo, la lista de ficheros y el `sha256` de cada uno), una descripción escrita aquí y
+su licencia. Al instalarlas, `rsc add`, `rsc install` y `rsc update` las bajan de `raw.githubusercontent.com`
+por ese commit, verifican cada fichero contra su hash y solo entonces las dejan en `.rsc/skills/<id>`; un hash
+que no cuadra, un 404 o un corte de red saltan esa skill con un aviso
+(`⚠️ no se pudo instalar <id>: …; reintenta con rsc add <id>`) y el resto sigue.
+
+- Llegan por los perfiles de su dominio (campo `profiles` de su entrada) y por el suelo del flujo de código
+  cuando el gate las nombra; nunca por el suelo por defecto. `rsc catalog` y `rsc list` las marcan con
+  `externa · repo@commit · licencia`.
+- La procedencia queda en `.rsc/external.lock.json`; `rsc doctor` la lee (no son «skills tuyas»), avisa de un commit
+  desfasado y de una carpeta que falta, y `rsc uninstall` / `rsc purge` no dejan rastro.
+- `RSC_EXTERNAL_OFFLINE=1` las salta sin intentar la red.
+- Para fijar o subir una (solo mantenedores): `node scripts/external-pin.js <id> <commit-de-40> --repo owner/name --path carpeta --license MIT --description "…"`.
+  Baja los ficheros, calcula los hashes, enseña la licencia de la raíz del repo y el diff contra el commit anterior,
+  y no escribe nada si algo falla. Una subida de commit es siempre un PR revisado por una persona.
+
+La decisión y lo que se descartó: [ADR-001](adr/ADR-001-entradas-externas-en-el-catalogo.md).
 
 ## Skills de terceros
 

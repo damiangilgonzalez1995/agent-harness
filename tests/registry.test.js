@@ -55,3 +55,26 @@ test('registry status reports missing and stale registries', () => {
   assert.equal(present.exists, true);
   assert.equal(present.counts.skills, 0);
 });
+
+// Una skill externa no tiene carpeta en el paquete: que no exista en catalogRoot no la hace «no disponible»,
+// porque se descarga al instalarla. Y su ruta, mientras no esté instalada, no existe.
+test('registry marks external skills as available and gives them no catalog path', () => {
+  const project = tmp();
+  const catalog = tmp();
+  skill(catalog, 'fastapi');
+  const manifest = {
+    version: '0.1.0',
+    skills: [
+      { id: 'fastapi', description: 'Use when building APIs', tags: ['python'] },
+      { id: 'externa-ui', description: 'Use when styling a UI', tags: ['ui'], source: 'external', upstream: 'acme/ui@ccccccc', license: 'MIT' },
+    ],
+  };
+  const registry = refreshRegistry({ cwd: project, target: 'codex', manifest, catalogRoot: catalog });
+  const external = registry.skills.find((s) => s.id === 'externa-ui');
+  assert.equal(external.source, 'external');
+  assert.equal(external.available, true);
+  assert.equal(external.path, null);
+  assert.equal(registry.skills.find((s) => s.id === 'fastapi').source, 'catalog');
+  assert.equal(registry.counts.available, 2);
+  assert.ok(readFileSync(join(project, '.rsc', 'skill-registry.md'), 'utf8').includes('| externa-ui | no | yes |'));
+});

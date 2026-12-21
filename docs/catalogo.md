@@ -5,6 +5,11 @@
 
 Para instalar una: `rsc add <id>`. Para que te recomiende: `rsc consult "lo que quieres hacer"`.
 
+Las marcadas **externa · repo@commit · licencia** son de terceros: su código no viaja en este paquete. Al
+instalarlas se descargan de su repo, fijadas a ese commit y verificadas fichero a fichero por hash, y si
+la descarga falla se salta esa skill con un aviso y el resto sigue (decisión en
+[ADR-001](adr/ADR-001-entradas-externas-en-el-catalogo.md)).
+
 [← Volver al README](../README.md) · [Referencia técnica](referencia-tecnica.md)
 
 ---

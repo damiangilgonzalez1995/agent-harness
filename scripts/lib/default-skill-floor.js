@@ -1,3 +1,5 @@
+import { skillsForProfile } from './manifest.js';
+
 // Skills every installation path equips, even when the user picks a profile,
 // adds one skill directly, or browses the catalog by hand.
 //
@@ -26,7 +28,23 @@ export const CODE_FLOW_FLOOR = Object.freeze([
   'implement-spec', 'implement', 'code-review', 'pr', 'retro',
 ]);
 
-export function withCodeFlowFloor(skillIds = [], policy) {
+// Una skill del suelo del flujo puede ser EXTERNA (se descarga de su repo, ADR-001): `applyInstall` trata todos
+// los ids igual, así que llegan por `install`, `update` y `add` sin camino aparte. `floor` se inyecta solo en
+// los tests; en producción es siempre CODE_FLOW_FLOOR.
+export function withCodeFlowFloor(skillIds = [], policy, floor = CODE_FLOW_FLOOR) {
   if (policy?.codeHooks === false) return skillIds;
-  return [...new Set([...skillIds, ...CODE_FLOW_FLOOR])];
+  return [...new Set([...skillIds, ...floor])];
+}
+
+// Los ids que instala `rsc install --profile <perfil>`: el perfil, el suelo por defecto y, cuando el perfil
+// cablea el gate de código (todos menos `minimal`), el suelo del flujo, que es el mismo que `update` aplica.
+// Una externa llega por aquí si declara ese perfil en su entrada o si está en el suelo del flujo; una externa
+// sin perfiles que no está en el suelo no entra nunca por un perfil. `without` quita lo que la persona no quiere.
+export function profileInstallIds(manifest, profile, { without = [], floor = CODE_FLOW_FLOOR } = {}) {
+  const ids = withCodeFlowFloor(
+    withDefaultSkillFloor(skillsForProfile(manifest, profile)),
+    { codeHooks: profile !== 'minimal' },
+    floor,
+  );
+  return ids.filter((id) => !without.includes(id));
 }

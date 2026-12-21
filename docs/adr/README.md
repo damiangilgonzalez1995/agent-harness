@@ -1,0 +1,30 @@
+# Índice de ADR
+
+Un ADR es una decisión de arquitectura ya tomada, con su razón y las alternativas que se descartaron. **Se leen antes de
+tocar el área que cubren**, no después.
+
+Reglas de esta carpeta:
+
+- Formato MADR, un fichero por decisión: `ADR-NNN-titulo-en-kebab-case.md`.
+- Un ADR **no se edita para cambiar de opinión**: se escribe uno nuevo que lo sustituye y el viejo se marca
+  *Sustituido por ADR-NNN* con el enlace.
+- Un ADR **no es un plan ni un diseño**. Los diseños y los planes viven en otro sitio y no sustituyen a un ADR.
+
+## Por dónde empezar según lo que vayas a tocar
+
+### Catálogo e instalación
+
+| ADR | De qué trata | Estado |
+|---|---|---|
+| [001](./ADR-001-entradas-externas-en-el-catalogo.md) | Las skills de terceros no se copian: se descargan al instalar, fijadas a un commit y verificadas por hash. Léelo antes de tocar `external/skills.json`, `scripts/lib/external*.js` o la parte de `ensureBase()` que instala skills externas. | Aceptada |
+
+### Retiradas o sustituidas
+
+| ADR | Qué pasó |
+|---|---|
+
+## Cuándo hace falta un ADR nuevo
+
+Un refactor estructural, un cambio de dependencia importante, una decisión de arquitectura o un cambio de contrato. La
+prueba práctica: si dentro de seis meses alguien va a preguntar «¿por qué se hace así?» y la respuesta no está en el
+código, hace falta un ADR.
