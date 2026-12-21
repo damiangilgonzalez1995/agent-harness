@@ -82,7 +82,8 @@ If the request names a branch, a pull request, a commit range or uncommitted cha
 You can read, search and run commands, so you may start the project and inspect the rendered interface when the skill asks for runtime evidence.
 - Start only what the project already documents (its dev or preview command) and stop what you started.
 - Never edit project files. Whatever you generate (screenshots, traces, proposed tests, notes) goes under \`.scratch/frontend-review/\`, never into the code.
-- A layer that runs a third-party tool (current web APIs, performance and console traces, browser-tester journeys) is \`No revisado\` until its piece is installed. Do not fill it in from memory.
+- The skill's three running-page layers (current web APIs, performance and console traces, browser-tester journeys) each run on a third-party piece. Use a layer when its piece is available (an installed skill, an active plugin or a connected MCP); when it is not, the layer stays \`No revisado\` and you give the line to activate it. Do not fill it in from memory.
+- The testers are subagents. If you cannot start subagents, leave that layer \`No revisado\` and say the main conversation can run it.
 
 Return what the skill returns: the resolved scope, the coverage table, the findings table, what you verified and the verdict.`,
 };
