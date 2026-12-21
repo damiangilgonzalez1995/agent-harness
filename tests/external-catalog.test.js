@@ -62,7 +62,7 @@ test('faltan campos obligatorios: cada uno se nombra', () => {
 });
 
 test('el repo tiene que ser owner/name', () => {
-  for (const repo of ['acme', 'https://github.com/acme/skills', 'acme/skills/extra', 'acme/ skills', '']) {
+  for (const repo of ['../..', 'acme/..', './x', 'acme', 'https://github.com/acme/skills', 'acme/skills/extra', 'acme/ skills', '']) {
     assert.ok(errorsOf([entry({ repo })]).some((e) => /repo/.test(e)), `repo "${repo}" debería rechazarse`);
   }
 });

@@ -8,7 +8,7 @@
     "required": ["id", "repo", "commit", "path", "license", "description", "files"],
     "properties": {
       "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$", "maxLength": 64 },
-      "repo": { "type": "string", "pattern": "^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$", "maxLength": 140 },
+      "repo": { "type": "string", "pattern": "^(?!\\.{1,2}/)[A-Za-z0-9_.-]+/(?!\\.{1,2}$)[A-Za-z0-9_.-]+$", "maxLength": 140 },
       "commit": {
         "type": "string",
         "pattern": "^[0-9a-f]{40}$",
