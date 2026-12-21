@@ -45,8 +45,8 @@ should_not_trigger:
     why: "Capturing the 'why' of a decision is write-adr's job; the map captures 'what is', not the rationale."
 
   - prompt: "The login flow throws a 500 intermittently — find the bug."
-    route_to: "external:superpowers-systematic-debugging"
-    why: "Chasing a specific failure through the system is superpowers' systematic-debugging; onboarding builds the map you debug with, it does not root-cause."
+    route_to: "external:diagnosing-bugs"
+    why: "Chasing a specific failure through the system is diagnosing-bugs' job; onboarding builds the map you debug with, it does not root-cause."
 
   - prompt: "Create the initial CLAUDE.md memory file for this repo."
     route_to: "init"

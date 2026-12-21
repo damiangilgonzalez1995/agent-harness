@@ -1902,7 +1902,7 @@
     },
     {
       "id": "fable-operator",
-      "description": "Use when a substantive request needs verified, calibrated reasoning — analysis, diagnosis, review, advice, or a draft the user will act on — even when rigor is not asked for, and most of all when being wrong is expensive or irreversible. NOT casual chat (rigor theater), NOT the SDD gates `superpowers:verification-before-completion`, `superpowers:systematic-debugging`, `code-review`; this is the discipline beneath them.",
+      "description": "Use when a substantive request needs verified, calibrated reasoning — analysis, diagnosis, review, advice, or a draft the user will act on — even when rigor is not asked for, and most of all when being wrong is expensive or irreversible. NOT casual chat (rigor theater), NOT the SDD gates `diagnosing-bugs` and `code-review`, NOT the run-the-checks step of `implement`; this is the discipline beneath them.",
       "tags": [
         "reasoning",
         "verification",
@@ -5187,7 +5187,7 @@
     },
     {
       "id": "simplify-code",
-      "description": "Use when correct working code is unnecessarily hard to read, change or verify and needs behaviour-preserving simplification in a bounded scope. Characterizes the observable contract, removes accidental complexity one concept at a time and proves equivalence. NOT fixing a failure (`superpowers:systematic-debugging`), NOT read-only diff judgment (`code-review`).",
+      "description": "Use when correct working code is unnecessarily hard to read, change or verify and needs behaviour-preserving simplification in a bounded scope. Characterizes the observable contract, removes accidental complexity one concept at a time and proves equivalence. NOT fixing a failure (`diagnosing-bugs`), NOT read-only diff judgment (`code-review`).",
       "tags": [
         "code-simplification",
         "refactoring",
@@ -5299,7 +5299,7 @@
     },
     {
       "id": "source-grounded-development",
-      "description": "Use when implementation or review depends on current version-specific framework, SDK, protocol or platform behaviour and memory is unsafe. Detects exact local versions, verifies primary sources, tests applicability and marks unknowns. NOT a standalone cited memo (`research-ops`), NOT diagnosis of a reproduced failure (`superpowers:systematic-debugging`).",
+      "description": "Use when implementation or review depends on current version-specific framework, SDK, protocol or platform behaviour and memory is unsafe. Detects exact local versions, verifies primary sources, tests applicability and marks unknowns. NOT a standalone cited memo (`research-ops`), NOT diagnosis of a reproduced failure (`diagnosing-bugs`).",
       "tags": [
         "official-docs",
         "primary-sources",

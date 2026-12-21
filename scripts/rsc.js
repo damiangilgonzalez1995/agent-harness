@@ -543,7 +543,7 @@ function printContextBudget(b) {
 }
 
 async function syncDeclared(targets, dry = false) {
-  // Un plugin que el harness activaba y ya no (superpowers, ADR-002): el update lo quita de settings.json del
+  // Un plugin que el harness activaba y ya no (ADR-002): el update lo quita de settings.json del
   // proyecto y lo dice una vez. Se mira antes de sincronizar, porque después ya no está.
   const retired = targets.includes('claude') ? retiredPluginsEnabled(process.cwd()) : [];
   for (const t of targets) {

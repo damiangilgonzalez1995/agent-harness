@@ -27,10 +27,11 @@ Lanza los **subagentes implementadores** en segundo plano siempre que se pueda, 
 
 3. Crea la rama de integración. Si el issue tracker cierra el trabajo con PRs, o el usuario pide una, abre una PR en borrador después del primer merge del paso 5 (una rama sin commits por delante de main no puede abrirla), marcada como que cierra la spec y los tickets.
 
-4. Usa **subagentes implementadores** para implementar cada ticket, cada uno en su propio worktree y en su propia rama (`superpowers:using-git-worktrees`). Cada subagente implementador:
+4. Usa **subagentes implementadores** para implementar cada ticket, cada uno en su propio worktree y en su propia rama (el aislamiento nativo del subagente; fuera de Claude Code, `git-workflow`). Cada subagente implementador:
    - confirma que su worktree parte de la rama de integración antes de empezar, y se reinicia sobre ella si no;
    - pone el `status:` de su ticket en `in_progress` al empezar (en un tracker real, su estado nativo);
-   - llama a la herramienta Skill con `superpowers:test-driven-development` para construir el ticket;
+   - llama a la herramienta Skill con `tdd` para construir el ticket. Las costuras (seams) ya vienen acordadas en el ticket, en «Tests a escribir primero»: no pares a preguntarlas, y si el ticket no las trae, devuelve `NEEDS_CONTEXT` pidiéndolas;
+   - antes de decir `DONE`, ejecuta las comprobaciones del ticket y pega su salida en el informe: sin salida a la vista, no está hecho;
    - nunca llega a verde debilitando, borrando o saltándose un test, ni cambiando lo que espera una aserción para que cuadre: si cree que el test está mal, lo dice en el informe y para;
    - fusiona la punta de la rama de integración en su propia rama antes de decir que ha terminado;
    - si el ticket cambia algo visible, adjunta una captura del entorno donde el usuario lo va a probar;
@@ -40,7 +41,7 @@ Lanza los **subagentes implementadores** en segundo plano siempre que se pueda, 
 
 6. Si eso cambia la **frontera** de tickets disponibles, lanza más **subagentes implementadores** para los tickets nuevos. Así se mantiene la máxima concurrencia.
 
-7. Cuando todos los tickets estén completos, llama a la herramienta Skill con `code-review` sobre la rama de integración. Arregla todo lo que salga de la revisión en un único **subagente implementador**.
+7. Cuando todos los tickets estén completos, llama a la herramienta Skill con `code-review` sobre la rama de integración. Arregla todo lo que salga de la revisión en un único **subagente implementador**. Antes de dar la spec por terminada, ejecuta las comprobaciones de la rama de integración (la suite completa) y enseña su salida.
 
 8. Si existe una PR en borrador, márcala como lista para revisar y escribe su cuerpo con `pr`. Si no, resuelve cada ticket de la forma en que el issue tracker cierra el trabajo e informa de la rama de integración.
 

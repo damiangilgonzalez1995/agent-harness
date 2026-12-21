@@ -28,7 +28,7 @@ export function withDefaultSkillFloor(skillIds = []) {
 export const CODE_FLOW_FLOOR = Object.freeze([
   'grilling', 'grill-me', 'grill-with-docs', 'wayfinder', 'to-spec', 'write-adr', 'to-tickets',
   'implement-spec', 'implement', 'code-review', 'pr', 'retro',
-  // Externas de mattpocock/skills (ADR-002): sustituyen a superpowers. `codebase-design` no la nombra el gate,
+  // Externas de mattpocock/skills (ADR-002): sustituyen al plugin retirado. `codebase-design` no la nombra el gate,
   // pero `tdd` la llama cuando la forma de la interfaz está en duda, y sin ella apuntaría a algo que no está.
   'tdd', 'diagnosing-bugs', 'codebase-design',
 ]);

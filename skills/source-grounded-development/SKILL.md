@@ -1,6 +1,6 @@
 ---
 name: source-grounded-development
-description: "Use when implementation or review depends on current version-specific framework, SDK, protocol or platform behaviour and memory is unsafe. Detects exact local versions, verifies primary sources, tests applicability and marks unknowns. NOT a standalone cited memo (`research-ops`), NOT diagnosis of a reproduced failure (`superpowers:systematic-debugging`)."
+description: "Use when implementation or review depends on current version-specific framework, SDK, protocol or platform behaviour and memory is unsafe. Detects exact local versions, verifies primary sources, tests applicability and marks unknowns. NOT a standalone cited memo (`research-ops`), NOT diagnosis of a reproduced failure (`diagnosing-bugs`)."
 tags: [official-docs, primary-sources, version-detection, implementation, verification]
 recommends: [research-ops, write-adr, technical-writing]
 profiles: [core, ui, full]
@@ -97,7 +97,7 @@ Do not use this skill as a reason to delay reversible work indefinitely. If a pr
 
 | Smell | Correction |
 |---|---|
-| A reproduced bug is replaced by a docs tour | `superpowers:systematic-debugging` owns diagnosis; use this only for the disputed versioned claim. |
+| A reproduced bug is replaced by a docs tour | `diagnosing-bugs` owns diagnosis; use this only for the disputed versioned claim. |
 | A broad open question is forced into implementation | Route the cited memo to `research-ops`. |
 | A lasting architecture choice disappears into a task summary | Preserve it in `write-adr` with this ledger as evidence. |
 | A search result or secondary article is presented as official | Follow it to the primary source or mark the claim unverified. |
