@@ -187,7 +187,7 @@ only when **both** are green:
 | Evals skipped: "I'll just test it by hand once" | Unverifiable = does not ship. Write `cases.yaml`, near-misses with `route_to` included. |
 | `verify.sh` added to a process skill for rigor | A process skill has no artifact to grep. Its rigor is the capability eval. |
 | `../foo/SKILL.md` linked to something not in this repo | A dead link is a defect. Verify the directory exists under `skills/`. |
-| Another catalog mirrored wholesale ("it's basically superpowers' writing-skills") | Mine the idea, write it in the rsc voice. Copied artifacts or phrasing are a defect. |
+| Another catalog mirrored wholesale ("it's basically skill X from another catalog") | Mine the idea, write it in the rsc voice. Copied artifacts or phrasing are a defect. |
 
 ## Project grounding (docs + CLAUDE.md)
 

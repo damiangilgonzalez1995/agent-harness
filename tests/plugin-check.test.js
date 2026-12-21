@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
-import { pendingPlugins, pluginCommands, pluginNotice } from '../targets/plugin-check.mjs';
+import { pendingPlugins, pluginCommands, pluginNotice, RETIRED_PLUGINS, retiredPluginsEnabled } from '../targets/plugin-check.mjs';
 
 // El harness escribe `enabledPlugins` y `extraKnownMarketplaces` en .claude/settings.json, pero
 // eso no instala nada: Claude Code solo carga un plugin que esté en installed_plugins.json. Sin
@@ -45,6 +45,20 @@ test('un plugin activado que no está en installed_plugins.json queda pendiente'
 test('un plugin retirado no se pide instalar aunque un settings.json viejo lo active', () => {
   const root = project({ 'modelo-justo@harness-mods': true }, MARKETS);
   assert.deepEqual(pendingPlugins(root, claudeDir()).plugins, []);
+});
+
+test('superpowers está retirado: activado y sin instalar no se pide instalar (ADR-002)', () => {
+  const root = project({ 'superpowers@claude-plugins-official': true, 'skins@hellosverre-mods': true }, MARKETS);
+  const dir = claudeDir({ installed: {}, known: {} });
+  assert.deepEqual(pendingPlugins(root, dir).plugins, ['skins@hellosverre-mods']);
+  assert.ok(RETIRED_PLUGINS.includes('superpowers@claude-plugins-official'));
+});
+
+test('retiredPluginsEnabled dice cuáles de los retirados siguen activados en este proyecto', () => {
+  const root = project({ 'superpowers@claude-plugins-official': true, 'modelo-justo@harness-mods': false, 'skins@hellosverre-mods': true }, MARKETS);
+  assert.deepEqual(retiredPluginsEnabled(root), ['superpowers@claude-plugins-official']);
+  assert.deepEqual(retiredPluginsEnabled(project({}, MARKETS)), []);
+  assert.deepEqual(retiredPluginsEnabled(mkdtempSync(join(tmpdir(), 'rsc-plug-none-'))), []);
 });
 
 test('un `false` puesto a mano no cuenta como pendiente', () => {

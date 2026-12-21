@@ -4,6 +4,7 @@ description: "Build and sharpen the project's domain model. Use when discussing 
 tags: ["domain-modeling", "glossary", "architecture"]
 profiles: [core, ui, full]
 origin: damiangil
+upstream: "mattpocock/skills (MIT)"
 ---
 
 # Modelado de Dominio

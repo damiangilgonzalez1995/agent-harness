@@ -88,6 +88,7 @@ test('the boundary between the two writing skills is declared on both sides', ()
 });
 
 test('a policy with plugins writes enabledPlugins into .claude/settings.json', async () => {
+  // Un plugin cualquiera que el harness no haya retirado: superpowers ya no lo activa nadie (ADR-002).
   const { mkdtempSync, mkdirSync, existsSync } = await import('node:fs');
   const { tmpdir } = await import('node:os');
   const { wireHook } = await import('../targets/claude.js');
@@ -102,11 +103,61 @@ test('a policy with plugins writes enabledPlugins into .claude/settings.json', a
   };
   mkdirSync(paths.skillDir('suggest'), { recursive: true });
 
-  wireHook(paths, undefined, { codeHooks: true, plugins: ['superpowers@claude-plugins-official'] });
+  wireHook(paths, undefined, { codeHooks: true, plugins: ['skins@hellosverre-mods'] });
 
   assert.ok(existsSync(hookTarget), 'settings.json was written');
   const settings = JSON.parse(readFileSync(hookTarget, 'utf8'));
-  assert.equal(settings.enabledPlugins['superpowers@claude-plugins-official'], true);
+  assert.equal(settings.enabledPlugins['skins@hellosverre-mods'], true);
+});
+
+// Migración (ADR-002): un proyecto que el harness ya dejó con superpowers activado lo pierde en el siguiente
+// install/update, aunque el recibo del onboarding aceptado (hash-checked, no se reescribe) lo siga trayendo.
+test('wireHook quita superpowers de enabledPlugins aunque policy.plugins y settings.json lo traigan', async () => {
+  const { mkdtempSync, mkdirSync, writeFileSync } = await import('node:fs');
+  const { tmpdir } = await import('node:os');
+  const { wireHook, CLAUDE_CODE_MODS } = await import('../targets/claude.js');
+
+  const root = mkdtempSync(join(tmpdir(), 'rsc-retire-sp-'));
+  mkdirSync(join(root, '.claude'), { recursive: true });
+  const hookTarget = join(root, '.claude', 'settings.json');
+  writeFileSync(hookTarget, JSON.stringify({ enabledPlugins: { 'superpowers@claude-plugins-official': true, 'skins@hellosverre-mods': true } }));
+  const paths = { projectRoot: root, hookTarget, skillDir: (id) => join(root, '.claude', 'skills', id) };
+  mkdirSync(paths.skillDir('suggest'), { recursive: true });
+
+  wireHook(paths, undefined, { codeHooks: true, plugins: ['superpowers@claude-plugins-official', 'skins@hellosverre-mods'] });
+
+  const settings = JSON.parse(readFileSync(hookTarget, 'utf8'));
+  assert.ok(!('superpowers@claude-plugins-official' in settings.enabledPlugins), 'la clave ya no existe');
+  assert.equal(settings.enabledPlugins['skins@hellosverre-mods'], true, 'lo que no se retiró se queda');
+  for (const { id } of CLAUDE_CODE_MODS) assert.equal(settings.enabledPlugins[id], true, `el mod ${id} sigue activo`);
+});
+
+test('wireHook no toca ~/.claude: con un CLAUDE_CONFIG_DIR de prueba, queda tal cual', async () => {
+  const { mkdtempSync, mkdirSync, writeFileSync, readdirSync } = await import('node:fs');
+  const { tmpdir } = await import('node:os');
+  const { wireHook } = await import('../targets/claude.js');
+
+  const root = mkdtempSync(join(tmpdir(), 'rsc-retire-home-'));
+  const cfg = mkdtempSync(join(tmpdir(), 'rsc-retire-cfg-'));
+  mkdirSync(join(cfg, 'plugins'), { recursive: true });
+  const userSettings = JSON.stringify({ enabledPlugins: { 'superpowers@claude-plugins-official': true } });
+  const installed = JSON.stringify({ version: 2, plugins: { 'superpowers@claude-plugins-official': [{ scope: 'user' }] } });
+  writeFileSync(join(cfg, 'settings.json'), userSettings);
+  writeFileSync(join(cfg, 'plugins', 'installed_plugins.json'), installed);
+  mkdirSync(join(root, '.claude'), { recursive: true });
+  const hookTarget = join(root, '.claude', 'settings.json');
+  const paths = { projectRoot: root, hookTarget, skillDir: (id) => join(root, '.claude', 'skills', id) };
+  mkdirSync(paths.skillDir('suggest'), { recursive: true });
+  const prev = process.env.CLAUDE_CONFIG_DIR;
+  process.env.CLAUDE_CONFIG_DIR = cfg;
+  try {
+    wireHook(paths, undefined, { codeHooks: true, plugins: ['superpowers@claude-plugins-official'] });
+  } finally {
+    if (prev === undefined) delete process.env.CLAUDE_CONFIG_DIR; else process.env.CLAUDE_CONFIG_DIR = prev;
+  }
+  assert.equal(readFileSync(join(cfg, 'settings.json'), 'utf8'), userSettings);
+  assert.equal(readFileSync(join(cfg, 'plugins', 'installed_plugins.json'), 'utf8'), installed);
+  assert.deepEqual(readdirSync(cfg).sort(), ['plugins', 'settings.json']);
 });
 
 test('cada install deja activados los mods de Claude Code y respeta un false puesto a mano', async () => {

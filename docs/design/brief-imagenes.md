@@ -125,7 +125,7 @@ Tira cómica de cuatro viñetas: el ejemplo tonto de un vistazo. Personaje: una 
 Tres carriles verticales que salen de una pregunta, *¿Qué tamaño tiene?*:
 
 - **Una línea** (errata, config): *Hazlo sin más.*
-- **Pequeño** (una sesión, un ticket): rombo *¿La idea está clara?* → `superpowers:brainstorming`
+- **Pequeño** (una sesión, un ticket): rombo *¿La idea está clara?* → `grilling`
   (aún verde) o `grill-with-docs` (hay plan) → `implement`.
 - **Grande** (varias sesiones, muchas piezas): rombo *¿Se ve el camino?* → `grill-with-docs` o
   `wayfinder` → `to-spec` → `to-tickets` → `implement-spec`.
@@ -426,7 +426,7 @@ Las dos baldosas propias (catálogo personal) van destacadas en `acento`.
 
 | Plugin | Origen | Para qué |
 |---|---|---|
-| `superpowers` | oficial | TDD, depuración, verificación, brainstorming |
+| `context-bar` | harness-mods | una barra con lo que llevas de contexto |
 | `skins` | hellosverre | temas y tarjetas en la terminal, `/skin` |
 | `savvy-progress` | claude-kit | barra de progreso y panel de subagentes |
 | `cache-tax` | karanb192 | mantiene caliente la caché del prompt (gasta tokens) |

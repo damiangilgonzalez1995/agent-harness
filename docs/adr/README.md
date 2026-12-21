@@ -18,6 +18,12 @@ Reglas de esta carpeta:
 |---|---|---|
 | [001](./ADR-001-entradas-externas-en-el-catalogo.md) | Las skills de terceros no se copian: se descargan al instalar, fijadas a un commit y verificadas por hash. Léelo antes de tocar `external/skills.json`, `scripts/lib/external*.js` o la parte de `ensureBase()` que instala skills externas. | Aceptada |
 
+### Flujo de construir y gate
+
+| ADR | De qué trata | Estado |
+|---|---|---|
+| [002](./ADR-002-superpowers-fuera-del-harness.md) | Superpowers sale del harness y lo sustituyen `tdd`, `diagnosing-bugs` y `codebase-design` de mattpocock/skills. Léelo antes de tocar el gate (`targets/hook-once.mjs`), `CODE_FLOW_FLOOR`, el onboarding o `RETIRED_PLUGINS`. | Aceptada |
+
 ### Retiradas o sustituidas
 
 | ADR | Qué pasó |

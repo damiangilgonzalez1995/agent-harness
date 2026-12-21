@@ -27,8 +27,8 @@ should_not_trigger:
     route_to: accessibility
     why: Auditing a11y/contrast as the goal, not authoring component tests (which merely use role queries).
   - prompt: "Why does this React component re-render so many times and slow down the page?"
-    route_to: external:superpowers-systematic-debugging
-    why: Runtime performance diagnosis is superpowers' systematic-debugging's job, not writing or fixing a test.
+    route_to: external:diagnosing-bugs
+    why: Runtime performance diagnosis is diagnosing-bugs' job, not writing or fixing a test.
   - prompt: "Review this PR diff for correctness bugs before I merge."
     route_to: code-review
     why: Code review of a diff is code-review's job, not authoring frontend tests.

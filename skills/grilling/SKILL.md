@@ -4,6 +4,7 @@ description: "Interrogates the user relentlessly about a plan, decision, or idea
 tags: ["planning", "questioning", "decision-making"]
 profiles: [core, ui, full]
 origin: damiangil
+upstream: "mattpocock/skills (MIT)"
 ---
 
 Interroga al usuario sin tregua hasta llegar a un entendimiento compartido. Represéntalo como un **árbol de decisión**: cada decisión se ramifica en las decisiones que cuelgan de ella.

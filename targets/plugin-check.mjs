@@ -13,7 +13,29 @@ import { homedir } from 'node:os';
 // Mods que el harness activaba y ya no existen. Al reinstalar, claude.js los quita de `enabledPlugins`;
 // hasta entonces este aviso no debe pedir instalar algo que el marketplace ya no tiene.
 // `modelo-justo` (selección dinámica de Haiku/Sonnet/Opus) se retiró del harness.
-export const RETIRED_PLUGINS = Object.freeze(['modelo-justo@harness-mods']);
+// `superpowers` también (ADR-002): la cadena de construir la dan `tdd`, `diagnosing-bugs` y las skills del
+// catálogo. El harness ya no lo activa ni pide instalarlo; no toca el plugin que cada persona tenga a nivel usuario.
+export const RETIRED_PLUGINS = Object.freeze(['modelo-justo@harness-mods', 'superpowers@claude-plugins-official']);
+
+// Los retirados que este proyecto todavía tiene activados en .claude/settings.json: lo que el próximo
+// install/update va a quitar. Sirve para decírselo a la persona, una vez, en el resumen del update.
+export function retiredPluginsEnabled(projectRoot) {
+  try {
+    const settings = readJson(join(projectRoot, '.claude', 'settings.json')) || {};
+    return RETIRED_PLUGINS.filter((id) => settings.enabledPlugins?.[id] === true);
+  } catch {
+    return [];
+  }
+}
+
+// Una línea para el resumen del update cuando se retira superpowers. Es una sugerencia: el harness nunca
+// ejecuta el comando ni toca ~/.claude.
+export function retiredPluginsNotice(ids) {
+  if (!ids.includes('superpowers@claude-plugins-official')) return '';
+  return 'superpowers ya no lo activa el harness (lo sustituyen tdd y diagnosing-bugs, de mattpocock/skills); '
+    + 'si lo tienes instalado a nivel usuario y no lo usas: claude plugin uninstall superpowers@claude-plugins-official. '
+    + 'Si lo mantienes, tdd y test-driven-development compiten por las mismas peticiones.';
+}
 
 const readJson = (file) => { try { return JSON.parse(readFileSync(file, 'utf8')); } catch { return null; } };
 

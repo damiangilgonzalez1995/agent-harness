@@ -4,6 +4,7 @@ description: "Turns the current conversation into a spec (PRD) and publishes it 
 tags: ["spec", "prd", "issue-tracker"]
 profiles: [core, ui, full]
 origin: damiangil
+upstream: "mattpocock/skills (MIT)"
 ---
 
 

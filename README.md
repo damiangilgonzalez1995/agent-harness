@@ -171,8 +171,8 @@ Son dos ideas encadenadas:
 - **Spec primero (SDD, *spec-driven development*).** Antes de tocar código, lo que se quiere queda
   escrito: glosario, spec, decisiones y tickets. La fuente de verdad es lo escrito, no el chat.
 - **Test primero (TDD).** Al implementar, el test que falla va antes que el código que lo arregla.
-  `implement` lo pide con `superpowers:test-driven-development` donde sea posible, en las costuras
-  (seams) que se acuerdan de antemano.
+  `implement` lo pide con `tdd` (la skill de mattpocock/skills que se descarga al instalar) donde sea
+  posible, en las costuras (seams) que se acuerdan de antemano.
 
 ### La cadena depende del tamaño
 
@@ -183,7 +183,7 @@ El agente la encadena solo; no hace falta escribir cada comando.
 | Tamaño | Cadena |
 |---|---|
 | Una línea (errata, config) | Hazlo sin más |
-| Pequeño (una sesión, un ticket) | `superpowers:brainstorming` o `grill-with-docs` → `implement` |
+| Pequeño (una sesión, un ticket) | `grilling` (la idea aún está verde) o `grill-with-docs` → `implement` |
 | Grande (varias sesiones, muchas piezas) | `grill-with-docs` o `wayfinder` → `to-spec` → `to-tickets` → `implement-spec` |
 | Siempre, al final | `code-review` → `pr` |
 
@@ -747,10 +747,11 @@ Hooks que vigilan por ti: recuerdan la cadena, piden confirmación antes de un `
 `git push --force`, paran antes de volver a `main` sin abrir la PR e impiden que el agente lea lo
 que `sweep` archivó en `docs/archive/`.
 
-![Plugins de serie: superpowers, skins, savvy-progress, cache-tax, context-bar, prompt-enhancer y where-am-i](docs/img/readme/readme-16-plugins.png)
+![Plugins de serie: skins, savvy-progress, cache-tax, context-bar, prompt-enhancer y where-am-i](docs/img/readme/readme-16-plugins.png)
 
 En Claude Code quedan activados `skins`, `savvy-progress`, `context-bar`, `prompt-enhancer`,
-`where-am-i` y `cache-tax` (este mantiene caliente la caché, y eso gasta tokens). `superpowers` llega cuando el proyecto usa el método.
+`where-am-i` y `cache-tax` (este mantiene caliente la caché, y eso gasta tokens). Lo que antes daba un plugin para construir (TDD,
+depuración) son ahora skills del catálogo: `tdd`, `diagnosing-bugs` y `codebase-design`.
 
 > [!IMPORTANT]
 > **Activar no es instalar.** El harness los deja activados en `.claude/settings.json`, pero Claude Code
@@ -771,7 +772,6 @@ En Claude Code quedan activados `skins`, `savvy-progress`, `context-bar`, `promp
 > claude plugin install context-bar@harness-mods --scope user
 > claude plugin install prompt-enhancer@harness-mods --scope user
 > claude plugin install where-am-i@harness-mods --scope user
-> claude plugin install superpowers@claude-plugins-official --scope user   # si usas el método
 > ```
 >
 > Después, reinicia Claude Code. ¿No quieres el aviso en un proyecto? Crea `.rsc/.no-plugin-check`.
@@ -782,16 +782,16 @@ si el proyecto tiene la skill de su dominio (`codebase-onboarding`, `seo-geo`, `
 fijado a un commit revisado (hace falta Claude Code 2.1.324 o posterior). Un `false` tuyo en `enabledPlugins` se respeta, y
 el aviso de arriba te da el comando para instalarlos.
 
-En cifras: 324 skills, 36 agentes y 43 entradas de comando, para 17 asistentes
+En cifras: 327 skills, 36 agentes y 43 entradas de comando, para 17 asistentes
 (Claude Code, Codex, Cursor, Copilot, Gemini…). Detalle en la [referencia técnica](docs/referencia-tecnica.md).
 
 ---
 
 ## Catálogo
 
-![324 skills por dominio](docs/img/readme/readme-15-catalogo.png)
+![327 skills por dominio](docs/img/readme/readme-15-catalogo.png)
 
-324 skills en 25 dominios: software, negocio, contenido, datos e IA.
+327 skills en 25 dominios: software, negocio, contenido, datos e IA.
 Cada una se activa sola cuando la tarea encaja.
 
 **[Ver el catálogo completo →](docs/catalogo.md)** · [Referencia técnica](docs/referencia-tecnica.md) ·

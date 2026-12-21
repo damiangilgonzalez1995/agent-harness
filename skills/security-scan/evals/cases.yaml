@@ -30,8 +30,8 @@ should_not_trigger:
     route_to: code-review
     why: General correctness/quality review of a diff is code-review's job, not a scanner-driven vuln sweep.
   - prompt: "Run lint and tests and tell me if the green gate passes."
-    route_to: external:superpowers-verification-before-completion
-    why: The lint/type/test verification gate is superpowers' verification-before-completion's job; security-scan can feed it but is not it.
+    route_to: none
+    why: The lint/type/test verification gate is just running the repo's own commands and reading their output (the verification step of implement); no skill owns it, and security-scan can feed it but is not it.
 
 capability:
   - scenario: >

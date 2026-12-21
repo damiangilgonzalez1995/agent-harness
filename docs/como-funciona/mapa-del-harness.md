@@ -431,16 +431,16 @@ Las skills son los manuales del becario. Se activan solas cuando tu petición en
 |---|---|
 | `grill-with-docs` | "Quiero un buscador" → te interroga hasta que el qué y el cómo están claros, y va dejando las decisiones por escrito. |
 | `wayfinder` | Para trabajo que no cabe en una sesión: levanta un mapa de decisiones antes de tocar nada. |
-| `superpowers:brainstorming` | Trabajo pequeño con la idea aún verde: descubre qué quieres antes de construirlo. |
+| `grilling` | Trabajo pequeño con la idea aún verde: te interroga hasta saber qué quieres antes de construirlo. |
 | `to-spec` | Trabajo grande: recoge la conversación y la convierte en una spec escrita. |
 | `write-adr` | Registra en `docs/adr/` cada decisión difícil de revertir, con las alternativas que se descartaron. |
 | `to-tickets` + `implement-spec` | Trabajo grande: la spec se parte en un grafo de tickets y se construye con subagentes en paralelo. |
-| `implement` | Trabajo pequeño: un solo ticket, con TDD. |
+| `implement` | Trabajo pequeño: un solo ticket, con TDD (`tdd`). |
 | `code-review` | Antes de fusionar, revisa lo programado en dos ejes: los estándares del repo y lo que pedía la spec. |
 
 Ese orden no es una sugerencia: el harness lo inyecta como regla en cada mensaje que escribes. Lo único exento es un cambio de una línea o un typo, y Claude tiene que decirte que se salta la cadena.
 
-**Cuando algo falla**: `superpowers:systematic-debugging` obliga a reproducir el error y probar la causa antes de tocar nada.
+**Cuando algo falla**: `diagnosing-bugs` obliga a reproducir el error y probar la causa antes de tocar nada.
 
 **Cuando programas en tu stack**: `python`, `react`, `nextjs`, `ui-engineering`. Normas de estilo para que el código salga como lo haría un senior de ese lenguaje. Se instalan solo las de tu stack.
 

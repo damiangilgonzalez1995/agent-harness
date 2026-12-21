@@ -285,7 +285,7 @@ the override visible before the request.
 ## TDD discipline
 
 Red → green → refactor for a new `GET /users/{id}`. Follow
-`superpowers:test-driven-development`: write the failing test first, watch it fail, then
+`tdd`: write the failing test first, watch it fail, then
 write the minimum to pass.
 
 ```python
@@ -346,4 +346,4 @@ before the (slower) test job.
 
 - [`database.md`](database.md) — the engine/session wiring these fixtures build on.
 - [`security.md`](security.md) — `create_access_token` and `get_current_user` used by the auth fixtures.
-- `superpowers:test-driven-development` — red/green/refactor discipline these tests follow.
+- `tdd` — red/green/refactor discipline these tests follow.

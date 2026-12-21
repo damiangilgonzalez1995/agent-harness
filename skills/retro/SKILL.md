@@ -5,6 +5,7 @@ tags: ["retrospective", "session-review", "agent-environment"]
 disable-model-invocation: true
 profiles: [minimal, core, ui, full]
 origin: damiangil
+upstream: "mattpocock/skills (MIT)"
 ---
 
 El usuario ha pedido una **retrospectiva**. Vas a proponer mejoras en el **entorno** del agente de código para que las próximas ejecuciones salgan mejor.

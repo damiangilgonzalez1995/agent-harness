@@ -245,10 +245,6 @@ export function buildOnboardingPlan(record, evidence) {
   decisions.push(selected('memory', 'capability', 'Local bounded project memory supports continuity without an external account.'));
   decisions.push(selected('harness-documents', 'route', 'The accepted profile and plan are persisted under docs/wiki/harness/.'));
   decisions.push(excluded('context7', 'integration', 'External MCP connections require a separate, provider-specific consent flow and are outside this local harness plan.'));
-  if (needsWorkflow) {
-    decisions.push(selected('superpowers', 'plugin',
-      'The planning and execution chain lives in the superpowers plugin, kept current by Claude Code.'));
-  }
   decisions.sort((a, b) => `${a.kind}:${a.id}`.localeCompare(`${b.kind}:${b.id}`));
   const policy = {
     skills,
@@ -261,7 +257,8 @@ export function buildOnboardingPlan(record, evidence) {
     dangerGuard,
     memory: true,
     context7: false,
-    plugins: needsWorkflow ? ['superpowers@claude-plugins-official'] : [],
+    // Ningún plugin: la cadena de planificar y construir son skills del catálogo (ADR-002).
+    plugins: [],
   };
   const root = evidence.root;
   const governedPaths = root ? [...new Set([

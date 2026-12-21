@@ -35,6 +35,49 @@ SOFTWARE.
 The skills `animar`, `vocabulario-animacion` and `diseno-apple` are Spanish adaptations of the
 same author's `animate`, `animation-vocabulary` and `apple-design`.
 
+## mattpocock/skills (MIT) — adapted skills
+
+These skills are adaptations (translated and edited for this catalog) of the same-named skills in
+https://github.com/mattpocock/skills, taken from commit `6634aff3416b6cd9cc6ac825ab68349096ff35eb` (2026-12-19).
+Each declares `upstream: "mattpocock/skills (MIT)"` in its frontmatter: `code-review`, `domain-modeling`,
+`grill-me`, `grill-with-docs`, `grilling`, `handoff`, `implement`, `implement-spec`, `pr`, `prototype`,
+`research`, `retro`, `teach`, `to-questionnaire`, `to-spec`, `to-tickets`, `wait-what`, `wayfinder` and
+`writing-for-agents`. `tests/third-party-notices.test.js` fails when one of them loses its declaration or this
+notice. (`pr` also carries a second credit, in `skills/pr/CREDITS.md`.)
+
+```
+MIT License
+
+Copyright (c) 2026 Matt Pocock
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
+## mattpocock/skills (MIT) — pinned skills, not distributed here
+
+Not distributed here. `tdd`, `diagnosing-bugs` and `codebase-design` come from the same repository,
+https://github.com/mattpocock/skills (MIT, licence above), and replace the `superpowers` plugin the harness used
+to enable (`docs/adr/ADR-002-superpowers-fuera-del-harness.md`). The package carries only where each one comes
+from: the commit `6634aff3416b6cd9cc6ac825ab68349096ff35eb`, the file list and the sha256 of every file, in
+`external/skills.json`. They are downloaded from that commit when someone installs them, and every file is
+checked against its hash first. They keep their original text and licence.
+
 ## impeccable
 
 Not distributed here. `flujo-interfaz` and the session-start hint only point to

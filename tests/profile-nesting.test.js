@@ -4,6 +4,7 @@ import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { WORKFLOW_GATE_TEXT } from '../targets/hook-once.mjs';
+import { loadExternalCatalog } from '../scripts/lib/external-catalog.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -39,26 +40,26 @@ test('profile nesting: minimal is a subset of core, core is a subset of ui', () 
 // The workflow gate is quoted from three surfaces: the per-turn hook text, the
 // always-on body (the only copy a hookless assistant ever sees), and the short
 // form baked into plain-markdown targets. Each backtick-quoted identifier in
-// those surfaces must resolve to an installed skill directory or carry the
-// `superpowers:` prefix — otherwise the gate routes to nothing.
+// those surfaces must resolve to an installed skill directory or to an external
+// catalog entry (ADR-001) — otherwise the gate routes to nothing.
 const skillsDir = join(ROOT, 'skills');
-const knownSkillIds = new Set(
-  readdirSync(skillsDir).filter((d) => existsSync(join(skillsDir, d, 'SKILL.md')))
-);
+const knownSkillIds = new Set([
+  ...readdirSync(skillsDir).filter((d) => existsSync(join(skillsDir, d, 'SKILL.md'))),
+  ...loadExternalCatalog().map((e) => e.id),
+]);
 
 function slugLikeBacktickIds(text) {
   const spans = [...text.matchAll(/`([^`]+)`/g)].map((m) => m[1]);
-  // Plain ids (`write-adr`) and `superpowers:` prefixes, PLUS a relative pointer to another
+  // Plain ids (`write-adr`), PLUS a relative pointer to another
   // skill's file (`../sdd/SKILL.md`) — the shape the old SDD chain used before it was retired.
   return [...new Set(spans.filter((s) =>
     /^[a-z][a-z0-9-]*$/.test(s) ||
-    /^superpowers:[a-z-]+$/.test(s) ||
+    /^superpowers:[a-z-]+$/.test(s) || // a dead prefix: it must NOT resolve (ADR-002)
     /^\.\.\/[a-z0-9-]+\/SKILL\.md$/.test(s)
   ))];
 }
 
 function resolves(id) {
-  if (id.startsWith('superpowers:')) return true;
   const relMatch = id.match(/^\.\.\/([a-z0-9-]+)\/SKILL\.md$/);
   if (relMatch) return knownSkillIds.has(relMatch[1]);
   return knownSkillIds.has(id);
