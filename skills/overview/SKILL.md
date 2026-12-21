@@ -15,7 +15,7 @@ El motor es `scripts/overview.mjs`: Node sin dependencias, por CLI o como módul
 
 ## Datos
 
-- `docs/overview/overview.json`, en git: `zones[]` (`id`, `label`, `paths` con globs, `reviewSkills`, `cadenceDays`, `checks`), que es lo que lee el motor, y lo que escribe `start` (`questions[]`, `sources[]`, `verifications[]`, `hiddenZones[]`, `pendingMessage`). Esquema completo en [`zones.md`](zones.md).
+- `docs/overview/overview.json`, en git: `zones[]` (`id`, `label`, `paths` con globs, `reviewSkills`, `cadenceDays`, `checks`), que es lo que lee el motor, y lo que escribe `start` (`questions[]`, `sources[]`, `verifications[]`, `hiddenZones[]`, `roadmap[]`, `pendingMessage`). Esquema completo en [`zones.md`](zones.md).
 - `docs/overview/reviews/<fecha>-<skill>-<commit>.json`, en git: una revisión por archivo, con `skill`, `at`, `branch`, `commit`, `scope`, `pr` opcional, `zones` y `files` (`{path: blob sha}`). Un archivo por revisión evita conflictos al mergear ramas.
 - `.rsc/overview/state.json`, fuera de git: el estado calculado (`kpis` y `zones[]`; la forma exacta está en la cabecera de `overview.mjs`).
 - `.rsc/overview/history.json`, fuera de git: una foto `{week, health, commits}` por semana ISO.
@@ -36,7 +36,7 @@ Si el usuario pide el estado y no hay `overview.json`, ofrece `start`.
 
 ## Modo `start`
 
-Lee [`start.md`](start.md) y sigue sus pasos en orden: leer las fuentes, comprobar antes de preguntar, sembrar las zonas, cruzar el banco, el mapa opcional, preguntar por rondas y la puerta de construcción. Referencias que usa: [`questions.md`](questions.md) (el banco por zona), [`checks.md`](checks.md) (comprobaciones senior por zona, con la skill que revisa cada una), [`zones.md`](zones.md) (zonas por defecto y esquema de `overview.json`) y [`map.md`](map.md) (el mapa opcional).
+Lee [`start.md`](start.md) y sigue sus pasos en orden: leer las fuentes, comprobar antes de preguntar, sembrar las zonas, cruzar el banco, el mapa opcional, preguntar por rondas, sembrar el roadmap y la puerta de construcción. Referencias que usa: [`questions.md`](questions.md) (el banco por zona), [`checks.md`](checks.md) (comprobaciones senior por zona, con la skill que revisa cada una), [`zones.md`](zones.md) (zonas por defecto y esquema de `overview.json`), [`roadmap.md`](roadmap.md) (qué skill toca en cada momento) y [`map.md`](map.md) (el mapa opcional).
 
 ## Modo `record`
 

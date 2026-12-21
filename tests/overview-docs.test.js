@@ -93,3 +93,132 @@ test('evals de overview: disparadores nuevos y la frontera con grilling', () => 
   assert.match(trigger, /qu[eé] skill usar en este proyecto/i);
   assert.match(notTrigger, /Interr[oó]game[^\n]*plan[\s\S]*?route_to: "grilling"/);
 });
+
+// ─── ticket 05: el roadmap ─────────────────────────────────────────────────────────────────────────
+import { ROADMAP_SIGNALS, ROADMAP_STATES, validateRoadmap } from '../skills/overview/scripts/overview.mjs';
+
+// roadmap.md: tabla `| id | hito | señal | kind | skill | por qué |`.
+function roadmapTable() {
+  const rows = [];
+  for (const line of read('roadmap.md').split('\n')) {
+    const c = line.split('|').map((x) => x.trim());
+    if (c.length < 8 || !/^`[\w-]+`$/.test(c[1])) continue;
+    rows.push({ id: c[1].slice(1, -1), milestone: c[2], signal: c[3].replace(/`/g, '').split(/[\s(]/)[0], kind: c[4], skill: c[5].replace(/`/g, ''), why: c[6] });
+  }
+  return rows;
+}
+
+test('roadmap.md: cada skill o agente que nombra existe en el catálogo', () => {
+  const manifest = JSON.parse(readFileSync(join(ROOT, 'manifest.json'), 'utf8'));
+  const known = new Set([...manifest.skills.map((s) => s.id), ...manifest.agents.map((a) => a.id)]);
+  const rows = roadmapTable();
+  assert.ok(rows.length >= 9, `el roadmap se lee entero (${rows.length} filas)`);
+  assert.deepEqual(rows.filter((r) => !known.has(r.skill)).map((r) => `${r.id} → ${r.skill}`), []);
+});
+
+test('roadmap.md: ids únicos, kind válido y señal automática que el motor sabe ver', () => {
+  const rows = roadmapTable();
+  const ids = rows.map((r) => r.id);
+  assert.deepEqual(ids.filter((id, i) => ids.indexOf(id) !== i), []);
+  assert.deepEqual(rows.filter((r) => !['auto', 'manual'].includes(r.kind)).map((r) => r.id), []);
+  assert.deepEqual(rows.filter((r) => r.kind === 'auto' && !ROADMAP_SIGNALS.includes(r.signal)).map((r) => r.id), [], 'auto sin detector en el motor');
+  assert.deepEqual(rows.filter((r) => r.kind === 'manual' && ROADMAP_SIGNALS.includes(r.signal)).map((r) => r.id), [], 'manual que pisa una señal del motor');
+});
+
+test('roadmap.md: trae todas las filas pedidas, con su skill y quién ve la señal', () => {
+  const by = Object.fromEntries(roadmapTable().map((r) => [r.id, r]));
+  const expect = {
+    redesign: ['pages', 'auto', 'redesign'],
+    'db-schema': ['tables', 'auto', 'db-migrations'],
+    'db-hardening': ['tables', 'auto', 'hardening'],
+    'api-security': ['endpoints', 'auto', 'security-scan'],
+    'auth-secure': ['auth', 'auto', 'secure-coding'],
+    'ai-eval': ['ai', 'manual', 'agent-eval'],
+    'listings-break': ['listings', 'manual', 'break-ui'],
+    'launch-review': ['launch', 'manual', 'frontend-reviewer'],
+    'launch-hardening': ['launch', 'manual', 'hardening'],
+    'first-deploy': ['deploy', 'manual', 'deployment'],
+  };
+  for (const [id, [signal, kind, skill]] of Object.entries(expect)) {
+    assert.ok(by[id], `falta la fila ${id}`);
+    assert.deepEqual([by[id].signal, by[id].kind, by[id].skill], [signal, kind, skill], id);
+    assert.ok(by[id].why.length > 10, `${id} dice por qué`);
+  }
+});
+
+test('roadmap.md: ordena por señal, no por calendario, y dice el umbral de pantallas', () => {
+  const doc = read('roadmap.md');
+  assert.match(doc, /sin fechas ni estimaciones/i);
+  assert.doesNotMatch(doc, /\b20\d\d-\d\d-\d\d\b/, 'ninguna fecha escrita en el roadmap');
+  assert.match(doc, /umbral[^\n]*\b5\b/i);
+});
+
+test('validateRoadmap: un roadmap válido pasa y uno con state desconocido falla con mensaje claro', () => {
+  const row = { id: 'db-hardening', milestone: 'Primera tabla', signal: 'tables', kind: 'auto', skill: 'hardening', state: 'pending', source: 'roadmap.md', updated: '2026-12-21' };
+  assert.deepEqual(validateRoadmap([row]), []);
+  assert.deepEqual(ROADMAP_STATES, ['pending', 'due', 'done']);
+
+  const bad = validateRoadmap([{ ...row, state: 'listo' }]);
+  assert.equal(bad.length, 1);
+  assert.match(bad[0], /roadmap\[0\]/);
+  assert.match(bad[0], /db-hardening/);
+  assert.match(bad[0], /state/);
+  assert.match(bad[0], /listo/);
+  assert.match(bad[0], /pending, due o done/);
+});
+
+test('validateRoadmap: cada campo roto da su propio mensaje, y no es un array', () => {
+  const row = { id: 'redesign', milestone: 'Cinco pantallas', signal: 'pages', kind: 'auto', skill: 'redesign', state: 'pending' };
+  const msgs = (patch) => validateRoadmap([{ ...row, ...patch }]).join('\n');
+  assert.match(msgs({ kind: 'semi' }), /kind/);
+  assert.match(msgs({ skill: '../x' }), /skill/);
+  assert.match(msgs({ milestone: '' }), /milestone/);
+  assert.match(msgs({ id: 'Mala Id' }), /id/);
+  assert.match(msgs({ signal: 'lunas' }), /signal.*lunas|lunas.*signal/);
+  assert.match(msgs({ threshold: 0 }), /threshold/);
+  assert.match(validateRoadmap([row, row]).join('\n'), /repetido|duplicado/);
+  assert.match(validateRoadmap({ id: 'x' }).join('\n'), /array|lista/);
+  assert.deepEqual(validateRoadmap(undefined), [], 'sin roadmap no hay nada que validar');
+  assert.match(validateRoadmap(['texto']).join('\n'), /roadmap\[0\]/);
+});
+
+test('zones.md: el esquema documenta roadmap[] y su ejemplo pasa la validación del motor', () => {
+  const doc = read('zones.md');
+  const json = /```json\n([\s\S]*?)\n```/.exec(doc.slice(doc.indexOf('## Esquema de `overview.json`')))[1];
+  const example = JSON.parse(json);
+  assert.ok(Array.isArray(example.roadmap) && example.roadmap.length >= 2, 'el ejemplo lleva roadmap[]');
+  assert.deepEqual(validateRoadmap(example.roadmap), []);
+  for (const field of ['id', 'milestone', 'signal', 'kind', 'skill', 'state', 'source', 'updated']) {
+    assert.ok(example.roadmap.every((r) => field in r), field);
+    assert.ok(new RegExp(`\`${field}\``).test(doc.slice(doc.indexOf('roadmap[]'))), `${field} documentado`);
+  }
+});
+
+test('start.md: «Sembrar el roadmap» va tras preguntar por rondas y antes de la puerta de construcción', () => {
+  const doc = read('start.md');
+  const at = (re) => doc.search(re);
+  assert.ok(at(/### 6\. Preguntar por rondas/) < at(/### 7\. Sembrar el roadmap/));
+  assert.ok(at(/### 7\. Sembrar el roadmap/) < at(/### 8\. Puerta de construcción/));
+  const step = /### 7\. Sembrar el roadmap([\s\S]*?)\n### 8\./.exec(doc)[1];
+  assert.match(step, /roadmap\.md/);
+  assert.match(step, /sin pantallas|Sin pantallas/);
+  assert.match(step, /base de datos/);
+  assert.match(step, /no aplica: /);
+  assert.match(step, /nunca desaparece|sin decirlo/);
+  assert.match(step, /Hecho cuando/);
+});
+
+test('SKILL.md de overview: el roadmap está en los datos y en los pasos de start', () => {
+  const doc = read('SKILL.md');
+  assert.match(doc, /roadmap\[\]/);
+  assert.match(doc, /\[`roadmap\.md`\]\(roadmap\.md\)/);
+});
+
+test('evals de overview: «seis pantallas y Supabase» deja redesign y hardening en el roadmap', () => {
+  const cases = read('evals', 'cases.yaml');
+  const capability = cases.slice(cases.indexOf('capability:'));
+  const at = capability.indexOf('6 pantallas');
+  assert.ok(at >= 0, 'escenario de 6 pantallas y Supabase');
+  const block = capability.slice(at, at + 500);
+  for (const needle of ['roadmap', 'redesign', 'hardening']) assert.match(block, new RegExp(needle));
+});

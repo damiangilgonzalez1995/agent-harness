@@ -63,6 +63,11 @@ La primera skill de `reviewSkills` es la que recomienda `scan` cuando la zona pi
     { "id": "multitenant", "zone": "users", "text": "…", "state": "decided", "answer": "…", "source": "usuario, 2026-11-07", "who": "user" },
     { "id": "mobile-https", "zone": "mobile", "text": "…", "state": "decided", "notApplicable": true, "answer": "No hay móvil: es un panel de escritorio", "source": "docs/spec.md §2", "who": "user" }
   ],
+  "roadmap": [
+    { "id": "redesign", "milestone": "Cinco o más pantallas distintas", "signal": "pages", "kind": "auto", "skill": "redesign", "state": "pending", "source": "roadmap.md", "updated": "2026-11-07" },
+    { "id": "db-hardening", "milestone": "Tablas con datos de verdad", "signal": "tables", "kind": "auto", "skill": "hardening", "state": "pending", "source": "roadmap.md", "updated": "2026-11-07" },
+    { "id": "ai-eval", "milestone": "Prompts o agentes", "signal": "ai", "kind": "manual", "skill": "agent-eval", "state": "done", "source": "no aplica: no hay SDK de modelos", "updated": "2026-11-07" }
+  ],
   "pendingMessage": { "to": "interlocutor", "questions": ["data-credentials"], "parked": ["data-quality"] }
 }
 ```
@@ -74,3 +79,14 @@ La primera skill de `reviewSkills` es la que recomienda `scan` cuando la zona pi
   - las de `start`, de acceso a sistemas: `{what, result, evidence, at}`, con `result` `verified`, `failed` o `untested`;
   - las de zona, que deja `scan` tras su subagente: `{zone, date, agent, ok, notes[]}`. `ok` dice si los docs cuadran con el código de la zona. El dashboard enseña la última de cada zona.
 - `checks[].status`: `unknown`, `pass`, `fail` o `na` (ver [`checks.md`](checks.md)), y `date`, la fecha en que se evaluó.
+- `roadmap[]` (lo siembra el paso 7 de [`start.md`](start.md) con [`roadmap.md`](roadmap.md)): un hito por elemento, sin fechas ni estimaciones. Es opcional; un `overview.json` sin él funciona igual.
+  - `id`: estable, en minúsculas y guiones (`redesign`, `db-hardening`).
+  - `milestone`: el hito en una frase.
+  - `signal`: lo que lo dispara. En un hito `auto` es una de las cuatro que ve el motor (`pages`, `tables`, `auth`, `endpoints`); en uno `manual`, una palabra libre (`launch`, `ai`).
+  - `kind`: `auto` (lo marca `scan`) o `manual` (lo marca el usuario o `start`; `scan` no lo toca).
+  - `skill`: la skill o el agente que toca (`hardening`, `frontend-reviewer`).
+  - `state`: `pending`, `due` (toca ahora) o `done`. En un hito `auto`, `scan` calcula el estado y lo deja en `.rsc/overview/state.json`; el de `overview.json` es el de partida.
+  - `source`: de dónde sale (`roadmap.md`, «usuario, <fecha>») o, si el hito no aplica, `no aplica: <motivo>`.
+  - `updated`: la fecha en que se tocó.
+  - `threshold` (opcional, solo para `pages`): el número de ficheros de página que lo dispara; por defecto 5.
+  - El motor comprueba el formato (`validateRoadmap`): un `state` desconocido, un `kind` que no es `auto` ni `manual` o una señal `auto` que no ve el motor se avisan en `roadmapErrors` del estado, y ese hito no se calcula.

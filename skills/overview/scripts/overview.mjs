@@ -67,6 +67,45 @@ const STATE_REL = ['.rsc', 'overview', 'state.json'];
 const HISTORY_REL = ['.rsc', 'overview', 'history.json'];
 const DAY_MS = 24 * 60 * 60 * 1000;
 
+// Roadmap (`roadmap[]` de overview.json): hitos con la señal que los dispara y la skill o el agente que
+// toca. Las señales `auto` son las que el motor ya sabe ver (ver `roadmapSignals` en `scan`); las
+// `manual` las marca el usuario o `start`, y `scan` nunca las toca. El estado de un hito `auto` se
+// calcula en cada scan y viaja en state.json; el de overview.json es la semilla.
+export const ROADMAP_SIGNALS = ['pages', 'tables', 'auth', 'endpoints'];
+export const ROADMAP_STATES = ['pending', 'due', 'done'];
+export const ROADMAP_KINDS = ['auto', 'manual'];
+const ROADMAP_ID_RE = /^[a-z0-9][a-z0-9-]*$/;
+// Umbral por defecto de la señal `pages`: ficheros de página o de ruta de interfaz distintos. Una fila
+// con `threshold` lo cambia.
+export const PAGES_THRESHOLD = 5;
+
+/**
+ * Valida `roadmap[]` de overview.json. Devuelve la lista de errores en español (vacía si todo vale);
+ * `undefined` (sin roadmap) es válido: un overview.json anterior al roadmap sigue funcionando.
+ */
+export function validateRoadmap(roadmap) {
+  if (roadmap === undefined || roadmap === null) return [];
+  if (!Array.isArray(roadmap)) return ['roadmap debe ser una lista (array) de hitos'];
+  const errors = [];
+  const seen = new Set();
+  roadmap.forEach((row, i) => {
+    if (!row || typeof row !== 'object' || Array.isArray(row)) { errors.push(`roadmap[${i}]: cada hito debe ser un objeto`); return; }
+    const name = `roadmap[${i}]${typeof row.id === 'string' && row.id ? ` (${row.id})` : ''}`;
+    if (typeof row.id !== 'string' || !ROADMAP_ID_RE.test(row.id)) errors.push(`${name}: id «${row.id ?? ''}» no vale; usa minúsculas, números y guiones`);
+    else if (seen.has(row.id)) errors.push(`${name}: id «${row.id}» repetido`);
+    else seen.add(row.id);
+    if (typeof row.milestone !== 'string' || !row.milestone.trim()) errors.push(`${name}: milestone vacío; di en una frase qué hito es`);
+    if (!ROADMAP_KINDS.includes(row.kind)) errors.push(`${name}: kind «${row.kind ?? ''}» no vale; usa auto o manual`);
+    if (typeof row.signal !== 'string' || !row.signal.trim()) errors.push(`${name}: signal vacío; nombra la señal que dispara el hito`);
+    else if (row.kind === 'auto' && !ROADMAP_SIGNALS.includes(row.signal)) errors.push(`${name}: signal «${row.signal}» no la ve el motor; las automáticas son ${ROADMAP_SIGNALS.join(', ')}`);
+    if (typeof row.skill !== 'string' || !SKILL_ID_RE.test(row.skill)) errors.push(`${name}: skill «${row.skill ?? ''}» no vale; es el id de una skill o de un agente`);
+    if (!ROADMAP_STATES.includes(row.state)) errors.push(`${name}: state «${row.state ?? ''}» no vale; usa pending, due o done`);
+    if (row.threshold !== undefined && !(Number.isInteger(row.threshold) && row.threshold >= 1)) errors.push(`${name}: threshold «${row.threshold}» no vale; es un entero de 1 o más`);
+    for (const key of ['source', 'updated']) if (row[key] !== undefined && typeof row[key] !== 'string') errors.push(`${name}: ${key} debe ser texto`);
+  });
+  return errors;
+}
+
 // Umbrales de color. Por debajo de RED_BELOW falta más de la mitad: rojo aunque nada pese. Entre
 // RED_BELOW y GREEN_FROM pide revisión pero no es urgente. El rojo es sobre todo para lo que pesa
 // (endpoints, tablas, auth sin cubrir; ver WEIGHTY_DETECTORS). La edad sola, con todo cubierto,

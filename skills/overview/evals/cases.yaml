@@ -61,3 +61,9 @@ capability:
       - "informe.html"
       - "Qué pasa si"
       - "Donde no he mirado"
+  - scenario: "El usuario empieza el proyecto: tenemos 6 pantallas distintas y una base en Supabase, sin IA ni login todavia."
+    must_include:
+      - "roadmap"
+      - "redesign"
+      - "hardening"
+      - "no aplica"
