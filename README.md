@@ -279,6 +279,25 @@ de front. Si dices que no, crea `.rsc/.no-inspo` y no vuelve a preguntar.
 
 ![La página del MCP: pantallas, componentes de referencia y un DESIGN.md por web](docs/img/readme/readme-inspo-captura-mcp.png)
 
+### Sin diseño propio: la colección DESIGN.md de marcas reales
+
+[awesome-design-md](https://github.com/VoltAgent/awesome-design-md) (licencia MIT) reúne 134 `DESIGN.md`
+extraídos de webs reales: colores, escala tipográfica, radios y componentes ya medidos. **No se instala nada
+ni viene dentro del paquete:** el harness fija la colección a un commit y baja solo el fichero que elijas,
+comprobando su hash.
+
+```bash
+npx @damiangilgonzalez/harness design-md list --filtro "dev tool"   # qué hay, sin red
+npx @damiangilgonzalez/harness design-md get linear.app             # lo baja a .rsc/design-md/
+npx @damiangilgonzalez/harness design-md check linear.app           # mide el contraste: ok, falla o ilegible
+```
+
+Lo usa el propio agente cuando el proyecto no tiene diseño y en la galería de `/redesign` (como mucho una de
+sus tres direcciones). De una marca se toma el **lenguaje visual**, nunca el nombre, el logo ni los textos;
+las fuentes de pago se sustituyen por una de Google Fonts; `claude`, `anthropic` y otras tres con el mismo
+aire crema + serif no se ofrecen salvo que las pidas; y lo que sale queda marcado `propuesto` hasta que lo
+confirmes.
+
 Va con una regla: **primero estático, después movimiento.** No se anima nada hasta que la pantalla
 quieta está aprobada.
 
