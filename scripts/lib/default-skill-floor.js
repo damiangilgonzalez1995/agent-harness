@@ -19,13 +19,18 @@ export function withDefaultSkillFloor(skillIds = []) {
   return [...new Set([...DEFAULT_SKILL_FLOOR, ...skillIds])];
 }
 
-// Las skills del flujo que nombra el gate de código (targets/hook-once.mjs), más `retro`.
+// Las skills del flujo que nombra el gate de código (targets/hook-once.mjs), más `retro` y las que ellas llaman.
+// `grilling` y no solo `grill-me`: `grill-me` lleva `disable-model-invocation` (es el /comando de la persona) y el
+// gate tiene que poder encadenar la skill él solo.
 // Un proyecto con el gate conectado tiene que tenerlas todas: si el gate cambia y nombra una
 // skill nueva (`implement-spec`, `pr`), el update la trae en vez de dejar el gate apuntando a
 // algo que no está. Un proyecto sin gate (`codeHooks: false`) no recibe ninguna.
 export const CODE_FLOW_FLOOR = Object.freeze([
-  'grill-with-docs', 'wayfinder', 'to-spec', 'write-adr', 'to-tickets',
+  'grilling', 'grill-me', 'grill-with-docs', 'wayfinder', 'to-spec', 'write-adr', 'to-tickets',
   'implement-spec', 'implement', 'code-review', 'pr', 'retro',
+  // Externas de mattpocock/skills (ADR-002): sustituyen a superpowers. `codebase-design` no la nombra el gate,
+  // pero `tdd` la llama cuando la forma de la interfaz está en duda, y sin ella apuntaría a algo que no está.
+  'tdd', 'diagnosing-bugs', 'codebase-design',
 ]);
 
 // Una skill del suelo del flujo puede ser EXTERNA (se descarga de su repo, ADR-001): `applyInstall` trata todos

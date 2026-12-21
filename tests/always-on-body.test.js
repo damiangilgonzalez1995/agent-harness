@@ -23,7 +23,9 @@ test('always-on body: stays under its context ceiling', () => {
 test('always-on body: still states the SDD routing rule and its exceptions', () => {
   assert.match(body, /`grill-with-docs`/, 'names the clarity route');
   assert.match(body, /one-line, low-risk change/i, 'names the trivial-change exception');
-  assert.match(body, /`superpowers:systematic-debugging`/, 'names the bug route');
+  assert.match(body, /`diagnosing-bugs`/, 'names the bug route');
+  assert.match(body, /`tdd`/, 'names the build discipline');
+  assert.doesNotMatch(body, /superpowers/i, 'the plugin left the harness (ADR-002)');
   // Hookless assistants (AGENTS.md family, Cursor) have no per-turn gate: this body is the ONLY
   // place the rule exists for them. Shortening it is fine; removing it is a silent regression.
   assert.match(body, /before any\s+code is written/i, 'the rule itself, not just a pointer');

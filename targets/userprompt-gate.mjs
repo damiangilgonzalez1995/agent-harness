@@ -14,7 +14,7 @@
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { homedir } from 'node:os';
-import { claimOnce, readHookInput, renderGate, WORKFLOW_GATE_TEXT } from './hook-once.mjs';
+import { applyPlainRules, claimOnce, readHookInput, renderGate, WORKFLOW_GATE_TEXT } from './hook-once.mjs';
 
 const root = process.argv[2] || process.cwd();
 
@@ -32,8 +32,11 @@ if (hook.session_id && turnKey && !claimOnce(`up:${hook.session_id}:${turnKey}`)
 // The gate routes screen work through `flujo-interfaz`, but that skill is optional. Naming a skill
 // that is not installed sends the agent looking for something that does not exist, so the line only
 // ships when the skill is present in this project or in the user scope.
-const hasFlujo = [root, homedir()].some((r) => existsSync(join(r, '.claude', 'skills', 'flujo-interfaz', 'SKILL.md')));
-const gate = hasFlujo ? WORKFLOW_GATE_TEXT : WORKFLOW_GATE_TEXT.split('\n').filter((l) => !l.includes('flujo-interfaz')).join('\n');
+const isInstalled = (id) => [root, homedir()].some((r) => existsSync(join(r, '.claude', 'skills', id, 'SKILL.md')));
+const withFlujo = isInstalled('flujo-interfaz') ? WORKFLOW_GATE_TEXT : WORKFLOW_GATE_TEXT.split('\n').filter((l) => !l.includes('flujo-interfaz')).join('\n');
+// `tdd` and `diagnosing-bugs` come from a download that can fail (ADR-002): without them the gate states the
+// rule in plain words instead of naming a skill that is not there.
+const gate = applyPlainRules(withFlujo, isInstalled);
 // Skills marked `disable-model-invocation: true` are rendered as the slash command the user types,
 // read from the installed SKILL.md so the gate cannot contradict the skill (see renderGate).
 let out = gate;
