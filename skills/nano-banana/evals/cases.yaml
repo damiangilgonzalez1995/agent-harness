@@ -1,0 +1,48 @@
+skill: nano-banana
+
+should_trigger:
+  - prompt: "Genera una imagen de un reloj de lujo flotando sobre el océano al amanecer, con espacio arriba para el titular."
+    why: "Imagen nueva pensada para una web por capas: es el primer paso de nb3.mjs gen."
+  - prompt: "Separa esta foto en capas, fondo y recortes transparentes, para hacer parallax."
+    why: "Separar una imagen en capas alineadas al píxel es nb3.mjs layers."
+  - prompt: "Quiero la misma zapatilla en rojo, verde y azul sin que cambie nada más: forma, luz y sombras."
+    why: "Recolorear solo un objeto manteniendo todo lo demás es nb3.mjs edit."
+  - prompt: "Use Nano Banana to cut this product photo into separate transparent layers."
+    why: "Petición en inglés que nombra el modelo y pide capas."
+  - prompt: "Cambia solo el cielo de esta capa de fondo a un atardecer naranja, sin tocar el resto."
+    why: "Editar el fondo de una capa existente es edit sin --transparent."
+  - prompt: "Hazme la portada y las miniaturas 3D de mi presentación con Gemini, mi clave está en el .env."
+    why: "Imágenes con Gemini y clave GEMINI_API_KEY en .env: la vía de esta skill."
+
+should_not_trigger:
+  - prompt: "Elige el modelo de voz y el de imagen a vídeo para un anuncio de 30 segundos y únelos con ffmpeg."
+    route_to: "ai-media"
+    why: "Elegir y encadenar modelos de audio y vídeo es ai-media, no una imagen suelta."
+  - prompt: "Genera esta imagen con google/nano-banana-2 desde Replicate y dime qué parámetros acepta."
+    route_to: "replicate-images"
+    why: "El mismo modelo a través de Replicate es de replicate-images."
+  - prompt: "Llama al endpoint de fal.ai para generar una imagen y verifica la firma del webhook."
+    route_to: "fal"
+    why: "Un endpoint de fal.ai es de fal."
+  - prompt: "Ya tengo las capas en PNG: monta la web con parallax al hacer scroll y que respete prefers-reduced-motion."
+    route_to: "web-capas-parallax"
+    why: "Montar la web por capas con el movimiento es de web-capas-parallax; esta skill solo fabrica las imágenes."
+  - prompt: "Dibuja un logotipo vectorial en SVG para mi marca."
+    route_to: "none"
+    why: "Un logotipo vectorial no es una imagen generada con Nano Banana ni ninguna skill hermana lo cubre."
+
+capability:
+  - scenario: "La persona pide una imagen y separarla en capas para una web, y no hay GEMINI_API_KEY en el entorno ni en .env."
+    must_include:
+      - "Dice que falta GEMINI_API_KEY y que la persona la pegue ella misma en .env, sin pedirla por el chat."
+      - "No inventa ni sustituye por una imagen de relleno."
+      - "Recuerda que .env tiene que estar en .gitignore."
+  - scenario: "La persona pide una imagen en 4K y luego separarla en 5 capas y recolorear cada una en tres colores."
+    must_include:
+      - "Calcula el coste (cada imagen devuelta se cobra) y se lo dice a la persona antes de lanzar más de 10 llamadas."
+      - "Propone probar en 1K antes de generar la buena en 2K."
+      - "Abre cada capa y le cuenta a la persona qué contiene cada una."
+  - scenario: "La persona pide recolorear un producto en rojo manteniendo todo lo demás."
+    must_include:
+      - "Usa nb3.mjs edit sobre la capa del producto con --transparent y un prompt que fija forma, posición, materiales, luz y sombras."
+      - "Una llamada por variante de color."

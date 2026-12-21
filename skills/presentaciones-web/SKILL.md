@@ -2,7 +2,7 @@
 name: presentaciones-web
 description: "Use when building an interactive web presentation: one self-contained HTML deck (Bolt Slides engine, React) that opens with a double click or a shared link, with click-by-click builds, animated diagrams, an animated background and presenter mode, to sell a proposal or to teach a class. NOT an editable .pptx or a PDF (that is `presentations`), NOT the investor fundraising story (that is `pitch-deck`), NOT a written commercial proposal (that is `proposals`), NOT a landing page (that is `diseno-landing`)."
 tags: [presentations, slides, web-deck, bolt-slides, animation]
-recommends: [presentations, pitch-deck, proposals, course-builder, course-storytelling, replicate-images]
+recommends: [presentations, pitch-deck, proposals, course-builder, course-storytelling, design, nano-banana, replicate-images]
 profiles: [ui, full]
 origin: damiangil
 ---
@@ -44,16 +44,12 @@ Hecho cuando se sabe el modo y se ha leído su guía.
 
 ## Paso 1. Elegir el tema y preparar el proyecto
 
-1. **Tema.** Si el proyecto tiene `DESIGN.md` o identidad en `docs/wiki/brand/`, los colores y fuentes salen de ahí. Si no, preguntar con los temas propios (`node <skill>/scripts/crear-deck.mjs --temas` los lista): `noche` (oscuro, azul sobre casi negro; tecnología, producto, sala con poca luz) o `dia` (claro, blanco azulado con acento magenta; proyector, sala con luz, texto largo), o los colores de su marca. **`clasico` (crema, verde y serif) solo si el usuario lo pide con palabras**: es justo el aspecto genérico de la IA.
-2. **Script.** Desde la carpeta donde va el deck (la ruta de la skill aparece al cargarla):
-
-```bash
-node <skill>/scripts/crear-deck.mjs deck-<tema> --tema noche   # o dia, o clasico si lo piden
-```
-
-Clona Bolt Slides en la versión probada, instala dependencias, crea `vite.single.config.ts` (salida en un solo HTML) y aplica el tema en `src/styles/tokens.css`, `base.css` e `index.html`. Necesita git y Node 18+. Sin `--tema` usa `noche` y avisa: quiere decir que nadie preguntó. `--oscuro` y `--claro` valen como atajos de `noche` y `dia`. Hecho cuando imprime `ok → proyecto listo`; si GitHub no responde, díselo al usuario: el motor no se improvisa.
-3. **Marca concreta.** Cambiar solo los valores de `:root` en `tokens.css` (colores y fuentes de la marca, con su `@import` en la línea 1 de `base.css`) e indicar de dónde salen. El texto sobre el fondo debe seguir en 4.5:1.
-4. En `index.html`, poner el `<title>` real y cambiar el emoji del favicon por uno del tema.
+1. **Tema**, por este orden. Detalle en [references/tema-design-md.md](references/tema-design-md.md).
+   - **El proyecto tiene `DESIGN.md`** (raíz, o identidad en `docs/wiki/brand/`): el tema sale de ahí, sin preguntar.
+   - **Quieren parecerse a una marca real**: la colección de `design`. `design-md list --filtro <palabra>`, `design-md get <slug>` y `design-md check <slug>`; solo se propone la que sale `ok`. **Nunca `claude` ni `anthropic`** (ni entradas ocultas) salvo que la persona los pida con palabras. Se toma el lenguaje visual, **nunca el nombre, el logo ni los textos** de la marca.
+   - **Nada de eso**: ofrece tres opciones. `noche` (oscuro, azul sobre casi negro; tecnología, producto, sala con poca luz), `dia` (claro, blanco azulado con acento magenta; proyector, texto largo) o una de la colección (`crear-deck.mjs --temas` las lista). **`clasico` (crema, verde y serif) solo si lo piden con palabras**: es el aspecto genérico de la IA.
+2. **Script**, desde la carpeta donde va el deck (la ruta de la skill aparece al cargarla): `node <skill>/scripts/crear-deck.mjs deck-<tema> --tema noche` (o `dia`; `clasico` solo si lo piden), o `… --design-md DESIGN.md` (el del proyecto, o un slug ya bajado). Clona Bolt Slides en la versión probada, instala dependencias, crea `vite.single.config.ts` y `src/vite-env.d.ts`, y aplica el tema en `tokens.css`, `base.css` e `index.html`. Necesita git y Node 18+. Sin `--tema` ni `--design-md` usa `noche` y avisa: nadie preguntó. `--oscuro` y `--claro` valen como atajos. `--design-md` no se combina con `--tema`: sin bloque `colors:`, con un rol que falta o un contraste que no llega, sale con error **antes de clonar** (no hay tema a medias). Las fuentes de pago se cambian por una de Google parecida y el script lo avisa (`AVISO:`): di cuál y por qué. Hecho cuando imprime `ok → proyecto listo`; si GitHub no responde, díselo al usuario: el motor no se improvisa.
+3. **Sin DESIGN.md pero con colores de marca**: cambiar solo los valores de `:root` en `tokens.css` (con su `@import` en la línea 1 de `base.css`) e indicar de dónde salen; el texto sobre el fondo, en 4.5:1. En `index.html`, el `<title>` real y un emoji de favicon del tema.
 
 En componentes nuevos, solo `var(--…)`, nunca hex directos. Titulares cortos, declarativos, en minúscula de frase; un acento por titular con `<span className="accent-text">`; sin emojis; evitar "No es X, es Y".
 
@@ -62,6 +58,13 @@ En componentes nuevos, solo `var(--…)`, nunca hex directos. Titulares cortos, 
 Cada diapositiva de contenido lleva un visual (diagrama, imagen o maqueta); una con solo texto o una rejilla de tarjetas quietas se percibe pobre. Los procesos se cuentan con `<Build>`: cada clic enciende el siguiente paso. Si algo técnico importa (una llamada, un comando), se enseña real: petición, respuesta y resultado, paso a paso. Si se menciona una web o un archivo, un botón `<a href target="_blank">` que lo abra.
 
 Elige un fondo y los diagramas de [references/fondos-y-diagramas.md](references/fondos-y-diagramas.md) (código compilado contra el motor). Hecho cuando el deck monta un componente con `data-fondo` antes de `<Deck>`.
+
+## Paso 2b. Ilustraciones (opcional)
+
+Portada, divisores y miniaturas pueden llevar una ilustración propia con los colores del tema; si no las quieren o no hay cómo generarlas, se salta el paso.
+
+- `node <skill>/scripts/ilustraciones.mjs via` mira qué hay, sin pedir nada. `nano-banana`: la skill [`nano-banana`](../nano-banana/SKILL.md) instalada y `GEMINI_API_KEY` (entorno o `.env`); se genera con su `nb3.mjs gen`. `replicate`: hay `REPLICATE_API_TOKEN`; skill `replicate-images` con `google/nano-banana-2`. `ninguna`: **el deck sale sin ilustraciones y se dice** en el resumen, con cómo activarlas; **nunca pidas la clave por el chat**, la persona la pone en su `.env`. Antes de generar, di el coste (unos 0,05 $ por imagen en 2K, unos 0,03 $ en 1K) y espera el sí.
+- `ilustraciones.mjs prompt "<sujeto>" --tema <el del deck>` (o `--design-md`) da el prompt con los colores del tema, sin texto ni logos; cambia solo el sujeto. Las imágenes van en `src/ilustraciones/` e **importadas desde el código**, no en `public/`: el HTML único solo incrusta lo que se importa y `capturas.mjs` falla con `imágenes rotas` si no. Pesos y tamaños en [references/ilustraciones.md](references/ilustraciones.md).
 
 ## Paso 3. Escribir la presentación en `src/App.tsx`
 
@@ -120,7 +123,7 @@ node <skill>/scripts/capturas.mjs                 # escritorio, 1440×810, más 
 node <skill>/scripts/capturas.mjs --movil         # móvil, 390×844
 ```
 
-Recorre todas las diapositivas pulsando → (así salen también los pasos de `Build`), guarda las capturas en `capturas/` y comprueba solo: errores de consola, que haya fondo, que se quede quieto con `prefers-reduced-motion`, el contraste del texto sobre él y que no queden restos de la demo. Sale con código 1 si algo de eso falla (`--sin-fondo` si el usuario no quiere fondo). Mira además las capturas:
+Recorre todas las diapositivas pulsando → (así salen también los pasos de `Build`), guarda las capturas en `capturas/` y comprueba solo: errores de consola, imágenes rotas, que haya fondo, que se quede quieto con `prefers-reduced-motion`, el contraste del texto sobre él y que no queden restos de la demo. Sale con código 1 si algo de eso falla (`--sin-fondo` si el usuario no quiere fondo). Mira además las capturas:
 
 - [ ] Nada se corta ni se sale, ni en escritorio ni en móvil.
 - [ ] Ninguna raya (—) en el texto: `grep -n "—" src/App.tsx` debe salir vacío.

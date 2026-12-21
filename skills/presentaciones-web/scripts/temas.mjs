@@ -189,10 +189,10 @@ export function resolverTema(args) {
   return { id, tema: TEMAS[id], porDefecto: false };
 }
 
-/** La carpeta del deck: el primer argumento que no es una opción ni el valor de `--tema`. */
+/** La carpeta del deck: el primer argumento que no es una opción ni el valor de `--tema` o `--design-md`. */
 export function carpetaDe(args) {
   for (let i = 0; i < args.length; i += 1) {
-    if (args[i] === '--tema') { i += 1; continue; }
+    if (args[i] === '--tema' || args[i] === '--design-md') { i += 1; continue; }
     if (!args[i].startsWith('--')) return args[i];
   }
   return undefined;
@@ -214,5 +214,5 @@ export function tokensCss(tema) {
 /** Texto de `--temas`: qué hay y cuál es el de por defecto. */
 export function listarTemas() {
   const filas = Object.values(TEMAS).map((t) => `  ${t.nombre.padEnd(8)} ${t.descripcion}${t.nombre === TEMA_POR_DEFECTO ? ' (por defecto)' : ''}`);
-  return `Temas de crear-deck.mjs (--tema <nombre>):\n${filas.join('\n')}\n`;
+  return `Temas de crear-deck.mjs (--tema <nombre>):\n${filas.join('\n')}\n\nO el de un DESIGN.md (--design-md <ruta|slug>): el DESIGN.md del proyecto, o uno de la colección ya bajado con design-md get <slug>.\nNo se combina con --tema. Colores, radios y fuentes salen del fichero; las fuentes de pago se sustituyen por las de Google Fonts.\n`;
 }
