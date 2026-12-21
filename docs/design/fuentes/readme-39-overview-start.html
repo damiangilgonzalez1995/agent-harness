@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- render: 1920x1296 -> ../../img/readme/readme-39-overview-start.png · regenerar con: node docs/design/fuentes/render.mjs readme-39-overview-start -->
+<meta name="render" content="1920x1296 ../../img/readme/readme-39-overview-start.png">
+<title>Antes de empezar: /overview start</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=block" rel="stylesheet">
+<style>
+  /* ===== TOKENS · dirección de arte de docs/design/brief-imagenes.md (variante «papel») ===== */
+  :root{
+    --bg:#FDF6E3; --dot:#E6D8B6; --surface:#FFFBF2; --surface-2:#F6ECD6;
+    --ink:#1F1B16; --ink-2:#5C5244; --line:#E3D3AE; --link:#8C7F68;
+    --accent:#8A5A0B; --accent-soft:#F3E3C0;          /* ocre: el camino principal */
+    --accent-2:#2F5E5A; --accent-2-soft:#DCE9E4;      /* verde azulado: la cadena grande */
+    --ok:#2E7D4F; --warn:#B7791F; --bad:#A8382B; --bad-soft:#F6DED6;
+    --font-head:"Fraunces", Georgia, serif;
+    --font-body:"Instrument Sans", "Segoe UI", sans-serif;
+    --font-mono:"JetBrains Mono", Consolas, monospace;
+    --shadow:0 1px 2px rgba(60,40,10,.06), 0 8px 24px rgba(60,40,10,.08);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;background:#2a251d;overflow:hidden}
+  .viewport{position:fixed;inset:0;display:grid;place-items:center}
+  .slide{
+    width:var(--W);height:var(--H);flex:none;position:relative;overflow:hidden;
+    background:radial-gradient(circle, var(--dot) 1.5px, transparent 1.75px) 0 0/32px 32px, var(--bg);
+    color:var(--ink);font-family:var(--font-body);font-size:28px;line-height:1.35;
+    padding:80px 96px;display:flex;flex-direction:column;transform-origin:center center;
+  }
+  html.render, html.render body{background:var(--bg)}
+  html.render .viewport{position:static;display:block}
+
+  .kicker{font-size:24px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);font-weight:600}
+  h1{font-family:var(--font-head);font-weight:600;font-size:72px;line-height:1.08;letter-spacing:-.01em;
+     margin-top:16px;max-width:1500px;text-wrap:balance;font-variation-settings:"opsz" 144}
+  .lede{font-size:32px;color:var(--ink-2);margin-top:16px;max-width:1400px;text-wrap:pretty}
+  .foot{margin-top:auto;font-size:26px;color:var(--ink-2)}
+
+  .stage{position:relative;flex:1}
+  .links{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:0}
+  .stage > *:not(.links):not(.lbl){position:relative;z-index:1}
+
+  .card{background:var(--surface);border:1.5px solid var(--line);border-radius:24px;padding:32px;box-shadow:var(--shadow)}
+  .ico{width:56px;height:56px;border-radius:16px;display:grid;place-items:center;flex:none;
+       background:color-mix(in srgb,var(--accent) 12%,transparent);color:var(--accent)}
+  .ico svg{width:28px;height:28px}
+  .ico.teal{background:color-mix(in srgb,var(--accent-2) 14%,transparent);color:var(--accent-2)}
+  .ico.ink{background:color-mix(in srgb,var(--ink) 8%,transparent);color:var(--ink)}
+  .ico.bad{background:color-mix(in srgb,var(--bad) 12%,transparent);color:var(--bad)}
+  .ico.inv{background:rgba(255,255,255,.18);color:#fff}
+
+  .chip{display:inline-flex;align-items:center;font-family:var(--font-mono);font-size:26px;line-height:1;font-weight:500;
+        padding:8px 16px;border-radius:12px;background:var(--surface-2);border:1.5px solid var(--line);color:var(--ink);white-space:nowrap}
+  .chip.acc{background:var(--accent-soft);border-color:color-mix(in srgb,var(--accent) 35%,transparent);color:#5E3D05}
+  .chip.teal{background:var(--accent-2-soft);border-color:color-mix(in srgb,var(--accent-2) 35%,transparent);color:#1F423F}
+  .chip.big{font-size:30px;padding:12px 20px}
+  .chip.sm{font-size:24px;padding:8px 12px}
+
+  .num{width:40px;height:40px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;
+       font-size:22px;font-weight:700;flex:none;font-family:var(--font-body)}
+  .num.acc{background:var(--accent)} .num.teal{background:var(--accent-2)}
+
+  .lbl{position:absolute;transform:translate(-50%,-50%);z-index:2;background:var(--bg);border:1.5px solid var(--line);text-align:left;
+       border-radius:16px;padding:4px 16px;font-size:24px;color:var(--ink-2);white-space:nowrap;line-height:1.3}
+  .lbl.acc{color:var(--accent);border-color:color-mix(in srgb,var(--accent) 35%,transparent)}
+  .lbl.teal{color:var(--accent-2);border-color:color-mix(in srgb,var(--accent-2) 35%,transparent)}
+  .lbl.bad{color:var(--bad);border-color:color-mix(in srgb,var(--bad) 35%,transparent)}
+
+  p code{font-family:var(--font-mono);font-size:.88em;color:var(--ink)}
+  .muted{color:var(--ink-2)}
+  .row{display:flex;align-items:center;gap:16px}
+  .col{display:flex;flex-direction:column;gap:16px}
+
+  /* entrada escalonada (se apaga en el render y con reduce-motion) */
+  .in{opacity:0;transform:translateY(12px);animation:in 450ms cubic-bezier(.2,.7,.2,1) forwards;animation-delay:calc(var(--i,0) * 70ms)}
+  .links path,.lbl{opacity:0;animation:fade 400ms ease forwards;animation-delay:600ms}
+  @keyframes in{to{opacity:1;transform:none}}
+  @keyframes fade{to{opacity:1}}
+  html.render .in, html.render .links path, html.render .lbl{animation:none;opacity:1;transform:none}
+  @media (prefers-reduced-motion:reduce){ .in,.links path,.lbl{animation:none;opacity:1;transform:none} }
+
+  .slide{--W:1920px;--H:1296px}
+
+  .stage{flex:none;display:grid;grid-template-columns:416px 560px 624px;gap:64px;align-items:stretch;margin-top:64px}
+  .k{display:flex;flex-direction:column;gap:24px}
+  .k header{display:flex;align-items:center;gap:16px}
+  .k h2{font-family:var(--font-head);font-size:40px;font-weight:600;line-height:1.05}
+  .k .sub{font-size:24px;color:var(--ink-2);margin-top:4px}
+  .li{display:flex;gap:16px;align-items:flex-start;font-size:26px;color:var(--ink-2);line-height:1.3}
+  .li::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--accent);flex:none;margin-top:12px}
+  .grp{display:flex;flex-direction:column;gap:12px}
+  .grp .t{font-size:24px;letter-spacing:.08em;text-transform:uppercase;font-weight:600;color:var(--accent)}
+  .tags{display:flex;flex-wrap:wrap;gap:8px}
+  .tag{display:inline-flex;align-items:center;gap:8px;font-size:24px;padding:4px 16px 4px 4px;border-radius:999px;background:var(--surface-2);border:1.5px solid var(--line);color:var(--ink)}
+  .ico.sm{width:32px;height:32px;border-radius:999px;background:var(--surface)} .ico.sm svg{width:18px;height:18px}
+  .note{margin-top:auto;font-size:24px;color:var(--ink-2);font-family:var(--font-head);font-style:italic}
+  .k.hero{border:3px solid var(--accent);box-shadow:0 1px 2px rgba(60,40,10,.06),0 16px 40px rgba(138,90,11,.18)}
+  .rmw{display:flex;flex-direction:column;gap:8px}
+  .rm{display:grid;grid-template-columns:232px 32px 1fr;align-items:center;gap:8px;padding:8px 0;border-bottom:1.5px dashed var(--line)}
+  .rm:last-child{border-bottom:0}
+  .sig{font-size:24px;color:var(--ink)}
+  .arr{height:2px;background:var(--link);position:relative}
+  .arr::after{content:"";position:absolute;right:-1px;top:-5px;border:6px solid transparent;border-left:8px solid var(--link);border-right:0}
+  .rm .chip{justify-self:start}
+  .foot{display:flex;align-items:center;gap:16px;margin-top:48px}
+  .term{margin-top:auto;background:var(--ink);border-radius:16px;padding:24px;display:flex;flex-direction:column;gap:12px;font-family:var(--font-mono);font-size:24px;color:#F3EAD7}
+  .tl{display:flex;align-items:center;gap:12px} .tl svg{width:24px;height:24px;flex:none}
+  .tl.ok svg{color:#7FC79A} .tl.ko svg{color:#F0A08F}
+
+</style>
+</head>
+<body>
+<div class="viewport">
+  <section class="slide" id="slide">
+    <div class="kicker">Antes de empezar un proyecto · /overview start</div>
+    <h1>Lo que no se decide al principio sale caro después</h1>
+    <p class="lede">Lanza <code class="chip">/overview start</code> o di «grill to start» antes de la primera línea de código.</p>
+    <div class="stage" id="stage">
+      <svg class="links" id="links" aria-hidden="true"><defs><marker id="arrow-link" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="16" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M2 1.5 L10 6 L2 10.5" fill="none" stroke="var(--link)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></marker><marker id="arrow-acc" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="16" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M2 1.5 L10 6 L2 10.5" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></marker><marker id="arrow-teal" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="16" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M2 1.5 L10 6 L2 10.5" fill="none" stroke="var(--accent-2)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></marker><marker id="arrow-bad" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="16" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M2 1.5 L10 6 L2 10.5" fill="none" stroke="var(--bad)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></marker></defs></svg>
+
+      <div class="card k in" id="k1" style="--i:0">
+        <header><span class="num acc">1</span><div><h2>Mira primero</h2><p class="sub">tú no haces nada</p></div></header>
+        <p class="li">Lee los documentos y el código</p>
+        <p class="li">Comprueba accesos y herramientas, solo en lectura</p>
+        <p class="li">No te pregunta lo que ya sabe</p>
+        <div class="term">
+          <div class="tl ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg><span>repo y stack</span></div>
+          <div class="tl ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg><span>base de datos, lectura</span></div>
+          <div class="tl ko"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16h.01" /><path d="M12 8v4" /><path d="M15.312 2a2 2 0 0 1 1.414.586l4.688 4.688A2 2 0 0 1 22 8.688v6.624a2 2 0 0 1-.586 1.414l-4.688 4.688a2 2 0 0 1-1.414.586H8.688a2 2 0 0 1-1.414-.586l-4.688-4.688A2 2 0 0 1 2 15.312V8.688a2 2 0 0 1 .586-1.414l4.688-4.688A2 2 0 0 1 8.688 2z" /></svg><span>falta la clave de pagos</span></div>
+        </div>
+      </div>
+
+      <div class="card k in" id="k2" style="--i:1">
+        <header><span class="num acc">2</span><div><h2>Pregunta por rondas</h2><p class="sub">cada pregunta, con su recomendación</p></div></header>
+        <div class="grp"><span class="t">El producto</span>
+          <div class="tags"><span class="tag"><span class="ico ink sm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="14" x="2" y="3" rx="2" /><line x1="8" x2="16" y1="21" y2="21" /><line x1="12" x2="12" y1="17" y2="21" /></svg></span>pantallas</span><span class="tag"><span class="ico ink sm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M22 21v-2a4 4 0 0 0-3-3.87" /><path d="M16 3.13a4 4 0 0 1 0 7.75" /></svg></span>perfiles y permisos</span><span class="tag"><span class="ico ink sm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="20" x="5" y="2" rx="2" ry="2" /><path d="M12 18h.01" /></svg></span>web, móvil, escritorio</span><span class="tag"><span class="ico ink sm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="8" height="4" x="8" y="2" rx="1" ry="1" /><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" /><path d="M12 11h4" /><path d="M12 16h4" /><path d="M8 11h.01" /><path d="M8 16h.01" /></svg></span>formularios</span><span class="tag"><span class="ico ink sm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22v-5" /><path d="M9 8V2" /><path d="M15 8V2" /><path d="M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z" /></svg></span>servicios externos</span></div>
+        </div>
+        <div class="grp"><span class="t">El arranque técnico</span>
+          <div class="tags"><span class="tag"><span class="ico ink sm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z" /><path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2" /><path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2" /><path d="M10 6h4" /><path d="M10 10h4" /><path d="M10 14h4" /><path d="M10 18h4" /></svg></span>multitenant</span><span class="tag"><span class="ico ink sm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10" /><polyline points="12 6 12 12 16 14" /></svg></span>sesiones</span><span class="tag"><span class="ico ink sm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" /></svg></span>quién accede a qué</span><span class="tag"><span class="ico ink sm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z" /><circle cx="16.5" cy="7.5" r=".5" fill="currentColor" /></svg></span>secretos</span><span class="tag"><span class="ico ink sm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="5" x="2" y="3" rx="1" /><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8" /><path d="M10 12h4" /></svg></span>copias de seguridad</span></div>
+        </div>
+        <p class="note">Tú solo decides; los hechos los averigua él.</p>
+      </div>
+
+      <div class="card k hero in" id="k3" style="--i:2">
+        <header><span class="num acc">3</span><div><h2>Te deja el plan</h2><p class="sub">en docs/overview/overview.json</p></div></header>
+        <div class="grp"><span class="t">Zonas a revisar</span>
+          <div class="tags"><span class="tag" style="padding-left:16px">frontend</span><span class="tag" style="padding-left:16px">base de datos</span><span class="tag" style="padding-left:16px">seguridad</span><span class="tag" style="padding-left:16px">secretos</span><span class="tag" style="padding-left:16px">tests</span><span class="tag" style="padding-left:16px">…</span></div>
+        </div>
+        <div class="grp"><span class="t">Roadmap: qué skill toca y cuándo</span>
+          <div class="rmw">
+            <div class="rm"><span class="sig">5 o más pantallas</span><span class="arr"></span><code class="chip sm acc">redesign</code></div>
+            <div class="rm"><span class="sig">primera tabla</span><span class="arr"></span><code class="chip sm acc">db-migrations</code></div>
+            <div class="rm"><span class="sig">primer endpoint</span><span class="arr"></span><code class="chip sm acc">security-scan</code></div>
+            <div class="rm"><span class="sig">hay login</span><span class="arr"></span><code class="chip sm acc">secure-coding</code></div>
+            <div class="rm"><span class="sig">antes de lanzar</span><span class="arr"></span><code class="chip sm acc">frontend-reviewer</code></div>
+            <div class="rm"><span class="sig">primer despliegue</span><span class="arr"></span><code class="chip sm acc">deployment</code></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+    <p class="foot"><span class="ico ink"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 13v8" /><path d="M12 3v3" /><path d="M18 6a2 2 0 0 1 1.387.56l2.307 2.22a1 1 0 0 1 0 1.44l-2.307 2.22A2 2 0 0 1 18 13H6a2 2 0 0 1-1.387-.56l-2.306-2.22a1 1 0 0 1 0-1.44l2.306-2.22A2 2 0 0 1 6 6z" /></svg></span> El roadmap no lleva fechas: cada hito se enciende cuando el código da la señal.</p>
+  </section>
+</div>
+<script>
+window.LINKS = [{"from":"k1","fs":"r","to":"k2","ts":"l","tone":"acc"},{"from":"k2","fs":"r","to":"k3","ts":"l","tone":"acc"}];
+
+
+const RENDER = /[?&]render\b/.test(location.search);
+if (RENDER) document.documentElement.classList.add('render');
+const slide = document.getElementById('slide');
+let S = 1;
+function fit(){
+  if (RENDER) { S = 1; slide.style.transform = 'none'; return; }
+  const W = slide.offsetWidth, H = slide.offsetHeight;
+  S = Math.min(innerWidth / W, innerHeight / H);
+  slide.style.transform = 'scale(' + S + ')';
+}
+function box(el, base){
+  const r = el.getBoundingClientRect(), b = base.getBoundingClientRect();
+  return { x:(r.left-b.left)/S, y:(r.top-b.top)/S, w:r.width/S, h:r.height/S };
+}
+const DIR = { r:[1,0], l:[-1,0], t:[0,-1], b:[0,1] };
+function anchor(b, side, off){
+  off = off || 0;
+  if (side==='r') return [b.x+b.w, b.y+b.h/2+off];
+  if (side==='l') return [b.x, b.y+b.h/2+off];
+  if (side==='t') return [b.x+b.w/2+off, b.y];
+  return [b.x+b.w/2+off, b.y+b.h];
+}
+function route(L, p1, p2){
+  const fs = L.fs, ts = L.ts, H = s => s==='r'||s==='l';
+  if (L.via) return [p1, ...L.via.map(v => [v[0]==null?p1[0]:v[0], v[1]==null?p1[1]:v[1]]), p2];
+  if (fs===ts){
+    const out = L.out || 48;
+    if (fs==='r'){ const X=Math.max(p1[0],p2[0])+out; return [p1,[X,p1[1]],[X,p2[1]],p2]; }
+    if (fs==='l'){ const X=Math.min(p1[0],p2[0])-out; return [p1,[X,p1[1]],[X,p2[1]],p2]; }
+    if (fs==='t'){ const Y=Math.min(p1[1],p2[1])-out; return [p1,[p1[0],Y],[p2[0],Y],p2]; }
+    const Y=Math.max(p1[1],p2[1])+out; return [p1,[p1[0],Y],[p2[0],Y],p2];
+  }
+  if (H(fs) && H(ts)){
+    if (Math.abs(p1[1]-p2[1])<1) return [p1,p2];
+    const X = L.mx!=null ? L.mx : (p1[0]+p2[0])/2; return [p1,[X,p1[1]],[X,p2[1]],p2];
+  }
+  if (!H(fs) && !H(ts)){
+    if (Math.abs(p1[0]-p2[0])<1) return [p1,p2];
+    const Y = L.my!=null ? L.my : (p1[1]+p2[1])/2; return [p1,[p1[0],Y],[p2[0],Y],p2];
+  }
+  if (H(fs)) return [p1,[p2[0],p1[1]],p2];
+  return [p1,[p1[0],p2[1]],p2];
+}
+function rounded(pts, R){
+  let d = 'M'+pts[0][0]+','+pts[0][1];
+  for (let i=1;i<pts.length-1;i++){
+    const [ax,ay]=pts[i-1],[bx,by]=pts[i],[cx,cy]=pts[i+1];
+    const l1=Math.hypot(bx-ax,by-ay), l2=Math.hypot(cx-bx,cy-by);
+    const r=Math.min(R,l1/2,l2/2);
+    if (r<0.5){ d+=' L'+bx+','+by; continue; }
+    const sx=bx-(bx-ax)/l1*r, sy=by-(by-ay)/l1*r, ex=bx+(cx-bx)/l2*r, ey=by+(cy-by)/l2*r;
+    d+=' L'+sx+','+sy+' Q'+bx+','+by+' '+ex+','+ey;
+  }
+  const e=pts[pts.length-1]; return d+' L'+e[0]+','+e[1];
+}
+function draw(){
+  const stage = document.getElementById('stage');
+  const svg = document.getElementById('links');
+  svg.querySelectorAll('path.l').forEach(p=>p.remove());
+  stage.querySelectorAll('.lbl').forEach(p=>p.remove());
+  (window.LINKS||[]).forEach(L => {
+    const a = box(document.getElementById(L.from), stage), b = box(document.getElementById(L.to), stage);
+    const p1 = anchor(a, L.fs, L.fo), p2 = anchor(b, L.ts, L.to_off);
+    const gs = L.gs!=null ? L.gs : 4, ge = L.ge!=null ? L.ge : 8;
+    p1[0]+=DIR[L.fs][0]*gs; p1[1]+=DIR[L.fs][1]*gs;
+    p2[0]+=DIR[L.ts][0]*ge; p2[1]+=DIR[L.ts][1]*ge;
+    const pts = route(L, p1, p2);
+    const p = document.createElementNS('http://www.w3.org/2000/svg','path');
+    const tone = L.tone || 'link';
+    p.setAttribute('class','l '+(L.dash?'dash':''));
+    p.setAttribute('d', rounded(pts, L.r||16));
+    p.setAttribute('fill','none');
+    p.setAttribute('stroke','var(--'+(tone==='link'?'link':tone==='acc'?'accent':tone==='teal'?'accent-2':'bad')+')');
+    p.setAttribute('stroke-width', L.w || 2.5);
+    p.setAttribute('stroke-linecap','round'); p.setAttribute('stroke-linejoin','round');
+    if (L.dash) p.setAttribute('stroke-dasharray','2 10');
+    if (!L.noarrow) p.setAttribute('marker-end','url(#arrow-'+tone+')');
+    svg.appendChild(p);
+    if (L.label){
+      const len = p.getTotalLength(), pt = p.getPointAtLength(len*(L.at!=null?L.at:.5));
+      const t = document.createElement('div'); t.className='lbl '+(L.lc||'');
+      t.innerHTML=L.label; if (L.la) t.style.transform='translate(0,-50%)'; t.style.left=(pt.x+(L.lx||0))+'px'; t.style.top=(pt.y+(L.ly||0))+'px';
+      stage.appendChild(t);
+    }
+  });
+}
+function layout(){ fit(); draw(); if (window.after) window.after(); }
+document.fonts.ready.then(()=>{ layout(); document.documentElement.dataset.ready='1';
+  const st=document.getElementById('stage'); let mx=0; st.querySelectorAll(':scope > :not(.links), :scope > :not(.links) *').forEach(e=>{const r=e.getBoundingClientRect(); if(r.height) mx=Math.max(mx,r.bottom);});
+  const fo=slide.querySelector('.foot'); if(fo) mx=Math.max(mx,fo.getBoundingClientRect().bottom);
+  document.documentElement.dataset.need=Math.ceil((mx-slide.getBoundingClientRect().top)/S+80); });
+addEventListener('resize', layout);
+layout();
+
+</script>
+</body>
+</html>

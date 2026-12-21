@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- render: 1920x1328 -> ../../img/readme/readme-15-catalogo.png · regenerar con: node docs/design/fuentes/render.mjs readme-15-catalogo -->
+<meta name="render" content="1920x1328 ../../img/readme/readme-15-catalogo.png">
+<title>327 skills por dominio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=block" rel="stylesheet">
+<style>
+  /* ===== TOKENS · dirección de arte de docs/design/brief-imagenes.md (variante «papel») ===== */
+  :root{
+    --bg:#FDF6E3; --dot:#E6D8B6; --surface:#FFFBF2; --surface-2:#F6ECD6;
+    --ink:#1F1B16; --ink-2:#5C5244; --line:#E3D3AE; --link:#8C7F68;
+    --accent:#8A5A0B; --accent-soft:#F3E3C0;          /* ocre: el camino principal */
+    --accent-2:#2F5E5A; --accent-2-soft:#DCE9E4;      /* verde azulado: la cadena grande */
+    --ok:#2E7D4F; --warn:#B7791F; --bad:#A8382B; --bad-soft:#F6DED6;
+    --font-head:"Fraunces", Georgia, serif;
+    --font-body:"Instrument Sans", "Segoe UI", sans-serif;
+    --font-mono:"JetBrains Mono", Consolas, monospace;
+    --shadow:0 1px 2px rgba(60,40,10,.06), 0 8px 24px rgba(60,40,10,.08);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;background:#2a251d;overflow:hidden}
+  .viewport{position:fixed;inset:0;display:grid;place-items:center}
+  .slide{
+    width:var(--W);height:var(--H);flex:none;position:relative;overflow:hidden;
+    background:radial-gradient(circle, var(--dot) 1.5px, transparent 1.75px) 0 0/32px 32px, var(--bg);
+    color:var(--ink);font-family:var(--font-body);font-size:28px;line-height:1.35;
+    padding:80px 96px;display:flex;flex-direction:column;transform-origin:center center;
+  }
+  html.render, html.render body{background:var(--bg)}
+  html.render .viewport{position:static;display:block}
+
+  .kicker{font-size:24px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);font-weight:600}
+  h1{font-family:var(--font-head);font-weight:600;font-size:72px;line-height:1.08;letter-spacing:-.01em;
+     margin-top:16px;max-width:1500px;text-wrap:balance;font-variation-settings:"opsz" 144}
+  .lede{font-size:32px;color:var(--ink-2);margin-top:16px;max-width:1400px;text-wrap:pretty}
+  .foot{margin-top:auto;font-size:26px;color:var(--ink-2)}
+
+  .stage{position:relative;flex:1}
+  .links{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:0}
+  .stage > *:not(.links):not(.lbl){position:relative;z-index:1}
+
+  .card{background:var(--surface);border:1.5px solid var(--line);border-radius:24px;padding:32px;box-shadow:var(--shadow)}
+  .ico{width:56px;height:56px;border-radius:16px;display:grid;place-items:center;flex:none;
+       background:color-mix(in srgb,var(--accent) 12%,transparent);color:var(--accent)}
+  .ico svg{width:28px;height:28px}
+  .ico.teal{background:color-mix(in srgb,var(--accent-2) 14%,transparent);color:var(--accent-2)}
+  .ico.ink{background:color-mix(in srgb,var(--ink) 8%,transparent);color:var(--ink)}
+  .ico.bad{background:color-mix(in srgb,var(--bad) 12%,transparent);color:var(--bad)}
+  .ico.inv{background:rgba(255,255,255,.18);color:#fff}
+
+  .chip{display:inline-flex;align-items:center;font-family:var(--font-mono);font-size:26px;line-height:1;font-weight:500;
+        padding:8px 16px;border-radius:12px;background:var(--surface-2);border:1.5px solid var(--line);color:var(--ink);white-space:nowrap}
+  .chip.acc{background:var(--accent-soft);border-color:color-mix(in srgb,var(--accent) 35%,transparent);color:#5E3D05}
+  .chip.teal{background:var(--accent-2-soft);border-color:color-mix(in srgb,var(--accent-2) 35%,transparent);color:#1F423F}
+  .chip.big{font-size:30px;padding:12px 20px}
+  .chip.sm{font-size:24px;padding:8px 12px}
+
+  .num{width:40px;height:40px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;
+       font-size:22px;font-weight:700;flex:none;font-family:var(--font-body)}
+  .num.acc{background:var(--accent)} .num.teal{background:var(--accent-2)}
+
+  .lbl{position:absolute;transform:translate(-50%,-50%);z-index:2;background:var(--bg);border:1.5px solid var(--line);text-align:left;
+       border-radius:16px;padding:4px 16px;font-size:24px;color:var(--ink-2);white-space:nowrap;line-height:1.3}
+  .lbl.acc{color:var(--accent);border-color:color-mix(in srgb,var(--accent) 35%,transparent)}
+  .lbl.teal{color:var(--accent-2);border-color:color-mix(in srgb,var(--accent-2) 35%,transparent)}
+  .lbl.bad{color:var(--bad);border-color:color-mix(in srgb,var(--bad) 35%,transparent)}
+
+  p code{font-family:var(--font-mono);font-size:.88em;color:var(--ink)}
+  .muted{color:var(--ink-2)}
+  .row{display:flex;align-items:center;gap:16px}
+  .col{display:flex;flex-direction:column;gap:16px}
+
+  /* entrada escalonada (se apaga en el render y con reduce-motion) */
+  .in{opacity:0;transform:translateY(12px);animation:in 450ms cubic-bezier(.2,.7,.2,1) forwards;animation-delay:calc(var(--i,0) * 70ms)}
+  .links path,.lbl{opacity:0;animation:fade 400ms ease forwards;animation-delay:600ms}
+  @keyframes in{to{opacity:1;transform:none}}
+  @keyframes fade{to{opacity:1}}
+  html.render .in, html.render .links path, html.render .lbl{animation:none;opacity:1;transform:none}
+  @media (prefers-reduced-motion:reduce){ .in,.links path,.lbl{animation:none;opacity:1;transform:none} }
+
+  .slide{--W:1920px;--H:1328px}
+
+  .stage{margin-top:48px}
+  #tm{position:relative;width:1728px;height:832px}
+  .tile{position:absolute;border-radius:16px;background:var(--surface);border:1.5px solid var(--line);padding:16px 20px;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden}
+  .tile .n{font-family:var(--font-head);font-weight:700;line-height:1}
+  .tile .t{font-size:24px;color:var(--ink-2);line-height:1.2;text-wrap:balance}
+  .tile.hero{background:var(--ink);border-color:var(--ink)} .tile.hero .n,.tile.hero .t{color:var(--bg)}
+  .tile.big{background:var(--accent-soft);border-color:color-mix(in srgb,var(--accent) 30%,transparent)}
+  .tile .code{font-weight:700;color:var(--accent);font-size:24px}
+  .legend{display:flex;flex-wrap:wrap;gap:8px 32px;margin-top:24px;font-size:24px;color:var(--ink-2)}
+  .legend b{color:var(--accent)}
+</style>
+</head>
+<body>
+<div class="viewport">
+  <section class="slide" id="slide">
+    <div class="kicker">Catálogo</div>
+    <h1>327 skills, por dominio</h1>
+    <p class="lede">El tamaño de cada baldosa es su número de skills. Cada una se activa sola cuando la tarea encaja.</p>
+    <div class="stage" id="stage">
+      <svg class="links" id="links" aria-hidden="true"><defs><marker id="arrow-link" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="16" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M2 1.5 L10 6 L2 10.5" fill="none" stroke="var(--link)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></marker><marker id="arrow-acc" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="16" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M2 1.5 L10 6 L2 10.5" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></marker><marker id="arrow-teal" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="16" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M2 1.5 L10 6 L2 10.5" fill="none" stroke="var(--accent-2)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></marker><marker id="arrow-bad" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="16" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M2 1.5 L10 6 L2 10.5" fill="none" stroke="var(--bad)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></marker></defs></svg>
+      <div id="tm" class="in"></div>
+      <div class="legend" id="lg"></div>
+    </div>
+
+  </section>
+</div>
+<script>
+window.LINKS = [];
+
+const DATA = [["Catálogo propio · método e interfaz",66,1],["Frameworks y stacks",30],["Crecer un canal",21],["Llevar un negocio",20],["Mercado y marca",19],["Bases de datos",17],["IA · integrarla",13],["Conectar y automatizar",13],["Calidad y seguridad",12],["Lenguajes",11],["Desarrollo de juegos",11],["Desplegar · plataformas",11],["Conocimiento y meta",10],["Desplegar · devops",9],["Diseño y contenido",9],["Núcleo y control",8],["Datos y analítica",8],["IA · entrenarla",8],["IA · ejecutarla",7],["Financiación",6],["Movimiento e interfaz",6],["Legal y privacidad",5],["Plataformas de automatización",5],["Spec-driven",2]];
+function squarify(items, x, y, w, h){
+  const out = []; let rest = items.slice(); const total = rest.reduce((a,b)=>a+b.v,0); const scale = (w*h)/total;
+  rest = rest.map(r=>({...r, a:r.v*scale}));
+  while (rest.length){
+    const side = Math.min(w,h); let row=[rest[0]], best=worst(row, side), i=1;
+    while (i<rest.length){ const nr=row.concat(rest[i]); const wv=worst(nr, side); if (wv<=best){row=nr;best=wv;i++;} else break; }
+    const sum=row.reduce((a,b)=>a+b.a,0);
+    if (w>=h){ const cw=sum/h; let cy=y; row.forEach(r=>{const ch=r.a/cw; out.push({...r,x,y:cy,w:cw,h:ch}); cy+=ch;}); x+=cw; w-=cw; }
+    else { const ch=sum/w; let cx=x; row.forEach(r=>{const cw=r.a/ch; out.push({...r,x:cx,y,w:cw,h:ch}); cx+=cw;}); y+=ch; h-=ch; }
+    rest = rest.slice(row.length);
+  }
+  return out;
+  function worst(row, s){ const sum=row.reduce((a,b)=>a+b.a,0), mx=Math.max(...row.map(r=>r.a)), mn=Math.min(...row.map(r=>r.a)); return Math.max(s*s*mx/(sum*sum), sum*sum/(s*s*mn)); }
+}
+(function(){
+  const tm = document.getElementById('tm'), lg = document.getElementById('lg');
+  const tiles = squarify(DATA.map(d=>({t:d[0], v:d[1], hero:d[2]})), 0, 0, 1728, 832);
+  let code = 0; const legend = [];
+  tiles.forEach(r=>{
+    const d = document.createElement('div'); const G = 4;
+    d.className = 'tile' + (r.hero ? ' hero' : r.v >= 19 ? ' big' : '');
+    Object.assign(d.style, {left:(r.x+G)+'px', top:(r.y+G)+'px', width:(r.w-2*G)+'px', height:(r.h-2*G)+'px'});
+    const fs = Math.round(Math.max(32, Math.min(96, Math.sqrt(r.w*r.h)/4.2)));
+    const fits = r.w >= 168 && r.h >= 128;
+    if (fits) d.innerHTML = '<span class="n" style="font-size:'+fs+'px">'+r.v+'</span><span class="t">'+r.t+'</span>';
+    else { const c = String.fromCharCode(65+code++); legend.push('<span><b>'+c+'</b> '+r.t+'</span>');
+      d.innerHTML = '<span class="n" style="font-size:32px">'+r.v+' <span class="code">'+c+'</span></span>'; d.style.padding='12px 16px'; }
+    tm.appendChild(d);
+  });
+  lg.innerHTML = legend.join('');
+})();
+
+const RENDER = /[?&]render\b/.test(location.search);
+if (RENDER) document.documentElement.classList.add('render');
+const slide = document.getElementById('slide');
+let S = 1;
+function fit(){
+  if (RENDER) { S = 1; slide.style.transform = 'none'; return; }
+  const W = slide.offsetWidth, H = slide.offsetHeight;
+  S = Math.min(innerWidth / W, innerHeight / H);
+  slide.style.transform = 'scale(' + S + ')';
+}
+function box(el, base){
+  const r = el.getBoundingClientRect(), b = base.getBoundingClientRect();
+  return { x:(r.left-b.left)/S, y:(r.top-b.top)/S, w:r.width/S, h:r.height/S };
+}
+const DIR = { r:[1,0], l:[-1,0], t:[0,-1], b:[0,1] };
+function anchor(b, side, off){
+  off = off || 0;
+  if (side==='r') return [b.x+b.w, b.y+b.h/2+off];
+  if (side==='l') return [b.x, b.y+b.h/2+off];
+  if (side==='t') return [b.x+b.w/2+off, b.y];
+  return [b.x+b.w/2+off, b.y+b.h];
+}
+function route(L, p1, p2){
+  const fs = L.fs, ts = L.ts, H = s => s==='r'||s==='l';
+  if (L.via) return [p1, ...L.via.map(v => [v[0]==null?p1[0]:v[0], v[1]==null?p1[1]:v[1]]), p2];
+  if (fs===ts){
+    const out = L.out || 48;
+    if (fs==='r'){ const X=Math.max(p1[0],p2[0])+out; return [p1,[X,p1[1]],[X,p2[1]],p2]; }
+    if (fs==='l'){ const X=Math.min(p1[0],p2[0])-out; return [p1,[X,p1[1]],[X,p2[1]],p2]; }
+    if (fs==='t'){ const Y=Math.min(p1[1],p2[1])-out; return [p1,[p1[0],Y],[p2[0],Y],p2]; }
+    const Y=Math.max(p1[1],p2[1])+out; return [p1,[p1[0],Y],[p2[0],Y],p2];
+  }
+  if (H(fs) && H(ts)){
+    if (Math.abs(p1[1]-p2[1])<1) return [p1,p2];
+    const X = L.mx!=null ? L.mx : (p1[0]+p2[0])/2; return [p1,[X,p1[1]],[X,p2[1]],p2];
+  }
+  if (!H(fs) && !H(ts)){
+    if (Math.abs(p1[0]-p2[0])<1) return [p1,p2];
+    const Y = L.my!=null ? L.my : (p1[1]+p2[1])/2; return [p1,[p1[0],Y],[p2[0],Y],p2];
+  }
+  if (H(fs)) return [p1,[p2[0],p1[1]],p2];
+  return [p1,[p1[0],p2[1]],p2];
+}
+function rounded(pts, R){
+  let d = 'M'+pts[0][0]+','+pts[0][1];
+  for (let i=1;i<pts.length-1;i++){
+    const [ax,ay]=pts[i-1],[bx,by]=pts[i],[cx,cy]=pts[i+1];
+    const l1=Math.hypot(bx-ax,by-ay), l2=Math.hypot(cx-bx,cy-by);
+    const r=Math.min(R,l1/2,l2/2);
+    if (r<0.5){ d+=' L'+bx+','+by; continue; }
+    const sx=bx-(bx-ax)/l1*r, sy=by-(by-ay)/l1*r, ex=bx+(cx-bx)/l2*r, ey=by+(cy-by)/l2*r;
+    d+=' L'+sx+','+sy+' Q'+bx+','+by+' '+ex+','+ey;
+  }
+  const e=pts[pts.length-1]; return d+' L'+e[0]+','+e[1];
+}
+function draw(){
+  const stage = document.getElementById('stage');
+  const svg = document.getElementById('links');
+  svg.querySelectorAll('path.l').forEach(p=>p.remove());
+  stage.querySelectorAll('.lbl').forEach(p=>p.remove());
+  (window.LINKS||[]).forEach(L => {
+    const a = box(document.getElementById(L.from), stage), b = box(document.getElementById(L.to), stage);
+    const p1 = anchor(a, L.fs, L.fo), p2 = anchor(b, L.ts, L.to_off);
+    const gs = L.gs!=null ? L.gs : 4, ge = L.ge!=null ? L.ge : 8;
+    p1[0]+=DIR[L.fs][0]*gs; p1[1]+=DIR[L.fs][1]*gs;
+    p2[0]+=DIR[L.ts][0]*ge; p2[1]+=DIR[L.ts][1]*ge;
+    const pts = route(L, p1, p2);
+    const p = document.createElementNS('http://www.w3.org/2000/svg','path');
+    const tone = L.tone || 'link';
+    p.setAttribute('class','l '+(L.dash?'dash':''));
+    p.setAttribute('d', rounded(pts, L.r||16));
+    p.setAttribute('fill','none');
+    p.setAttribute('stroke','var(--'+(tone==='link'?'link':tone==='acc'?'accent':tone==='teal'?'accent-2':'bad')+')');
+    p.setAttribute('stroke-width', L.w || 2.5);
+    p.setAttribute('stroke-linecap','round'); p.setAttribute('stroke-linejoin','round');
+    if (L.dash) p.setAttribute('stroke-dasharray','2 10');
+    if (!L.noarrow) p.setAttribute('marker-end','url(#arrow-'+tone+')');
+    svg.appendChild(p);
+    if (L.label){
+      const len = p.getTotalLength(), pt = p.getPointAtLength(len*(L.at!=null?L.at:.5));
+      const t = document.createElement('div'); t.className='lbl '+(L.lc||'');
+      t.innerHTML=L.label; if (L.la) t.style.transform='translate(0,-50%)'; t.style.left=(pt.x+(L.lx||0))+'px'; t.style.top=(pt.y+(L.ly||0))+'px';
+      stage.appendChild(t);
+    }
+  });
+}
+function layout(){ fit(); draw(); if (window.after) window.after(); }
+document.fonts.ready.then(()=>{ layout(); document.documentElement.dataset.ready='1';
+  const st=document.getElementById('stage'); let mx=0; st.querySelectorAll(':scope > :not(.links), :scope > :not(.links) *').forEach(e=>{const r=e.getBoundingClientRect(); if(r.height) mx=Math.max(mx,r.bottom);});
+  const fo=slide.querySelector('.foot'); if(fo) mx=Math.max(mx,fo.getBoundingClientRect().bottom);
+  document.documentElement.dataset.need=Math.ceil((mx-slide.getBoundingClientRect().top)/S+80); });
+addEventListener('resize', layout);
+layout();
+
+</script>
+</body>
+</html>

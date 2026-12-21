@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- render: 1920x1112 -> ../../img/readme/readme-16-plugins.png · regenerar con: node docs/design/fuentes/render.mjs readme-16-plugins -->
+<meta name="render" content="1920x1112 ../../img/readme/readme-16-plugins.png">
+<title>Plugins de serie</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=block" rel="stylesheet">
+<style>
+  /* ===== TOKENS · dirección de arte de docs/design/brief-imagenes.md (variante «papel») ===== */
+  :root{
+    --bg:#FDF6E3; --dot:#E6D8B6; --surface:#FFFBF2; --surface-2:#F6ECD6;
+    --ink:#1F1B16; --ink-2:#5C5244; --line:#E3D3AE; --link:#8C7F68;
+    --accent:#8A5A0B; --accent-soft:#F3E3C0;          /* ocre: el camino principal */
+    --accent-2:#2F5E5A; --accent-2-soft:#DCE9E4;      /* verde azulado: la cadena grande */
+    --ok:#2E7D4F; --warn:#B7791F; --bad:#A8382B; --bad-soft:#F6DED6;
+    --font-head:"Fraunces", Georgia, serif;
+    --font-body:"Instrument Sans", "Segoe UI", sans-serif;
+    --font-mono:"JetBrains Mono", Consolas, monospace;
+    --shadow:0 1px 2px rgba(60,40,10,.06), 0 8px 24px rgba(60,40,10,.08);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;background:#2a251d;overflow:hidden}
+  .viewport{position:fixed;inset:0;display:grid;place-items:center}
+  .slide{
+    width:var(--W);height:var(--H);flex:none;position:relative;overflow:hidden;
+    background:radial-gradient(circle, var(--dot) 1.5px, transparent 1.75px) 0 0/32px 32px, var(--bg);
+    color:var(--ink);font-family:var(--font-body);font-size:28px;line-height:1.35;
+    padding:80px 96px;display:flex;flex-direction:column;transform-origin:center center;
+  }
+  html.render, html.render body{background:var(--bg)}
+  html.render .viewport{position:static;display:block}
+
+  .kicker{font-size:24px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);font-weight:600}
+  h1{font-family:var(--font-head);font-weight:600;font-size:72px;line-height:1.08;letter-spacing:-.01em;
+     margin-top:16px;max-width:1500px;text-wrap:balance;font-variation-settings:"opsz" 144}
+  .lede{font-size:32px;color:var(--ink-2);margin-top:16px;max-width:1400px;text-wrap:pretty}
+  .foot{margin-top:auto;font-size:26px;color:var(--ink-2)}
+
+  .stage{position:relative;flex:1}
+  .links{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:0}
+  .stage > *:not(.links):not(.lbl){position:relative;z-index:1}
+
+  .card{background:var(--surface);border:1.5px solid var(--line);border-radius:24px;padding:32px;box-shadow:var(--shadow)}
+  .ico{width:56px;height:56px;border-radius:16px;display:grid;place-items:center;flex:none;
+       background:color-mix(in srgb,var(--accent) 12%,transparent);color:var(--accent)}
+  .ico svg{width:28px;height:28px}
+  .ico.teal{background:color-mix(in srgb,var(--accent-2) 14%,transparent);color:var(--accent-2)}
+  .ico.ink{background:color-mix(in srgb,var(--ink) 8%,transparent);color:var(--ink)}
+  .ico.bad{background:color-mix(in srgb,var(--bad) 12%,transparent);color:var(--bad)}
+  .ico.inv{background:rgba(255,255,255,.18);color:#fff}
+
+  .chip{display:inline-flex;align-items:center;font-family:var(--font-mono);font-size:26px;line-height:1;font-weight:500;
+        padding:8px 16px;border-radius:12px;background:var(--surface-2);border:1.5px solid var(--line);color:var(--ink);white-space:nowrap}
+  .chip.acc{background:var(--accent-soft);border-color:color-mix(in srgb,var(--accent) 35%,transparent);color:#5E3D05}
+  .chip.teal{background:var(--accent-2-soft);border-color:color-mix(in srgb,var(--accent-2) 35%,transparent);color:#1F423F}
+  .chip.big{font-size:30px;padding:12px 20px}
+  .chip.sm{font-size:24px;padding:8px 12px}
+
+  .num{width:40px;height:40px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;
+       font-size:22px;font-weight:700;flex:none;font-family:var(--font-body)}
+  .num.acc{background:var(--accent)} .num.teal{background:var(--accent-2)}
+
+  .lbl{position:absolute;transform:translate(-50%,-50%);z-index:2;background:var(--bg);border:1.5px solid var(--line);text-align:left;
+       border-radius:16px;padding:4px 16px;font-size:24px;color:var(--ink-2);white-space:nowrap;line-height:1.3}
+  .lbl.acc{color:var(--accent);border-color:color-mix(in srgb,var(--accent) 35%,transparent)}
+  .lbl.teal{color:var(--accent-2);border-color:color-mix(in srgb,var(--accent-2) 35%,transparent)}
+  .lbl.bad{color:var(--bad);border-color:color-mix(in srgb,var(--bad) 35%,transparent)}
+
+  p code{font-family:var(--font-mono);font-size:.88em;color:var(--ink)}
+  .muted{color:var(--ink-2)}
+  .row{display:flex;align-items:center;gap:16px}
+  .col{display:flex;flex-direction:column;gap:16px}
+
+  /* entrada escalonada (se apaga en el render y con reduce-motion) */
+  .in{opacity:0;transform:translateY(12px);animation:in 450ms cubic-bezier(.2,.7,.2,1) forwards;animation-delay:calc(var(--i,0) * 70ms)}
+  .links path,.lbl{opacity:0;animation:fade 400ms ease forwards;animation-delay:600ms}
+  @keyframes in{to{opacity:1;transform:none}}
+  @keyframes fade{to{opacity:1}}
+  html.render .in, html.render .links path, html.render .lbl{animation:none;opacity:1;transform:none}
+  @media (prefers-reduced-motion:reduce){ .in,.links path,.lbl{animation:none;opacity:1;transform:none} }
+
+  .slide{--W:1920px;--H:1112px}
+
+  .stage{display:grid;grid-template-columns:repeat(3,1fr);gap:32px;margin-top:56px;align-content:start}
+  .p{display:grid;grid-template-columns:56px 1fr;column-gap:24px;row-gap:12px;align-items:start}
+  .p .ico{grid-row:1 / span 3}
+  .p h2{font-family:var(--font-mono);font-size:32px;font-weight:700;line-height:56px}
+  .p .chip{justify-self:start}
+  .p p{grid-column:2;font-size:26px;color:var(--ink-2);line-height:1.3}
+  .p p .warn{color:var(--bad)}
+  .now{grid-column:1 / -1;margin-top:24px;display:flex;align-items:center;gap:24px;padding:24px 32px;border-style:dashed;box-shadow:none;background:transparent}
+  .now p{font-size:26px;color:var(--ink-2)}
+</style>
+</head>
+<body>
+<div class="viewport">
+  <section class="slide" id="slide">
+    <div class="kicker">Plugins</div>
+    <h1>Seis plugins que vienen de serie</h1>
+    <p class="lede">Se activan al instalar. Cada uno, con su origen.</p>
+    <div class="stage" id="stage">
+      <svg class="links" id="links" aria-hidden="true"><defs><marker id="arrow-link" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="16" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M2 1.5 L10 6 L2 10.5" fill="none" stroke="var(--link)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></marker><marker id="arrow-acc" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="16" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M2 1.5 L10 6 L2 10.5" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></marker><marker id="arrow-teal" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="16" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M2 1.5 L10 6 L2 10.5" fill="none" stroke="var(--accent-2)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></marker><marker id="arrow-bad" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="16" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M2 1.5 L10 6 L2 10.5" fill="none" stroke="var(--bad)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></marker></defs></svg>
+
+
+      <div class="card p in" style="--i:0"><span class="ico ink"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor" /><circle cx="17.5" cy="10.5" r=".5" fill="currentColor" /><circle cx="8.5" cy="7.5" r=".5" fill="currentColor" /><circle cx="6.5" cy="12.5" r=".5" fill="currentColor" /><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z" /></svg></span><h2>skins</h2><code class="chip sm">hellosverre</code><p>temas y tarjetas en la terminal, <code>/skin</code></p></div>
+
+      <div class="card p in" style="--i:1"><span class="ico ink"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v4" /><path d="m16.2 7.8 2.9-2.9" /><path d="M18 12h4" /><path d="m16.2 16.2 2.9 2.9" /><path d="M12 18v4" /><path d="m4.9 19.1 2.9-2.9" /><path d="M2 12h4" /><path d="m4.9 4.9 2.9 2.9" /></svg></span><h2>savvy-progress</h2><code class="chip sm">claude-kit</code><p>barra de progreso y panel de subagentes</p></div>
+
+      <div class="card p in" style="--i:2"><span class="ico ink"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z" /></svg></span><h2>cache-tax</h2><code class="chip sm">karanb192</code><p>mantiene caliente la caché del prompt <span class="warn">(gasta tokens)</span></p></div>
+
+      <div class="card p in" style="--i:3"><span class="ico ink"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 14 4-4" /><path d="M3.34 19a10 10 0 1 1 17.32 0" /></svg></span><h2>context-bar</h2><code class="chip sm">harness-mods</code><p>una barra con cuánto contexto llevas</p></div>
+
+      <div class="card p in" style="--i:4"><span class="ico ink"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z" /><path d="M20 3v4" /><path d="M22 5h-4" /><path d="M4 17v2" /><path d="M5 18H3" /></svg></span><h2>prompt-enhancer</h2><code class="chip sm">harness-mods</code><p>Enhance reescribe tu borrador antes de enviarlo</p></div>
+
+      <div class="card p in" style="--i:5"><span class="ico ink"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0" /><circle cx="12" cy="10" r="3" /></svg></span><h2>where-am-i</h2><code class="chip sm">harness-mods</code><p>resumen vivo encima del prompt; <code>/where</code> da uno largo</p></div>
+      <div class="card now in" style="--i:6"><span class="ico ink"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2v7.527a2 2 0 0 1-.211.896L4.72 20.55a1 1 0 0 0 .9 1.45h12.76a1 1 0 0 0 .9-1.45l-5.069-10.127A2 2 0 0 1 14 9.527V2" /><path d="M8.5 2h7" /><path d="M7 16h10" /></svg></span><p>TDD y depuración ya no son un plugin: son skills del catálogo <code class="chip sm">tdd</code> <code class="chip sm">diagnosing-bugs</code> <code class="chip sm">codebase-design</code></p></div>
+    </div>
+
+  </section>
+</div>
+<script>
+window.LINKS = [];
+
+
+const RENDER = /[?&]render\b/.test(location.search);
+if (RENDER) document.documentElement.classList.add('render');
+const slide = document.getElementById('slide');
+let S = 1;
+function fit(){
+  if (RENDER) { S = 1; slide.style.transform = 'none'; return; }
+  const W = slide.offsetWidth, H = slide.offsetHeight;
+  S = Math.min(innerWidth / W, innerHeight / H);
+  slide.style.transform = 'scale(' + S + ')';
+}
+function box(el, base){
+  const r = el.getBoundingClientRect(), b = base.getBoundingClientRect();
+  return { x:(r.left-b.left)/S, y:(r.top-b.top)/S, w:r.width/S, h:r.height/S };
+}
+const DIR = { r:[1,0], l:[-1,0], t:[0,-1], b:[0,1] };
+function anchor(b, side, off){
+  off = off || 0;
+  if (side==='r') return [b.x+b.w, b.y+b.h/2+off];
+  if (side==='l') return [b.x, b.y+b.h/2+off];
+  if (side==='t') return [b.x+b.w/2+off, b.y];
+  return [b.x+b.w/2+off, b.y+b.h];
+}
+function route(L, p1, p2){
+  const fs = L.fs, ts = L.ts, H = s => s==='r'||s==='l';
+  if (L.via) return [p1, ...L.via.map(v => [v[0]==null?p1[0]:v[0], v[1]==null?p1[1]:v[1]]), p2];
+  if (fs===ts){
+    const out = L.out || 48;
+    if (fs==='r'){ const X=Math.max(p1[0],p2[0])+out; return [p1,[X,p1[1]],[X,p2[1]],p2]; }
+    if (fs==='l'){ const X=Math.min(p1[0],p2[0])-out; return [p1,[X,p1[1]],[X,p2[1]],p2]; }
+    if (fs==='t'){ const Y=Math.min(p1[1],p2[1])-out; return [p1,[p1[0],Y],[p2[0],Y],p2]; }
+    const Y=Math.max(p1[1],p2[1])+out; return [p1,[p1[0],Y],[p2[0],Y],p2];
+  }
+  if (H(fs) && H(ts)){
+    if (Math.abs(p1[1]-p2[1])<1) return [p1,p2];
+    const X = L.mx!=null ? L.mx : (p1[0]+p2[0])/2; return [p1,[X,p1[1]],[X,p2[1]],p2];
+  }
+  if (!H(fs) && !H(ts)){
+    if (Math.abs(p1[0]-p2[0])<1) return [p1,p2];
+    const Y = L.my!=null ? L.my : (p1[1]+p2[1])/2; return [p1,[p1[0],Y],[p2[0],Y],p2];
+  }
+  if (H(fs)) return [p1,[p2[0],p1[1]],p2];
+  return [p1,[p1[0],p2[1]],p2];
+}
+function rounded(pts, R){
+  let d = 'M'+pts[0][0]+','+pts[0][1];
+  for (let i=1;i<pts.length-1;i++){
+    const [ax,ay]=pts[i-1],[bx,by]=pts[i],[cx,cy]=pts[i+1];
+    const l1=Math.hypot(bx-ax,by-ay), l2=Math.hypot(cx-bx,cy-by);
+    const r=Math.min(R,l1/2,l2/2);
+    if (r<0.5){ d+=' L'+bx+','+by; continue; }
+    const sx=bx-(bx-ax)/l1*r, sy=by-(by-ay)/l1*r, ex=bx+(cx-bx)/l2*r, ey=by+(cy-by)/l2*r;
+    d+=' L'+sx+','+sy+' Q'+bx+','+by+' '+ex+','+ey;
+  }
+  const e=pts[pts.length-1]; return d+' L'+e[0]+','+e[1];
+}
+function draw(){
+  const stage = document.getElementById('stage');
+  const svg = document.getElementById('links');
+  svg.querySelectorAll('path.l').forEach(p=>p.remove());
+  stage.querySelectorAll('.lbl').forEach(p=>p.remove());
+  (window.LINKS||[]).forEach(L => {
+    const a = box(document.getElementById(L.from), stage), b = box(document.getElementById(L.to), stage);
+    const p1 = anchor(a, L.fs, L.fo), p2 = anchor(b, L.ts, L.to_off);
+    const gs = L.gs!=null ? L.gs : 4, ge = L.ge!=null ? L.ge : 8;
+    p1[0]+=DIR[L.fs][0]*gs; p1[1]+=DIR[L.fs][1]*gs;
+    p2[0]+=DIR[L.ts][0]*ge; p2[1]+=DIR[L.ts][1]*ge;
+    const pts = route(L, p1, p2);
+    const p = document.createElementNS('http://www.w3.org/2000/svg','path');
+    const tone = L.tone || 'link';
+    p.setAttribute('class','l '+(L.dash?'dash':''));
+    p.setAttribute('d', rounded(pts, L.r||16));
+    p.setAttribute('fill','none');
+    p.setAttribute('stroke','var(--'+(tone==='link'?'link':tone==='acc'?'accent':tone==='teal'?'accent-2':'bad')+')');
+    p.setAttribute('stroke-width', L.w || 2.5);
+    p.setAttribute('stroke-linecap','round'); p.setAttribute('stroke-linejoin','round');
+    if (L.dash) p.setAttribute('stroke-dasharray','2 10');
+    if (!L.noarrow) p.setAttribute('marker-end','url(#arrow-'+tone+')');
+    svg.appendChild(p);
+    if (L.label){
+      const len = p.getTotalLength(), pt = p.getPointAtLength(len*(L.at!=null?L.at:.5));
+      const t = document.createElement('div'); t.className='lbl '+(L.lc||'');
+      t.innerHTML=L.label; if (L.la) t.style.transform='translate(0,-50%)'; t.style.left=(pt.x+(L.lx||0))+'px'; t.style.top=(pt.y+(L.ly||0))+'px';
+      stage.appendChild(t);
+    }
+  });
+}
+function layout(){ fit(); draw(); if (window.after) window.after(); }
+document.fonts.ready.then(()=>{ layout(); document.documentElement.dataset.ready='1';
+  const st=document.getElementById('stage'); let mx=0; st.querySelectorAll(':scope > :not(.links), :scope > :not(.links) *').forEach(e=>{const r=e.getBoundingClientRect(); if(r.height) mx=Math.max(mx,r.bottom);});
+  const fo=slide.querySelector('.foot'); if(fo) mx=Math.max(mx,fo.getBoundingClientRect().bottom);
+  document.documentElement.dataset.need=Math.ceil((mx-slide.getBoundingClientRect().top)/S+80); });
+addEventListener('resize', layout);
+layout();
+
+</script>
+</body>
+</html>
