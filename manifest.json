@@ -2,7 +2,7 @@
   "version": "1.3.6",
   "counts": {
     "skills": 317,
-    "agents": 35,
+    "agents": 36,
     "commands": 43,
     "fixedCommands": 10
   },
@@ -3871,7 +3871,7 @@
     },
     {
       "id": "overview",
-      "description": "Use when starting a project ('empezar proyecto', 'bajar a tierra'): settle the senior questions and checks by rounds and seed the review zones. Or for the 'project overview', 'estado del proyecto', 'qué falta por revisar': which zones need review, judged by current file content (blob sha). Or the 'informe' of what is wrong, told as a story. NOT a security audit (that is `hardening`), NOT a diff scan (that is `security-scan`), NOT a data dashboard (that is `dashboard`).",
+      "description": "Use when starting a project ('empezar proyecto', 'grill to start', 'bajar a tierra') or when lost about which skill to run now ('qué skill uso ahora'): settle the senior questions and checks by rounds and seed the review zones. Or for the 'project overview', 'estado del proyecto', 'qué falta por revisar': which zones need review, judged by current file content (blob sha). Or the 'informe' of what is wrong, told as a story. NOT a security audit (that is `hardening`), NOT a diff scan (that is `security-scan`), NOT a data dashboard (that is `dashboard`).",
       "tags": [
         "overview",
         "project-status",
@@ -6497,6 +6497,20 @@
       ],
       "skills": [
         "flutter"
+      ]
+    },
+    {
+      "id": "frontend-reviewer",
+      "description": "Frontend reviewer: loads and follows the revision-interfaz skill to review a built screen, flow or front end, and can start the web to inspect it without editing code. NOT fixing what it finds, NOT framework code review (react-reviewer, vue-reviewer), NOT a substitute for revision-de-cambios on a diff.",
+      "role": "ui-reviewer",
+      "tier": "balanced",
+      "tools": [
+        "read",
+        "search",
+        "shell"
+      ],
+      "skills": [
+        "revision-interfaz"
       ]
     },
     {

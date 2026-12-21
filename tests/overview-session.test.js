@@ -118,3 +118,64 @@ test('una zona cubierta entera pero con un check en fail también cuenta como en
   const out = sessionStart(project({ config }));
   assert.match(out, /overview: 1 zona en rojo \(database\) — `\/overview scan`/);
 });
+
+// ─── roadmap (#68, ticket 06) ──────────────────────────────────────────────────────────────────────
+// Una línea más, solo cuando un hito pasa a `due` desde la última sesión. Se recuerda en
+// .rsc/overview/roadmap-seen.json, así que la sesión siguiente no la repite.
+const ROADMAP = [
+  { id: 'db-hardening', milestone: 'Tablas con datos de verdad', signal: 'tables', kind: 'auto', skill: 'hardening', state: 'pending', source: 'roadmap.md', updated: '2026-12-01' },
+  { id: 'launch-review', milestone: 'Antes de lanzar: la interfaz', signal: 'launch', kind: 'manual', skill: 'frontend-reviewer', state: 'pending', source: 'roadmap.md', updated: '2026-12-01' },
+];
+const WITH_ROADMAP = { ...CONFIG, roadmap: ROADMAP };
+// Una tabla nueva sin revisar: es la señal `tables` (un archivo cambiado sin más no lo es).
+const withTable = (root) => { put(root, 'db/schema.sql', 'create table t (id int, nombre text);\n'); return root; };
+const ROAD_LINE = /overview: toca ahora en el roadmap[^\n]*/g;
+
+test('un hito que pasa a due da una línea con el hito, la skill y el comando', () => {
+  const out = sessionStart(withTable(project({ config: WITH_ROADMAP })));
+  const lines = out.match(ROAD_LINE);
+  assert.equal(lines.length, 1);
+  assert.match(lines[0], /«Tablas con datos de verdad»/);
+  assert.match(lines[0], /hardening/);
+  assert.match(lines[0], /`\/overview show`/);
+  assert.ok(lines[0].length <= 220, `la línea es corta (${lines[0].length})`);
+  // Las zonas en rojo siguen contándose aparte.
+  assert.match(out, /overview: 1 zona en rojo \(database\)/);
+});
+
+test('la sesión siguiente no repite el aviso del mismo hito', () => {
+  const root = withTable(project({ config: WITH_ROADMAP }));
+  assert.equal(sessionStart(root).match(ROAD_LINE).length, 1);
+  assert.doesNotMatch(sessionStart(root), ROAD_LINE);
+  assert.doesNotMatch(sessionStart(root), ROAD_LINE);
+});
+
+test('un hito manual que el usuario pone en due avisa una vez, y otro nuevo avisa solo el nuevo', () => {
+  const root = withTable(project({ config: WITH_ROADMAP }));
+  sessionStart(root);
+  const due = { ...WITH_ROADMAP, roadmap: [ROADMAP[0], { ...ROADMAP[1], state: 'due' }] };
+  put(root, 'docs/overview/overview.json', JSON.stringify(due));
+  const line = sessionStart(root).match(ROAD_LINE);
+  assert.equal(line.length, 1);
+  assert.match(line[0], /Antes de lanzar: la interfaz/);
+  assert.doesNotMatch(line[0], /Tablas con datos de verdad/, 'el que ya se avisó no vuelve');
+});
+
+test('sin hitos due, o con un overview.json sin roadmap, no sale la línea del roadmap', () => {
+  assert.doesNotMatch(sessionStart(project({ config: WITH_ROADMAP })), ROAD_LINE);
+  assert.doesNotMatch(sessionStart(withTable(project())), ROAD_LINE);
+});
+
+test('tras compact, resume o clear en la misma sesión el aviso del roadmap no vuelve a salir', () => {
+  const root = withTable(project({ config: WITH_ROADMAP }));
+  const markers = mkdtempSync(join(tmpdir(), 'rsc-ovss-mark-'));
+  const session = 's-road-compact';
+  assert.equal(sessionStart(root, { markers, session }).match(ROAD_LINE).length, 1);
+  for (const source of ['compact', 'resume', 'clear']) assert.doesNotMatch(sessionStart(root, { markers, session, source }), ROAD_LINE, source);
+});
+
+test('si el scan se pasa del tope, el aviso del roadmap se calla y no se da por visto', () => {
+  const root = withTable(project({ config: WITH_ROADMAP }));
+  assert.doesNotMatch(sessionStart(root, { extra: { RSC_OVERVIEW_BUDGET_MS: '1' } }), ROAD_LINE);
+  assert.equal(sessionStart(root).match(ROAD_LINE).length, 1, 'la sesión siguiente sí avisa');
+});

@@ -93,3 +93,26 @@ test('fresh minimal and core profiles materialize only the four base agents', as
     assert.deepEqual(stateAt(cwd).agents.sort(), [...BASE_AGENT_NAMES].sort(), profile);
   }
 });
+
+// #67 — el revisor de frontend entra con `revision-interfaz`, que está en los perfiles ui y full.
+test('un perfil ui escribe frontend-reviewer; uno minimal o core, no', async () => {
+  const catalog = loadManifest();
+  const ui = repo('rsc-agent-ui-');
+  await applyInstall({ skillIds: skillsForProfile(catalog, 'ui'), target: 'claude', home: ui, cwd: ui });
+  assert.ok(stateAt(ui).agents.includes('frontend-reviewer'));
+  assert.ok(existsSync(agentPath('claude', ui, 'frontend-reviewer')));
+  assert.match(readFileSync(agentPath('claude', ui, 'frontend-reviewer'), 'utf8'), /^tools: \[read, search, shell\]$/m);
+
+  const core = repo('rsc-agent-core-');
+  await applyInstall({ skillIds: skillsForProfile(catalog, 'core'), target: 'claude', home: core, cwd: core });
+  assert.ok(!stateAt(core).agents.includes('frontend-reviewer'));
+});
+
+test('quitar revision-interfaz retira frontend-reviewer', async () => {
+  const cwd = repo('rsc-agent-ui-rm-');
+  await applyInstall({ skillIds: ['revision-interfaz'], target: 'claude', home: cwd, cwd });
+  assert.ok(stateAt(cwd).agents.includes('frontend-reviewer'));
+  await uninstall({ skillIds: ['revision-interfaz'], target: 'claude', home: cwd, cwd });
+  assert.ok(!stateAt(cwd).agents.includes('frontend-reviewer'));
+  assert.ok(!existsSync(agentPath('claude', cwd, 'frontend-reviewer')));
+});

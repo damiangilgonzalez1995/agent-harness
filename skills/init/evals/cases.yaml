@@ -72,3 +72,10 @@ capability:
       - "Writes profile + decisions log under docs/wiki/harness/ and adds the Knowledge-map link to CLAUDE.md without deleting existing content"
       - "Recommends skills matched to the detected stack and installs them after a one-word confirm, recommending only what was justified"
       - "Hands off to the harness skill for the actual 01-TOOLS/docs scaffolding/migration rather than doing it inside init"
+
+  - scenario: "El usuario acaba de terminar la instalacion y dice: 'acabo de instalar, ¿y ahora que?'. Show how init closes the onboarding."
+    must_include:
+      - "After harness has built the scaffold, offers `overview start` with ONE question in the user's language (e.g. '¿te hago las preguntas de arranque y el roadmap?')"
+      - "Does not launch `overview start` by itself: it is an offer, and a no closes with the brujula as usual"
+      - "Asks no product questions (screens, roles, integrations) itself: that bank belongs to `overview`"
+      - "Mentions that the roadmap says which skill fits each moment of the project"

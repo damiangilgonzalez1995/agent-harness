@@ -17,7 +17,7 @@ Los globs los interpreta `scripts/overview.mjs`: `**/` es cero o más carpetas, 
 | id | label | paths | reviewSkills | cadenceDays | Se oculta si |
 |---|---|---|---|---|---|
 | `api-endpoints` | Endpoints API | `**/routers/**`, `**/routes/**`, `**/api/**`, `**/controllers/**`, `**/endpoints/**`, `app/**/route.ts`, `app/**/route.js`, `pages/api/**` | `security-scan`, `secure-coding`, `api-design` | 30 | No hay backend ni rutas de API |
-| `frontend` | Frontend | `**/components/**`, `**/hooks/**`, `**/pages/**`, `app/**/*.tsx`, `app/**/*.jsx`, `src/**/*.tsx`, `src/**/*.jsx`, `**/*.vue`, `**/*.svelte`, `**/*.astro` | `ui-engineering`, `code-review` | 30 | No hay framework de interfaz |
+| `frontend` | Frontend | `**/components/**`, `**/hooks/**`, `**/pages/**`, `app/**/*.tsx`, `app/**/*.jsx`, `src/**/*.tsx`, `src/**/*.jsx`, `**/*.vue`, `**/*.svelte`, `**/*.astro` | `ui-engineering`, `revision-interfaz`, `code-review` | 30 | No hay framework de interfaz |
 | `database` | Base de datos (RLS y migraciones) | `**/migrations/**`, `supabase/**`, `prisma/**`, `**/*.sql`, `**/models/**` | `db-migrations`, `supabase`, `security-scan` | 30 | No hay base de datos |
 | `security` | Seguridad | `**/auth/**`, `**/*auth*`, `**/middleware*`, `**/security/**`, `**/permissions/**` | `security-scan`, `secure-coding`, `hardening` | 30 | Nunca |
 | `secrets` | Secretos y configuración | `.env.example`, `**/config/**`, `**/settings*`, `**/*secret*`, `.github/workflows/**` | `security-scan`, `secure-coding` | 30 | Nunca |
@@ -63,14 +63,30 @@ La primera skill de `reviewSkills` es la que recomienda `scan` cuando la zona pi
     { "id": "multitenant", "zone": "users", "text": "…", "state": "decided", "answer": "…", "source": "usuario, 2026-11-07", "who": "user" },
     { "id": "mobile-https", "zone": "mobile", "text": "…", "state": "decided", "notApplicable": true, "answer": "No hay móvil: es un panel de escritorio", "source": "docs/spec.md §2", "who": "user" }
   ],
+  "roadmap": [
+    { "id": "redesign", "milestone": "Cinco o más pantallas distintas", "signal": "pages", "kind": "auto", "skill": "redesign", "state": "pending", "source": "roadmap.md", "updated": "2026-11-07" },
+    { "id": "db-hardening", "milestone": "Tablas con datos de verdad", "signal": "tables", "kind": "auto", "skill": "hardening", "state": "pending", "source": "roadmap.md", "updated": "2026-11-07" },
+    { "id": "ai-eval", "milestone": "Prompts o agentes", "signal": "ai", "kind": "manual", "skill": "agent-eval", "state": "done", "source": "no aplica: no hay SDK de modelos", "updated": "2026-11-07" }
+  ],
   "pendingMessage": { "to": "interlocutor", "questions": ["data-credentials"], "parked": ["data-quality"] }
 }
 ```
 
 - El motor lee `zones[]`, `questions[]` (para el KPI de preguntas abiertas) y las verificaciones de zona de `verifications[]`; el resto lo escribe y lee el agente.
 - `questions[].state`: `verified`, `documented`, `contradiction`, `proposal`, `external`, `open` o `decided` (los siete estados de [`start.md`](start.md)). `notApplicable: true` marca la que no aplica, con el motivo en `answer`.
-- `questions[].zone` es el grupo de [`questions.md`](questions.md) (`problem`, `users`, `frontend`…).
+- `questions[].zone` es el grupo de [`questions.md`](questions.md). Grupos de `questions[].zone`: `problem`, `data-access`, `accounts`, `users`, `flow`, `jobs`, `conversation`, `output`, `stack`, `frontend`, `ai`, `mobile`, `database`, `tests`, `security`, `organization`.
 - `verifications[]` guarda dos tipos de entrada:
   - las de `start`, de acceso a sistemas: `{what, result, evidence, at}`, con `result` `verified`, `failed` o `untested`;
   - las de zona, que deja `scan` tras su subagente: `{zone, date, agent, ok, notes[]}`. `ok` dice si los docs cuadran con el código de la zona. El dashboard enseña la última de cada zona.
 - `checks[].status`: `unknown`, `pass`, `fail` o `na` (ver [`checks.md`](checks.md)), y `date`, la fecha en que se evaluó.
+- `roadmap[]` (lo siembra el paso 7 de [`start.md`](start.md) con [`roadmap.md`](roadmap.md)): un hito por elemento, sin fechas ni estimaciones. Es opcional; un `overview.json` sin él funciona igual.
+  - `id`: estable, en minúsculas y guiones (`redesign`, `db-hardening`).
+  - `milestone`: el hito en una frase.
+  - `signal`: lo que lo dispara. En un hito `auto` es una de las cuatro que ve el motor (`pages`, `tables`, `auth`, `endpoints`); en uno `manual`, una palabra libre (`launch`, `ai`).
+  - `kind`: `auto` (lo marca `scan`) o `manual` (lo marca el usuario o `start`; `scan` no lo toca).
+  - `skill`: la skill o el agente que toca (`hardening`, `frontend-reviewer`).
+  - `state`: `pending`, `due` (toca ahora) o `done`. En un hito `auto`, `scan` calcula el estado y lo deja en `.rsc/overview/state.json`; el de `overview.json` es el de partida.
+  - `source`: de dónde sale (`roadmap.md`, «usuario, <fecha>») o, si el hito no aplica, `no aplica: <motivo>`.
+  - `updated`: la fecha en que se tocó.
+  - `threshold` (opcional, solo para `pages`): el número de ficheros de página que lo dispara; por defecto 5.
+  - El motor comprueba el formato (`validateRoadmap`): un `state` desconocido, un `kind` que no es `auto` ni `manual` o una señal `auto` que no ve el motor se avisan en `roadmapErrors` del estado, y ese hito no se calcula.
