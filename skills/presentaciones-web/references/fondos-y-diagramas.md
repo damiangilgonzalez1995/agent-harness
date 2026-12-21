@@ -348,7 +348,7 @@ import Build from '../deck/Build';
 
 export default function Capas({ capas }: { capas: string[] }) {
   return (
-    <div style={{ display: 'flex', flexDirection: 'column-reverse', gap: 10, width: 'min(520px, 100%)', marginTop: 'var(--gutter-y)' }}>
+    <div style={{ display: 'flex', flexDirection: 'column-reverse', gap: 10, width: 'min(520px, 100%)', margin: 'var(--gutter-y) auto 0' }}>
       {capas.map((nombre, i) => (
         <Build key={nombre} at={i + 1}>
           <div style={{
