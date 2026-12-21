@@ -311,7 +311,7 @@ should_trigger:
 
 should_not_trigger:
   - prompt: "Arregla el test que falla."
-    route_to: "debug"
+    route_to: "external:diagnosing-bugs"
     why: "Es una tarea concreta de otra skill."
 ```
 

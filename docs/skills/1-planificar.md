@@ -1,11 +1,22 @@
 # 1 · Planificar
 
-Todo lo que pasa **antes de escribir código**. Sale una spec y un plan, no una idea.
+Todo lo que pasa **antes de escribir código**. Sale una spec y unos tickets, no una idea.
 
 Sigue el método *spec-driven development*: la fuente de verdad es un documento escrito, no un
 mensaje de chat. Las fases de bajar a tierra, especificar, aclarar y planificar caen todas aquí.
 
 ![Flujo de la fase de planificar](../img/01-planificar.png)
+
+---
+
+## `/overview start` — antes de la primera tarea
+
+Al empezar un proyecto, `/overview start` (o decir «grill to start») mira lo que ya hay y pregunta
+por rondas lo que sale caro decidir tarde: pantallas, perfiles y permisos, plataformas, multitenant,
+sesiones, secretos y copias de seguridad. Deja en `docs/overview/overview.json` un **roadmap** con
+la skill que toca en cada momento; al abrir sesión, el harness avisa cuando un hito se enciende.
+`init` lo ofrece al acabar de instalar. Detalle en el
+[README](../../README.md#antes-de-empezar-un-proyecto-overview-start).
 
 ---
 

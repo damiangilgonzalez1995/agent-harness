@@ -26,6 +26,10 @@ Tres cosas hacen que funcione, y son las que más se saltan:
 
 ## El mapa de implementación
 
+Antes de la primera tarea de un proyecto va `/overview start` (o «grill to start»): pregunta por
+rondas lo que conviene decidir pronto y deja un roadmap con la skill que toca en cada momento. Lo
+explica el [README](../../README.md#antes-de-empezar-un-proyecto-overview-start).
+
 La cadena depende del **tamaño** de la tarea, y el agente encadena cada paso él solo: no hace
 falta escribir cada `/comando`.
 
@@ -52,6 +56,8 @@ descargan al instalar, fijadas a un commit.
 Pequeño:  grilling (idea verde)  o  grill-with-docs (hay plan)  →  implement
 Grande:   grill-with-docs  o  wayfinder  →  to-spec (+ write-adr)  →  to-tickets  →  implement-spec
 Ambos:    →  code-review (estándares + spec)  →  pr (resumen, evidencia, peligro de fusión)
+Siempre:  tdd al construir · diagnosing-bugs si algo falla · write-adr si la decisión cuesta deshacer
+          · flujo-interfaz si toca pantalla · enseñar la salida antes de decir «hecho»
 ```
 
 Es el mismo flujo que el harness inyecta como regla en cada mensaje (`targets/hook-once.mjs`).

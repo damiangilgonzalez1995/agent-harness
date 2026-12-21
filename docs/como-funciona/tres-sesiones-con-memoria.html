@@ -1,263 +1,329 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tres sesiones con memoria</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#ffffff;--paper:#ffffff;--ink:#111318;--ink-2:#5b616e;--ink-3:#9096a2;--line:#e6e8ec;--rail:#e0e3e8;
-  --soft:#f6f7f9;
-  --you:#111318;--inject:#8a6a1f;--memo:#6b7280;--guard:#b3261e;--ai:#5b4bd6;--win:#0f8a5f;
-  --code-bg:#f6f7f9;--code-ink:#2a2f3a;
+  --bg:#FAF8F5; --surface:#FFFFFF; --soft:#F3EFE8; --ink:#1B1B1F; --ink-2:#55555F; --ink-3:#85858F;
+  --line:#E6E1D8; --link:#9A958C;
+  --accent:#D9573B; --accent-2:#2F6F6B;
+  --ok:#2E8B57; --warn:#B07A0E; --bad:#C0392B;
+  --font-head:"Fraunces", Georgia, serif;
+  --font-body:"Instrument Sans", system-ui, sans-serif;
+  --mono:"JetBrains Mono", ui-monospace, monospace;
+  /* tipos de punto en la línea de tiempo */
+  --k-you:#1B1B1F; --k-inject:#D9573B; --k-disk:#2F6F6B; --k-guard:#C0392B; --k-ai:#6A5ACD; --k-mem:#B07A0E;
 }
- *{box-sizing:border-box}
-body{margin:0;background:#ffffff;color-scheme:light;color:var(--ink);font:16px/1.6 "Manrope",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
-code{font-family:"JetBrains Mono",monospace;font-size:.86em}
-main{max-width:680px;margin:0 auto;padding:72px 24px 140px}
-h1{font-size:2.4rem;line-height:1.1;margin:0 0 14px;letter-spacing:-.03em;font-weight:700;text-wrap:balance}
-.lede{color:var(--ink-2);margin:0 0 28px;max-width:58ch;font-size:1.05rem}
-.legend{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:.78rem;color:var(--ink-3);margin:0 0 10px}
-.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:7px;vertical-align:1px}
-.hint{font-size:.78rem;color:var(--ink-3);margin-bottom:48px}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 var(--font-body);-webkit-font-smoothing:antialiased}
+a{color:var(--accent-2);text-underline-offset:3px}
+code{font-family:var(--mono);font-size:.84em;background:var(--soft);padding:2px 6px;border-radius:6px}
+main{max-width:1180px;margin:0 auto;padding:72px 32px 120px}
+.kicker{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);font-weight:600}
+h1{font-family:var(--font-head);font-weight:600;font-size:clamp(40px,5.4vw,64px);line-height:1.06;letter-spacing:-.015em;margin:16px 0 24px;text-wrap:balance;max-width:980px}
+h2{font-family:var(--font-head);font-weight:600;font-size:clamp(28px,3.2vw,40px);line-height:1.15;margin:0;text-wrap:balance}
+.lede{font-size:21px;color:var(--ink-2);max-width:720px;margin:0}
 
-.chapter{position:relative;margin:72px 0 0}
-.chapter-head{margin-bottom:28px}
-.chapter-head .day{display:block;font-family:"JetBrains Mono",monospace;font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3);margin-bottom:6px}
-.chapter-head h2{margin:0;font-size:1.5rem;letter-spacing:-.02em;font-weight:700}
+/* ===== lienzo 1920×1080 ===== */
+.frame{position:relative;width:100%;aspect-ratio:16/9;margin:48px 0 8px;border-radius:24px;overflow:hidden;border:1px solid var(--line);box-shadow:0 1px 2px rgba(0,0,0,.04),0 24px 64px -24px rgba(60,40,20,.22)}
+.slide{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;background:var(--bg);padding:80px 96px;display:flex;flex-direction:column}
+.s-kicker{font-size:20px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);font-weight:600}
+.s-title{font-family:var(--font-head);font-weight:600;font-size:64px;line-height:1.1;margin-top:16px;max-width:1500px;text-wrap:balance}
+.s-foot{margin-top:auto;font-size:24px;color:var(--ink-2)}
+.dwrap{flex:1;display:grid;place-items:center}
+.diagram{position:relative}
+.links{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.row{display:flex;align-items:center}
+.col{display:flex;flex-direction:column}
+.node{padding:32px;border-radius:24px;background:var(--surface);border:1.5px solid var(--line);box-shadow:0 1px 2px rgba(0,0,0,.05),0 12px 32px rgba(60,40,20,.08);display:flex;gap:24px;position:relative;align-items:center}
+.node .tx{display:flex;flex-direction:column;gap:8px}
+.node h4{margin:0;font-size:32px;line-height:1.15;font-weight:600}
+.node p{margin:0;font-size:24px;line-height:1.35;color:var(--ink-2)}
+.node .ev{font:500 24px var(--mono);color:var(--accent-2)}
+.ico{width:56px;height:56px;border-radius:16px;display:grid;place-items:center;flex:none;background:color-mix(in srgb,var(--accent-2) 12%,transparent);color:var(--accent-2)}
+.ico svg{width:28px;height:28px}
+.node.hero{background:var(--accent);border-color:var(--accent);color:#fff}
+.node.hero p,.node.hero .ev{color:rgba(255,255,255,.92)}
+.node.hero .ico{background:rgba(255,255,255,.18);color:#fff}
+.node.dest{flex-direction:column;align-items:flex-start;border:3px solid var(--ink)}
+.node.dest .ico{background:var(--ink);color:#fff}
+.frame .node{opacity:0;transform:translateY(12px)}
+.frame.in .node{animation:in 450ms cubic-bezier(.2,.7,.2,1) forwards;animation-delay:calc(var(--i,0) * 70ms)}
+.frame .links path{opacity:0}
+.frame.in .links path{animation:fade 400ms ease forwards;animation-delay:500ms}
+@keyframes in{to{opacity:1;transform:none}}
+@keyframes fade{to{opacity:1}}
 
-.rail{position:relative;padding-left:40px}
-.rail::before{content:"";position:absolute;left:11px;top:6px;bottom:6px;width:1px;background:var(--rail)}
+/* ===== leyenda ===== */
+.legend{display:flex;flex-wrap:wrap;gap:8px 16px;margin:48px 0 0;padding:16px 24px;background:var(--surface);border:1px solid var(--line);border-radius:16px;font-size:14px;color:var(--ink-2)}
+.legend span{display:inline-flex;align-items:center;gap:8px}
+.legend i{width:12px;height:12px;border-radius:50%;background:var(--c);display:inline-block}
+.setup{font-size:15px;color:var(--ink-3);margin:16px 0 0}
 
-.pt{position:relative;margin:0 0 6px;opacity:0;transform:translateY(10px);transition:opacity .5s ease,transform .5s ease}
+/* ===== línea de tiempo ===== */
+.chapter{margin-top:96px}
+.ch-head{display:flex;align-items:baseline;gap:16px;flex-wrap:wrap;margin-bottom:24px}
+.day{font:500 13px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--surface);background:var(--ink);padding:6px 12px;border-radius:999px}
+.rail{list-style:none;margin:0;padding:0 0 0 48px;position:relative;max-width:880px}
+.rail::before{content:"";position:absolute;left:15px;top:8px;bottom:8px;width:2px;background:linear-gradient(var(--line),var(--line))}
+.pt{position:relative;margin:0 0 8px;opacity:0;transform:translateY(12px);transition:opacity .45s cubic-bezier(.2,.7,.2,1),transform .45s cubic-bezier(.2,.7,.2,1)}
 .pt.in{opacity:1;transform:none}
-.pt .marker{position:absolute;left:-40px;top:14px;width:23px;height:23px;border-radius:50%;background:var(--paper);border:1.5px solid var(--c);display:grid;place-items:center;font-size:.7rem;z-index:1;color:var(--c)}
-.pt.big .marker{width:29px;height:29px;left:-43px;top:11px;font-size:.85rem;background:var(--c);color:#fff;border-color:var(--c)}
-.pt button.head{width:100%;text-align:left;background:transparent;border:0;border-radius:10px;padding:12px 14px;font:inherit;color:var(--ink);cursor:pointer;display:grid;grid-template-columns:1fr auto auto;gap:14px;align-items:center;transition:background .15s}
-.pt button.head:hover{background:var(--soft)}
-.pt.open button.head{background:var(--soft)}
-.pt button.head:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
-.pt .t{font-weight:600;font-size:1rem;letter-spacing:-.01em}
-.pt.big .t{font-size:1.06rem}
-.pt .s{display:block;font-weight:400;color:var(--ink-2);font-size:.88rem;margin-top:1px}
-.pt .tag{font-family:"JetBrains Mono",monospace;font-size:.64rem;letter-spacing:.1em;text-transform:uppercase;color:var(--c);white-space:nowrap}
-.pt .chev{color:var(--ink-3);font-size:.7rem;transition:transform .2s}
+.pt .dot{position:absolute;left:-41px;top:20px;width:18px;height:18px;border-radius:50%;background:var(--surface);border:3px solid var(--c);z-index:1}
+.pt.big .dot{left:-44px;top:17px;width:24px;height:24px;background:var(--c)}
+.pt button{width:100%;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px 20px;font:inherit;color:var(--ink);cursor:pointer;display:grid;grid-template-columns:1fr auto auto;gap:16px;align-items:center;transition:border-color .2s,box-shadow .2s}
+.pt button:hover{border-color:var(--c)}
+.pt button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.pt.big button{border-color:color-mix(in srgb,var(--c) 45%,var(--line));box-shadow:0 12px 32px -16px color-mix(in srgb,var(--c) 60%,transparent)}
+.pt .t{font-weight:600;font-size:17px;line-height:1.35}
+.pt .s{display:block;font-weight:400;color:var(--ink-2);font-size:15px;margin-top:2px}
+.pt .tag{font:600 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--c);white-space:nowrap}
+.pt .chev{color:var(--ink-3);transition:transform .2s;font-size:12px}
 .pt.open .chev{transform:rotate(90deg)}
-.pt .body{display:none;margin:0 0 10px;padding:6px 14px 18px 14px}
+.pt .body{display:none;padding:16px 20px 8px}
 .pt.open .body{display:block}
-.body p{margin:0 0 10px;font-size:.92rem;color:var(--ink-2);max-width:60ch}
-.body p:last-child{margin-bottom:0}
-.body h5{margin:14px 0 6px;font-size:.66rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3);font-weight:600}
-.body pre{margin:0;font-family:"JetBrains Mono",monospace;font-size:.76rem;line-height:1.55;background:var(--code-bg);color:var(--code-ink);padding:12px 14px;border-radius:8px;white-space:pre-wrap;word-break:break-word;border:1px solid var(--line)}
-.body .file{font-family:"JetBrains Mono",monospace;font-size:.78rem;color:var(--ink);background:var(--soft);padding:1px 6px;border-radius:4px;border:1px solid var(--line)}
+.body p{margin:0 0 12px;font-size:16px;color:var(--ink-2);max-width:68ch}
+.body h5{margin:16px 0 8px;font:600 11px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3)}
+.body pre{margin:0;font:13px/1.6 var(--mono);background:#FFFCF6;border:1px solid #EFD9B8;border-left:4px solid var(--c);color:#2a2f3a;padding:16px;border-radius:12px;white-space:pre-wrap;word-break:break-word}
+.k-you{--c:var(--k-you)} .k-inject{--c:var(--k-inject)} .k-disk{--c:var(--k-disk)} .k-guard{--c:var(--k-guard)} .k-ai{--c:var(--k-ai)} .k-mem{--c:var(--k-mem)}
+@media (prefers-reduced-motion:reduce){.pt,.frame .node,.frame .links path{transition:none;animation:none!important;opacity:1;transform:none}}
 
-.k-you{--c:var(--you)} .k-inject{--c:var(--inject)} .k-memo{--c:var(--memo)}
-.k-guard{--c:var(--guard)} .k-ai{--c:var(--ai)} .k-win{--c:var(--win)}
-
-.files{margin-top:96px;padding-top:32px;border-top:1px solid var(--line)}
-.files h2{font-size:1.5rem;margin:0 0 8px;letter-spacing:-.02em}
-.files > p{color:var(--ink-2);margin:0 0 20px;max-width:58ch}
-table{border-collapse:collapse;width:100%;font-size:.86rem}
-th{text-align:left;font-size:.66rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3);padding:8px 8px;border-bottom:1px solid var(--ink);font-weight:600}
-td{padding:11px 8px;border-bottom:1px solid var(--line);vertical-align:top;color:var(--ink-2)}
-td:first-child{font-family:"JetBrains Mono",monospace;font-size:.74rem;white-space:nowrap;color:var(--ink)}
+/* ===== tabla ===== */
+.files{margin-top:120px}
+.files>p{color:var(--ink-2);max-width:720px}
+.tbl{width:100%;border-collapse:separate;border-spacing:0;background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:hidden;font-size:15px;margin:24px 0}
+.tbl th{text-align:left;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3);font-weight:600;padding:12px 16px;background:var(--soft)}
+.tbl td{padding:12px 16px;border-top:1px solid var(--line);vertical-align:top}
+.tbl td:first-child{white-space:nowrap}
 .wrap{overflow-x:auto}
-@media (prefers-reduced-motion: reduce){.pt{transition:none;opacity:1;transform:none}}
+.rule{font-family:var(--font-head);font-size:24px;line-height:1.35;max-width:820px;margin:48px 0 0;padding-left:24px;border-left:4px solid var(--accent)}
+footer{margin-top:120px;padding-top:32px;border-top:1px solid var(--line);color:var(--ink-3);font-size:15px}
 </style>
-
+</head>
+<body>
 <main>
-<h1>Tres sesiones con memoria</h1>
-<p class="lede">Una historia inventada pero realista: el lunes tomas una decisión, el martes retomas sin explicar nada, el viernes Claude evita un error que ya cometió una vez. Baja con el scroll: los puntos van apareciendo. Pulsa uno para ver qué pasó por dentro.</p>
-<div class="legend">
-  <span><i class="dot" style="background:var(--you)"></i>Tú</span>
-  <span><i class="dot" style="background:var(--inject)"></i>Hook que inyecta texto</span>
-  <span><i class="dot" style="background:var(--memo)"></i>Hook que escribe en disco</span>
-  <span><i class="dot" style="background:var(--guard)"></i>Guarda que bloquea</span>
-  <span><i class="dot" style="background:var(--ai)"></i>Claude decide</span>
-  <span><i class="dot" style="background:var(--win)"></i>Aquí la memoria marca la diferencia</span>
+
+<header>
+  <div class="kicker">Cómo funciona por dentro · la memoria</div>
+  <h1>En la tercera sesión el agente ya no te pregunta lo que le contaste en la primera</h1>
+  <p class="lede">Una historia inventada pero realista: el lunes tomas una decisión, el martes retomas con una palabra y el viernes el agente esquiva un error que ya cometió una vez. Los textos de los hooks son los reales; la conversación es un ejemplo.</p>
+</header>
+
+<div class="frame" data-slide>
+  <section class="slide">
+    <div class="s-kicker">Tres capas de memoria</div>
+    <div class="s-title">Cada capa recuerda una cosa distinta, y ninguna guarda la conversación</div>
+    <div class="dwrap">
+      <div class="diagram">
+        <svg class="links" aria-hidden="true"></svg>
+        <div class="row" style="gap:192px">
+          <div class="col" style="gap:24px">
+            <div class="node" id="l1" data-to="l4" style="--i:0;width:760px;height:176px">
+              <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><line x1="6" x2="6" y1="3" y2="15"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/></svg></span>
+              <div class="tx"><h4>Diario de sesión</h4><p>Qué ficheros y commits. Lo escriben los hooks solos.</p><span class="ev">.rsc/memory/sessions/</span></div>
+            </div>
+            <div class="node hero" id="l2" data-to="l4" style="--i:1;width:760px;height:176px">
+              <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg></span>
+              <div class="tx"><h4>Lecciones aprobadas</h4><p>Qué aprendiste. Solo entra lo que tú apruebas.</p><span class="ev">.rsc/memory/lessons/</span></div>
+            </div>
+            <div class="node" id="l3" data-to="l4" style="--i:2;width:760px;height:176px">
+              <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></svg></span>
+              <div class="tx"><h4>Wiki, worklog y ADR</h4><p>Por qué se decidió. Lo escribe el agente.</p><span class="ev">docs/</span></div>
+            </div>
+          </div>
+          <div class="node dest" id="l4" style="--i:3;width:440px;height:360px">
+            <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" x2="3" y1="12" y2="12"/></svg></span>
+            <div class="tx"><h4>La sesión siguiente</h4><p>Arranca sabiendo dónde lo dejaste, qué no repetir y por qué las cosas son así.</p></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="s-foot">Lo mecánico lo apuntan los hooks; lo que tiene significado lo escribe el agente cuando el método se lo pide.</div>
+  </section>
 </div>
-<p class="hint">El proyecto es aurora, rama <code>feat/busqueda</code>. Los textos de los hooks son los reales; la conversación es un ejemplo.</p>
 
-<!-- ============ SESIÓN 1 ============ -->
+<div class="legend" aria-label="Leyenda">
+  <span class="k-you"><i></i>Tú</span>
+  <span class="k-inject"><i></i>Hook que le habla al agente</span>
+  <span class="k-disk"><i></i>Hook que escribe en disco</span>
+  <span class="k-guard"><i></i>Guardia que bloquea</span>
+  <span class="k-ai"><i></i>El agente sigue el método</span>
+  <span class="k-mem"><i></i>Aquí la memoria marca la diferencia</span>
+</div>
+<p class="setup">El proyecto es <code>aurora</code>, una API de vídeos. El primer día ya pasó por <code>/overview start</code>, así que hay un roadmap. Pulsa cada punto para ver qué pasó por dentro.</p>
+
+<!-- ===================== LUNES ===================== -->
 <section class="chapter">
-  <div class="chapter-head"><span class="day">Lunes · Sesión 1</span><h2>Tomas una decisión</h2></div>
-  <div class="rail">
+  <div class="ch-head"><span class="day">Lunes · sesión 1</span><h2>Tomas una decisión, y queda escrita</h2></div>
+  <ol class="rail">
+    <li class="pt k-you"><span class="dot"></span><button><span class="t">Abres Claude Code en <code>feat/busqueda</code><span class="s">Primera sesión en esta rama: no hay nada que recordar.</span></span><span class="tag">tú</span><span class="chev">▶</span></button>
+      <div class="body"><p><code>session-start.mjs</code> mete el método (el gate y la brújula). El hook de memoria no encuentra notas de esta rama, así que solo hace una foto de git: rama, último commit y ficheros sucios. Con ella sabrá después qué cambió en esta sesión.</p>
+      <h5>Se escribe</h5><pre>.rsc/memory/anchors/claude--a1b2.json</pre></div></li>
 
-    <div class="pt k-you"><span class="marker">●</span>
-      <button class="head"><span><span class="t">Abres Claude Code</span><span class="s">Primera sesión en esta rama. No hay nada que recordar.</span></span><span class="tag">tú</span><span class="chev">›</span></button>
-      <div class="body"><p>Claude Code arranca y ejecuta los hooks de SessionStart. Como es la primera vez en la rama <code>feat/busqueda</code>, el hook de memoria no encuentra ninguna nota anterior.</p></div>
-    </div>
+    <li class="pt k-you"><span class="dot"></span><button><span class="t">«Quiero búsqueda semántica sobre los vídeos»<span class="s">Una feature nueva, y grande.</span></span><span class="tag">tú</span><span class="chev">▶</span></button>
+      <div class="body"><p>Antes de que el agente lea tu mensaje, <code>userprompt-gate.mjs</code> le pone delante la cadena por tamaño. Esto es un trozo del texto real:</p>
+      <h5>El agente recibe</h5><pre>Elige la cadena por el tamano y encadena tu mismo cada paso, sin esperar a que el usuario lo pida:
+- Grande (varias sesiones o muchas piezas):
+  1. Aclarar: `grill-with-docs`; tema amplio o sin camino claro -> `wayfinder`.
+  2. Escribir la spec: `to-spec`. Sin spec escrita no se programa.
+  3. Partirla: `to-tickets` (grafo de tickets con bloqueos). ...
+En ambas: cada decision dificil de revertir va a `write-adr`, en docs/adr/.</pre></div></li>
 
-    <div class="pt k-memo"><span class="marker">▪</span>
-      <button class="head"><span><span class="t">Foto inicial</span><span class="s">El hook apunta cómo está git ahora mismo.</span></span><span class="tag">disco</span><span class="chev">›</span></button>
-      <div class="body"><p>Rama, último commit y ficheros sucios. Es la referencia para saber después qué cambió durante la sesión.</p>
-      <h5>Se escribe</h5><pre>.rsc/memory/anchors/claude--a1b2.json
-{ "baselineHead": "b34ac893", "baselineFiles": [] }</pre></div>
-    </div>
+    <li class="pt big k-ai"><span class="dot"></span><button><span class="t"><code>grill-with-docs</code> pregunta y eliges pgvector<span class="s">Postgres con pgvector, o un servicio aparte con Elasticsearch.</span></span><span class="tag">agente</span><span class="chev">▶</span></button>
+      <div class="body"><p>El agente te pregunta hasta que el qué está claro y apunta el vocabulario del proyecto. Tú decides: pgvector, porque ya tenéis Postgres y no quieres otro servicio. Cambiar de motor de búsqueda después cuesta mucho, así que la decisión va a un ADR con <code>write-adr</code>.</p>
+      <h5>Se escribe (lo hace el agente, no un hook)</h5><pre>docs/adr/ADR-003-busqueda-con-pgvector.md
+## Decisión: pgvector en el Postgres que ya hay
+## Descartado: Elasticsearch (un servicio más que desplegar y vigilar)</pre></div></li>
 
-    <div class="pt k-you"><span class="marker">●</span>
-      <button class="head"><span><span class="t">"Quiero búsqueda semántica sobre los vídeos"</span><span class="s">Pides una feature nueva.</span></span><span class="tag">tú</span><span class="chev">›</span></button>
-      <div class="body"><p>Antes de que Claude lea el mensaje, el hook <span class="file">userprompt-gate.mjs</span> le recuerda que una feature nueva pasa por spec.</p>
-      <h5>Claude recibe</h5><pre>===== workflow gate =====
-if the user wants to BUILD, ADD or CHANGE something —
-not clear yet? -&gt; `grill-with-docs`
-clear? -&gt; `to-spec` writes the spec.</pre></div>
-    </div>
+    <li class="pt k-ai"><span class="dot"></span><button><span class="t"><code>to-spec</code> y <code>to-tickets</code><span class="s">La spec, y cuatro tickets con lo que bloquea a cada uno.</span></span><span class="tag">agente</span><span class="chev">▶</span></button>
+      <div class="body"><p><code>to-spec</code> no vuelve a preguntar: pasa a limpio lo hablado y lo publica en el gestor de tareas del proyecto. <code>to-tickets</code> la parte: migración → embeddings → endpoint → pantalla de resultados. Sin tickets no hay <code>implement-spec</code>.</p></div></li>
 
-    <div class="pt k-ai"><span class="marker">◆</span>
-      <button class="head"><span><span class="t">Claude propone dos caminos y tú eliges</span><span class="s">pgvector en Postgres, o un servicio aparte con Elasticsearch.</span></span><span class="tag">claude</span><span class="chev">›</span></button>
-      <div class="body"><p>La skill <code>grill-with-docs</code> te hace las preguntas y <code>to-spec</code> recoge el resultado. Tú decides: <strong>pgvector</strong>, porque ya tenéis Postgres y no quieres otro servicio. Claude escribe la spec con esa decisión.</p>
-      <h5>Se escribe (lo hace Claude, no un hook)</h5><pre>docs/specs/busqueda-semantica.md
-## Decisión: pgvector, no Elasticsearch
-Motivo: un servicio menos que desplegar; el volumen (< 50k vídeos) no lo justifica.</pre></div>
-    </div>
+    <li class="pt k-guard"><span class="dot"></span><button><span class="t">Commit rechazado, commit repetido<span class="s">Sin gitmoji no entra. Con gitmoji, sí.</span></span><span class="tag">guardia</span><span class="chev">▶</span></button>
+      <div class="body"><p>El agente intenta <code>git commit -m "add search adr"</code>. <code>gitmoji-guard.mjs</code> responde <code>deny</code> y le propone cómo arreglarlo. Reintenta con <code>📝 docs(adr): búsqueda con pgvector</code>.</p>
+      <h5>El agente recibe</h5><pre>"permissionDecision": "deny",
+"permissionDecisionReason": "This commit message has no gitmoji: \"add search adr\". ..."</pre></div></li>
 
-    <div class="pt k-guard"><span class="marker">■</span>
-      <button class="head"><span><span class="t">Commit rechazado, commit repetido</span><span class="s">Sin emoji no pasa. Con emoji sí.</span></span><span class="tag">guarda</span><span class="chev">›</span></button>
-      <div class="body"><p>Claude intenta <code>git commit -m "add search spec"</code>. El hook <span class="file">gitmoji-guard.mjs</span> devuelve <em>deny</em>. Claude lee el motivo y reintenta con <code>📝 docs: spec búsqueda semántica</code>.</p>
-      <h5>Claude recibe</h5><pre>"permissionDecision": "deny",
-"permissionDecisionReason": "This commit message has no gitmoji..."</pre></div>
-    </div>
-
-    <div class="pt k-memo"><span class="marker">▪</span>
-      <button class="head"><span><span class="t">La nota de sesión se escribe</span><span class="s">Hubo edición y commit: ahora sí hay algo que apuntar.</span></span><span class="tag">disco</span><span class="chev">›</span></button>
-      <div class="body"><p>Los hooks de PostToolUse y Stop comparan con la foto inicial. Hay un fichero nuevo y un commit. Escriben la nota.</p>
+    <li class="pt k-disk"><span class="dot"></span><button><span class="t">La nota de sesión se escribe<span class="s">Hubo edición y commit: ahora sí hay algo que apuntar.</span></span><span class="tag">disco</span><span class="chev">▶</span></button>
+      <div class="body"><p>Tras cada edición o comando (<code>PostToolUse</code>) y al final de cada turno (<code>Stop</code>), el hook compara con la foto inicial.</p>
       <h5>Se escribe</h5><pre>.rsc/memory/sessions/claude--a1b2.json
-{ "branch": "feat/busqueda", "head": "c71e09a",
-  "files": ["docs/specs/busqueda-semantica.md"],
-  "commits": ["c71e09a"], "editCount": 1 }</pre></div>
-    </div>
+{ "branch": "feat/busqueda",
+  "files": ["docs/adr/ADR-003-busqueda-con-pgvector.md"],
+  "commits": ["c71e09a"], "editCount": 1 }</pre></div></li>
 
-    <div class="pt k-you"><span class="marker">●</span>
-      <button class="head"><span><span class="t">Cierras con /exit</span><span class="s">Se te olvida apuntar nada. No pasa nada.</span></span><span class="tag">tú</span><span class="chev">›</span></button>
-      <div class="body"><p>SessionEnd lanza dos hooks. <span class="file">worklog-checkpoint.mjs</span> le pide a Claude que escriba un resumen en <code>docs/raw/worklog/</code>. <span class="file">session-memory-adapter.mjs</span> marca la nota como completada.</p>
-      <h5>Se escribe</h5><pre>docs/raw/worklog/2026-09-08-busqueda-spec.md   ← lo escribe Claude
-.rsc/memory/sessions/claude--a1b2.json             ← "event": "sessionEnd"</pre></div>
-    </div>
-
-  </div>
+    <li class="pt k-inject"><span class="dot"></span><button><span class="t">Cierras con <code>/exit</code><span class="s">Se te olvida apuntar nada. No pasa nada.</span></span><span class="tag">hook</span><span class="chev">▶</span></button>
+      <div class="body"><p>En <code>SessionEnd</code>, <code>worklog-checkpoint.mjs</code> le pide al agente que deje en <code>docs/raw/worklog/</code> qué se hizo y por qué. El hook de memoria cierra la nota.</p>
+      <h5>Se escribe</h5><pre>docs/raw/worklog/2026-12-14-busqueda-adr-y-tickets.md   ← lo escribe el agente</pre></div></li>
+  </ol>
 </section>
 
-<!-- ============ SESIÓN 2 ============ -->
+<!-- ===================== MARTES ===================== -->
 <section class="chapter">
-  <div class="chapter-head"><span class="day">Martes · Sesión 2</span><h2>Retomas sin explicar nada</h2></div>
-  <div class="rail">
-
-    <div class="pt k-you"><span class="marker">●</span>
-      <button class="head"><span><span class="t">Abres Claude Code</span><span class="s">Misma rama. Han pasado 20 horas.</span></span><span class="tag">tú</span><span class="chev">›</span></button>
-      <div class="body"><p>Claude Code lanza SessionStart. Esta vez el hook de memoria sí encuentra una nota de esta rama.</p></div>
-    </div>
-
-    <div class="pt k-win big"><span class="marker">★</span>
-      <button class="head"><span><span class="t">La nota de ayer entra en el contexto</span><span class="s">Claude arranca sabiendo qué ficheros tocaste y qué commit hiciste.</span></span><span class="tag">memoria</span><span class="chev">›</span></button>
-      <div class="body"><p>Sin esto, Claude empezaría explorando el repo desde cero, o peor: te preguntaría "¿por dónde vamos?". Con esto, sabe por dónde seguir antes de tu primer mensaje.</p>
-      <h5>Claude recibe</h5><pre>[rsc local exact continuation]
+  <div class="ch-head"><span class="day">Martes · sesión 2</span><h2>Retomas con una palabra</h2></div>
+  <ol class="rail">
+    <li class="pt big k-mem"><span class="dot"></span><button><span class="t">La nota de ayer entra en el contexto<span class="s">Misma rama, veinte horas después.</span></span><span class="tag">memoria</span><span class="chev">▶</span></button>
+      <div class="body"><p>Sin esto, el agente exploraría el repo desde cero o te preguntaría «¿por dónde íbamos?». Con esto lo sabe antes de tu primer mensaje.</p>
+      <h5>El agente recibe</h5><pre>[rsc local exact continuation]
 branch: feat/busqueda
 head: c71e09a
-files: docs/specs/busqueda-semantica.md
-commits: c71e09a</pre></div>
-    </div>
+done: 📝 docs(adr): búsqueda con pgvector
+files: docs/adr/ADR-003-busqueda-con-pgvector.md</pre></div></li>
 
-    <div class="pt k-you"><span class="marker">●</span>
-      <button class="head"><span><span class="t">"Sigue"</span><span class="s">Una palabra. Nada de contexto.</span></span><span class="tag">tú</span><span class="chev">›</span></button>
-      <div class="body"><p>Claude sabe que "sigue" significa: la spec está hecha y commiteada, toca el siguiente paso de la cadena. Abre la spec, lee la decisión de pgvector, y pasa a <code>plan</code>.</p></div>
-    </div>
+    <li class="pt k-you"><span class="dot"></span><button><span class="t">«Sigue»<span class="s">Una palabra. Nada de contexto.</span></span><span class="tag">tú</span><span class="chev">▶</span></button>
+      <div class="body"><p>El agente sabe que la spec y los tickets están hechos, así que toca construir: <code>implement-spec</code> reparte los tickets libres entre subagentes, cada uno en su worktree. No vuelve a proponer Elasticsearch: el ADR lo descartó.</p></div></li>
 
-    <div class="pt k-ai"><span class="marker">◆</span>
-      <button class="head"><span><span class="t">Claude planifica e implementa con pgvector</span><span class="s">No vuelve a proponer Elasticsearch. La decisión está en la spec.</span></span><span class="tag">claude</span><span class="chev">›</span></button>
-      <div class="body"><p>Crea la migración, el endpoint y los tests. Varios commits con emoji.</p></div>
-    </div>
+    <li class="pt k-ai"><span class="dot"></span><button><span class="t">Test primero, con <code>tdd</code><span class="s">Cada ticket empieza por el test que falla.</span></span><span class="tag">agente</span><span class="chev">▶</span></button>
+      <div class="body"><p>«Buscar “gato naranja” devuelve el vídeo 42 primero»: el test se escribe, se ve fallar y solo entonces se escribe el código que lo pone en verde. Varios commits, todos con gitmoji.</p></div></li>
 
-    <div class="pt k-guard"><span class="marker">■</span>
-      <button class="head"><span><span class="t">Los tests fallan</span><span class="s">"OPENAI_API_KEY not set". Pierdes veinte minutos.</span></span><span class="tag">problema</span><span class="chev">›</span></button>
-      <div class="body"><p>Al comprobar el trabajo antes de darlo por terminado, Claude lanza pytest y falla. Claude investiga, prueba cosas, y al final descubre que los tests de este repo necesitan una variable de entorno para usar un modelo simulado. Con <code>AURORA_MODE=mock pytest</code> pasan.</p>
-      <p>Esto es conocimiento que <strong>no está en ningún fichero de código</strong>. Solo está en tu cabeza y ahora en esta conversación, que se perderá al cerrar.</p></div>
-    </div>
+    <li class="pt k-guard"><span class="dot"></span><button><span class="t">Los tests fallan: <code>OPENAI_API_KEY not set</code><span class="s">Un fallo que no viene del código nuevo.</span></span><span class="tag">problema</span><span class="chev">▶</span></button>
+      <div class="body"><p>El gate dice que un bug se diagnostica antes de arreglarlo, así que entra <code>diagnosing-bugs</code>: primero un comando que reproduce el fallo, luego hipótesis una a una. Resulta que los tests de este repo necesitan <code>AURORA_MODE=mock</code> para usar un modelo simulado. Eso no está escrito en ningún sitio: solo estaba en tu cabeza.</p></div></li>
 
-    <div class="pt k-win big"><span class="marker">★</span>
-      <button class="head"><span><span class="t">/learn: guardas la lección</span><span class="s">Una frase que evitará repetir los veinte minutos.</span></span><span class="tag">memoria</span><span class="chev">›</span></button>
-      <div class="body"><p>Escribes <code>/learn "los tests necesitan AURORA_MODE=mock"</code>. Claude te muestra la lección propuesta y te pide aprobarla. Dices sí. Solo entonces se guarda.</p>
+    <li class="pt big k-mem"><span class="dot"></span><button><span class="t"><code>/learn</code>: guardas la lección<span class="s">Una frase que ahorra veinte minutos la próxima vez.</span></span><span class="tag">memoria</span><span class="chev">▶</span></button>
+      <div class="body"><p>El agente propone la lección y te pide aprobarla. Solo con tu sí se guarda. Al abrir cualquier sesión del proyecto, en cualquier rama, entran hasta cinco lecciones aprobadas con confianza de 0,7 o más.</p>
       <h5>Se escribe</h5><pre>.rsc/memory/lessons/2d65.json
-{ "text": "Los tests de rag-api necesitan AURORA_MODE=mock;
-           sin la variable fallan por falta de API key",
-  "evidence": "sesión 2026-09-09, pytest falló sin ella",
-  "confidence": 0.9, "scope": "project" }</pre>
-      <p>Las lecciones se inyectan al arrancar <strong>cualquier</strong> sesión del proyecto, en cualquier rama. Máximo cinco, y solo las aprobadas con confianza alta.</p></div>
-    </div>
+{ "text": "Los tests de aurora necesitan AURORA_MODE=mock; sin la variable fallan por falta de API key",
+  "evidence": "sesión del martes, pytest falló sin ella",
+  "confidence": 0.9, "scope": "project" }</pre></div></li>
 
-    <div class="pt k-you"><span class="marker">●</span>
-      <button class="head"><span><span class="t">Cierras</span><span class="s">Nota actualizada, worklog escrito.</span></span><span class="tag">tú</span><span class="chev">›</span></button>
-      <div class="body"><h5>Se escribe</h5><pre>.rsc/memory/sessions/claude--f9e3.json
-{ "branch": "feat/busqueda", "head": "e02b41d",
-  "files": ["rag-api/src/search.py", "rag-api/tests/test_search.py",
-            "rag-api/migrations/004_pgvector.sql"],
-  "commits": ["d13...", "e02b41d"], "editCount": 7 }</pre></div>
-    </div>
+    <li class="pt k-ai"><span class="dot"></span><button><span class="t">«Hecho» con la salida a la vista, <code>code-review</code> y <code>pr</code><span class="s">23 tests en verde, revisión y PR abierta.</span></span><span class="tag">agente</span><span class="chev">▶</span></button>
+      <div class="body"><p>Antes de decir que está terminado, el agente ejecuta los tests y te enseña lo que salió. <code>code-review</code> revisa el cambio contra los estándares del repo y contra la spec; <code>pr</code> abre la PR con la historia, la evidencia y el peligro al fusionar. La PR la fusionas tú.</p></div></li>
 
-  </div>
+    <li class="pt k-guard"><span class="dot"></span><button><span class="t">Intenta volver a <code>main</code> con un commit sin subir<span class="s"><code>ship-guard</code> lo para.</span></span><span class="tag">guardia</span><span class="chev">▶</span></button>
+      <div class="body"><p>Quedaba un último commit sin push. Volver a la rama principal ahí lo dejaría olvidado, así que la guardia dice no y explica cómo seguir.</p>
+      <h5>El agente recibe</h5><pre>Feature branch "feat/busqueda" has 1 commit(s) not pushed to origin/feat/busqueda.
+Push them and open the PR with the `pr` skill before switching to the trunk.</pre></div></li>
+  </ol>
 </section>
 
-<!-- ============ SESIÓN 3 ============ -->
+<!-- ===================== VIERNES ===================== -->
 <section class="chapter">
-  <div class="chapter-head"><span class="day">Viernes · Sesión 3</span><h2>Otra rama, otro tema, y aun así se acuerda</h2></div>
-  <div class="rail">
-
-    <div class="pt k-you"><span class="marker">●</span>
-      <button class="head"><span><span class="t">Abres Claude Code en la rama fix/subtitulos</span><span class="s">Nada que ver con la búsqueda.</span></span><span class="tag">tú</span><span class="chev">›</span></button>
-      <div class="body"><p>El hook de memoria busca una nota de <em>esta</em> rama. No la hay. Busca notas del mismo directorio de trabajo: encuentra la del martes y la marca como "cercana", no como continuación exacta.</p></div>
-    </div>
-
-    <div class="pt k-win big"><span class="marker">★</span>
-      <button class="head"><span><span class="t">La lección sí entra, aunque la rama sea otra</span><span class="s">Las lecciones son del proyecto, no de la rama.</span></span><span class="tag">memoria</span><span class="chev">›</span></button>
-      <div class="body"><h5>Claude recibe</h5><pre>[rsc local nearby continuation]      ← "cercana": otra rama
+  <div class="ch-head"><span class="day">Viernes · sesión 3</span><h2>Otra rama, otro tema, y aun así se acuerda</h2></div>
+  <ol class="rail">
+    <li class="pt big k-mem"><span class="dot"></span><button><span class="t">Abres en <code>fix/subtitulos</code>: la lección entra igual<span class="s">Las lecciones son del proyecto, no de la rama.</span></span><span class="tag">memoria</span><span class="chev">▶</span></button>
+      <div class="body"><p>No hay nota de esta rama. El hook encuentra la del martes en el mismo directorio y la pasa como «cercana», no como continuación exacta. Las lecciones entran siempre.</p>
+      <h5>El agente recibe</h5><pre>[rsc local nearby continuation]
 branch: feat/busqueda
-files: rag-api/src/search.py, ...
+files: aurora/search.py, aurora/tests/test_search.py, ...
+approved lesson (0.9): Los tests de aurora necesitan AURORA_MODE=mock; sin la variable fallan por falta de API key</pre></div></li>
 
-[rsc local approved lessons]
-approved lesson (0.9): Los tests de rag-api necesitan AURORA_MODE=mock;
-sin la variable fallan por falta de API key</pre></div>
-    </div>
+    <li class="pt k-inject"><span class="dot"></span><button><span class="t">El roadmap avisa: toca <code>hardening</code><span class="s">El martes se creó la primera tabla.</span></span><span class="tag">hook</span><span class="chev">▶</span></button>
+      <div class="body"><p><code>/overview start</code> dejó apuntado que, con la primera tabla, toca revisar la seguridad. La migración del martes es esa señal, así que al abrir sale una sola línea. No vuelve a salir en la sesión siguiente.</p>
+      <h5>El agente recibe</h5><pre>overview: toca ahora en el roadmap: «primera tabla en la base de datos» → `hardening` — `/overview show`</pre></div></li>
 
-    <div class="pt k-you"><span class="marker">●</span>
-      <button class="head"><span><span class="t">"Arregla el test de subtítulos que falla"</span><span class="s">Un bug. Claude va a lanzar pytest.</span></span><span class="tag">tú</span><span class="chev">›</span></button>
-      <div class="body"><p>El gate de spec no aplica: es un bug, y el propio gate dice que los bugs van por <code>debug</code>.</p></div>
-    </div>
+    <li class="pt k-you"><span class="dot"></span><button><span class="t">«Arregla el test de subtítulos que falla»<span class="s">Un bug pequeño. El agente va a lanzar los tests.</span></span><span class="tag">tú</span><span class="chev">▶</span></button>
+      <div class="body"><p>Es un bug, así que el gate manda a <code>diagnosing-bugs</code>: reproducirlo primero.</p></div></li>
 
-    <div class="pt k-win big"><span class="marker">★</span>
-      <button class="head"><span><span class="t">Claude lanza los tests bien a la primera</span><span class="s">AURORA_MODE=mock pytest. Sin perder veinte minutos.</span></span><span class="tag">memoria</span><span class="chev">›</span></button>
-      <div class="body"><p>Sin la lección, Claude habría vuelto a chocar con "OPENAI_API_KEY not set", habría investigado de nuevo, y tú habrías tenido que explicárselo otra vez. Esto es lo que la memoria compra: <strong>no pagar dos veces el mismo descubrimiento</strong>.</p></div>
-    </div>
+    <li class="pt big k-mem"><span class="dot"></span><button><span class="t">Los tests corren bien a la primera<span class="s"><code>AURORA_MODE=mock pytest</code>. Cero minutos perdidos.</span></span><span class="tag">memoria</span><span class="chev">▶</span></button>
+      <div class="body"><p>Sin la lección, el agente habría vuelto a chocar con <code>OPENAI_API_KEY not set</code> y tú se lo habrías tenido que explicar otra vez. Para esto sirve la memoria: no pagar dos veces el mismo descubrimiento.</p></div></li>
 
-    <div class="pt k-ai"><span class="marker">◆</span>
-      <button class="head"><span><span class="t">Un compañero pregunta por Elasticsearch</span><span class="s">Claude responde con la decisión del lunes.</span></span><span class="tag">claude</span><span class="chev">›</span></button>
-      <div class="body"><p>Le pides a Claude: "un compañero dice que metamos Elasticsearch, ¿qué opinas?". Claude lee <code>docs/wiki/harness/decisions.md</code> (donde el worklog del lunes dejó la decisión) y responde: "el lunes se descartó por volumen y por no añadir un servicio; si el volumen ha cambiado, revisamos". No reabre el debate desde cero.</p></div>
-    </div>
-
-  </div>
+    <li class="pt k-ai"><span class="dot"></span><button><span class="t">Un compañero propone Elasticsearch<span class="s">El agente responde con el ADR del lunes.</span></span><span class="tag">agente</span><span class="chev">▶</span></button>
+      <div class="body"><p>Le preguntas al agente qué opina. Lee <code>docs/adr/ADR-003-busqueda-con-pgvector.md</code> y contesta: «el lunes se descartó para no añadir un servicio; si el volumen ha cambiado, se revisa con un ADR nuevo que sustituya a este». No reabre el debate desde cero.</p></div></li>
+  </ol>
 </section>
 
-<!-- ============ FICHEROS ============ -->
+<!-- ===================== FICHEROS ===================== -->
 <section class="files">
   <h2>Los ficheros de memoria, y para qué sirve cada uno</h2>
-  <p>Hay dos familias: lo que escriben los hooks solos (mecánico, solo nombres) y lo que escribe Claude cuando se lo piden (con significado). Se complementan.</p>
-  <div class="wrap"><table>
-    <tr><th>Fichero</th><th>Quién lo escribe</th><th>Qué guarda</th><th>Cuándo se lee</th></tr>
-    <tr><td>.rsc/memory/anchors/*.json</td><td>Hook, al abrir</td><td>La foto inicial de git: commit y ficheros sucios al empezar</td><td>Durante la sesión, para comparar y saber qué cambió</td></tr>
-    <tr><td>.rsc/memory/sessions/*.json</td><td>Hook, si hubo trabajo</td><td>Rama, commit, ficheros tocados, commits hechos, contador de ediciones</td><td>Al abrir la siguiente sesión de la misma rama. Otra rama: como "cercana"</td></tr>
-    <tr><td>.rsc/memory/lessons/*.json</td><td>Tú con /learn, tras aprobar</td><td>Una frase de conocimiento con evidencia y confianza</td><td>Al abrir cualquier sesión del proyecto. Máximo 5, confianza ≥ 0,7</td></tr>
-    <tr><td>docs/raw/worklog/*.md</td><td>Claude, cuando el hook de cierre se lo pide</td><td>Qué se hizo, por qué, ficheros, resultado, siguiente paso. Prosa.</td><td>Cuando Claude o tú lo abrís. No se inyecta solo</td></tr>
-    <tr><td>docs/wiki/harness/decisions.md</td><td>Claude, al compilar el worklog</td><td>Decisiones importantes con fecha y motivo</td><td>Cuando Claude necesita saber por qué algo es como es</td></tr>
-    <tr><td>docs/wiki/harness/user-profile.md</td><td>El instalador, y Claude si le pides "explícame menos"</td><td>Tu nivel técnico y cuánto acompañamiento quieres</td><td>Al abrir cada sesión, para calibrar la brújula</td></tr>
+  <p>Hay dos familias: lo que escriben los hooks solos (mecánico, solo nombres de ficheros y commits) y lo que escribe el agente porque el método se lo pide (con significado). Se complementan.</p>
+  <div class="wrap"><table class="tbl">
+    <thead><tr><th>Fichero</th><th>Quién lo escribe</th><th>Qué guarda</th><th>Cuándo se lee</th></tr></thead>
+    <tbody>
+      <tr><td><code>.rsc/memory/anchors/*.json</code></td><td>Hook, al abrir</td><td>La foto inicial de git</td><td>Durante la sesión, para saber qué cambió</td></tr>
+      <tr><td><code>.rsc/memory/sessions/*.json</code></td><td>Hook, si hubo trabajo</td><td>Rama, commit, ficheros y commits de la sesión</td><td>Al abrir la siguiente en la misma rama; en otra, como «cercana»</td></tr>
+      <tr><td><code>.rsc/memory/lessons/*.json</code></td><td>Tú, con <code>/learn</code>, al aprobar</td><td>Una frase con evidencia y confianza</td><td>Al abrir cualquier sesión del proyecto (hasta 5, confianza ≥ 0,7)</td></tr>
+      <tr><td><code>docs/adr/*.md</code></td><td>El agente, con <code>write-adr</code></td><td>Decisiones difíciles de revertir, con lo descartado</td><td>Cuando alguien pregunta por qué algo es así</td></tr>
+      <tr><td><code>docs/raw/worklog/*.md</code></td><td>El agente, cuando el hook de cierre se lo pide</td><td>Qué se hizo, por qué y el siguiente paso</td><td>Cuando se abre; no se inyecta solo</td></tr>
+      <tr><td><code>docs/wiki/</code></td><td>El agente, cuando dices «recuerda que…»</td><td>Lo que el proyecto sabe</td><td>Cuando hace falta; viaja al equipo por <code>rsc/knowledge</code></td></tr>
+      <tr><td><code>docs/overview/overview.json</code></td><td><code>/overview start</code> y las revisiones</td><td>Respuestas del arranque, zonas y roadmap</td><td>Al abrir, para avisar del hito que toca</td></tr>
+      <tr><td><code>docs/wiki/harness/user-profile.md</code></td><td>El instalador, y el agente si pides «explícame menos»</td><td>Tu nivel técnico y cuánto acompañamiento quieres</td><td>Al abrir, para calibrar la brújula</td></tr>
+    </tbody>
   </table></div>
-  <p style="margin-top:16px">Regla para recordar: <strong>los hooks recuerdan qué ficheros</strong>, <strong>las lecciones recuerdan qué aprendiste</strong>, <strong>el worklog y decisions recuerdan por qué</strong>. Ninguno guarda la conversación.</p>
+  <p class="rule">Los hooks recuerdan qué ficheros, las lecciones recuerdan qué aprendiste, y los ADR, el worklog y la wiki recuerdan por qué. Ninguno guarda la conversación.</p>
 </section>
+
+<footer>
+  El detalle hook a hook está en <a href="anatomia-del-harness.html">Anatomía del harness</a>, y las capas de memoria con sus comandos, en <a href="memoria.md">La memoria del harness</a>.
+</footer>
 </main>
 
 <script>
+function fit(){document.querySelectorAll('[data-slide]').forEach(f=>{f.querySelector('.slide').style.transform=`scale(${f.clientWidth/1920})`;});}
+function pos(el,root){let x=0,y=0,n=el;while(n&&n!==root){x+=n.offsetLeft;y+=n.offsetTop;n=n.offsetParent;}return{x,y};}
+function draw(){
+  document.querySelectorAll('.diagram').forEach(d=>{
+    const svg=d.querySelector('.links'); if(!svg) return;
+    svg.innerHTML='<defs><marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--link)"/></marker></defs>';
+    d.querySelectorAll('[data-to]').forEach(from=>{
+      from.dataset.to.split(',').forEach(id=>{
+        const to=document.getElementById(id); if(!to) return;
+        const a=pos(from,d), b=pos(to,d);
+        const x1=a.x+from.offsetWidth+8, y1=a.y+from.offsetHeight/2, x2=b.x-8, y2=b.y+to.offsetHeight/2, mx=(x1+x2)/2;
+        const p=document.createElementNS('http://www.w3.org/2000/svg','path');
+        p.setAttribute('d',`M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2},${y2}`);
+        p.setAttribute('fill','none');p.setAttribute('stroke','var(--link)');p.setAttribute('stroke-width','2.5');
+        p.setAttribute('stroke-linecap','round');p.setAttribute('marker-end','url(#arr)');
+        svg.appendChild(p);
+      });
+    });
+  });
+}
+function layout(){fit();draw();}
+document.fonts.ready.then(layout);addEventListener('resize',layout);layout();
+
 const pts=[...document.querySelectorAll('.pt')];
 pts.forEach(p=>{
-  const b=p.querySelector('button.head');
+  const b=p.querySelector('button');
   b.setAttribute('aria-expanded','false');
   b.addEventListener('click',()=>{const o=p.classList.toggle('open');b.setAttribute('aria-expanded',o);});
 });
+if(location.hash==='#abierto') pts.forEach(p=>{p.classList.add('open');p.querySelector('button').setAttribute('aria-expanded','true');});
 if('IntersectionObserver' in window){
-  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}}),{rootMargin:'0px 0px -12% 0px',threshold:.15});
-  pts.forEach(p=>io.observe(p));
-}else{pts.forEach(p=>p.classList.add('in'));}
+  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}}),{rootMargin:'0px 0px -8% 0px',threshold:.1});
+  [...pts,...document.querySelectorAll('[data-slide]')].forEach(p=>io.observe(p));
+}else{[...pts,...document.querySelectorAll('[data-slide]')].forEach(p=>p.classList.add('in'));}
 </script>
+</body>
+</html>

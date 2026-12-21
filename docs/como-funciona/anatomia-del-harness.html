@@ -1,305 +1,479 @@
-<title>Anatomía del harness rsc</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Anatomía del harness: lo que corre solo mientras trabajas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#f6f7f9;--paper:#ffffff;--ink:#1c2230;--ink-2:#4a5468;--ink-3:#7c8597;
-  --line:#dde1e8;--line-2:#eceff3;
-  --acc:#b8600f;--acc-bg:#fbf1e6;
-  --blue:#2b5fa8;--blue-bg:#e9f0fb;
-  --green:#2f7d4f;--green-bg:#e8f4ec;
-  --code-bg:#f0f2f5;--inject-bg:#fffbf3;--inject-line:#e8c99a;
-}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --bg:#141821;--paper:#1b202b;--ink:#e8ebf0;--ink-2:#b4bccb;--ink-3:#7f8899;
-  --line:#2c3341;--line-2:#242a36;
-  --acc:#e0913a;--acc-bg:#2c2318;
-  --blue:#7fa6e6;--blue-bg:#1d2739;
-  --green:#6fbf8a;--green-bg:#1a2b21;
-  --code-bg:#11151d;--inject-bg:#221d14;--inject-line:#5a4526;
-}}
-:root[data-theme="dark"]{
-  --bg:#141821;--paper:#1b202b;--ink:#e8ebf0;--ink-2:#b4bccb;--ink-3:#7f8899;
-  --line:#2c3341;--line-2:#242a36;
-  --acc:#e0913a;--acc-bg:#2c2318;
-  --blue:#7fa6e6;--blue-bg:#1d2739;
-  --green:#6fbf8a;--green-bg:#1a2b21;
-  --code-bg:#11151d;--inject-bg:#221d14;--inject-line:#5a4526;
+  --bg:#FAF8F5; --surface:#FFFFFF; --soft:#F3EFE8; --ink:#1B1B1F; --ink-2:#55555F; --ink-3:#85858F;
+  --line:#E6E1D8; --link:#9A958C;
+  --accent:#D9573B; --accent-2:#2F6F6B;
+  --ok:#2E8B57; --warn:#B07A0E; --bad:#C0392B;
+  --font-head:"Fraunces", Georgia, serif;
+  --font-body:"Instrument Sans", system-ui, sans-serif;
+  --mono:"JetBrains Mono", ui-monospace, monospace;
 }
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans",system-ui,sans-serif}
-main{max-width:860px;margin:0 auto;padding:48px 24px 96px}
-h1{font-size:2.2rem;line-height:1.15;margin:0 0 8px;text-wrap:balance;font-weight:700;letter-spacing:-.01em}
-h2{font-size:1.45rem;margin:56px 0 12px;padding-top:20px;border-top:2px solid var(--ink);text-wrap:balance}
-h3{font-size:1.05rem;margin:28px 0 8px;font-weight:600}
-p{margin:0 0 14px;max-width:68ch}
-.lede{color:var(--ink-2);font-size:1.1rem;max-width:62ch}
-.eyebrow{font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--acc);font-weight:600;margin-bottom:12px}
-.meta{font-family:"IBM Plex Mono",monospace;font-size:.8rem;color:var(--ink-3);margin-top:12px}
-code{font-family:"IBM Plex Mono",monospace;font-size:.86em;background:var(--code-bg);padding:1px 5px;border-radius:3px}
-pre{font-family:"IBM Plex Mono",monospace;font-size:.8rem;line-height:1.5;background:var(--code-bg);padding:14px 16px;border-radius:6px;overflow-x:auto;margin:10px 0 18px;border:1px solid var(--line-2)}
-pre code{background:none;padding:0;font-size:inherit}
-pre.inject{background:var(--inject-bg);border:1px solid var(--inject-line);border-left:4px solid var(--acc);white-space:pre-wrap}
-.label{display:inline-block;font-family:"IBM Plex Mono",monospace;font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;padding:2px 8px;border-radius:3px;font-weight:500}
-.l-inject{background:var(--acc-bg);color:var(--acc)}
-.l-you{background:var(--blue-bg);color:var(--blue)}
-.l-silent{background:var(--green-bg);color:var(--green)}
-table{border-collapse:collapse;width:100%;font-size:.9rem;margin:10px 0 20px}
-th{text-align:left;font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3);font-weight:600;padding:6px 10px;border-bottom:2px solid var(--line)}
-td{padding:9px 10px;border-bottom:1px solid var(--line-2);vertical-align:top}
-td:first-child{white-space:nowrap;font-family:"IBM Plex Mono",monospace;font-size:.8rem}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 var(--font-body);-webkit-font-smoothing:antialiased}
+a{color:var(--accent-2);text-underline-offset:3px}
+code{font-family:var(--mono);font-size:.84em;background:var(--soft);padding:2px 6px;border-radius:6px}
+main{max-width:1180px;margin:0 auto;padding:72px 32px 120px}
+.prose{max-width:760px}
+.kicker{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);font-weight:600}
+h1{font-family:var(--font-head);font-weight:600;font-size:clamp(40px,5.4vw,64px);line-height:1.06;letter-spacing:-.015em;margin:16px 0 24px;text-wrap:balance;max-width:960px}
+h2{font-family:var(--font-head);font-weight:600;font-size:clamp(28px,3.2vw,40px);line-height:1.15;margin:96px 0 16px;text-wrap:balance;max-width:880px}
+h3{font-size:20px;margin:0 0 8px;font-weight:600}
+.lede{font-size:21px;color:var(--ink-2);max-width:720px;margin:0}
+.meta{margin-top:24px;display:flex;flex-wrap:wrap;gap:8px}
+.chip{font:500 13px var(--mono);padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink-2)}
+.toc{margin:48px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;padding:0;list-style:none;counter-reset:toc}
+.toc li{counter-increment:toc}
+.toc a{display:block;padding:16px 16px 16px 48px;position:relative;background:var(--surface);border:1px solid var(--line);border-radius:16px;color:var(--ink);text-decoration:none;font-weight:500;font-size:15px;transition:border-color .2s,transform .2s}
+.toc a::before{content:counter(toc,decimal-leading-zero);position:absolute;left:16px;top:16px;font:500 13px var(--mono);color:var(--accent)}
+.toc a:hover{border-color:var(--accent);transform:translateY(-2px)}
+
+/* ===== lienzo 1920×1080 escalado al ancho de la columna ===== */
+.frame{position:relative;width:100%;aspect-ratio:16/9;margin:40px 0 8px;border-radius:24px;overflow:hidden;
+  border:1px solid var(--line);box-shadow:0 1px 2px rgba(0,0,0,.04),0 24px 64px -24px rgba(60,40,20,.22)}
+.slide{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;background:var(--bg);
+  padding:80px 96px;display:flex;flex-direction:column;font-family:var(--font-body);color:var(--ink)}
+.slide .s-kicker{font-size:20px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);font-weight:600}
+.slide .s-title{font-family:var(--font-head);font-weight:600;font-size:64px;line-height:1.1;margin-top:16px;max-width:1500px;text-wrap:balance}
+.slide .s-foot{margin-top:auto;font-size:24px;color:var(--ink-2)}
+.slide .s-foot b{color:var(--ink)}
+.dwrap{flex:1;display:grid;place-items:center}
+.diagram{position:relative}
+.links{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.row{display:flex;align-items:center}
+.col{display:flex;flex-direction:column}
+.node{padding:32px;border-radius:24px;background:var(--surface);border:1.5px solid var(--line);
+  box-shadow:0 1px 2px rgba(0,0,0,.05),0 12px 32px rgba(60,40,20,.08);display:flex;flex-direction:column;gap:16px;position:relative}
+.node h4{margin:0;font-size:32px;line-height:1.15;font-weight:600;text-wrap:balance}
+.node p{margin:0;font-size:24px;line-height:1.35;color:var(--ink-2)}
+.node .ev{font:500 24px var(--mono);color:var(--accent-2);overflow-wrap:anywhere;line-height:1.2}
+.step{position:absolute;top:-20px;right:24px;width:40px;height:40px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-size:20px;font-weight:600}
+.ico{width:56px;height:56px;border-radius:16px;display:grid;place-items:center;flex:none;background:color-mix(in srgb,var(--accent) 12%,transparent);color:var(--accent)}
+.ico svg{width:28px;height:28px}
+.ico.teal{background:color-mix(in srgb,var(--accent-2) 12%,transparent);color:var(--accent-2)}
+.node.hero{background:var(--accent);border-color:var(--accent);color:#fff}
+.node.hero p,.node.hero .ev{color:rgba(255,255,255,.92)}
+.node.hero .ico{background:rgba(255,255,255,.18);color:#fff}
+.node.hero .step{background:#fff;color:var(--accent)}
+.pills{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.pill{font:500 24px var(--mono);padding:8px 16px;border-radius:999px;background:var(--soft);color:var(--ink);white-space:nowrap}
+.arr{font-size:24px;color:var(--link)}
+.lane{flex-direction:row;align-items:center;gap:24px}
+.lane .lt{width:144px;flex:none}
+.lane .lt h4{font-size:32px}
+.lane .lt p{font-size:24px}
+.node.ok-lane{border-color:color-mix(in srgb,var(--accent-2) 45%,var(--line))}
+.node.big-lane{border:3px solid var(--accent)}
+
+/* animación de entrada */
+.frame .node{opacity:0;transform:translateY(12px)}
+.frame.in .node{animation:in 450ms cubic-bezier(.2,.7,.2,1) forwards;animation-delay:calc(var(--i,0) * 70ms)}
+.frame .links path{opacity:0}
+.frame.in .links path{animation:fade 400ms ease forwards;animation-delay:600ms}
+@keyframes in{to{opacity:1;transform:none}}
+@keyframes fade{to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.frame .node,.frame .links path{opacity:1;transform:none;animation:none!important}}
+.cap{font-size:15px;color:var(--ink-3);margin:0 0 8px}
+
+/* ===== tarjetas de evento ===== */
+.events{display:grid;gap:16px;margin-top:32px}
+.ev-card{display:grid;grid-template-columns:240px 1fr;gap:32px;background:var(--surface);border:1px solid var(--line);border-radius:24px;padding:32px}
+.ev-card .when b{display:block;font-family:var(--font-head);font-size:24px;font-weight:600;line-height:1.2}
+.ev-card .when code{display:inline-block;margin-top:8px;color:var(--accent-2)}
+.hk{border-top:1px solid var(--line);padding:16px 0}
+.hk:first-child{border-top:0;padding-top:0}
+.hk:last-child{padding-bottom:0}
+.hk-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:4px}
+.hk-head code{font-weight:500;background:none;padding:0;font-size:15px;color:var(--ink)}
+.hk p{margin:0;color:var(--ink-2);font-size:16px}
+.tag{font:600 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;padding:4px 8px;border-radius:6px}
+.t-in{background:#FBEAE4;color:#A63D25}
+.t-si{background:#E5F0EF;color:#245854}
+.t-bl{background:#F7E3E1;color:var(--bad)}
+@media(max-width:760px){.ev-card{grid-template-columns:1fr;gap:16px}}
+
+pre.inject{font:13.5px/1.6 var(--mono);background:#FFFCF6;border:1px solid #EFD9B8;border-left:4px solid var(--accent);border-radius:16px;padding:24px;white-space:pre-wrap;overflow-x:auto;margin:24px 0}
+.note{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:20px 24px;margin:24px 0;max-width:760px}
+.note b{color:var(--accent)}
+
+/* ===== cifras y tablas ===== */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin:32px 0}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:24px;padding:24px 24px 20px}
+.stat b{display:block;font-family:var(--font-head);font-size:64px;line-height:1;font-weight:600;color:var(--accent)}
+.stat span{font-size:15px;color:var(--ink-2)}
+@media(max-width:760px){.stats{grid-template-columns:1fr 1fr}}
+.tbl{width:100%;border-collapse:separate;border-spacing:0;background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:hidden;font-size:15.5px;margin:24px 0}
+.tbl th{text-align:left;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3);font-weight:600;padding:12px 16px;background:var(--soft)}
+.tbl td{padding:12px 16px;border-top:1px solid var(--line);vertical-align:top}
+.tbl td:first-child{white-space:nowrap}
 .wrap{overflow-x:auto}
-.note{background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:14px 18px;margin:16px 0 22px}
-.note strong{color:var(--acc)}
-.timeline{list-style:none;padding:0;margin:14px 0 24px;border-left:2px solid var(--line)}
-.timeline li{padding:0 0 18px 22px;position:relative}
-.timeline li::before{content:"";position:absolute;left:-7px;top:9px;width:12px;height:12px;border-radius:50%;background:var(--paper);border:2px solid var(--acc)}
-.timeline b{display:block;font-family:"IBM Plex Mono",monospace;font-size:.8rem;color:var(--acc);margin-bottom:2px}
-.timeline span{color:var(--ink-2)}
-ul{padding-left:20px}li{margin-bottom:6px}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-@media(max-width:640px){.two{grid-template-columns:1fr}}
-.box{background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:14px 16px}
-.box h4{margin:0 0 6px;font-size:.95rem}
-.box p{font-size:.9rem;margin:0;color:var(--ink-2)}
-.toc{background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:14px 18px;margin:24px 0 8px;font-size:.92rem}
-.toc ol{margin:6px 0 0;padding-left:20px}
-.toc a{color:var(--blue);text-decoration:none}
+footer{margin-top:120px;padding-top:32px;border-top:1px solid var(--line);color:var(--ink-3);font-size:15px}
 </style>
-
+</head>
+<body>
 <main>
-<div class="eyebrow">Proyecto prompt-injection-patterns · rsc 1.3.2 · target Claude Code</div>
-<h1>Anatomía del harness rsc</h1>
-<p class="lede">Qué ficheros ejecuta Claude Code sin que nadie lo pida, en qué momento, y el texto exacto que cada uno le mete al modelo en el contexto. Todo verificado ejecutando los scripts instalados el 7 de septiembre de 2026.</p>
-<div class="meta">Leyenda: <span class="label l-inject">inyecta texto</span> el modelo lo lee · <span class="label l-silent">silencioso</span> escribe en disco, el modelo no ve nada · <span class="label l-you">lo lanzas tú</span> slash command</div>
 
-<div class="toc">
-<strong>Contenido</strong>
-<ol>
-<li><a href="#idea">La idea en tres líneas</a></li>
-<li><a href="#donde">Dónde está cableado: dos ficheros de settings</a></li>
-<li><a href="#ciclo">El ciclo de vida de una sesión</a></li>
-<li><a href="#h1">Hook 1: session-start.mjs</a></li>
-<li><a href="#h2">Hook 2: worklog-checkpoint.mjs</a></li>
-<li><a href="#h3">Hook 3: session-memory-adapter.mjs</a></li>
-<li><a href="#brujula">Por qué el agente lee user-profile.md</a></li>
-<li><a href="#commands">Los cuatro slash commands</a></li>
-<li><a href="#doctor">rsc doctor y rsc repair</a></li>
-<li><a href="#grandes">Lo que añade un proyecto grande</a></li>
-<li><a href="#resumen">Tabla resumen</a></li>
-</ol>
+<header>
+  <div class="kicker">Cómo funciona por dentro · harness 1.3.6 · Claude Code</div>
+  <h1>El harness trabaja en seis momentos de cada sesión, y casi siempre sin que lo veas</h1>
+  <p class="lede">Qué ficheros ejecuta Claude Code solo, cuándo, qué texto le mete al agente y qué comandos para. Sacado de los scripts de <code>targets/</code>, que son los que se copian a <code>.rsc/</code> en tu proyecto.</p>
+  <div class="meta">
+    <span class="chip">327 skills</span><span class="chip">36 agentes</span><span class="chip">43 entradas de comando</span><span class="chip">17 asistentes</span>
+  </div>
+  <ol class="toc">
+    <li><a href="#momentos">Los seis momentos</a></li>
+    <li><a href="#gate">El gate, palabra por palabra</a></li>
+    <li><a href="#cadena">La cadena por tamaño</a></li>
+    <li><a href="#guardias">Las cuatro guardias</a></li>
+    <li><a href="#inventario">Qué trae instalado</a></li>
+    <li><a href="#mantener">doctor y repair</a></li>
+  </ol>
+</header>
+
+<!-- ===================== 1 · MOMENTOS ===================== -->
+<h2 id="momentos">Cada momento de la sesión tiene su hook</h2>
+<p class="prose">Un hook es un programa corto que Claude Code lanza en un momento fijo. Todos los del harness se escriben en <code>.claude/settings.json</code>, viven en <code>.rsc/</code> y se ejecutan con <code>node</code>, así que funcionan igual en Windows, macOS y Linux. Si uno falla, deja pasar: un hook roto nunca te bloquea la sesión.</p>
+
+<div class="frame" data-slide>
+  <section class="slide">
+    <div class="s-kicker">Ciclo de una sesión</div>
+    <div class="s-title">El momento que más pesa es tu mensaje: ahí se le recuerda la cadena al agente</div>
+    <div class="dwrap">
+      <div class="diagram">
+        <svg class="links" aria-hidden="true"></svg>
+        <div class="row" style="gap:32px">
+          <div class="node" id="m1" data-to="m2" style="--i:0;width:256px;height:400px">
+            <span class="step">1</span>
+            <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" x2="3" y1="12" y2="12"/></svg></span>
+            <h4>Abres sesión</h4>
+            <span class="ev">Session&#8203;Start</span>
+            <p>Método, dónde lo dejaste y avisos</p>
+          </div>
+          <div class="node hero" id="m2" data-to="m3" style="--i:1;width:256px;height:400px">
+            <span class="step">2</span>
+            <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>
+            <h4>Escribes</h4>
+            <span class="ev">UserPrompt&#8203;Submit</span>
+            <p>El gate, en cada mensaje</p>
+          </div>
+          <div class="node" id="m3" data-to="m4" style="--i:2;width:256px;height:400px">
+            <span class="step">3</span>
+            <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"/><line x1="12" x2="20" y1="19" y2="19"/></svg></span>
+            <h4>Va a ejecutar</h4>
+            <span class="ev">PreToolUse</span>
+            <p>Cuatro guardias pueden decir no</p>
+          </div>
+          <div class="node" id="m4" data-to="m5" style="--i:3;width:256px;height:400px">
+            <span class="step">4</span>
+            <span class="ico teal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></svg></span>
+            <h4>Ha editado</h4>
+            <span class="ev">PostToolUse</span>
+            <p>Apunta ficheros y revisiones</p>
+          </div>
+          <div class="node" id="m5" data-to="m6" style="--i:4;width:256px;height:400px">
+            <span class="step">5</span>
+            <span class="ico teal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg></span>
+            <h4>Fin de turno</h4>
+            <span class="ev">Stop</span>
+            <p>Nota de sesión y wiki compartida</p>
+          </div>
+          <div class="node" id="m6" style="--i:5;width:256px;height:400px">
+            <span class="step">6</span>
+            <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7"/><path d="M7 3v4a1 1 0 0 0 1 1h7"/></svg></span>
+            <h4>Compactas o sales</h4>
+            <span class="ev">PreCompact · SessionEnd</span>
+            <p>Pide el worklog antes de olvidar</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="s-foot"><b>Naranja:</b> le habla al agente (le inyecta texto o le bloquea un comando). <b>Verde:</b> solo escribe en disco.</div>
+  </section>
+</div>
+<p class="cap">Los seis eventos de Claude Code en los que el harness se engancha.</p>
+
+<div class="events">
+  <article class="ev-card">
+    <div class="when"><b>1 · Abres sesión</b><code>SessionStart</code></div>
+    <div>
+      <div class="hk"><div class="hk-head"><code>session-start.mjs</code><span class="tag t-in">inyecta texto</span></div>
+        <p>Mete el cuerpo siempre activo: el gate completo, la regla de la brújula (<code>orient</code>) con tu dial de acompañamiento, y luego solo los avisos que tocan en este proyecto: seguridad si hay backend o <code>.env</code>, el modelo mental del front si hay React, Next, Vue, Svelte o Astro, el recetario si está <code>copypasta</code>, zonas de <code>overview</code> en rojo y la línea <b>«toca ahora en el roadmap»</b> cuando un hito de <code>/overview start</code> se enciende. Avisa también de plugins activados sin instalar, de worktrees ya fusionados que se pueden borrar y de una versión nueva del paquete. Todo sale de una vez y por orden, para que la regla de la brújula no se pierda si el texto es largo.</p></div>
+      <div class="hk"><div class="hk-head"><code>session-memory-adapter.mjs</code><span class="tag t-in">inyecta texto</span><span class="tag t-si">escribe en disco</span></div>
+        <p>Hace una foto de git (rama, commit, ficheros sucios) y, si hay una nota de esta rama o de una cercana, le pasa al agente dónde lo dejaste y hasta cinco lecciones aprobadas.</p></div>
+    </div>
+  </article>
+  <article class="ev-card">
+    <div class="when"><b>2 · Escribes un mensaje</b><code>UserPromptSubmit</code></div>
+    <div>
+      <div class="hk"><div class="hk-head"><code>userprompt-gate.mjs</code><span class="tag t-in">inyecta texto</span></div>
+        <p>Vuelve a poner el gate como la instrucción más reciente, en cada mensaje. Así una skill cargada a mitad de conversación no arrastra al agente a programar antes de tiempo. Se apaga con <code>.rsc/.no-feature-gate</code>.</p></div>
+      <div class="hk"><div class="hk-head"><code>overview-prompt-hook.mjs</code><span class="tag t-si">escribe en disco</span></div>
+        <p>Si escribes <code>/code-review</code> u otra skill de revisión, apunta qué ficheros se revisaron y con qué contenido.</p></div>
+      <div class="hk"><div class="hk-head"><code>knowledge-sync.mjs</code><span class="tag t-si">escribe en disco</span></div>
+        <p>Antes de tu mensaje baja lo que el equipo cambió en <code>docs/wiki/</code> desde la rama <code>rsc/knowledge</code>. Nunca toca la rama principal.</p></div>
+    </div>
+  </article>
+  <article class="ev-card">
+    <div class="when"><b>3 · Va a ejecutar algo</b><code>PreToolUse</code></div>
+    <div>
+      <div class="hk"><div class="hk-head"><code>ship-guard · gitmoji-guard · archive-guard · danger-guard</code><span class="tag t-bl">bloquea</span></div>
+        <p>Cuatro guardias que pueden responder <code>deny</code> con el motivo y cómo seguir. Están <a href="#guardias">más abajo</a>.</p></div>
+    </div>
+  </article>
+  <article class="ev-card">
+    <div class="when"><b>4 · Ha usado una herramienta</b><code>PostToolUse</code></div>
+    <div>
+      <div class="hk"><div class="hk-head"><code>session-memory-adapter.mjs</code><span class="tag t-si">escribe en disco</span></div>
+        <p>Tras un <code>Edit</code>, <code>Write</code> o un comando, compara con la foto inicial: qué ficheros ha tocado esta sesión y qué commits propios ha hecho.</p></div>
+      <div class="hk"><div class="hk-head"><code>overview-skill-hook.mjs</code><span class="tag t-si">escribe en disco</span></div>
+        <p>Cuando el agente lanza una skill de revisión con la herramienta Skill, la apunta en <code>docs/overview/reviews/</code>.</p></div>
+    </div>
+  </article>
+  <article class="ev-card">
+    <div class="when"><b>5 · Termina su turno</b><code>Stop</code></div>
+    <div>
+      <div class="hk"><div class="hk-head"><code>session-memory-adapter.mjs</code><span class="tag t-si">escribe en disco</span></div>
+        <p>Guarda la nota de sesión en <code>.rsc/memory/sessions/</code> si hubo trabajo.</p></div>
+      <div class="hk"><div class="hk-head"><code>knowledge-sync.mjs</code><span class="tag t-si">escribe en disco</span></div>
+        <p>Sube lo que cambiaste en la wiki a <code>rsc/knowledge</code>, para el resto del equipo.</p></div>
+      <div class="hk"><div class="hk-head"><span class="tag t-in">no es un hook</span></div>
+        <p>La brújula: la skill <code>orient</code>, cargada al abrir, hace que cada turno acabe con dónde estás, qué ha pasado y el siguiente paso como pregunta.</p></div>
+    </div>
+  </article>
+  <article class="ev-card">
+    <div class="when"><b>6 · Compactas o cierras</b><code>PreCompact · SessionEnd</code></div>
+    <div>
+      <div class="hk"><div class="hk-head"><code>worklog-checkpoint.mjs</code><span class="tag t-in">inyecta texto</span></div>
+        <p>Le pide al agente que escriba qué se hizo y por qué en <code>docs/raw/worklog/</code> antes de que el contexto se compacte o la sesión termine. El hook solo recuerda; lo escribe el agente.</p></div>
+      <div class="hk"><div class="hk-head"><code>session-memory-adapter.mjs</code><span class="tag t-si">escribe en disco</span></div>
+        <p>Cierra la nota de sesión.</p></div>
+    </div>
+  </article>
 </div>
 
-<h2 id="idea">1. La idea en tres líneas</h2>
-<p>Un <strong>hook</strong> en Claude Code es un comando de terminal que Claude Code ejecuta solo cuando ocurre un evento: se abre la sesión, el usuario envía un mensaje, se va a ejecutar una herramienta, se cierra la sesión.</p>
-<p>Lo que ese comando <strong>imprime por pantalla</strong> se añade al contexto del modelo como si fuera una instrucción más. Así es como el harness "habla" con Claude sin tocar el CLAUDE.md.</p>
-<p>rsc instala scripts de Node en <code>.rsc/</code> y los registra en los settings. Ningún script llama a una IA. Son reglas fijas: si existe tal fichero, imprime tal texto.</p>
+<!-- ===================== 2 · GATE ===================== -->
+<h2 id="gate">El gate, palabra por palabra</h2>
+<p class="prose">Es el texto que más veces lee el agente: al abrir y en cada mensaje. Está en <code>WORKFLOW_GATE_TEXT</code>, dentro de <code>targets/hook-once.mjs</code>. Este es el texto real:</p>
+<pre class="inject">===== workflow gate · metodologia (maxima prioridad) =====
+Responde en el idioma en que escribe la persona, no en el de este texto.
+Si el usuario pide construir, anadir o cambiar algo (en cualquier idioma, se juzga la intencion),
+sigue esta cadena ANTES de escribir codigo. Ninguna skill escribe codigo de una feature hasta que
+el que esta claro y el usuario ha dado el visto bueno.
+Elige la cadena por el tamano y encadena tu mismo cada paso, sin esperar a que el usuario lo pida:
+- Pequeno (cabe en una sesion, un solo ticket):
+  1. Aclarar: `grilling` si la idea aun esta verde; `grill-with-docs` si ya
+     hay un plan que endurecer.
+  2. Construir: `implement`.
+- Grande (varias sesiones o muchas piezas):
+  1. Aclarar: `grill-with-docs`; tema amplio o sin camino claro -> `wayfinder`.
+  2. Escribir la spec: `to-spec`. Sin spec escrita no se programa.
+  3. Partirla: `to-tickets` (grafo de tickets con bloqueos). Sin tickets no hay `implement-spec`.
+  4. Construir: `implement-spec` (subagentes en paralelo sobre el grafo de tickets).
+En ambas: cada decision dificil de revertir va a `write-adr`, en docs/adr/.
+Si la tarea toca pantalla, invoca ademas `flujo-interfaz`: dice que skill de diseno manda.
+Antes de fusionar: `code-review` (estandares del repo + lo que pedia la spec), y la PR con `pr`.
+Siempre, al construir: `tdd`. Antes de decir que algo esta hecho, ejecuta las comprobaciones
+y ensena su salida. Un bug se diagnostica antes de arreglarlo: `diagnosing-bugs`.
+Cambio de una linea, typo o ajuste de configuracion -> hazlo y di que te saltas la cadena.
+==========================================================</pre>
+<div class="note"><b>Si falta una skill externa.</b> <code>tdd</code> y <code>diagnosing-bugs</code> se descargan al instalar (<a href="../adr/ADR-001-entradas-externas-en-el-catalogo.md">ADR-001</a>). Si la descarga falló, el gate no nombra una skill que no existe: cambia el nombre por la regla dicha en llano, «escribe primero el test que falla» o «reproduce el fallo con un comando antes de tocar nada».</div>
 
-<h2 id="donde">2. Dónde está cableado</h2>
-<p>Hay <strong>dos</strong> ficheros de settings, y esto despista. Cada uno registra hooks distintos.</p>
-<div class="two">
-<div class="box"><h4>.claude/settings.json</h4><p>Se comparte con el equipo (va en git). Registra 3 hooks: SessionStart, PreCompact, SessionEnd. Son los que <em>inyectan texto</em>.</p></div>
-<div class="box"><h4>.claude/settings.local.json</h4><p>Solo tu máquina (no va en git). Registra 7 hooks de memoria de sesión, todos al mismo script con un argumento distinto. Son <em>silenciosos</em>: escriben un diario local.</p></div>
+<!-- ===================== 3 · CADENA ===================== -->
+<h2 id="cadena">La cadena se elige por el tamaño de la tarea</h2>
+<p class="prose">Antes de la primera tarea va <code>/overview start</code> («grill to start»): preguntas de producto y técnicas por rondas, y un roadmap con la skill que toca en cada momento. Después, cada petición sigue el camino que le toca por tamaño, y todas acaban igual.</p>
+
+<div class="frame" data-slide>
+  <section class="slide">
+    <div class="s-kicker">El método</div>
+    <div class="s-title">Tres caminos según el tamaño, y todos acaban en una PR revisada</div>
+    <div class="dwrap">
+      <div class="diagram">
+        <svg class="links" aria-hidden="true"></svg>
+        <div class="row" style="gap:64px">
+          <div class="node hero" id="c0" data-to="c1,c2,c3" style="--i:0;width:216px;height:360px">
+            <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M14.106 5.553a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619v12.764a1 1 0 0 1-.553.894l-4.553 2.277a2 2 0 0 1-1.788 0l-4.212-2.106a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0z"/><path d="M15 5.764v15"/><path d="M9 3.236v15"/></svg></span>
+            <h4>/overview start</h4>
+            <p>Una vez, al empezar: preguntas y roadmap</p>
+          </div>
+          <div class="col" style="gap:24px">
+            <div class="node lane" id="c1" data-to="c4" style="--i:1;width:880px;height:168px">
+              <div class="lt"><h4>Una línea</h4><p>errata, config</p></div>
+              <div class="pills"><span class="pill">hazlo y dilo</span></div>
+            </div>
+            <div class="node lane ok-lane" id="c2" data-to="c4" style="--i:2;width:880px;height:168px">
+              <div class="lt"><h4>Pequeño</h4><p>una sesión</p></div>
+              <div class="pills"><span class="pill">grilling</span><span class="arr">/</span><span class="pill">grill-with-docs</span><span class="arr">→</span><span class="pill">implement</span></div>
+            </div>
+            <div class="node lane big-lane" id="c3" data-to="c4" style="--i:3;width:880px;height:168px">
+              <div class="lt"><h4>Grande</h4><p>varias sesiones</p></div>
+              <div class="pills"><span class="pill">to-spec</span><span class="arr">→</span><span class="pill">to-tickets</span><span class="arr">→</span><span class="pill">implement-spec</span></div>
+            </div>
+          </div>
+          <div class="node" id="c4" data-to="c5" style="--i:4;width:216px;height:360px">
+            <span class="ico teal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></span>
+            <h4>code-review</h4>
+            <p>Estándares del repo y lo que se pidió</p>
+          </div>
+          <div class="node" id="c5" style="--i:5;width:216px;height:360px">
+            <span class="ico teal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><path d="M13 6h3a2 2 0 0 1 2 2v7"/><path d="M6 9v12"/></svg></span>
+            <h4>pr</h4>
+            <p>Historia, evidencia y peligro al fusionar</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="s-foot">Siempre: <b>tdd</b> al construir · <b>diagnosing-bugs</b> si algo falla · <b>write-adr</b> si cuesta deshacer · <b>flujo-interfaz</b> si hay pantalla · la salida antes del «hecho»</div>
+  </section>
 </div>
-<p>Los scripts a los que apuntan viven en <code>.rsc/</code> dentro de tu proyecto. Son copias; el paquete npm ya no hace falta para que funcionen.</p>
-<pre><code>.rsc/
-  session-start.mjs            ← hook 1 (279 líneas)
-  suggest-always-on.md         ← el texto que inyecta el hook 1
-  worklog-checkpoint.mjs       ← hook 2 (26 líneas)
-  session-memory-adapter.mjs   ← hook 3, punto de entrada (131 líneas)
-  session-memory-core.mjs      ← hook 3, la lógica del diario (477 líneas)
-  hook-once.mjs                ← evita duplicados si rsc está cableado dos veces
-  worktree-reaper.mjs          ← detecta worktrees ya mergeados (lo usa el hook 1)
-  memory/                      ← aquí se escribirá el diario (aún no existe)
-  backups/                     ← copias de seguridad de cada instalación</code></pre>
+<p class="cap">Lo grande empieza aclarando con <code>grill-with-docs</code> o, si no hay camino claro, con <code>wayfinder</code>.</p>
 
-<h2 id="ciclo">3. El ciclo de vida de una sesión</h2>
-<p>Orden real en el que Claude Code dispara los hooks de este proyecto. Los dos settings se fusionan: en un mismo evento corren los hooks de ambos.</p>
-<ul class="timeline">
-<li><b>SessionStart</b><span>Abres Claude Code. Corren <code>session-start.mjs</code> <span class="label l-inject">inyecta</span> y <code>session-memory-adapter.mjs claude start</code> <span class="label l-inject">inyecta solo si hay checkpoint previo</span>.</span></li>
-<li><b>UserPromptSubmit</b><span>Envías un mensaje. Corre <code>adapter claude request</code> <span class="label l-silent">silencioso</span>. Anota que hubo actividad.</span></li>
-<li><b>PostToolUse (Edit|Write|NotebookEdit)</b><span>Claude edita un fichero. Corre <code>adapter claude edit</code> <span class="label l-silent">silencioso</span>. Suma 1 al contador de ediciones.</span></li>
-<li><b>PostToolUse (Bash)</b><span>Claude ejecuta un comando. Corre <code>adapter claude boundary</code> <span class="label l-silent">silencioso</span>. Refresca la foto de git (un commit es una "frontera").</span></li>
-<li><b>Stop</b><span>Claude termina su respuesta. Corre <code>adapter claude turn</code> <span class="label l-silent">silencioso</span>. Guarda el checkpoint si hubo trabajo.</span></li>
-<li><b>PreCompact</b><span>El contexto se va a resumir. Corren <code>worklog-checkpoint.mjs</code> <span class="label l-inject">inyecta</span> y <code>adapter claude compact</code> <span class="label l-silent">silencioso</span>.</span></li>
-<li><b>SessionEnd</b><span>Cierras. Corren <code>worklog-checkpoint.mjs</code> <span class="label l-inject">inyecta</span> y <code>adapter claude end</code> <span class="label l-silent">silencioso</span>. Marca la sesión como completada.</span></li>
-</ul>
-<div class="note"><strong>Lo que NO tienes.</strong> En proyectos grandes rsc añade también PreToolUse con tres guardas (danger-guard, gitmoji-guard, ship-guard) y un UserPromptSubmit que reafirma la regla "spec antes de código". En tu plan quedaron <em>diferidos</em> porque dijiste proyecto pequeño. Por eso no ves `.mjs` de guardas en tu `.rsc/`.</div>
-
-<h2 id="h1">4. Hook 1: session-start.mjs <span class="label l-inject">inyecta</span></h2>
-<p><strong>Comando registrado</strong> en settings.json:</p>
-<pre><code>node ".rsc/session-start.mjs" ".rsc/suggest-always-on.md" "&lt;raíz del proyecto&gt;"</code></pre>
-<p>Recibe dos argumentos: el fichero Markdown a inyectar y la raíz. Luego hace una cadena de <strong>diez comprobaciones</strong>, cada una con su condición y su bloque de texto. Solo imprime los que aplican.</p>
-
-<h3>4.1 El cuerpo siempre activo</h3>
-<p>Lee <code>.rsc/suggest-always-on.md</code> y lo imprime tal cual. Son <strong>tres líneas</strong>. Este es el texto que hace que Claude vaya a buscar el perfil de usuario:</p>
-<pre class="inject"># rsc-suggest — always-on operations layer
-
-Read `docs/wiki/harness/user-profile.md` before acting. Use `orient` to keep the user situated and `suggest` to offer a missing skill only when the current task needs it. Close with the configured orientation block.</pre>
-<p>Antes de imprimirlo pasa por <code>hook-once.mjs</code>: si rsc está cableado a la vez en tu home y en el proyecto, ambos hooks correrían y el texto entraría dos veces. Usa el <code>session_id</code> que Claude Code pasa por stdin como llave y escribe un marcador en la carpeta temporal del sistema. El primero que llega imprime; el segundo calla. Si algo falla, imprime igualmente (fail-open).</p>
-
-<h3>4.2 Cómo está escrito cada aviso: el patrón</h3>
-<p>Los nueve avisos siguen el mismo esqueleto: un <code>if</code> con condiciones sobre ficheros del disco, y un <code>process.stdout.write</code> con el texto. Lo que el script imprime, Claude Code lo pega en el contexto. Ejemplo real, el aviso de auditoría, tal cual está en <code>.rsc/session-start.mjs</code>:</p>
-<pre><code>// línea 13: la constante
-const STALE_AUDIT_DAYS = 14;
-
-// líneas 39-43: la pregunta "¿toca auditar?"
-function auditDue() {
-  try {
-    const { lastRun } = JSON.parse(readFileSync(join(root, '.rsc', 'audit.json'), 'utf8'));
-    return (Date.now() - new Date(lastRun).getTime()) / 86400000 &gt;= STALE_AUDIT_DAYS;
-  } catch { return true; }   // no existe audit.json → nunca se auditó → toca
-}
-
-// líneas 180-187: la inserción
-if (profileExists &amp;&amp; auditDue() &amp;&amp; !has('.rsc', '.no-audit')) {
-  process.stdout.write(`
-===== rsc skill audit =====
-A skill audit is due (runs at most every ${STALE_AUDIT_DAYS} days). It flags overlapping
-skills and skills with no footprint in this project.
-ACTION: run \`npx @damiangilgonzalez/harness audit\`. Opt out with .rsc/.no-audit.
-===========================
-`);
-}</code></pre>
-<p>Tres condiciones en el <code>if</code>: hay perfil, han pasado 14 días desde la fecha guardada en <code>.rsc/audit.json</code> (o el fichero no existe), y no existe el fichero de apagado. Si las tres se cumplen, se imprime. Ejecutar <code>rsc audit</code> escribe la fecha de hoy en <code>audit.json</code> y el aviso calla otros 14 días.</p>
-
-<h3>4.3 Los nueve avisos, uno a uno</h3>
-<div class="wrap"><table>
-<tr><th>Aviso</th><th>Qué problema detecta</th><th>Qué mira en disco</th><th>Qué recibe Claude</th><th>Cómo se apaga</th></tr>
-<tr><td>duplicate scope</td><td>rsc instalado en tu usuario (<code>~/.claude</code>) y en el proyecto a la vez, con uno desactualizado. Claude recibe las instrucciones dos veces y gasta contexto.</td><td><code>.rsc/.version</code> en ambos sitios; si <code>~/.claude/settings.json</code> menciona <code>.rsc/</code>.</td><td>Ruta del scope atrasado y el comando para actualizarlo. Máximo cada 7 días.</td><td>Actualizar el scope viejo, o <code>.rsc/.no-scope-check</code>.</td></tr>
-<tr><td>onboarding</td><td>Hay harness pero nadie respondió las preguntas de perfil.</td><td>Falta <code>docs/wiki/harness/user-profile.md</code>.</td><td>"Invoca la skill <code>init</code> antes de la tarea", que hace las preguntas por chat.</td><td>Se apaga al crear el perfil, o con <code>.rsc/.no-harness</code>.</td></tr>
-<tr><td>auto-ingest</td><td>Dejaste documentos en la bandeja de entrada de la documentación y no están en la wiki.</td><td>Existe <code>docs/inbox/</code> con algún fichero real (no README, no ocultos).</td><td>"Ejecuta el Auto-Ingest Sweep": leer cada documento, escribir artículos en <code>docs/wiki/</code>, anotarlo en <code>wiki/.ingested.json</code>. Copia, nunca mueve.</td><td>Procesar el inbox.</td></tr>
-<tr><td>git required</td><td>El proyecto no está en git. Sin git no funcionan la memoria de sesión ni el flujo de entrega.</td><td>No existe <code>.git/</code>.</td><td>"Ofrece hacer <code>git init</code>".</td><td><code>git init</code>, o <code>.rsc/.no-git</code>.</td></tr>
-<tr><td>context7 MCP</td><td>Claude usa documentación de librerías memorizada en su entrenamiento, que puede estar desfasada. Context7 es un servicio externo (vía MCP, el estándar de "enchufes" de Claude Code) que le da la doc real de la versión que usas.</td><td><code>.mcp.json</code> no tiene un servidor llamado <code>context7</code>.</td><td>El comando <code>claude mcp add ... context7</code>.</td><td>Instalarlo, o <code>.rsc/.no-context7</code>. Tú marcaste opt-out en el onboarding.</td></tr>
-<tr><td>skill audit</td><td>Con el tiempo se acumulan skills solapadas o que nadie usa en este repo.</td><td><code>.rsc/audit.json</code> no existe o su fecha tiene más de 14 días.</td><td>"Ejecuta <code>rsc audit</code>". Lista skills sin huella y solapes.</td><td>Ejecutar la auditoría, o <code>.rsc/.no-audit</code>. <strong>Hoy encendido en tu proyecto.</strong></td></tr>
-<tr><td>CLAUDE.md hygiene</td><td><code>CLAUDE.md</code> se lee en cada turno. Si crece mucho, cada línea cuesta contexto y Claude obedece peor.</td><td>Cuenta líneas de <code>CLAUDE.md</code>. Más de 200.</td><td>"Mueve las secciones largas a <code>docs/wiki/index.md</code> y deja un puntero corto".</td><td>Recortarlo, o <code>.rsc/.no-claudemd-check</code>.</td></tr>
-<tr><td>worktree cleanup</td><td>En equipos con muchas ramas quedan worktrees de git cuyo trabajo ya se mergeó a main.</td><td><code>worktree-reaper.mjs</code> compara cada worktree con la rama principal.</td><td>Lista de worktrees retirables y el comando <code>rsc worktrees reap</code> (<code>reap --merged --confirm</code> retira de una vez todos los ya mergeados en origin y limpios). Solo propone; nunca borra sin un sí. <code>rsc worktrees new &lt;nombre&gt;</code> crea uno en <code>.claude/worktrees/</code> desde <code>origin/&lt;rama por defecto&gt;</code> y ejecuta <code>scripts/dev/preparar-worktree.sh</code> (o <code>.mjs</code>) si existe.</td><td>Retirarlos, o <code>.rsc/.no-worktree-cleanup</code>.</td></tr>
-<tr><td>update available</td><td>Versión vieja de rsc; las skills tienen mejoras.</td><td>Compara <code>.rsc/.version</code> con la respuesta de <code>registry.npmjs.org</code>. Timeout 1,5 s. Única llamada de red del harness.</td><td>"Hay versión X, tienes Y, ¿actualizo?".</td><td>Actualizar, o variable <code>RSC_NO_UPDATE_CHECK=1</code>.</td></tr>
+<div class="wrap"><table class="tbl">
+  <thead><tr><th>Siempre que…</th><th>Skill</th><th>Qué deja</th></tr></thead>
+  <tbody>
+    <tr><td>se construye</td><td><code>tdd</code></td><td>El test que falla, antes que el código que lo arregla.</td></tr>
+    <tr><td>algo se rompe</td><td><code>diagnosing-bugs</code></td><td>Un comando que reproduce el fallo, y luego las hipótesis.</td></tr>
+    <tr><td>una decisión cuesta deshacer</td><td><code>write-adr</code></td><td>Un ADR en <code>docs/adr/</code> con el porqué y lo descartado.</td></tr>
+    <tr><td>la tarea toca pantalla</td><td><code>flujo-interfaz</code></td><td>Qué skill de diseño manda en esta tarea.</td></tr>
+    <tr><td>se va a decir «hecho»</td><td>la regla del gate</td><td>La salida de los tests y las comprobaciones, a la vista.</td></tr>
+  </tbody>
 </table></div>
 
-<h3>4.4 Salida real en tu proyecto hoy</h3>
-<p>Esto es, byte a byte, lo que Claude recibió al arrancar la sesión en la que le pediste "explícame la estructura del repo":</p>
-<pre class="inject"># rsc-suggest — always-on operations layer
+<!-- ===================== 4 · GUARDIAS ===================== -->
+<h2 id="guardias">Cuatro guardias paran lo que no tiene vuelta atrás</h2>
+<p class="prose">Se enganchan a <code>PreToolUse</code>. Cuando dicen que no, devuelven <code>permissionDecision: "deny"</code> con el motivo y cómo seguir; el agente lo lee y corrige. Cada una se apaga con un fichero en <code>.rsc/</code>.</p>
 
-Read `docs/wiki/harness/user-profile.md` before acting. Use `orient` to keep the user situated and `suggest` to offer a missing skill only when the current task needs it. Close with the configured orientation block.
-
-===== rsc skill audit =====
-A skill audit is due (runs at most every 14 days). It flags overlapping
-skills and skills with no footprint in this project.
-ACTION: run `npx @damiangilgonzalez/harness audit`. Opt out with .rsc/.no-audit.
-===========================</pre>
-<p>Peso: <strong>6,9 KB</strong> por arranque según <code>rsc doctor</code>. Ese dato incluye el cuerpo completo de la skill <code>suggest</code> que Claude carga por su cuenta al ver el nombre.</p>
-
-<h2 id="h2">5. Hook 2: worklog-checkpoint.mjs <span class="label l-inject">inyecta</span></h2>
-<p><strong>Comando registrado</strong> en PreCompact y SessionEnd:</p>
-<pre><code>node ".rsc/worklog-checkpoint.mjs" "&lt;raíz del proyecto&gt;"</code></pre>
-<p>Una sola condición: si no existe <code>docs/wiki/</code>, no imprime nada. Si existe, imprime siempre este texto:</p>
-<pre class="inject">===== rsc worklog checkpoint =====
-If this session did meaningful work (files changed, a decision made, a commit),
-run a WORKLOG SWEEP before context is lost:
-  1. Write docs/raw/worklog/&lt;YYYY-MM-DD&gt;-&lt;slug&gt;.md using the harness
-     wiki-worklog-template.md (what we did · why · files touched · outcome · next).
-  2. Compile it into wiki/ (update existing articles first; wikilinks + Related);
-     append significant decisions to docs/wiki/harness/decisions.md.
-Skip entirely if this was a pure read/answer turn with no changes.
-==================================</pre>
-<p>El hook solo recuerda. Quien escribe el worklog es el agente, y solo si hubo cambios. La plantilla está en <code>.claude/skills/harness/references/wiki-worklog-template.md</code>.</p>
-
-<h2 id="h3">6. Hook 3: session-memory-adapter.mjs <span class="label l-silent">silencioso</span></h2>
-<p>Un solo script, siete cableados en settings.local.json, cada uno con un evento como argumento:</p>
-<pre><code>node ".rsc/session-memory-adapter.mjs" claude start      ← SessionStart
-node ".rsc/session-memory-adapter.mjs" claude request    ← UserPromptSubmit
-node ".rsc/session-memory-adapter.mjs" claude edit       ← PostToolUse Edit|Write|NotebookEdit
-node ".rsc/session-memory-adapter.mjs" claude boundary   ← PostToolUse Bash
-node ".rsc/session-memory-adapter.mjs" claude turn       ← Stop
-node ".rsc/session-memory-adapter.mjs" claude compact    ← PreCompact
-node ".rsc/session-memory-adapter.mjs" claude end        ← SessionEnd</pre>
-<p>Cada uno tiene un timeout de 5 segundos. El adaptador lee el JSON que Claude Code le pasa por stdin (session_id, evento, cwd), sube por las carpetas hasta encontrar <code>.rsc.json</code> para saber cuál es el proyecto, y llama a <code>session-memory-core.mjs</code>.</p>
-
-<h3>6.1 Qué guarda</h3>
-<p>Solo metadatos de git, nunca contenido:</p>
-<ul>
-<li>Rama, worktree, HEAD actual y HEAD de referencia al empezar la sesión.</li>
-<li>Rutas de ficheros modificados y una huella (hash) de cada uno, para saber si cambiaron.</li>
-<li>Lista de commits hechos durante la sesión.</li>
-<li>Contador de ediciones y marcas de tiempo.</li>
-</ul>
-<p>Lo escribe en <code>.rsc/memory/anchors/claude--&lt;session&gt;.json</code> (la foto inicial) y <code>.rsc/memory/sessions/claude--&lt;session&gt;.json</code> (el estado). Retención 30 días. Esa carpeta está excluida de git.</p>
-
-<h3>6.2 Por qué hoy no hay nada</h3>
-<p>El core tiene una regla: <strong>si no hubo trabajo, no escribe registro</strong>. Trabajo significa una edición, un fichero nuevo sucio, un fichero que cambió de huella, o un commit. Tu sesión fue de solo lectura, así que <code>.rsc/memory/</code> ni siquiera se ha creado. Lo confirmé ejecutando el adaptador: devuelve <code>record: null</code>.</p>
-
-<h3>6.3 Aviso: en Windows los hooks de memoria no se ejecutan</h3>
-<p>Comprobado el 8 de septiembre lanzando el adaptador tal como lo lanza Claude Code: no escribe nada. La última línea del script decide si ejecutar el bloque principal comparando <code>import.meta.url</code> con <code>file://</code> más la ruta del argumento. En Windows uno es <code>file:///C:/Users/...</code> y el otro <code>C:\Users\...</code>, nunca coinciden, y el bloque no corre. En Mac y Linux funciona. Llamando a la función <code>handleLifecycle</code> directamente, el diario se escribe bien; es solo el arranque por línea de comandos lo que falla. Los comandos manuales (<code>/save-session</code>, <code>rsc memory save</code>) sí funcionan porque no pasan por esa línea.</p>
-<h3>6.4 El único momento en que inyecta</h3>
-<p>En <code>start</code>, si existe un registro de la misma rama y worktree, lo devuelve a Claude Code como <code>additionalContext</code>. Tiene este formato (máximo 4.096 bytes):</p>
-<pre class="inject">rsc memory: continuation for this branch and worktree
-branch: main
-worktree: C:\...\prompt-injection-patterns
-head: &lt;sha&gt;
-changed: blueprint/patterns/dual_llm.py, tests/test_dual_llm.py
-commits: 2 since baseline
-completed: 2026-09-07T18:02:11Z</pre>
-<p>Si el registro es de otra rama pero mismo worktree, lo etiqueta como "nearby" y le dice al agente que no lo mezcle en silencio.</p>
-
-<h2 id="brujula">7. Por qué el agente lee user-profile.md</h2>
-<p>Para seguir esta cadena hay que saber cómo carga Claude Code las skills:</p>
-<ol>
-<li><strong>Al arrancar, Claude Code escanea <code>.claude/skills/</code></strong> y de cada SKILL.md lee solo la cabecera: <code>name</code> y <code>description</code>. Mete esas descripciones en el contexto como catálogo. Son los 3,3 KB de "descripciones de skills" que reporta <code>doctor</code>. El cuerpo completo aún no está cargado.</li>
-<li><strong>El hook 1 inyecta</strong> <em>"Read docs/wiki/harness/user-profile.md before acting. Use orient..."</em>.</li>
-<li><strong>Claude carga el cuerpo de <code>orient</code></strong> usando la herramienta Skill, porque el hook se lo pide y la descripción dice "Always-on". Ahí lee la regla: "No turn ends in seco" y el bloque de cuatro intenciones:</li>
-</ol>
-<pre class="inject">📍 Dónde estás — the project phase/state (the map)
-✅ Qué acabas de hacer — one line, in the user's language
-🧭 Por qué — the technical why, scaled to the dial
-➡️ Siguiente — 1-3 concrete options, ending in a question</pre>
-<ol start="4">
-<li><strong>El SKILL.md apunta a <code>references/orientation-contract.md</code></strong> (línea 63) para el detalle: qué significa cada nivel L0 a L3 y cómo combinarlo con el nivel técnico. Claude lo lee si necesita el detalle.</li>
-<li><strong>Claude lee tu perfil</strong>, ve <code>accompaniment: L0</code> y <code>technical_level: non-technical</code>, y aplica L0 ("cavernícola"): solo ✅ y ➡️, una opción, pregunta de sí o no.</li>
-</ol>
-<p>Las cuatro líneas son intenciones, no texto fijo: Claude las redacta cada vez en tu idioma. Lo que no cambia es el orden ni que la última sea una pregunta. Ejemplo de cierre en L0: <em>"✅ He leído el repo. ➡️ ¿Empiezo por los notebooks?"</em></p>
-<p>El perfil lo escribió <code>onboard</code> con tus respuestas. Edítalo a mano, cambia L0 por L2, y verás cambiar el tono al instante sin tocar código.</p>
-
-<h2 id="commands">8. Los cuatro slash commands <span class="label l-you">los lanzas tú</span></h2>
-<p>Cada fichero de <code>.claude/commands/</code> es un prompt. Escribes <code>/nombre</code>, Claude recibe el texto, y él ejecuta el comando <code>rsc</code> que se le indica.</p>
-<div class="wrap"><table>
-<tr><th>Command</th><th>Texto que recibe Claude</th><th>Comando rsc que acaba ejecutando</th></tr>
-<tr><td>/save-session</td><td>"Invoke memory:save with the current local session identifiers. Persist only allowed git and SDD ledger metadata; never include conversation or file content."</td><td><code>rsc memory save --session &lt;id&gt;</code></td></tr>
-<tr><td>/resume-session</td><td>"Invoke memory:resume for the current branch and worktree. Label a nearby branch result as nearby; never merge it silently."</td><td><code>rsc memory resume</code></td></tr>
-<tr><td>/learn "texto"</td><td>"Invoke memory:learn for exactly one proposed lesson. After individual explicit approval, run rsc memory learn... Without that approval, write nothing."</td><td><code>rsc memory learn --text ... --approve</code></td></tr>
-<tr><td>/checkpoint</td><td>"Run sello freeze, complete the required review, then run sello approve only with the observed lenses. Do not treat freeze as approval."</td><td><code>rsc sello freeze</code> / <code>approve</code></td></tr>
-</table></div>
-<p><code>/checkpoint</code> pertenece al sistema "sello", que en tu proyecto está desactivado (<code>rsc doctor</code> lo reporta como <code>enabled: false</code>). Está instalado porque el comando existe en el catálogo, pero no hará nada útil hasta activar sello.</p>
-
-<h2 id="doctor">9. rsc doctor y rsc repair</h2>
-<div class="two">
-<div class="box"><h4>rsc doctor: diagnostica, no toca nada</h4><p>Compara lo que <code>.rsc.json</code> declara con lo que hay en disco. Comprueba que cada hook registrado apunta a un fichero que existe (un clon fresco trae settings.json pero no <code>.rsc/</code>, y sin este chequeo parecería sano). Lista skills instaladas y faltantes, comandos sin respaldo, backups, estado de sello, modo de memoria, y un presupuesto de contexto: cuántos KB entran por sesión y por turno.</p></div>
-<div class="box"><h4>rsc repair: arregla, con una frontera clara</h4><p>Cada hallazgo nace clasificado como <em>restore</em> o <em>change</em>. Restore es devolver el harness a lo ya declarado: un enlace roto, un hook duplicado, una carpeta de un layout viejo. Eso lo hace solo, tras crear un backup. Change es alterar una decisión: cambiar de asistente, adoptar una skill que añadió un compañero, desarmar una guarda. Eso lo pregunta uno a uno.</p></div>
+<div class="frame" data-slide>
+  <section class="slide">
+    <div class="s-kicker">Guardias</div>
+    <div class="s-title">Cuatro guardias dicen «no» antes de que el daño ocurra</div>
+    <div class="dwrap">
+      <div class="diagram">
+        <div class="row" style="gap:64px">
+          <div class="node hero" style="--i:0;width:368px;height:360px">
+            <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><line x1="6" x2="6" y1="3" y2="15"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/></svg></span>
+            <h4>ship-guard</h4>
+            <p>No vuelves a main con commits sin subir: primero push y PR</p>
+            <span class="ev">.no-ship-guard</span>
+          </div>
+          <div class="node" style="--i:1;width:368px;height:360px">
+            <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" x2="9.01" y1="9" y2="9"/><line x1="15" x2="15.01" y1="9" y2="9"/></svg></span>
+            <h4>gitmoji-guard</h4>
+            <p>Un commit sin gitmoji no entra; te propone cuál poner</p>
+            <span class="ev">.no-gitmoji</span>
+          </div>
+          <div class="node" style="--i:2;width:368px;height:360px">
+            <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="5" x="2" y="3" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/></svg></span>
+            <h4>archive-guard</h4>
+            <p>Nadie lee lo que sweep archivó por no ser verdad</p>
+            <span class="ev">.no-archive-guard</span>
+          </div>
+          <div class="node" style="--i:3;width:368px;height:360px">
+            <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg></span>
+            <h4>danger-guard</h4>
+            <p>rm -rf, push --force, DROP: pide confirmación</p>
+            <span class="ev">.no-danger-guard</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="s-foot"><b>danger-guard</b> solo vigila a perfiles no técnicos o mixtos; a un perfil técnico no le para.</div>
+  </section>
 </div>
-<p>Salida de <code>rsc doctor</code> en tu proyecto hoy: 9 skills instaladas, 0 faltantes, hooks cableados, 4 backups, sello desactivado, memoria en modo full y lista. Presupuesto: 6,9 KB por arranque, 0 KB por turno, 3,3 KB de descripciones de skills siempre en contexto.</p>
-<p>El hook 1 tiene una sección "un harness roto se arregla solo": si Claude detecta síntomas (no ve skills, un hook se repite, <code>.rsc.json</code> no cuadra), debe ejecutar <code>doctor</code>, describir el síntoma en una línea y ofrecer <code>repair</code> una sola vez por sesión.</p>
+<p class="cap">Todas fallan abiertas: si no pueden decidir (sin git, rama suelta, error interno), dejan pasar.</p>
 
-<h2 id="grandes">10. Lo que añade un proyecto grande</h2>
-<p>Tu plan dejó varias piezas <em>diferidas</em> por ser un proyecto pequeño. Con un plan mediano o grande, el mismo <code>targets/claude.js</code> cablea además estos hooks. La diferencia clave: <strong>no imprimen avisos, bloquean</strong>. Devuelven una decisión <code>deny</code> por stdout y Claude Code cancela el comando antes de ejecutarlo.</p>
-<div class="wrap"><table>
-<tr><th>Script</th><th>Evento</th><th>Qué hace</th></tr>
-<tr><td>danger-guard.mjs</td><td>PreToolUse (Bash)</td><td>Lee el comando que Claude va a ejecutar. Si es irreversible (<code>rm -rf</code>, <code>git push --force</code>, <code>git reset --hard</code>, <code>git clean</code>...), responde <code>ask</code>: Claude Code te pide confirmación y te dice qué destruye ese comando. Si tu perfil es <code>mixed</code> solo avisa; si es <code>technical</code> no actúa.</td></tr>
-<tr><td>gitmoji-guard.mjs</td><td>PreToolUse (Bash)</td><td>Si el comando es <code>git commit</code> y el mensaje no empieza por un emoji de la convención gitmoji, lo rechaza.</td></tr>
-<tr><td>ship-guard.mjs</td><td>PreToolUse (Bash)</td><td>Impide cambiar a main o mergear a main fuera del flujo <code>ship</code>. Con <code>sello.mjs</code> activado, además exige que los bytes que se commitean sean exactamente los que se revisaron: un "sello" firma el contenido revisado y el guard compara.</td></tr>
-<tr><td>userprompt-gate.mjs</td><td>UserPromptSubmit</td><td>En cada mensaje tuyo reinyecta la regla "una feature nueva pasa por <code>grill-with-docs</code> y <code>to-spec</code> antes de escribir código". Se inyecta en cada turno porque en sesiones largas la instrucción del arranque queda lejos y el modelo la olvida.</td></tr>
+<!-- ===================== 5 · INVENTARIO ===================== -->
+<h2 id="inventario">Qué trae instalado</h2>
+<p class="prose">Las cifras salen de <code>manifest.json</code>, el que genera el catálogo. Lo que acaba en tu proyecto depende del perfil (<code>minimal</code>, <code>core</code>, <code>ui</code>, <code>full</code>); si una tarea pide una skill que no tienes, <code>suggest</code> te la propone.</p>
+<div class="stats">
+  <div class="stat"><b>327</b><span>skills en 25 dominios</span></div>
+  <div class="stat"><b>36</b><span>agentes</span></div>
+  <div class="stat"><b>43</b><span>entradas de comando</span></div>
+  <div class="stat"><b>8</b><span>skills externas fijadas a un commit</span></div>
+</div>
+
+<h3>Los 36 agentes, por oficio</h3>
+<div class="wrap"><table class="tbl">
+  <thead><tr><th>Oficio</th><th>Cuántos</th><th>Para qué</th></tr></thead>
+  <tbody>
+    <tr><td>Revisores por lenguaje o stack</td><td>18</td><td>Python, TypeScript, React, Go, Rust, Postgres, FastAPI, Django, RAG… Revisan con las reglas de su stack.</td></tr>
+    <tr><td>Resolutores de build</td><td>10</td><td>Reproducen un build roto y aplican el arreglo mínimo comprobado. Los llama <code>/build-fix</code>.</td></tr>
+    <tr><td>Revisión adversarial y lectura</td><td>5</td><td><code>refuter-correctness</code>, <code>refuter-security</code>, <code>refuter-tests</code> intentan tumbar un cambio en verde; <code>finding-verifier</code> intenta tumbar cada hallazgo; <code>lector-masivo</code> lee ficheros y logs enormes y devuelve solo lo que importa.</td></tr>
+    <tr><td><code>developer</code></td><td>1</td><td>La mano que implementa un ticket con test primero, dentro de <code>implement-spec</code>.</td></tr>
+    <tr><td><code>frontend-reviewer</code></td><td>1</td><td>Revisa la interfaz en ejecución; el roadmap lo pide antes de lanzar.</td></tr>
+    <tr><td><code>spec-miner</code></td><td>1</td><td>Saca la spec implícita de un código que no la tiene.</td></tr>
+  </tbody>
 </table></div>
-<p>Además instala cuatro agentes base en <code>.claude/agents/</code> (revisor, depurador, resolutor de builds, planificador) y un revisor específico por stack. Se activan cuando el proyecto desarrolla la necesidad: <code>rsc reassess</code> comprueba la evidencia y propone un plan nuevo que tú tienes que aceptar.</p>
 
-<h2 id="resumen">11. Tabla resumen</h2>
-<div class="wrap"><table>
-<tr><th>Fichero</th><th>Evento</th><th>Tipo</th><th>Condición</th><th>Efecto</th></tr>
-<tr><td>session-start.mjs</td><td>SessionStart</td><td>Inyecta</td><td>Siempre el cuerpo; 9 avisos condicionales</td><td>Claude lee el perfil y cierra con brújula</td></tr>
-<tr><td>worklog-checkpoint.mjs</td><td>PreCompact, SessionEnd</td><td>Inyecta</td><td>Existe docs/wiki/</td><td>Pide escribir el worklog si hubo trabajo</td></tr>
-<tr><td>adapter start</td><td>SessionStart</td><td>Inyecta si hay registro</td><td>Registro previo de la rama</td><td>Claude sabe dónde se quedó</td></tr>
-<tr><td>adapter request/edit/boundary/turn/compact/end</td><td>Los seis restantes</td><td>Silencioso</td><td>Hubo trabajo real</td><td>Actualiza el diario en .rsc/memory/</td></tr>
-<tr><td>hook-once.mjs</td><td>Interno</td><td>Silencioso</td><td>Dos scopes cableados</td><td>Evita inyección doble</td></tr>
-<tr><td>worktree-reaper.mjs</td><td>Interno (lo llama el hook 1)</td><td>Silencioso</td><td>Hay .git</td><td>Lista worktrees ya mergeados</td></tr>
-<tr><td>commands/*.md</td><td>Cuando escribes /nombre</td><td>Prompt</td><td>Tú lo pides</td><td>Claude ejecuta el comando rsc indicado</td></tr>
+<h3>Skills externas</h3>
+<p class="prose">No vienen en el paquete: se bajan al instalar, fijadas a un commit y con el hash de cada fichero comprobado. Si uno no cuadra, no se escribe nada (<a href="../adr/ADR-001-entradas-externas-en-el-catalogo.md">ADR-001</a>). El plugin de terceros que antes daba el método de construir salió del harness; ahora lo cubren estas (<a href="../adr/README.md">ADR-002</a>).</p>
+<div class="wrap"><table class="tbl">
+  <thead><tr><th>Skill</th><th>De dónde</th><th>Para qué</th></tr></thead>
+  <tbody>
+    <tr><td><code>tdd</code>, <code>diagnosing-bugs</code>, <code>codebase-design</code></td><td>mattpocock/skills</td><td>Test primero, depurar reproduciendo, y el diseño de módulos que <code>tdd</code> consulta.</td></tr>
+    <tr><td><code>humanizer</code></td><td>blader/humanizer</td><td>Quitar el tono de texto escrito por IA.</td></tr>
+    <tr><td><code>gemini-frontend-design</code>, <code>modern-web-guidance</code>, <code>stitch-extract-design-md</code>, <code>ego-browser</code></td><td>Google, GoogleChrome, google-labs-code, citrolabs</td><td>Diseño y web moderna, en los perfiles <code>ui</code> y <code>full</code>.</td></tr>
+  </tbody>
 </table></div>
 
-<div class="note"><strong>Corrección sobre lo dicho antes.</strong> En la conversación te mostré el SKILL.md completo de <code>suggest</code> (130 líneas) como "lo que inyecta el hook". No es exacto: el hook inyecta el fichero corto de tres líneas. El SKILL.md completo lo carga Claude después, por su cuenta, porque el texto corto le dice "use suggest". El resultado es parecido, pero la mecánica es distinta y conviene explicarla bien.</div>
+<h3>Comandos fijos</h3>
+<p class="prose">De las 43 entradas de comando, diez son fijas en todos los proyectos: <code>/build-fix</code>, <code>/refactor-clean</code>, <code>/test-coverage</code>, <code>/update-docs</code>, <code>/checkpoint</code>, <code>/harness-audit</code>, <code>/security-scan</code>, <code>/learn</code>, <code>/save-session</code> y <code>/resume-session</code>. El resto delega en un agente concreto (por ejemplo, <code>/python-review</code>). Y cualquier skill se lanza escribiendo su nombre con barra: <code>/overview start</code>, <code>/redesign</code>, <code>/pr</code>.</p>
+
+<!-- ===================== 6 · MANTENER ===================== -->
+<h2 id="mantener">doctor diagnostica; repair devuelve el harness a lo declarado</h2>
+<p class="prose"><code>doctor</code> compara lo que hay en tu proyecto con lo que dice el plan aceptado: hooks que faltan, skills cambiadas, plugins sin instalar. <code>repair</code> lo arregla, enseña antes lo que va a tocar, guarda copia y nunca pisa las skills que escribiste a mano.</p>
+<pre class="inject">npx @damiangilgonzalez/harness doctor
+npx @damiangilgonzalez/harness@latest repair --dry-run</pre>
+
+<footer>
+  Sigue con <a href="tres-sesiones-con-memoria.html">Tres sesiones con memoria</a> (la misma maquinaria, contada como una historia) o vuelve al <a href="../../README.md#cómo-trabajamos-de-principio-a-fin">README</a>.
+</footer>
 </main>
+
+<script>
+/* Escala cada lienzo 1920×1080 al ancho de su marco y dibuja los conectores midiendo los nodos.
+   offsetLeft/offsetTop son relativos al .diagram y no les afecta el transform: scale. */
+function fit(){
+  document.querySelectorAll('[data-slide]').forEach(f=>{
+    f.querySelector('.slide').style.transform=`scale(${f.clientWidth/1920})`;
+  });
+}
+function pos(el,root){let x=0,y=0,n=el;while(n&&n!==root){x+=n.offsetLeft;y+=n.offsetTop;n=n.offsetParent;}return{x,y};}
+function draw(){
+  document.querySelectorAll('.diagram').forEach(d=>{
+    const svg=d.querySelector('.links'); if(!svg) return;
+    svg.innerHTML='<defs><marker id="a'+Math.random().toString(36).slice(2,7)+'" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--link)"/></marker></defs>';
+    const mid=svg.querySelector('marker').id;
+    d.querySelectorAll('[data-to]').forEach(from=>{
+      from.dataset.to.split(',').forEach(id=>{
+        const to=document.getElementById(id); if(!to) return;
+        const a=pos(from,d), b=pos(to,d);
+        const x1=a.x+from.offsetWidth+8, y1=a.y+from.offsetHeight/2;
+        const x2=b.x-8, y2=b.y+to.offsetHeight/2;
+        const mx=(x1+x2)/2;
+        const p=document.createElementNS('http://www.w3.org/2000/svg','path');
+        p.setAttribute('d',`M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2},${y2}`);
+        p.setAttribute('fill','none');p.setAttribute('stroke','var(--link)');p.setAttribute('stroke-width','2.5');
+        p.setAttribute('stroke-linecap','round');p.setAttribute('marker-end',`url(#${mid})`);
+        svg.appendChild(p);
+      });
+    });
+  });
+}
+function layout(){fit();draw();}
+document.fonts.ready.then(layout);
+addEventListener('resize',layout);
+layout();
+const io='IntersectionObserver' in window?new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}}),{threshold:.2}):null;
+document.querySelectorAll('[data-slide]').forEach(f=>io?io.observe(f):f.classList.add('in'));
+</script>
+</body>
+</html>
