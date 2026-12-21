@@ -161,3 +161,61 @@ test('backend-only project and .rsc/.no-stack-hints: no Inspo at all', () => {
   assert.doesNotMatch(run(project({ 'package.json': '{"dependencies":{"express":"5.0.0"}}', '.env': 'K=1\n' })), /Inspo/);
   assert.doesNotMatch(run(project({ ...REACT, '.rsc/.no-stack-hints': '' })), /Inspo/);
 });
+
+// Chrome DevTools MCP (issue #66, ADR-001 D5): como Context7 e Inspo, el harness NO lo conecta. Un
+// proyecto de front sin él recibe una vez el comando con la versión fijada (nunca @latest: un `npx`
+// sin versión ejecuta lo último que alguien publique). Si ya está conectado o hay `.no-chrome-devtools`,
+// no se avisa. La detección mira ~/.claude.json (usuario y proyecto) y el .mcp.json del proyecto.
+const DEVTOOLS_ADD = /claude mcp add --scope user chrome-devtools -- npx -y chrome-devtools-mcp@\d+\.\d+\.\d+\b/;
+const DEVTOOLS_CFG = { type: 'stdio', command: 'npx', args: ['-y', 'chrome-devtools-mcp@1.17.0'] };
+
+test('Chrome DevTools: un proyecto de front sin el MCP recibe el comando con versión exacta, no @latest', () => {
+  const out = run(project(REACT));
+  assert.match(out, /Chrome DevTools MCP/);
+  assert.match(out, DEVTOOLS_ADD);
+  assert.doesNotMatch(out, /chrome-devtools-mcp@latest/);
+  assert.match(out, /\/mcp/, 'dice cómo comprobar que quedó conectado');
+  assert.match(out, /If they decline, create \.rsc\/\.no-chrome-devtools/);
+});
+
+test('Chrome DevTools: en el .mcp.json del proyecto, no se avisa', () => {
+  const out = run(project({ ...REACT, '.mcp.json': JSON.stringify({ mcpServers: { 'chrome-devtools': DEVTOOLS_CFG } }) }));
+  assert.doesNotMatch(out, /Chrome DevTools MCP/);
+  assert.match(out, /rsc front-end model/);
+});
+
+test('Chrome DevTools: con otra clave pero su paquete, en el ~/.claude.json de usuario o de este proyecto, no se avisa', () => {
+  const user = run(project(REACT), {}, { '.claude.json': JSON.stringify({ mcpServers: { depurador: DEVTOOLS_CFG } }) });
+  assert.doesNotMatch(user, /Chrome DevTools MCP/);
+  const root = project(REACT);
+  const scoped = run(root, {}, { '.claude.json': JSON.stringify({ projects: { [root]: { mcpServers: { 'chrome-devtools': DEVTOOLS_CFG } } } }) });
+  assert.doesNotMatch(scoped, /Chrome DevTools MCP/);
+});
+
+test('Chrome DevTools: conectado solo en OTRO proyecto, aquí se sigue ofreciendo', () => {
+  const claudeJson = JSON.stringify({ projects: { '/somewhere/else': { mcpServers: { 'chrome-devtools': DEVTOOLS_CFG } } } });
+  assert.match(run(project(REACT), {}, { '.claude.json': claudeJson }), DEVTOOLS_ADD);
+});
+
+test('Chrome DevTools: un ~/.claude.json roto no rompe el hook: se trata como no conectado', () => {
+  const out = run(project(REACT), {}, { '.claude.json': '{ not json' });
+  assert.match(out, /rsc front-end model/);
+  assert.match(out, DEVTOOLS_ADD);
+});
+
+test('Chrome DevTools: .rsc/.no-chrome-devtools calla el aviso y deja el resto', () => {
+  const out = run(project({ ...REACT, '.rsc/.no-chrome-devtools': '' }));
+  assert.match(out, /rsc front-end model/);
+  assert.doesNotMatch(out, /Chrome DevTools MCP/);
+  assert.match(out, /Inspo/, 'el otro MCP sigue su propio interruptor');
+});
+
+test('Chrome DevTools: un proyecto sin front y .rsc/.no-stack-hints no lo reciben', () => {
+  assert.doesNotMatch(run(project({ 'package.json': '{"dependencies":{"express":"5.0.0"}}', '.env': 'K=1\n' })), /Chrome DevTools/);
+  assert.doesNotMatch(run(project({ ...REACT, '.rsc/.no-stack-hints': '' })), /Chrome DevTools/);
+});
+
+test('Chrome DevTools: el aviso no empuja el payload fuera del presupuesto del hook', () => {
+  const out = run(project(REACT));
+  assert.ok(out.length <= 9000, `payload ${out.length} chars`);
+});

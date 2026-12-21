@@ -279,6 +279,19 @@ de front. Si dices que no, crea `.rsc/.no-inspo` y no vuelve a preguntar.
 
 ![La página del MCP: pantallas, componentes de referencia y un DESIGN.md por web](docs/img/readme/readme-inspo-captura-mcp.png)
 
+### Depurar la página en vivo: Chrome DevTools MCP
+
+Para ver la consola, la red y las trazas de rendimiento de una página abierta, el agente puede usar el MCP de
+[Chrome DevTools](https://github.com/ChromeDevTools/chrome-devtools-mcp) (BSD-3-Clause). **El harness no lo
+conecta por ti**: en un proyecto de front, la primera vez que hay que depurar o medir una página te da el
+comando, con la versión fijada (nunca `@latest`), y lo ejecutas tú:
+
+```bash
+claude mcp add --scope user chrome-devtools -- npx -y chrome-devtools-mcp@1.17.0
+```
+
+Reinicia Claude Code y comprueba con `/mcp`. Si dices que no, crea `.rsc/.no-chrome-devtools` y no vuelve a preguntar.
+
 ### Sin diseño propio: la colección DESIGN.md de marcas reales
 
 [awesome-design-md](https://github.com/VoltAgent/awesome-design-md) (licencia MIT) reúne 134 `DESIGN.md`
@@ -763,16 +776,22 @@ En Claude Code quedan activados `skins`, `savvy-progress`, `context-bar`, `promp
 >
 > Después, reinicia Claude Code. ¿No quieres el aviso en un proyecto? Crea `.rsc/.no-plugin-check`.
 
-En cifras: 317 skills, 36 agentes y 43 entradas de comando, para 17 asistentes
+Hay tres plugins de terceros que **no** van de serie: `floorplan` (mapa de tu código), `openaeo` (auditoría de
+cómo te ven las búsquedas con IA) y `web-agent-testers` (testers que usan tu web como personas). Cada uno se activa solo
+si el proyecto tiene la skill de su dominio (`codebase-onboarding`, `seo-geo`, `revision-interfaz`), con el marketplace
+fijado a un commit revisado (hace falta Claude Code 2.1.324 o posterior). Un `false` tuyo en `enabledPlugins` se respeta, y
+el aviso de arriba te da el comando para instalarlos.
+
+En cifras: 322 skills, 36 agentes y 43 entradas de comando, para 17 asistentes
 (Claude Code, Codex, Cursor, Copilot, Gemini…). Detalle en la [referencia técnica](docs/referencia-tecnica.md).
 
 ---
 
 ## Catálogo
 
-![317 skills por dominio](docs/img/readme/readme-15-catalogo.png)
+![322 skills por dominio](docs/img/readme/readme-15-catalogo.png)
 
-317 skills en 25 dominios: software, negocio, contenido, datos e IA.
+322 skills en 25 dominios: software, negocio, contenido, datos e IA.
 Cada una se activa sola cuando la tarea encaja.
 
 **[Ver el catálogo completo →](docs/catalogo.md)** · [Referencia técnica](docs/referencia-tecnica.md) ·

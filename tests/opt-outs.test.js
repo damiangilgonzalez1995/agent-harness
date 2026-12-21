@@ -47,3 +47,9 @@ test('projectOptOuts drops unknown names, dedupes and sorts', () => {
   assert.deepEqual(projectOptOuts(['ship-guard', 'gitmoji', 'gitmoji', 'invented']), ['gitmoji', 'ship-guard']);
   assert.deepEqual(projectOptOuts(undefined), []);
 });
+
+test('chrome-devtools es un interruptor de máquina, como inspo y context7: conectar un MCP es decisión de cada persona', () => {
+  assert.ok(MACHINE_OPT_OUTS.includes('chrome-devtools'));
+  assert.equal(PROJECT_OPT_OUTS.includes('chrome-devtools'), false);
+  assert.deepEqual(projectOptOuts(['chrome-devtools', 'inspo', 'gitmoji']), ['gitmoji']);
+});

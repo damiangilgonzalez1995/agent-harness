@@ -1,1 +1,182 @@
-[]
+[
+  {
+    "id": "ego-browser",
+    "repo": "citrolabs/ego-lite",
+    "commit": "2240a0a7920fd185bbd79394d5c7a804c9892349",
+    "path": "skills/ego-browser",
+    "license": "MIT",
+    "description": "Use when the agent must operate a real logged-in Chromium session: open sites, fill forms, take screenshots, QA a web app. Needs the separate ego lite app installed. NOT the Chrome DevTools MCP (a debugger over your own Chrome), NOT Playwright test code (that is `e2e-testing`).",
+    "tags": [
+      "automation",
+      "qa",
+      "chromium"
+    ],
+    "profiles": [
+      "ui",
+      "full"
+    ],
+    "exclude": [
+      "assets",
+      "agents"
+    ],
+    "files": [
+      {
+        "path": "SKILL.md",
+        "sha256": "d432beeff0dcb9ee21a7bc172c68afe0a4f9ebf9a12d2d4b7a1e4ce8b4f98ccb"
+      },
+      {
+        "path": "references/clearing-state.md",
+        "sha256": "f22189d2c7c9c769f7884eb317704de9db4958a5b456690d78a978459767be94"
+      },
+      {
+        "path": "references/install-macos.md",
+        "sha256": "59e7103d5a9f4e243f2562a21adb75ba6d1d6109d7b4d7fa3c137258c18a7316"
+      },
+      {
+        "path": "references/install-windows.md",
+        "sha256": "a58334084fb2c531fd2065a0736a9d96f6d02ad49e4e4bd5d62efc6617dc4def"
+      },
+      {
+        "path": "references/install.md",
+        "sha256": "c58027080a75aded7e637353ee19496a7d3ffbe0a0297e75fdec615cbde33c64"
+      },
+      {
+        "path": "scripts/install.ps1",
+        "sha256": "79d03afb86802e0cb071d4cd42dddbc8f3cb61e26c529da89fb171ee0b40cd5a"
+      },
+      {
+        "path": "scripts/install.sh",
+        "sha256": "0dcfb371dc37c61fb61cf31747d9c97f72f5b071147815857734d2096db9d2a3"
+      }
+    ]
+  },
+  {
+    "id": "gemini-frontend-design",
+    "repo": "google-gemini/demolab",
+    "commit": "5fea8df7114d443f147665f2c9917889361c1444",
+    "path": "skills/gemini-frontend-design",
+    "license": "Apache-2.0",
+    "description": "Use when designing or redesigning a website or web app and the brief needs a committed visual direction: typography, proportion, colour, custom imagery and motion, checked on the rendered page. NOT the Tailwind/Next.js build (that is `design`), NOT the AI-generic rescue (that is `tastemaker`).",
+    "tags": [
+      "frontend",
+      "design",
+      "web"
+    ],
+    "profiles": [
+      "ui",
+      "full"
+    ],
+    "files": [
+      {
+        "path": "SKILL.md",
+        "sha256": "ddb259be8994bd83beaac0c70eaa0d199175c4b54e4200bed5b82c0ec1614e23"
+      }
+    ]
+  },
+  {
+    "id": "humanizer",
+    "repo": "blader/humanizer",
+    "commit": "772ddef05eaca885ea74a24eb3ff56c96a200a3b",
+    "path": "skills/humanizer",
+    "license": "MIT",
+    "description": "Use to rewrite English prose that reads as AI-written (not-X-but-Y, forced triads, stock words, filler) so it sounds like its author without changing what it says. NOT the register rewrite in the user's own language (that is `bro`), NOT an audit that names each tell (that is `unslop`).",
+    "tags": [
+      "writing",
+      "editing",
+      "ai-tells"
+    ],
+    "profiles": [
+      "core",
+      "ui",
+      "full"
+    ],
+    "files": [
+      {
+        "path": "SKILL.md",
+        "sha256": "c9eeeb780531b412312b4649be974920306daa8676568e1be7ba7fddf33cb5d5"
+      }
+    ]
+  },
+  {
+    "id": "modern-web-guidance",
+    "repo": "GoogleChrome/modern-web-guidance",
+    "commit": "f86bda736bdb4cf7391e097b74adb0c2c8b700d0",
+    "path": "skills/modern-web-guidance",
+    "license": "Apache-2.0",
+    "description": "Use before writing HTML, CSS or client-side JS (dialogs, popovers, forms, view transitions, scroll animation, Core Web Vitals) to look up current web-platform practice instead of obsolete patterns. NOT design direction (that is `gemini-frontend-design`), NOT React/Next.js structure (that is `react`).",
+    "tags": [
+      "frontend",
+      "css",
+      "html",
+      "web-platform"
+    ],
+    "profiles": [
+      "ui",
+      "full"
+    ],
+    "exclude": [
+      "guides"
+    ],
+    "files": [
+      {
+        "path": "SKILL.md",
+        "sha256": "a7d4ef83cd43097ba2f79da609c1c608602802b1a9d53ac49d7f656e09d42b91"
+      }
+    ]
+  },
+  {
+    "id": "stitch-extract-design-md",
+    "repo": "google-labs-code/stitch-skills",
+    "commit": "10b1e077b1f59054af29a3bce87988741f4784e3",
+    "path": "plugins/stitch-design/skills/extract-design-md",
+    "license": "Apache-2.0",
+    "description": "Use to reverse-engineer a DESIGN.md (colours, type, spacing, components) from an existing frontend codebase or a live site URL, in the format Stitch reads. NOT picking a brand DESIGN.md from a catalogue (that is `design`), NOT codifying a won look as a style skill (that is `design-dna`).",
+    "tags": [
+      "design",
+      "design-system",
+      "design-md",
+      "stitch"
+    ],
+    "profiles": [
+      "ui",
+      "full"
+    ],
+    "exclude": [
+      "tests"
+    ],
+    "files": [
+      {
+        "path": "SKILL.md",
+        "sha256": "479b62716bcd90e239a0e6766d490050b2281e12f6cd2cd58f86b29fe6a323ba"
+      },
+      {
+        "path": "examples/DESIGN.md",
+        "sha256": "9a14478effd073d9fefc1f0e1084aab299078603d248406f1381462cd5a01c26"
+      },
+      {
+        "path": "references/angular.md",
+        "sha256": "d43ea54ae1fb25d72f4d2ae28df73bf3c16b92d9da35a6638f5aa572ceeff8b3"
+      },
+      {
+        "path": "references/plain-css.md",
+        "sha256": "a4e7a8efa8d8d7b33a214a4b146263bb029ba4ead478305436e7bb7ebeace80a"
+      },
+      {
+        "path": "references/react-tailwind.md",
+        "sha256": "9b48abffd0240e7721edaa1526674699fbaaab5838efb5fac0276b7e5efc8e15"
+      },
+      {
+        "path": "references/svelte.md",
+        "sha256": "f17530d1f2274ef5a8764355c979c992fe5c64a88a03270b69f43099fc117b9b"
+      },
+      {
+        "path": "references/vue.md",
+        "sha256": "df8f4d1e166e4cca4d01a60f28a1ecf35ce45787669a79008ea0cad1ec709f9f"
+      },
+      {
+        "path": "scripts/extract-live-url.mjs",
+        "sha256": "6b84892bf7799d22609d0a02e4aae4b5faac45556dd1ad2822c0536c47565576"
+      }
+    ]
+  }
+]

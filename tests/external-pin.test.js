@@ -329,3 +329,60 @@ test('sin nada raro, el informe no lanza avisos de contenido', async () => {
   const r = await pin({ file: catalogFile() });
   assert.doesNotMatch(r.report.join('\n'), /invisibles|allowed-tools|hooks/i);
 });
+
+// ---------------------------------------------------------------------------------------------------
+// --exclude: carpetas de la skill que no se pinan (corpus que se sirve por otro canal, tests del repo)
+// ---------------------------------------------------------------------------------------------------
+
+test('--exclude deja fuera esa carpeta, la guarda en la entrada y lo dice en el informe', async () => {
+  const file = catalogFile();
+  const r = await pin({ file, exclude: ['references'] });
+  assert.equal(r.ok, true, r.reason);
+  const [entry] = readCatalog(file);
+  assert.deepEqual(entry.files.map((f) => f.path), ['SKILL.md']);
+  assert.deepEqual(entry.exclude, ['references']);
+  assert.match(r.report.join('\n'), /fuera.*references\/guia\.md|references\/guia\.md.*fuera/is);
+});
+
+test('--exclude casa por carpeta entera, no por prefijo de texto', async () => {
+  const file = catalogFile();
+  const r = await pin({ file, exclude: ['ref'] });
+  assert.equal(r.ok, true, r.reason);
+  assert.deepEqual(readCatalog(file)[0].files.map((f) => f.path), ['SKILL.md', 'references/guia.md']);
+});
+
+test('al subir de commit una entrada con exclude no vuelve a meter lo excluido', async () => {
+  const file = catalogFile();
+  await pin({ file, exclude: ['references'] });
+  const r = await pinExternal({ id: 'ejemplo-externa', commit: SHA_2, file, fetchImpl: fakeGithub(), skillIds: ['fastapi'] });
+  assert.equal(r.ok, true, r.reason);
+  const [entry] = readCatalog(file);
+  assert.deepEqual(entry.exclude, ['references']);
+  assert.deepEqual(entry.files.map((f) => f.path), ['SKILL.md', 'scripts/nuevo.md']);
+});
+
+test('--exclude no puede dejar fuera el SKILL.md: sin él no es una skill', async () => {
+  const file = catalogFile();
+  const before = readFileSync(file, 'utf8');
+  const r = await pin({ file, exclude: ['SKILL.md'] });
+  assert.equal(r.ok, false);
+  assert.match(r.reason, /SKILL\.md/);
+  assert.equal(readFileSync(file, 'utf8'), before);
+});
+
+test('un exclude con ruta rara (.., barra inicial) se rechaza antes de escribir', async () => {
+  for (const bad of ['../x', '/etc', 'a\\b', 'a//b']) {
+    const file = catalogFile();
+    const before = readFileSync(file, 'utf8');
+    const r = await pin({ file, exclude: [bad] });
+    assert.equal(r.ok, false, `exclude "${bad}"`);
+    assert.equal(readFileSync(file, 'utf8'), before);
+  }
+});
+
+test('como programa: --exclude llega a la entrada', () => {
+  const script = join(ROOT, 'scripts', 'external-pin.js');
+  const run = spawnSync(process.execPath, [script, 'x', 'main', '--exclude', 'a,b'], { encoding: 'utf8' });
+  // Una rama se rechaza antes de nada, pero --exclude tiene que ser una opción conocida.
+  assert.doesNotMatch(run.stderr, /opción desconocida/);
+});

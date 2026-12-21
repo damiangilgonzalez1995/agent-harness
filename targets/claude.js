@@ -25,6 +25,30 @@ export const CLAUDE_CODE_MODS = Object.freeze([
   { id: 'where-am-i@harness-mods', marketplace: 'harness-mods', repo: 'damiangilgonzalez1995/rsc-harness' },
 ]);
 
+// Plugins de terceros que acompañan a la skill de su dominio (issue #66, ADR-001 D5). No pasan por el
+// descargador de skills: se declaran en .claude/settings.json y es Claude Code quien los instala; el
+// aviso de plugin-check da el comando exacto mientras falten. A diferencia de los mods de arriba NO van
+// siempre: se declaran solo si alguna de sus `withSkills` está en la instalación, o si el plan los pide
+// por nombre (`policy.plugins`). Una instalación mínima no activa ninguno.
+//
+// `sha` es el commit del repo en el que se comprobó la licencia y que el marketplace queda fijado a él
+// (`extraKnownMarketplaces.<m>.source.ref`, que Claude Code admite desde la v2.1.324). El plugin de cada
+// uno va por ruta relativa dentro de su marketplace, así que fijar el marketplace fija también el plugin.
+// Subir de versión es un PR: cambiar el `sha` aquí, tras leer qué cambió en el repo.
+export const OPTIONAL_PLUGINS = Object.freeze([
+  { id: 'floorplan@floorplan', marketplace: 'floorplan', repo: 'haydenschmitty/floorplan', sha: '94f81b463b7617e06d873ac71323ce71644c8399', license: 'MIT', withSkills: ['codebase-onboarding'] },
+  { id: 'openaeo@jam', marketplace: 'jam', repo: 'wespreadjam/openaeo', sha: 'c2ceed6613c58da37aea4b5e1e4df97f8fb3d659', license: 'MIT', withSkills: ['seo-geo'] },
+  { id: 'web-agent-testers@web-agent-testers', marketplace: 'web-agent-testers', repo: 'pierridotite/web-agent-testers', sha: 'af8259752a2d8677729275ee9f6a389a05f626a5', license: 'MIT', withSkills: ['revision-interfaz'] },
+]);
+
+// Los plugins opcionales que le tocan a esta lista de skills.
+export function optionalPluginsFor(skillIds) {
+  const have = new Set(skillIds || []);
+  return OPTIONAL_PLUGINS.filter((p) => p.withSkills.some((id) => have.has(id)));
+}
+
+const FULL_SHA = /^[0-9a-f]{40}$/;
+
 // Mods que el harness activaba y ya no existen. Al reinstalar se quitan de `enabledPlugins`: si se
 // quedaran, Claude Code buscaría en el marketplace un plugin que ya no está. La lista vive en
 // plugin-check.mjs, que también la necesita y viaja solo como hermano en .rsc/.
@@ -264,6 +288,9 @@ export function wireHook(paths, sourceMd, policy = {}) {
     written.push(operationsSuggest);
   }
 
+  // Lo que alguien puso en `false` a mano es una decisión suya, también para los plugins opcionales:
+  // se anota antes de que `policy.plugins` pise nada y se devuelve al final.
+  const switchedOffByHand = Object.entries(settings.enabledPlugins || {}).filter(([, on]) => on === false).map(([id]) => id);
   if (policy.plugins?.length) {
     settings.enabledPlugins ||= {};
     for (const id of policy.plugins) settings.enabledPlugins[id] = true;
@@ -279,6 +306,17 @@ export function wireHook(paths, sourceMd, policy = {}) {
     if (settings.enabledPlugins[id] !== false) settings.enabledPlugins[id] = true;
   }
   for (const id of RETIRED_CLAUDE_CODE_MODS) delete settings.enabledPlugins[id];
+
+  // Plugins de terceros opcionales: los de la skill de su dominio y los que el plan pide por nombre.
+  const wantedOptional = new Set([...(policy.plugins || []), ...optionalPluginsFor(policy.skillIds).map((p) => p.id)]);
+  for (const { id, marketplace, repo, sha } of OPTIONAL_PLUGINS) {
+    if (!wantedOptional.has(id)) continue;
+    const declared = settings.extraKnownMarketplaces[marketplace];
+    if (!declared) settings.extraKnownMarketplaces[marketplace] = { source: { source: 'github', repo, ref: sha } };
+    // Un pin nuestro (mismo repo, ref de 40 hex) sube al commit actual; una rama o un repo que alguien puso a mano se queda.
+    else if (declared.source?.source === 'github' && declared.source.repo === repo && FULL_SHA.test(declared.source.ref || '')) declared.source.ref = sha;
+    settings.enabledPlugins[id] = !switchedOffByHand.includes(id);
+  }
 
   // Overview: registra sola cada skill de revisión que se lanza, por la herramienta Skill
   // (PostToolUse) o escribiendo `/<skill>` (UserPromptSubmit). Fuera del bloque de hooks de código
