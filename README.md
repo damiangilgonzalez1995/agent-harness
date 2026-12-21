@@ -763,6 +763,12 @@ En Claude Code quedan activados `skins`, `savvy-progress`, `context-bar`, `promp
 >
 > Después, reinicia Claude Code. ¿No quieres el aviso en un proyecto? Crea `.rsc/.no-plugin-check`.
 
+Hay tres plugins de terceros que **no** van de serie: `floorplan` (mapa de tu código), `openaeo` (auditoría de
+cómo te ven las búsquedas con IA) y `web-agent-testers` (testers que usan tu web como personas). Cada uno se activa solo
+si el proyecto tiene la skill de su dominio (`codebase-onboarding`, `seo-geo`, `revision-interfaz`), con el marketplace
+fijado a un commit revisado (hace falta Claude Code 2.1.324 o posterior). Un `false` tuyo en `enabledPlugins` se respeta, y
+el aviso de arriba te da el comando para instalarlos.
+
 En cifras: 322 skills, 36 agentes y 43 entradas de comando, para 17 asistentes
 (Claude Code, Codex, Cursor, Copilot, Gemini…). Detalle en la [referencia técnica](docs/referencia-tecnica.md).
 

@@ -95,3 +95,16 @@ Not distributed here. Each one is downloaded from its repository at the commit p
 | `stitch-extract-design-md` | https://github.com/google-labs-code/stitch-skills (`plugins/stitch-design/skills/extract-design-md`) | Apache-2.0 | `SKILL.md`, its references, the example and the live-URL script (not the repository's tests) |
 | `humanizer` | https://github.com/blader/humanizer (`skills/humanizer`) | MIT | `SKILL.md` |
 | `ego-browser` | https://github.com/citrolabs/ego-lite (`skills/ego-browser`) | MIT | `SKILL.md`, its references and install scripts (not the logos). It needs the ego lite browser, which is installed separately and is not part of this package |
+
+## Third-party Claude Code plugins
+
+Not distributed here. `targets/claude.js` (`OPTIONAL_PLUGINS`) only declares them in `.claude/settings.json`, with the
+marketplace pinned to the commit below, and Claude Code installs them from their own repository; `plugin-check` prints
+the exact command while they are missing. They are declared only when the skill of their domain is in the install,
+or when the plan asks for them by name. Each keeps its own license, checked in its repository at the pinned commit.
+
+| Plugin | Repository | Pinned commit | License | Declared with |
+| --- | --- | --- | --- | --- |
+| `floorplan@floorplan` | https://github.com/haydenschmitty/floorplan | `94f81b4` | MIT | `codebase-onboarding` |
+| `openaeo@jam` | https://github.com/wespreadjam/openaeo | `c2ceed6` | MIT | `seo-geo` |
+| `web-agent-testers@web-agent-testers` | https://github.com/pierridotite/web-agent-testers | `af82597` | MIT | `revision-interfaz` |

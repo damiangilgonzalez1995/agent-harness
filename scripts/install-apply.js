@@ -312,7 +312,8 @@ export async function applyInstall({ skillIds = [], agentIds = [], target, home,
       const files = await writeSkill(target, step.id, base, step.to);
       state.skills[step.id] = { files, base };
     } else if (step.kind === 'hook') {
-      await wireHook(target, paths, join(ensureBase('suggest', cwd, baseVersions), 'SKILL.md'), policy);
+      // `skillIds` viaja con el plan para que el adaptador de Claude declare los plugins de terceros que acompañan a esas skills.
+      await wireHook(target, paths, join(ensureBase('suggest', cwd, baseVersions), 'SKILL.md'), { ...policy, skillIds });
     }
   }
   writeBaseVersions(cwd, baseVersions);
