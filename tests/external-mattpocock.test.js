@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { loadExternalCatalog, externalUpstream } from '../scripts/lib/external-catalog.js';
 import { buildManifest } from '../scripts/build-manifest.js';
 
-// Las tres skills de mattpocock/skills que sustituyen a superpowers (ADR-002, #62). Entran como externas
+// Las tres skills de mattpocock/skills que sustituyen al plugin retirado (ADR-002, #62). Entran como externas
 // (ADR-001): el paquete lleva dónde están y sus hashes, nunca su texto.
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const catalog = loadExternalCatalog();

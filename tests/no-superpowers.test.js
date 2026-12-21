@@ -23,6 +23,7 @@ const ALLOWED = new Map([
   ['targets/plugin-check.mjs', 'RETIRED_PLUGINS: el id del plugin retirado y el aviso del update que dice cómo desinstalarlo'],
   ['docs/adr/ADR-001-entradas-externas-en-el-catalogo.md', 'ADR aceptado: no se edita para cambiar de opinión, y cita la decisión de sacar superpowers'],
   ['docs/adr/ADR-002-superpowers-fuera-del-harness.md', 'es la decisión'],
+  ['docs/adr/README.md', 'el índice enlaza el ADR-002 por su nombre de fichero'],
   ['THIRD_PARTY_NOTICES.md', 'el aviso de mattpocock/skills dice a qué plugin sustituyen las tres externas'],
   // Los tests que prueban la retirada tienen que nombrar lo retirado.
   ['tests/no-superpowers.test.js', 'este fichero'],
