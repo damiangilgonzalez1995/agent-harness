@@ -24,6 +24,7 @@ npx @damiangilgonzalez/harness@latest onboard
 | Instalarlo | [1. Instalar](#1-instalar) |
 | Actualizarlo, compartirlo con el equipo o arreglarlo | [2. Actualizar y mantener](#2-actualizar-y-mantener) |
 | Empezar un proyecto con las preguntas que tocan | [`/overview start`](#antes-de-empezar-un-proyecto-overview-start) |
+| Ver cómo es el trabajo de principio a fin, con un ejemplo | [Cómo trabajamos](#cómo-trabajamos-de-principio-a-fin) |
 | Entender cómo se trabaja (spec primero, test primero) | [3. La metodología](#3-la-metodología) |
 | Diseñar pantallas | [4. Interfaz (UX/UI)](#4-interfaz-uxui) |
 | Tener ideas de diseño de webs reales | [Inspo](#antes-de-diseñar-de-dónde-salen-las-ideas-inspo) |
@@ -178,6 +179,43 @@ Son dos ideas encadenadas:
   `implement` lo pide con `tdd` (la skill de mattpocock/skills que se descarga al instalar) donde sea
   posible, en las costuras (seams) que se acuerdan de antemano.
 
+### Cómo trabajamos, de principio a fin
+
+Así es un proyecto con el harness, contado con un ejemplo: quieres una app para que los socios de
+un club reserven pista.
+
+1. **Antes de escribir código, preguntas.** Lanzas `/overview start` (o dices «grill to start»).
+   El agente lee lo que ya hay y te pregunta por rondas lo que sale caro decidir tarde: qué
+   perfiles hay (socio, monitor, administrador), si habrá varios clubes en la misma app, cómo
+   duran las sesiones, dónde van los secretos. Al acabar deja un **roadmap**: qué skill toca en
+   cada momento del proyecto. [Más abajo, el detalle](#antes-de-empezar-un-proyecto-overview-start).
+2. **Pides la primera pieza y el agente elige el camino por el tamaño.** «Que el socio vea las
+   pistas libres» cabe en una sesión: `grilling` o `grill-with-docs` para aclararla e `implement`
+   para construirla. «El sistema de reservas con pagos y avisos» no cabe: pasa por `to-spec`,
+   `to-tickets` e `implement-spec`. Un cambio de una línea se hace sin más, y el agente lo dice.
+   [La tabla de caminos](#la-cadena-depende-del-tamaño).
+3. **Las decisiones difíciles de deshacer quedan escritas.** Elegir Postgres o cobrar con Stripe va
+   a un ADR con `write-adr`, en `docs/adr/`. Dentro de seis meses alguien preguntará por qué.
+4. **Si toca pantalla, manda una skill de diseño.** `flujo-interfaz` dice cuál; la sección
+   [4. Interfaz](#4-interfaz-uxui) cuenta el resto.
+5. **Se construye con el test primero.** `tdd`: primero el test que falla, luego el código que lo
+   pone en verde. Si algo se rompe, `diagnosing-bugs`: reproducirlo con un comando antes de tocar nada.
+6. **«Hecho» quiere decir «aquí está la salida».** El agente ejecuta los tests y las comprobaciones
+   y te enseña lo que salió. «Debería funcionar» no vale.
+7. **Revisión y PR.** `code-review` mira el cambio contra los estándares del repo y contra lo que
+   se pidió; `pr` abre la PR con la historia, la evidencia y el peligro al fusionar. Tú lees la PR y
+   decides si se fusiona. Cada tarea va en su rama y su copia de trabajo
+   ([una rama, una copia de trabajo](#una-rama-una-copia-de-trabajo)).
+
+Lo que hace el harness solo, sin que lo pidas:
+
+| Cuándo | Qué hace |
+|---|---|
+| En cada mensaje tuyo | Le recuerda al agente la cadena por tamaño (el *gate*), para que no se ponga a programar antes de tener claro qué. |
+| Al abrir una sesión | Le cuenta dónde lo dejaste, las lecciones aprobadas y, si un hito del roadmap ya toca, lo avisa: «toca ahora `hardening`». |
+| Al final de cada turno | La brújula (`orient`) te sitúa: dónde estás, qué ha pasado y cuál es el siguiente paso, como pregunta. |
+| Antes de un comando peligroso | Rechaza un commit sin gitmoji, para antes de volver a `main` sin abrir la PR y, si no eres perfil técnico, pide confirmación antes de un `rm -rf` o un `git push --force`. [Qué se instala](#9-qué-se-instala). |
+
 ### Antes de empezar un proyecto: `/overview start`
 
 ![/overview start: mira el código, pregunta por rondas (producto y arranque técnico) y deja las zonas a revisar y un roadmap de qué skill toca y cuándo](docs/img/readme/readme-39-overview-start.png)
@@ -215,6 +253,9 @@ funcionar» no cuenta.
 | Pequeño (una sesión, un ticket) | `grilling` (la idea aún está verde) o `grill-with-docs` → `implement` |
 | Grande (varias sesiones, muchas piezas) | `grill-with-docs` o `wayfinder` → `to-spec` → `to-tickets` → `implement-spec` |
 | Algo se rompe y no sabes por qué | `diagnosing-bugs`: primero reproducirlo, luego las hipótesis |
+| Una decisión difícil de revertir (base de datos, proveedor, estructura) | `write-adr`: queda escrita en `docs/adr/` |
+| La tarea toca pantalla | `flujo-interfaz`: dice qué skill de diseño manda |
+| Siempre, al construir | `tdd`: el test que falla, primero |
 | Siempre, al final | `code-review` → `pr` |
 
 ![El trabajo grande paso a paso, con lo que deja cada paso](docs/img/readme/readme-05-cadena-grande.png)
