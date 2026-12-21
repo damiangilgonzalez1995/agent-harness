@@ -176,3 +176,10 @@ test('el catálogo rechaza ficheros que solo cambian en mayúsculas (chocan en W
   const errs = errorsOf([entry({ files: [{ path: 'SKILL.md', sha256: HASH }, { path: 'skill.md', sha256: HASH }] })]);
   assert.ok(errs.some((e) => /repetido/.test(e)), errs.join('\n'));
 });
+
+test('exclude admite rutas relativas a la carpeta de la skill y rechaza las raras', () => {
+  assert.deepEqual(errorsOf([entry({ exclude: ['guides', 'tests/unit'] })]), []);
+  for (const bad of ['../x', '/guides', 'a\\b', 'a//b', '', 'a:b']) {
+    assert.ok(errorsOf([entry({ exclude: [bad] })]).some((e) => /exclude/.test(e)), `exclude "${bad}" debería rechazarse`);
+  }
+});
