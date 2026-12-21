@@ -101,7 +101,7 @@ la pide, con la evidencia que lo justifica.
 rsc install --profile minimal   # la base: orient + suggest + bro + unslop + show-me + eli5 + harness + init + teach + tunel-ngrok + hardening + no-me-rayes + overview + sweep + redesign + pr + retro + copypasta
 rsc install --profile core      # la base + el método completo + seguridad (security-scan, secure-coding, agent-safety)
 rsc install --profile ui        # core + todo lo de interfaz
-rsc install --profile full      # ui + el resto de dominios (108 skills); las 327 del catálogo, con `rsc add <id>`
+rsc install --profile full      # ui + el resto de dominios (108 de las 327); lo demás, con `rsc add <id>`
 ```
 
 ---
