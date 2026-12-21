@@ -20,4 +20,6 @@ Si el trabajo cambia algo visible, no está hecho hasta que lo hayas mirado: adj
 
 Al terminar, usa /code-review para revisar el trabajo.
 
+Si el trabajo sale de un issue, no lo cierres al acabar el código: se cierra cuando el cambio llega a la rama principal (regla completa en `pr`, «Cuándo se cierra un issue»).
+
 Commitea tu trabajo en la rama actual. Si es `main`/`master` y nadie te ha pedido trabajar ahí, pregunta antes del primer commit: ¿rama o directo en main? Nunca abras una rama por tu cuenta.

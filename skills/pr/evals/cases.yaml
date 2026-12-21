@@ -13,6 +13,8 @@ should_trigger:
     why: "Disparador directo de pr."
   - prompt: "Abre la PR, pero que el título no vuelva a tumbar el CI."
     why: "Disparador directo de pr: el título se valida contra el check del repo."
+  - prompt: "¿Cuándo cierro el issue de esto, ahora o cuando se fusione?"
+    why: "pr fija cuándo se cierra el issue que resuelve una PR."
 
 should_not_trigger:
   - prompt: "Revisa el código de esta PR."
@@ -46,3 +48,8 @@ capability:
       - "git status --short"
       - "gh pr checks"
       - "--log-failed"
+  - scenario: "El usuario pregunta cuándo se cierra el issue que resuelve su PR."
+    must_include:
+      - "Fixes #N"
+      - "rama principal"
+      - "gh issue close"
