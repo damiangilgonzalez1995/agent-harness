@@ -14,6 +14,8 @@ export const EXTERNAL_FILE = join(ROOT, 'external', 'skills.json');
 const SCHEMA_FILE = join(ROOT, 'schema', 'external.schema.json');
 
 export const COMMIT_RE = /^[0-9a-f]{40}$/;
+// Igual que el patrón de `repo` en schema/external.schema.json.
+export const REPO_RE = /^(?!\.{1,2}\/)[A-Za-z0-9_.-]+\/(?!\.{1,2}$)[A-Za-z0-9_.-]+$/;
 
 export const shortCommit = (commit) => String(commit).slice(0, 7);
 export const externalUpstream = (entry) => `${entry.repo}@${shortCommit(entry.commit)}`;

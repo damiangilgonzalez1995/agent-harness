@@ -40,7 +40,7 @@ const repoOk = (repo) => {
   return parts.length === 2 && parts.every((part) => REPO_SEGMENT.test(part));
 };
 
-class Fail extends Error {}
+export class Fail extends Error {}
 
 // null si la entrada es descargable; si no, el motivo en una frase.
 function refuse(entry) {
@@ -95,7 +95,8 @@ async function readLimited(res, maxBytes, file) {
   return buf;
 }
 
-async function downloadOne({ url, file, fetchImpl, maxBytes, timeoutMs }) {
+// Una petición con tiempo máximo y tope de tamaño. Lanza `Fail` con un motivo legible; también la usa external-pin.
+export async function downloadFile({ url, file, fetchImpl, maxBytes = MAX_FILE_BYTES, timeoutMs = FETCH_TIMEOUT_MS }) {
   const ctrl = new AbortController();
   let timedOut = false;
   let timer;
@@ -134,7 +135,7 @@ export async function fetchExternalSkill({
     const verified = [];
     for (const file of entry.files) {
       const url = externalFileUrl(entry, file.path);
-      const body = await downloadOne({ url, file: file.path, fetchImpl, maxBytes, timeoutMs });
+      const body = await downloadFile({ url, file: file.path, fetchImpl, maxBytes, timeoutMs });
       const got = createHash('sha256').update(body).digest('hex');
       if (got !== file.sha256) {
         return { ok: false, reason: `${file.path}: el sha256 no cuadra (esperado ${file.sha256.slice(0, 12)}…, recibido ${got.slice(0, 12)}…); no se instala nada de ${entry.id || 'esta skill'}` };

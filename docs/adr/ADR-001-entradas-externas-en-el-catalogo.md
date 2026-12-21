@@ -30,7 +30,8 @@ dependencias nuevas. Todos los ficheros se verifican contra su `sha256` antes de
 carpeta temporal y se mueven a `.rsc/skills/<id>` solo si todo cuadra. Un hash que no cuadra, un 404, un fichero por
 encima del límite de tamaño o un error de red dejan esa skill sin instalar y con un aviso
 (`⚠️ no se pudo instalar <id>: <motivo>; reintenta con rsc add <id>`); el resto de la instalación sigue (fail-open).
-No se ejecuta nada de lo descargado.
+No se ejecuta nada de lo descargado. `RSC_EXTERNAL_OFFLINE=1` salta las externas sin intentar la red; `--dry-run` las lista sin
+llamar a `fetch`. Si una descarga falla y la skill ya estaba instalada, se queda la versión anterior ya verificada.
 
 **D3.** La procedencia vive en `.rsc/external.lock.json` (`id → repo, commit, license`), no en el frontmatter: editar el
 `SKILL.md` de terceros sería modificar su código. En `.rsc/.base-versions.json` la marca de una externa es
@@ -40,9 +41,10 @@ lock para no tratar una externa como «skill del usuario»; `uninstall` y `purge
 **D4.** Las externas entran en el catálogo como cualquier otra: `manifest.json` las lista con `source: "external"`,
 `upstream` (`repo@commit corto`) y `license`; cada id va en un dominio de `scripts/lib/domains.js`; un id externo no puede
 coincidir con una carpeta de `skills/`. Y entran en los **perfiles de su dominio** (por ejemplo las de interfaz en `ui` y
-`full`) mediante el campo `profiles` de su entrada. Nunca en el suelo por defecto (`default-skill-floor`). Esto
-sustituye al «solo a petición» que proponía la spec original: mandan las decisiones del dueño del 2026-12-21 («si están
-ahí es porque las necesito»).
+`full`) mediante el campo `profiles` de su entrada, y en el **suelo del flujo de código** (`CODE_FLOW_FLOOR`) cuando el gate
+las nombra: `rsc install` y `rsc update` las descargan igual que copian una propia. Nunca en el suelo por defecto
+(`DEFAULT_SKILL_FLOOR`). Esto sustituye al «solo a petición» que proponía la spec original: mandan las decisiones del dueño
+del 2026-12-21 («si están ahí es porque las necesito»).
 
 **D5.** Plugins de Claude Code y MCP no pasan por el descargador. Siguen el patrón que ya existe: declarar en
 `.claude/settings.json` y avisar con el comando exacto. Conectar un MCP es consentimiento individual (decisión del
@@ -70,9 +72,11 @@ commit queda sin respuesta explícita: se sigue la recomendación (fijarlos si C
 - Cuesta: el hash fija **qué** se instala, no que sea seguro. La barrera real es la revisión humana al fijar o subir el
   commit, que `external-pin` facilita pero no sustituye.
 - Cuesta: cada subida de versión es un PR y un diff a leer. Es deliberado: ninguna externa se actualiza sola.
-- Protegido por: `tests/external-catalog.test.js` (esquema y reglas del catálogo), `tests/external-fetch.test.js`
-  (descargador con red simulada; quitar la comprobación del hash pone un test en rojo), `tests/external-install.test.js`,
-  `tests/domains.test.js` y `tests/manifest.test.js` (cada id externo en un dominio y en el manifest).
+- Protegido por: `tests/external-catalog.test.js` (esquema y reglas del catálogo, y que `npm run validate` lo vigila),
+  `tests/external-fetch.test.js` (descargador con red simulada; quitar la comprobación del hash pone un test en rojo),
+  `tests/external-install.test.js` (instalar, marca `ext:<commit>`, fallo abierto, `--dry-run`, perfiles y suelo del flujo),
+  `tests/external-manifest.test.js` y `tests/domains.test.js` (cada id externo en el manifest y en un dominio),
+  `tests/external-lifecycle.test.js` (`doctor`, `uninstall` y `purge`) y `tests/external-pin.test.js` (el script de mantenedor).
 
 ## Alternativas descartadas
 
