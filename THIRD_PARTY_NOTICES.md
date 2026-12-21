@@ -108,3 +108,10 @@ or when the plan asks for them by name. Each keeps its own license, checked in i
 | `floorplan@floorplan` | https://github.com/haydenschmitty/floorplan | `94f81b4` | MIT | `codebase-onboarding` |
 | `openaeo@jam` | https://github.com/wespreadjam/openaeo | `c2ceed6` | MIT | `seo-geo` |
 | `web-agent-testers@web-agent-testers` | https://github.com/pierridotite/web-agent-testers | `af82597` | MIT | `revision-interfaz` |
+
+## Chrome DevTools MCP
+
+Not distributed here, and not connected by the harness. When a front-end project needs to debug a live page,
+`targets/session-start.mjs` prints the command to add https://github.com/ChromeDevTools/chrome-devtools-mcp
+(BSD-3-Clause) with the version pinned (`chrome-devtools-mcp@1.17.0`); the person runs it. The package is fetched
+by `npx` from npm when Claude Code starts the server.

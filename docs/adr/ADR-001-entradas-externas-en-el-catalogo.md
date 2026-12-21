@@ -62,6 +62,18 @@ las que cubran el resto), sin elección de motor en el onboarding. La pregunta d
 commit queda sin respuesta explícita: se sigue la recomendación (fijarlos si Claude Code lo admite en
 `extraKnownMarketplaces`; si no, aceptar que sigan su rama principal y decirlo en el catálogo).
 
+**D8.** Cierre de la tanda de #66 (2026-12-21). (a) `external-pin` admite `--exclude carpeta,otra`: deja fuera de `files`
+carpetas de la skill que no se usan y lo guarda en la entrada (`exclude`) para repetir el mismo corte al subir de commit;
+el instalador no lo mira. Hizo falta porque `modern-web-guidance` trae 217 guías que la skill sirve por `npx`
+(el paquete npm lleva su propio corpus) y el esquema admite 100 ficheros por skill. (b) Los plugins de terceros
+(`OPTIONAL_PLUGINS` en `targets/claude.js`) no van siempre como los mods: se declaran si alguna de sus `withSkills` está
+en la instalación, o si el plan los pide por nombre. Claude Code admite fijar un marketplace de GitHub a un commit
+(`extraKnownMarketplaces.<m>.source.ref` con el SHA completo, desde la v2.1.324), así que se fijan; los tres llevan el plugin
+por ruta relativa dentro de su marketplace, de modo que fijar el marketplace fija también el plugin. Queda así
+respondida la pregunta 4 de la spec: se fija, no se sigue la rama. (c) El MCP de Chrome DevTools sigue el patrón de Context7
+e Inspo: el harness imprime el comando con la versión exacta y nunca escribe `.mcp.json`; opt-out de máquina
+`.no-chrome-devtools`.
+
 ## Consecuencias
 
 - Se gana: el catálogo ofrece skills de terceros sin copiar su código ni publicar licencias ajenas; un commit

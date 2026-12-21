@@ -43,3 +43,10 @@ test('ningún script del harness escribe el MCP: solo session-start lo nombra, p
   }
   assert.deepEqual(writers, []);
 });
+
+test('THIRD_PARTY_NOTICES lo nombra como no distribuido aquí, con repo y licencia', () => {
+  const notices = readFileSync(join(ROOT, 'THIRD_PARTY_NOTICES.md'), 'utf8');
+  assert.match(notices, /Chrome DevTools MCP/);
+  assert.ok(notices.includes('github.com/ChromeDevTools/chrome-devtools-mcp'));
+  assert.ok(notices.includes('BSD-3-Clause'));
+});
