@@ -50,7 +50,7 @@ This way the history explains why it changed.
 
 | Mistake | Fix |
 |---|---|
-| An ADR that describes a plan ("we'll do X in three phases") | Only what was decided. The plan goes in `docs/superpowers/plans/` |
+| An ADR that describes a plan ("we'll do X in three phases") | Only what was decided. The plan goes in the spec and the tickets (`to-spec`, `to-tickets`) |
 | Editing the old ADR to say the new thing | A dated amendment, or a new ADR that supersedes it |
 | Context that tells the story of the session | Context that explains the problem and why the previous state didn't work |
 | Consequences that are only positive | Note the accepted cost; that's what keeps the discussion from reopening |

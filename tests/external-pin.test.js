@@ -266,6 +266,24 @@ test('--profiles y --tags de una entrada nueva se guardan', async () => {
   assert.deepEqual(entry.profiles, ['ui', 'full']);
 });
 
+test('--exclude deja fuera ficheros de la carpeta (metadatos de otro asistente) y no cambia el resto', async () => {
+  const file = catalogFile();
+  const r = await pin({ file, exclude: ['references/guia.md'] });
+  assert.equal(r.ok, true, r.reason);
+  const [entry] = readCatalog(file);
+  assert.deepEqual(entry.files.map((f) => f.path), ['SKILL.md']);
+});
+
+test('--exclude de SKILL.md se rechaza sin escribir', async () => {
+  for (const exclude of [['SKILL.md']]) {
+    const file = catalogFile();
+    const before = readFileSync(file, 'utf8');
+    const r = await pin({ file, exclude });
+    assert.equal(r.ok, false, JSON.stringify(exclude));
+    assert.equal(readFileSync(file, 'utf8'), before);
+  }
+});
+
 // ---------------------------------------------------------------------------------------------------
 // El diff
 // ---------------------------------------------------------------------------------------------------

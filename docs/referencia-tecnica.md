@@ -46,7 +46,7 @@ $ rsc onboard
  ██████╗ ███████╗ ██████╗     ← logotipo con degradado animado
  ██╔══██╗██╔════╝██╔════╝
  ██████╔╝███████╗██║
-  322 skills · one CLI · zero bloat
+  325 skills · one CLI · zero bloat
 
 How technical should the conversation be?
 How much accompaniment do you want?
@@ -110,7 +110,7 @@ rsc add fastapi --target claude,codex   # en varios asistentes a la vez
 rsc add <id> --dry-run               # qué haría, y qué skills externas descargaría, sin tocar nada ni la red
 rsc install --profile minimal        # la base: orient + suggest + bro + unslop + show-me + eli5 + harness + init + teach + tunel-ngrok + hardening + no-me-rayes + overview + sweep + redesign + pr + retro + copypasta
 rsc install --profile core           # la base + el flujo SDD completo + seguridad (security-scan, secure-coding, agent-safety)
-rsc install --profile full           # todo (las 322 skills)
+rsc install --profile full           # todo (las 325 skills)
 rsc install --profile full --without go
 rsc consult "I want to launch a SaaS"  # solo recomienda, no instala
 rsc registry refresh                 # escribe .rsc/skill-registry.{json,md}

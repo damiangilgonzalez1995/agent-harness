@@ -4,6 +4,7 @@ description: "Builds a throwaway prototype to answer a design question. Use when
 tags: ["prototyping", "design", "exploration"]
 profiles: [core, ui, full]
 origin: damiangil
+upstream: "mattpocock/skills (MIT)"
 ---
 
 # Prototipo

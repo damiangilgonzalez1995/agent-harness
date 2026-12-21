@@ -4,6 +4,7 @@ description: "Researches a question against high-confidence primary sources and 
 tags: ["research", "documentation", "background-agent"]
 profiles: [core, ui, full]
 origin: damiangil
+upstream: "mattpocock/skills (MIT)"
 ---
 
 Levanta un **agente en segundo plano** para hacer la investigación, así sigues trabajando mientras él lee.

@@ -255,7 +255,7 @@ test('un proyecto sin frontend no recibe las skills de diseno', () => {
   assert.ok(plan.policy.skills.includes('grill-with-docs'), 'con las de flujo');
 });
 
-test('el perfil serio declara el plugin superpowers', () => {
+test('el perfil serio no declara ningun plugin ni decide nada sobre superpowers (ADR-002)', () => {
   const plan = buildOnboardingPlan(
     { schemaVersion: 1, technicalLevel: 'technical', accompaniment: 'L1',
       projectKind: 'software', softwareScope: 'growing',
@@ -263,5 +263,7 @@ test('el perfil serio declara el plugin superpowers', () => {
     { schemaVersion: 1, signals: ['manifest:go.mod'], stacks: ['go'],
       complexitySignals: [], sourceFileCount: 40, parentHarness: null },
   );
-  assert.deepEqual(plan.policy.plugins, ['superpowers@claude-plugins-official']);
+  assert.deepEqual(plan.policy.plugins, []);
+  assert.ok(!plan.decisions.some((d) => d.kind === 'plugin' || /superpowers/i.test(d.id)), 'ninguna decision de plugin');
+  assert.doesNotMatch(JSON.stringify(plan), /superpowers/i);
 });

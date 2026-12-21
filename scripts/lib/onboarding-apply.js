@@ -163,6 +163,11 @@ export function writeOnboardingDocuments(cwd, plan, planId, previousRecord = nul
 export function verifyOnboarding(cwd, plan, planId, { externalCatalog = loadExternalCatalog() } = {}) {
   const differences = [];
   const externalIds = new Set(externalCatalog.map((e) => e.id));
+  // Las rutas de una skill externa (y su lock) entran en `governedPaths` cuando un perfil la trae, pero no las
+  // gobierna el recibo: su integridad la garantiza el sha256 de cada fichero al bajarla (ADR-001), y una descarga
+  // que falla o llega después no es una desviación del plan. Sin esto, un onboarding sin red se revertía entero
+  // por `missing governed path .claude/skills/tdd`.
+  const isExternalPath = (path) => path === '.rsc/external.lock.json' || externalIds.has(path.replace(/\/$/, '').split('/').pop());
   if (identifyPlan(plan) !== planId) differences.push('persisted plan identity differs from its canonical content');
   for (const target of plan.policy.targets) {
     const state = readState(targetPaths(target, undefined, cwd).stateFile);
@@ -178,7 +183,7 @@ export function verifyOnboarding(cwd, plan, planId, { externalCatalog = loadExte
   for (const name of ['user-profile.md', 'installation-plan.md', 'decisions.md']) {
     if (!existsSync(join(cwd, 'docs', 'wiki', 'harness', name))) differences.push(`missing ${name}`);
   }
-  for (const path of plan.governedPaths || []) {
+  for (const path of (plan.governedPaths || []).filter((p) => !isExternalPath(p))) {
     if (!existsSync(join(cwd, path.replace(/\/$/, '')))) differences.push(`missing governed path ${path}`);
   }
   const manifest = readManifest(cwd);
@@ -186,8 +191,8 @@ export function verifyOnboarding(cwd, plan, planId, { externalCatalog = loadExte
   const expectedDigests = manifest?.onboarding?.artifactDigests;
   if (!expectedDigests) differences.push('manifest receipt has no governed artifact digests');
   else {
-    const expectedPaths = (plan.governedPaths || []).filter((path) => path !== '.rsc.json' && path !== '.rsc/backups/');
-    if (!sameSet(Object.keys(expectedDigests), expectedPaths)) differences.push('governed artifact digest inventory differs from accepted plan');
+    const expectedPaths = (plan.governedPaths || []).filter((path) => path !== '.rsc.json' && path !== '.rsc/backups/' && !isExternalPath(path));
+    if (!sameSet(Object.keys(expectedDigests).filter((path) => !isExternalPath(path)), expectedPaths)) differences.push('governed artifact digest inventory differs from accepted plan');
     for (const path of expectedPaths) {
       if (digestPath(join(cwd, path.replace(/\/$/, ''))) !== expectedDigests[path]) differences.push(`governed content differs at ${path}`);
     }

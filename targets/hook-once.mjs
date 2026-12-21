@@ -96,7 +96,7 @@ sigue esta cadena ANTES de escribir codigo. Ninguna skill escribe codigo de una 
 el que esta claro y el usuario ha dado el visto bueno.
 Elige la cadena por el tamano y encadena tu mismo cada paso, sin esperar a que el usuario lo pida:
 - Pequeno (cabe en una sesion, un solo ticket):
-  1. Aclarar: \`superpowers:brainstorming\` si la idea aun esta verde; \`grill-with-docs\` si ya
+  1. Aclarar: \`grilling\` si la idea aun esta verde; \`grill-with-docs\` si ya
      hay un plan que endurecer.
   2. Construir: \`implement\`.
 - Grande (varias sesiones o muchas piezas):
@@ -107,11 +107,27 @@ Elige la cadena por el tamano y encadena tu mismo cada paso, sin esperar a que e
 En ambas: cada decision dificil de revertir va a \`write-adr\`, en docs/adr/.
 Si la tarea toca pantalla, invoca ademas \`flujo-interfaz\`: dice que skill de diseno manda.
 Antes de fusionar: \`code-review\` (estandares del repo + lo que pedia la spec), y la PR con \`pr\`.
-Siempre: \`superpowers:test-driven-development\` y \`superpowers:verification-before-completion\`
-antes de dar nada por terminado. Los bugs entran por \`superpowers:systematic-debugging\`.
+Siempre, al construir: \`tdd\`. Antes de decir que algo esta hecho, ejecuta las comprobaciones
+y ensena su salida. Un bug se diagnostica antes de arreglarlo: \`diagnosing-bugs\`.
 Cambio de una linea, typo o ajuste de configuracion -> hazlo y di que te saltas la cadena.
 ==========================================================
 `;
+
+// `tdd` and `diagnosing-bugs` are third-party skills (ADR-001, ADR-002) that arrive by download, and a
+// download can fail or be skipped offline. A gate that names a skill that is not there sends the agent
+// looking for something that does not exist, so each one has a plain-language rule that says the same
+// thing without the name. `installed` is asked per id; unknown ids keep the name.
+export const PLAIN_RULES = Object.freeze({
+  tdd: 'escribe primero el test que falla',
+  'diagnosing-bugs': 'reproduce el fallo con un comando antes de tocar nada',
+});
+export function applyPlainRules(text, installed = () => true) {
+  let out = text;
+  for (const [id, rule] of Object.entries(PLAIN_RULES)) {
+    if (!installed(id)) out = out.replaceAll(`\`${id}\``, rule);
+  }
+  return out;
+}
 
 // Some skills the gate names carry `disable-model-invocation: true`: the Skill tool refuses them,
 // so telling the agent to "use `to-spec`" sends it into a refusal and the user ends up typing the

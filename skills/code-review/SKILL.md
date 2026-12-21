@@ -4,6 +4,7 @@ description: "Reviews changes from a fixed point (commit, branch, tag, or merge-
 tags: ["code-review", "standards", "spec-compliance"]
 profiles: [core, ui, full]
 origin: damiangil
+upstream: "mattpocock/skills (MIT)"
 ---
 
 Revisión en dos ejes del diff entre `HEAD` y un punto fijo que proporciona el usuario:

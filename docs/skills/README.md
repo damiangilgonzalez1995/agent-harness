@@ -34,21 +34,22 @@ falta escribir cada `/comando`.
 | Tamaño | Cadena |
 |---|---|
 | Una línea (errata, config) | Hacerlo sin más, diciendo que se salta la cadena |
-| Pequeño (una sesión, un ticket) | `superpowers:brainstorming` si la idea está verde, o `grill-with-docs` si ya hay plan → `implement` → `code-review` → `pr` |
+| Pequeño (una sesión, un ticket) | `grilling` si la idea está verde, o `grill-with-docs` si ya hay plan → `implement` → `code-review` → `pr` |
 | Grande (varias sesiones o muchas piezas) | `grill-with-docs` o `wayfinder` → `to-spec` (+ `write-adr`) → `to-tickets` → `implement-spec` → `code-review` → `pr` |
 
-`superpowers:writing-plans` y `superpowers:executing-plans` ya no forman parte de la cadena:
-hacían lo mismo que `to-tickets` e `implement`, y mezclar las dos cadenas hacía que se perdieran
-los tickets.
+La cadena tiene un solo motor, el de las skills de mattpocock/skills: planificar con `to-tickets` y
+construir con `implement` o `implement-spec`, sin una segunda cadena de planes paralela que
+hacía que se perdieran los tickets.
 
-Siempre, en cualquier fase que toque código: `superpowers:test-driven-development` y
-`superpowers:verification-before-completion` antes de dar algo por terminado. Los bugs empiezan
-por `superpowers:systematic-debugging`.
+Siempre, en cualquier fase que toque código: `tdd` al construir (primero el test que falla), y antes
+de dar algo por terminado, ejecutar las comprobaciones y enseñar la salida. Los bugs entran por
+`diagnosing-bugs`. Las tres (`tdd`, `diagnosing-bugs` y `codebase-design`, que `tdd` consulta) se
+descargan al instalar, fijadas a un commit.
 
 ## El flujo en una línea
 
 ```
-Pequeño:  brainstorming (idea verde)  o  grill-with-docs (hay plan)  →  implement
+Pequeño:  grilling (idea verde)  o  grill-with-docs (hay plan)  →  implement
 Grande:   grill-with-docs  o  wayfinder  →  to-spec (+ write-adr)  →  to-tickets  →  implement-spec
 Ambos:    →  code-review (estándares + spec)  →  pr (resumen, evidencia, peligro de fusión)
 ```
@@ -62,7 +63,7 @@ Si cambias uno, cambia el otro.
 
 | Fase | Skills | Guía |
 |---|---|---|
-| **1 · Planificar** | `claude-project-setup`, `superpowers:brainstorming`, `grill-with-docs`, `wayfinder`, `research`, `to-questionnaire`, `prototype`, `to-spec`, `write-adr`, `to-tickets` | [1-planificar.md](1-planificar.md) |
+| **1 · Planificar** | `claude-project-setup`, `grilling`, `grill-with-docs`, `wayfinder`, `research`, `to-questionnaire`, `prototype`, `to-spec`, `write-adr`, `to-tickets` | [1-planificar.md](1-planificar.md) |
 | **2 · Implementar** | `implement` (pequeño), `implement-spec` (grande) | [2-implementar.md](2-implementar.md) |
 | **3 · Interfaz** | Las 16 de diseño | [3-interfaz.md](3-interfaz.md) |
 | **4 · Revisar y cerrar** | `code-review`, `pr`, `revision-de-cambios`, `revision-interfaz`, `handoff` | [4-revisar-y-cerrar.md](4-revisar-y-cerrar.md) |
@@ -88,7 +89,7 @@ El onboarding decide el paquete según el proyecto:
 | Proyecto | Recibe |
 |---|---|
 | Pequeño | Lo básico (`orient`, `suggest`, `harness`, `teach`…) |
-| Software con entidad | Básico + todo el flujo de trabajo + el plugin superpowers declarado |
+| Software con entidad | Básico + todo el flujo de trabajo, con `tdd` y `diagnosing-bugs` |
 | Con interfaz (React, Next, Vue, Svelte, Angular) | Lo anterior + las 16 de diseño + `ui-engineering` |
 
 Para añadir una skill suelta: `npx @damiangilgonzalez/harness@latest add <nombre>`.

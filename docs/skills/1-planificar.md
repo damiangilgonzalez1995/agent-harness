@@ -22,17 +22,19 @@ convenciones.
 
 ---
 
-## Bajar a tierra: `brainstorming`, `grill-with-docs` o `wayfinder`
+## Bajar a tierra: `grilling`, `grill-with-docs` o `wayfinder`
 
 La primera pregunta es si el trabajo **cabe en una sesión** (pequeño) o no (grande). El mapa
 completo está en el [índice](README.md#el-mapa-de-implementación).
 
-### `superpowers:brainstorming` — trabajo pequeño con la idea aún verde
+### `grilling` — trabajo pequeño con la idea aún verde
 
-**Cuándo.** Todavía no sabes bien qué quieres.
+**Cuándo.** Todavía no sabes bien qué quieres. Tú la lanzas escribiendo `/grill-me`; el agente la
+encadena solo por `grilling`.
 
-**Qué hace.** Una conversación abierta: pregunta por casos reales, te repite lo que ha entendido
-y calcula el tamaño. Saca la idea; `grill-with-docs` la endurece cuando ya hay plan. En trabajo
+**Qué hace.** Te interroga sin tregua, ronda a ronda, con su respuesta recomendada en cada pregunta.
+Saca la idea; `grill-with-docs` la endurece cuando ya hay plan. Interroga, pero no propone dos o tres
+enfoques con pros y contras ni escribe un diseño: eso, si lo necesitas, lo pides tú. En trabajo
 pequeño, de aquí se pasa directo a `implement`.
 
 ### `grill-with-docs` — lo normal
@@ -43,9 +45,8 @@ pequeño, de aquí se pasa directo a `implement`.
 Es `grilling` + `domain-modeling`, y es la que conviene usar por defecto: una sesión de
 `grilling` a secas resuelve el plan y se evapora.
 
-> `grilling`, `grill-me` y `domain-modeling` están instaladas pero no hace falta invocarlas: la
-> primera va dentro de `grill-with-docs`, la segunda es un atajo, y la tercera la usa
-> `grill-with-docs`.
+> `grill-me` y `domain-modeling` están instaladas pero casi nunca hace falta invocarlas: la primera es
+> el atajo que escribes tú para lanzar `grilling`, y la segunda la usa `grill-with-docs`.
 
 ### `wayfinder` — solo si no cabe en una sesión
 
@@ -57,7 +58,7 @@ ticket es una pregunta que hay que cerrar, y se resuelven de uno en uno. El trac
 Issues.
 
 **Qué viene después.** El trabajo que sale de `wayfinder` se construye con `to-tickets` →
-`implement`, ticket a ticket, en vez de con un plan de superpowers.
+`implement`, ticket a ticket, en vez de con un plan aparte.
 
 ```
 /wayfinder

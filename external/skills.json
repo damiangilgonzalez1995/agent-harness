@@ -1,5 +1,64 @@
 [
   {
+    "id": "codebase-design",
+    "repo": "mattpocock/skills",
+    "commit": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
+    "path": "skills/engineering/codebase-design",
+    "license": "MIT",
+    "description": "Use when designing or improving a module's interface: deep modules, seams, adapters, finding deepening opportunities. Shared vocabulary that tdd consults when the interface shape is in doubt. NOT writing the tests (tdd), NOT cleaning working code without changing its structure (simplify-code).",
+    "tags": [
+      "design",
+      "architecture",
+      "workflow"
+    ],
+    "profiles": [
+      "core",
+      "ui",
+      "full"
+    ],
+    "files": [
+      {
+        "path": "SKILL.md",
+        "sha256": "2c20617f87ec8af6a434859f381b2f061a69b530444e74eb39e78bb016a6d1e2"
+      },
+      {
+        "path": "DEEPENING.md",
+        "sha256": "f3dd099ce99289bd213914d8ee3e2429b78309c3957ca4583f7659551b1d53c1"
+      },
+      {
+        "path": "DESIGN-IT-TWICE.md",
+        "sha256": "c222ab5a82e0405672eb9062d62496139a08828e45d07fc5f18e4952c10fac1a"
+      }
+    ]
+  },
+  {
+    "id": "diagnosing-bugs",
+    "repo": "mattpocock/skills",
+    "commit": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
+    "path": "skills/engineering/diagnosing-bugs",
+    "license": "MIT",
+    "description": "Use when something is broken, throwing, failing or slow and the cause is unknown: build a tight reproduction loop first, then rank hypotheses and instrument. NOT designing the reaction to a class of failures (error-handling), NOT behaviour-preserving cleanup (simplify-code), NOT verified reasoning on advice or analysis (fable-operator).",
+    "tags": [
+      "debugging",
+      "workflow"
+    ],
+    "profiles": [
+      "core",
+      "ui",
+      "full"
+    ],
+    "files": [
+      {
+        "path": "SKILL.md",
+        "sha256": "849198df88cdb65fd0d97236604c1fca7ff2f22d2f705f9724a800d0266b118d"
+      },
+      {
+        "path": "scripts/hitl-loop.template.sh",
+        "sha256": "35103539fc36873eea36074769ad454f9379d6fc8b2dc0e26ce987fd3bfe5503"
+      }
+    ]
+  },
+  {
     "id": "ego-browser",
     "repo": "citrolabs/ego-lite",
     "commit": "2240a0a7920fd185bbd79394d5c7a804c9892349",
@@ -176,6 +235,41 @@
       {
         "path": "scripts/extract-live-url.mjs",
         "sha256": "6b84892bf7799d22609d0a02e4aae4b5faac45556dd1ad2822c0536c47565576"
+      }
+    ]
+  },
+  {
+    "id": "tdd",
+    "repo": "mattpocock/skills",
+    "commit": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
+    "path": "skills/engineering/tdd",
+    "license": "MIT",
+    "description": "Use when building a feature or fixing a bug test-first: agree the seams with the user, then red-green one vertical slice at a time, testing behaviour through public interfaces. Reference for what a good test is and how to mock. NOT working out why something broke (diagnosing-bugs), NOT the whole ticket workflow (implement).",
+    "tags": [
+      "tdd",
+      "testing",
+      "workflow"
+    ],
+    "recommends": [
+      "codebase-design"
+    ],
+    "profiles": [
+      "core",
+      "ui",
+      "full"
+    ],
+    "files": [
+      {
+        "path": "SKILL.md",
+        "sha256": "b180fc844c93498d5b159496f6b6a8c70c91fcf758119b3a1d3137d67c3c55de"
+      },
+      {
+        "path": "mocking.md",
+        "sha256": "3ceb807fdf4a47d6a93d4d9a891e5ba6d362a6247bd08adc451feebfc17361ef"
+      },
+      {
+        "path": "tests.md",
+        "sha256": "859f9e592c188fda4fc7277dd180e4ce9c7a2e13f6efe1f6f29eccc9d28c106a"
       }
     ]
   }

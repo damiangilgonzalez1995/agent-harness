@@ -4,6 +4,7 @@ description: "Use when writing a PR body or opening a PR: a short plain-language
 tags: ["pull-request", "review", "evidence", "risk"]
 profiles: [minimal, core, ui, full]
 origin: damiangil
+upstream: "mattpocock/skills (MIT)"
 metadata:
   credits:
     skill: show-me

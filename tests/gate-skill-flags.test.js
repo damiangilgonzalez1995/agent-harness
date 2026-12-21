@@ -63,6 +63,8 @@ test('gate: con las skills reales del repo, ninguna marcada queda como invocable
   }
   const out = renderGate(WORKFLOW_GATE_TEXT, [root]);
   for (const id of gateSkillIds()) {
+    // Una externa (tdd, diagnosing-bugs) no tiene carpeta en skills/ ni la marca: se descarga tal cual.
+    if (!existsSync(join(ROOT, 'skills', id, 'SKILL.md'))) continue;
     const md = readFileSync(join(ROOT, 'skills', id, 'SKILL.md'), 'utf8');
     const flagged = /^disable-model-invocation:\s*true\s*$/m.test(md.split(/\r?\n---/)[0]);
     if (flagged) assert.ok(!out.includes(`\`${id}\``), `\`${id}\` lleva la marca y el gate lo sigue ofreciendo al agente`);
@@ -70,7 +72,7 @@ test('gate: con las skills reales del repo, ninguna marcada queda como invocable
   }
 });
 
-// Las skills propias (sin prefijo `superpowers:`) que nombra el gate. `flujo-interfaz` es opcional
+// Las skills que nombra el gate, propias o externas. `flujo-interfaz` es opcional
 // a propósito: el gate quita su línea si no está instalada, así que no entra en el suelo.
 const OPTIONAL = new Set(['flujo-interfaz']);
 function gateSkillIds() {
@@ -99,4 +101,66 @@ test('las skills de la cadena del gate las puede lanzar el agente: ninguna lleva
     return /^disable-model-invocation:\s*true\s*$/m.test(readFileSync(file, 'utf8').split(/\r?\n---/)[0]);
   });
   assert.deepEqual(flagged, []);
+});
+
+// ---------------------------------------------------------------------------------------------------
+// Sin superpowers (ADR-002): el gate nombra skills que llegan con el harness, y si una no está lo dice en llano.
+// ---------------------------------------------------------------------------------------------------
+
+test('el gate no nombra superpowers y sí las skills que lo sustituyen', () => {
+  assert.doesNotMatch(WORKFLOW_GATE_TEXT, /superpowers/i);
+  for (const id of ['grilling', 'tdd', 'diagnosing-bugs']) assert.ok(gateSkillIds().includes(id), `el gate no nombra ${id}`);
+  assert.match(WORKFLOW_GATE_TEXT, /ejecuta las comprobaciones\s+y ensena su salida/, 'la regla de verificacion en llano');
+});
+
+test('CODE_FLOW_FLOOR trae las skills nuevas del gate y la que tdd consulta', () => {
+  for (const id of ['grilling', 'grill-me', 'tdd', 'diagnosing-bugs', 'codebase-design']) {
+    assert.ok(CODE_FLOW_FLOOR.includes(id), `${id} falta en CODE_FLOW_FLOOR`);
+  }
+});
+
+test('con tdd, diagnosing-bugs y grilling instaladas el gate las nombra', () => {
+  const root = mkdtempSync(join(tmpdir(), 'rsc-gate-new-'));
+  for (const id of ['tdd', 'diagnosing-bugs', 'grilling']) skill(root, id, false);
+  const out = runGate(root);
+  for (const id of ['tdd', 'diagnosing-bugs', 'grilling']) assert.ok(out.includes(`\`${id}\``), `falta ${id}`);
+  assert.doesNotMatch(out, /test que falla/);
+});
+
+test('sin tdd instalada el gate no la nombra y da la regla en llano', () => {
+  const root = mkdtempSync(join(tmpdir(), 'rsc-gate-no-tdd-'));
+  for (const id of ['diagnosing-bugs', 'grilling']) skill(root, id, false);
+  const out = runGate(root);
+  assert.ok(!out.includes('`tdd`'), 'nombra una skill que no esta');
+  assert.match(out, /escribe primero el test que falla/);
+  assert.ok(out.includes('`diagnosing-bugs`'), 'las que si estan se siguen nombrando');
+});
+
+test('sin diagnosing-bugs instalada el gate no la nombra y da la regla en llano', () => {
+  const root = mkdtempSync(join(tmpdir(), 'rsc-gate-no-diag-'));
+  for (const id of ['tdd', 'grilling']) skill(root, id, false);
+  const out = runGate(root);
+  assert.ok(!out.includes('`diagnosing-bugs`'));
+  assert.match(out, /reproduce el fallo con un comando antes de tocar nada/);
+  assert.ok(out.includes('`tdd`'));
+});
+
+test('sin ninguna de las tres, el gate no nombra ninguna skill ausente y conserva el resto de la cadena', () => {
+  const root = mkdtempSync(join(tmpdir(), 'rsc-gate-bare-'));
+  const out = runGate(root);
+  for (const id of ['tdd', 'diagnosing-bugs']) assert.ok(!out.includes(`\`${id}\``), `nombra ${id} sin tenerla`);
+  assert.match(out, /escribe primero el test que falla/);
+  assert.match(out, /reproduce el fallo con un comando antes de tocar nada/);
+  assert.match(out, /ejecuta las comprobaciones/);
+  for (const id of ['implement', 'to-spec', 'code-review']) assert.ok(out.includes(`\`${id}\``), `${id} desaparecio`);
+});
+
+test('la skill se busca tambien a nivel usuario, no solo en el proyecto', () => {
+  const root = mkdtempSync(join(tmpdir(), 'rsc-gate-user-'));
+  const home = mkdtempSync(join(tmpdir(), 'rsc-gate-home-'));
+  skill(home, 'tdd', false);
+  const env = { ...process.env, HOME: home, USERPROFILE: home, RSC_HOOK_MARKER_DIR: join(root, '.markers') };
+  const r = spawnSync('node', [GATE, root], { encoding: 'utf8', env });
+  assert.equal(r.status, 0);
+  assert.ok(r.stdout.includes('`tdd`'));
 });

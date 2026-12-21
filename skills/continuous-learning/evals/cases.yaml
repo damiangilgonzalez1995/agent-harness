@@ -20,8 +20,8 @@ should_not_trigger:
     route_to: author-skill
     why: "Skill craft; continuous-learning only decides a lesson belongs in a skill and hands the edit over."
   - prompt: "Find why the checkout endpoint is returning 500."
-    route_to: external:superpowers-systematic-debugging
-    why: "In-the-moment diagnosis is superpowers' systematic-debugging; capture comes after the root cause is found."
+    route_to: external:diagnosing-bugs
+    why: "In-the-moment diagnosis is diagnosing-bugs' job; capture comes after the root cause is found."
   - prompt: "Set up a recurring weekly job that runs our retro automatically."
     route_to: harness
     why: "Scheduling cadence is the harness/loop CLI; this skill is not a scheduler, it only recommends a cadence."

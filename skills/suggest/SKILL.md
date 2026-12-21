@@ -41,7 +41,7 @@ Two exceptions, and say out loud when you take one:
 
 - a genuinely one-line, low-risk change (typo, copy tweak, config bump, non-breaking bump) — just do it;
 - fixing a regression to restore behaviour that already existed — hand that to
-  `superpowers:systematic-debugging` instead, then resume.
+  `diagnosing-bugs` instead, then resume.
 
 When unsure, take the clarifying step. A skipped one is where drift hides.
 
@@ -50,13 +50,13 @@ feature request. An autopilot the user
 already engaged over this chain covers the whole run: advance without re-asking.
 
 If a step's skill is not installed, offer to add it (§2) before routing. `implement` always
-pairs with test-driven development and a verification pass before anything is called done.
+pairs with `tdd` and a verification pass (run the checks, show their output) before anything is called done.
 
 **Spec vs code.** Once a ticket's `status:` is completed the code rules; while in_progress or
 not_started, the spec does. Touch nothing nobody asked for; on an overlap or a contradiction,
 stop and ask.
 
-Exact skill names, by size. Small: `superpowers:brainstorming` or `grill-with-docs` ->
+Exact skill names, by size. Small: `grilling` or `grill-with-docs` ->
 `implement`. Big: `grill-with-docs` or `wayfinder` -> `to-spec` -> `to-tickets` ->
 `implement-spec`. Both: `write-adr` for decisions, then `code-review` -> `pr`.
 On Claude Code a per-turn hook repeats this rule: brevity here is deduplication.
