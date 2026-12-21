@@ -8,8 +8,9 @@
  * Se ejecuta desde la carpeta del deck. La primera vez instala Playwright allí:
  *   npm i -D playwright && npx playwright install chromium
  *
- * Imprime al final `errores:`, `fondo:`, `fondo con reduced-motion:`, `contraste sobre el fondo:` y
- * `restos de la demo:`. Sale con código 1 si falla el fondo, el contraste o hay restos de la demo.
+ * Imprime al final `errores:`, `imágenes rotas:`, `fondo:`, `fondo con reduced-motion:`, `contraste sobre
+ * el fondo:` y `restos de la demo:`. Sale con código 1 si falla el fondo, el contraste, hay restos de la
+ * demo o alguna imagen no carga (una ilustración en public/ no entra en el HTML único).
  * Los errores de consola solo se listan: sin red, las fuentes de Google fallan y no es culpa del deck.
  * `--sin-fondo` salta la comprobación del fondo (el usuario no lo quiere); `--movil` solo captura.
  */
@@ -17,7 +18,7 @@ import { createRequire } from "node:module";
 import fs from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import { MARCA_FONDO, contrasteSobreFondo, restosDemo, veredictoFondo } from "./fondo.mjs";
+import { MARCA_FONDO, contrasteSobreFondo, imagenesRotas, restosDemo, veredictoFondo } from "./fondo.mjs";
 import { FONDO_ALFA_MAX } from "./temas.mjs";
 
 const args = process.argv.slice(2);
@@ -66,6 +67,16 @@ console.log(`capturas en ${path.resolve(out)}`);
 console.log("errores:", errs.length ? errs : "ninguno");
 
 let fallo = false;
+
+// Imágenes que no cargan: con el HTML abierto desde un fichero, lo de public/ no existe.
+const rotas = imagenesRotas(
+  await p.evaluate(() => [...document.images].map((i) => ({ src: i.currentSrc || i.src, completa: i.complete, ancho: i.naturalWidth }))),
+);
+console.log("imágenes rotas:", rotas.length ? rotas : "ninguna");
+if (rotas.length) {
+  console.log("  PROBLEMA: las ilustraciones van en src/ilustraciones/ y se importan desde el código (public/ no entra en el HTML único)");
+  fallo = true;
+}
 
 const restos = restosDemo(textoTotal, titulo);
 console.log("restos de la demo:", restos.length ? restos : "ninguno");

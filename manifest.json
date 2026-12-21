@@ -3590,7 +3590,7 @@
     },
     {
       "id": "nano-banana",
-      "description": "Use when an image must be generated, split into depth layers (a background plus transparent cutouts) or recolored with Nano Banana 3 through scripts/nb3.mjs and a GEMINI_API_KEY in .env. NOT picking models or gluing audio and video (that is `ai-media`), NOT Replicate (that is `replicate-images`), NOT fal.ai (that is `fal`).",
+      "description": "Use when an image must be generated, split into depth layers (a background plus transparent cutouts) or recolored with Nano Banana 3 through scripts/nb3.mjs and a GEMINI_API_KEY in .env. NOT picking models or gluing audio and video (that is `ai-media`), NOT Replicate (that is `replicate-images`), NOT fal endpoints (that is `fal`).",
       "tags": [
         "images",
         "nano-banana",
@@ -4144,6 +4144,8 @@
         "proposals",
         "course-builder",
         "course-storytelling",
+        "design",
+        "nano-banana",
         "replicate-images"
       ],
       "profiles": [

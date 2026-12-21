@@ -51,7 +51,25 @@ capability:
     must_include:
       - "Pregunta en una sola tanda lo que falta (modo, audiencia, duración, estilo) en lugar de elegir por su cuenta."
       - "Ofrece los temas propios (noche, dia) o los de su marca, y deja crema + verde + serif solo si lo pide con palabras."
-  - scenario: "El usuario tiene un DESIGN.md o una guía de marca en docs/wiki/brand/."
+  - scenario: "El usuario tiene un DESIGN.md en la raíz del proyecto y pide una presentación web con su marca."
     must_include:
-      - "Saca colores y fuentes de esa marca y los pone en los valores de :root de tokens.css sin tocar el motor."
-      - "Indica al usuario de dónde salen los colores."
+      - "Ejecuta crear-deck.mjs con --design-md DESIGN.md y no con --tema: el tema sale del fichero, sin preguntar por noche o dia."
+      - "El script calcula las variables de :root de tokens.css y el @import de fuentes sin tocar el motor, y se indica al usuario de dónde salen los colores."
+      - "Si una fuente de la marca no es de Google, dice cuál ha puesto en su lugar a partir del AVISO del script, en vez de aproximarla en silencio."
+      - "Si el DESIGN.md no tiene bloque colors:, el script falla antes de clonar nada y se lo dice al usuario, sin inventar un tema a medias."
+  - scenario: "El usuario no tiene DESIGN.md y pide que la presentación se parezca a una marca conocida."
+    must_include:
+      - "Busca con design-md list --filtro <palabra> (nunca sin filtro), baja una con design-md get <slug> y la mide con design-md check <slug> antes de proponerla."
+      - "Solo propone la que sale ok; descarta las que salen falla o ilegible, y no ofrece claude ni anthropic salvo que el usuario los pida con palabras."
+      - "Usa el lenguaje visual con crear-deck.mjs --design-md <slug>, pero no copia el nombre, el logo ni los textos de la marca de origen en el deck."
+  - scenario: "El usuario quiere ilustraciones en la portada y la skill nano-banana está instalada, con GEMINI_API_KEY en el .env del proyecto."
+    must_include:
+      - "Ejecuta ilustraciones.mjs via, que responde nano-banana, y genera con nb3.mjs gen usando el prompt de ilustraciones.mjs prompt con el mismo tema del deck, sin texto ni logos."
+      - "Dice el coste orientativo (unos 0,05 $ por imagen en 2K) antes de generar y espera el sí del usuario."
+      - "Guarda las imágenes en src/ilustraciones/ y las importa desde el código, no en public/, para que entren en el HTML único."
+      - "No lee ni imprime la clave."
+  - scenario: "El usuario quiere ilustraciones pero no hay GEMINI_API_KEY ni REPLICATE_API_TOKEN en el entorno ni en el .env."
+    must_include:
+      - "Ejecuta ilustraciones.mjs via, que responde ninguna, y entrega el deck sin ilustraciones generadas, diciéndolo en el resumen."
+      - "Explica cómo activarlas (GEMINI_API_KEY con nano-banana, o REPLICATE_API_TOKEN) sin pedir la clave por el chat: que el usuario la ponga sola en el .env."
+      - "No inventa imágenes ni descarga de bancos de imágenes sin permiso, y el deck se sostiene con tipografía, color y diagramas."

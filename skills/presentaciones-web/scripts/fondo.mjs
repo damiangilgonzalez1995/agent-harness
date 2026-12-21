@@ -86,3 +86,15 @@ export function contrasteSobreFondo(tokens, alfa) {
   const fallos = medidas.filter((m) => m.ratio < m.min);
   return { ok: fallos.length === 0, medidas, fallos, noMedido: [] };
 }
+
+/**
+ * Las imágenes que el navegador dio por rotas: terminaron de cargar (o fallaron) y no tienen ancho. Una
+ * imagen aún pendiente no cuenta. Es lo que delata una ilustración puesta en `public/`: con un solo HTML
+ * abierto con doble clic, su ruta absoluta no existe. Un `data:` roto se acorta para no volcar megas.
+ * @param {{src: string, completa: boolean, ancho: number}[]} imgs
+ */
+export function imagenesRotas(imgs) {
+  return imgs
+    .filter((i) => i.completa && !i.ancho)
+    .map((i) => (i.src.startsWith("data:") ? `${i.src.slice(0, 40)}…` : i.src));
+}
