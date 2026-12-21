@@ -7,6 +7,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { WORKFLOW_GATE_TEXT, renderGate } from '../targets/hook-once.mjs';
 import { CODE_FLOW_FLOOR } from '../scripts/lib/default-skill-floor.js';
+import { loadExternalCatalog } from '../scripts/lib/external-catalog.js';
 
 // El gate le decía al agente "usa `to-spec`" mientras el SKILL.md de `to-spec` lleva
 // `disable-model-invocation: true`: la herramienta Skill lo rechaza y el usuario acababa
@@ -76,8 +77,9 @@ function gateSkillIds() {
   return [...new Set([...WORKFLOW_GATE_TEXT.matchAll(/`([a-z][a-z0-9-]*)`/g)].map((m) => m[1]))];
 }
 
-test('cada skill que nombra el gate existe en skills/', () => {
-  const missing = gateSkillIds().filter((id) => !existsSync(join(ROOT, 'skills', id, 'SKILL.md')));
+test('cada skill que nombra el gate existe en el catálogo, en skills/ o como externa', () => {
+  const external = new Set(loadExternalCatalog().map((e) => e.id));
+  const missing = gateSkillIds().filter((id) => !existsSync(join(ROOT, 'skills', id, 'SKILL.md')) && !external.has(id));
   assert.deepEqual(missing, []);
 });
 

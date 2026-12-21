@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { loadManifest, skillsForProfile } from './lib/manifest.js';
-import { externalMark } from './lib/external-catalog.js';
+import { externalMark, shortCommit } from './lib/external-catalog.js';
 import { detectTarget, installedTargets, resolveTargets, TARGETS } from '../targets/index.js';
 import { detectRepo } from './detect-repo.js';
 import { rank } from './consult.js';
@@ -15,7 +15,7 @@ import { DOMAINS } from './lib/domains.js';
 import { listBackups, restoreBackup, whereKept } from './lib/backups.js';
 import { runUpgrade } from './lib/upgrade.js';
 import { diagnose, repair } from './lib/repair.js';
-import { DEFAULT_SKILL_FLOOR, withDefaultSkillFloor } from './lib/default-skill-floor.js';
+import { DEFAULT_SKILL_FLOOR, profileInstallIds, withDefaultSkillFloor } from './lib/default-skill-floor.js';
 import { readManifest, writeManifest } from './lib/manifest-file.js';
 import { versionReport } from './lib/versions.js';
 import { pendingPlugins, pluginCommands } from '../targets/plugin-check.mjs';
@@ -547,11 +547,23 @@ async function syncDeclared(targets, dry = false) {
     const result = await syncInstalled({ target: t, dryRun: dry });
     const verb = dry ? 'Would sync' : 'Synced';
     say(`${verb} ${t}: ${result.synced.length ? result.synced.join(', ') : '(nothing to sync)'}`);
+    if (dry) printExternalDownloads(result.externals);
     if (dry && result.paths?.length) {
       for (const p of result.paths) say(`  ${p}`);
     }
   }
 }
+
+// Las skills externas se descargan de su repo al instalar: con --dry-run se ve qué y de dónde, sin red.
+function printExternalDownloads(externals = []) {
+  for (const e of externals) say(`  ↓ would download ${e.id}: ${e.repo}@${shortCommit(e.commit)} (${e.license})`);
+}
+
+// Los ids que de verdad se instalaron: una externa que no se pudo bajar ya avisó (stderr) y no cuenta.
+const installedIdsOf = (ids, results) => {
+  const failed = new Set(results.flatMap((r) => (r.externalFailures || []).map((f) => f.id)));
+  return ids.filter((id) => !failed.has(id));
+};
 
 async function wizard(flagTargets, declaredTargets = []) {
   const m = loadManifest();
@@ -721,22 +733,42 @@ async function main() {
       const selected = classifyRequested(requested);
       if (reportUnknown(selected.unknown)) return;
       const ids = withDefaultSkillFloor(selected.skills);
-      if (!argv.includes('--force') && !(await guardCollisions(targets, ids))) return;
       const currentManifest = readManifest();
       const receipt = currentManifest?.onboarding;
       const maintainedIds = receipt ? [...new Set([...(currentManifest.skills || []), ...(receipt.plan.policy.skills || []), ...ids])].sort() : ids;
       const { policy, onboarding } = governedBy(receipt, maintainedIds);
-      for (const t of targets) await applyInstall({ skillIds: maintainedIds, agentIds: selected.agents, target: t, policy, onboarding });
+      if (argv.includes('--dry-run')) {
+        for (const t of targets) {
+          const plan = await applyInstall({ skillIds: maintainedIds, agentIds: selected.agents, target: t, policy, onboarding, dryRun: true });
+          say(`Would install for ${t}: ${requested.join(', ')}`);
+          printExternalDownloads(plan.externals);
+        }
+        return;
+      }
+      if (!argv.includes('--force') && !(await guardCollisions(targets, ids))) return;
+      const results = [];
+      for (const t of targets) results.push(await applyInstall({ skillIds: maintainedIds, agentIds: selected.agents, target: t, policy, onboarding }));
       markMaintenanceDrift(`add ${requested.join(',')}`);
-      say(`✅ Installed for ${targets.join(', ')}: ${requested.join(', ')}`);
+      const done = installedIdsOf(requested, results);
+      if (!done.length) return;
+      say(`✅ Installed for ${targets.join(', ')}: ${done.join(', ')}`);
       return void say('   ↻ Reload/restart your assistant so the new skill activates.');
     }
     case 'install': {
       if (!hasDeclaredHarness()) return onboardingRequired(onboardingInput(targets));
       const profile = flag('profile') || 'minimal';
       const without = argv.filter((a, i) => argv[i - 1] === '--without');
-      let ids = skillsForProfile(loadManifest(), profile);
-      ids = withDefaultSkillFloor(ids).filter((id) => !without.includes(id));
+      // El perfil, el suelo por defecto y, si el perfil cablea el gate, el suelo del flujo (el mismo que
+      // `update`): una skill externa del suelo se descarga aquí igual que una propia se copia.
+      const ids = profileInstallIds(loadManifest(), profile, { without });
+      if (argv.includes('--dry-run')) {
+        for (const t of targets) {
+          const plan = await applyInstall({ skillIds: ids, target: t, dryRun: true });
+          say(`Would install profile '${profile}' for ${t} (${ids.length} skills)`);
+          printExternalDownloads(plan.externals);
+        }
+        return;
+      }
       if (!argv.includes('--force') && !(await guardCollisions(targets, ids))) return;
       const receipt = readManifest()?.onboarding;
       // codeHooks is recomputed for the profile being installed, not inherited from
@@ -745,9 +777,11 @@ async function main() {
       // and a profile that does install them should wire the gate even if the previous
       // plan had it off. Same criterion as wizard() at the onboarding menu.
       const policy = receipt ? { ...receipt.plan.policy, skills: ids, codeHooks: profile !== 'minimal' } : undefined;
-      for (const t of targets) await applyInstall({ skillIds: ids, target: t, policy });
+      const results = [];
+      for (const t of targets) results.push(await applyInstall({ skillIds: ids, target: t, policy }));
       markMaintenanceDrift(`install ${profile}`);
-      say(`✅ Profile '${profile}' installed for ${targets.join(', ')} (${ids.length} skills)`);
+      const skipped = ids.length - installedIdsOf(ids, results).length;
+      say(`✅ Profile '${profile}' installed for ${targets.join(', ')} (${ids.length - skipped} skills${skipped ? `, ${skipped} external skipped — see above` : ''})`);
       printAgentHandoff();
       return;
     }

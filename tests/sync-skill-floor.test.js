@@ -119,9 +119,14 @@ test('sin gate (codeHooks: false), el update no añade el flujo', async () => {
   assert.deepEqual(withCodeFlowFloor(['orient'], { codeHooks: false }), ['orient']);
 });
 
-test('cada skill del suelo del flujo existe en el catálogo', async () => {
+// Una skill del suelo puede ser propia (carpeta en skills/) o externa (entrada en external/skills.json,
+// ADR-001): en los dos casos tiene que estar en el catálogo, o el update dejaría el gate apuntando a nada.
+test('cada skill del suelo del flujo existe en el catálogo, propia o externa', async () => {
   const { CODE_FLOW_FLOOR } = await import('../scripts/lib/default-skill-floor.js');
+  const { loadExternalCatalog } = await import('../scripts/lib/external-catalog.js');
+  const external = new Set(loadExternalCatalog().map((e) => e.id));
   for (const id of CODE_FLOW_FLOOR) {
-    assert.ok(existsSync(join(import.meta.dirname, '..', 'skills', id, 'SKILL.md')), `${id} no existe en skills/`);
+    const own = existsSync(join(import.meta.dirname, '..', 'skills', id, 'SKILL.md'));
+    assert.ok(own || external.has(id), `${id} no existe ni en skills/ ni en external/skills.json`);
   }
 });
