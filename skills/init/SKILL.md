@@ -188,6 +188,8 @@ line, then do it:
 `harness` still owns *how* the scaffold is built — you are calling it, not reimplementing it. Do not
 hand-roll directories here.
 
+**Then offer the start questions, once.** When `harness` has finished, ask one question in the user's language and stop there: «¿Te hago las preguntas de arranque y el roadmap?». If they say yes, that is `overview start`. It is an offer: do not launch it yourself, and ask no product questions here (screens, roles, integrations): `overview` owns that bank and runs it in rounds, then seeds the roadmap of which skill fits each moment. If they say no, close with the brújula as usual.
+
 **And if it does not happen, say so.** If `harness` cannot run, or stops half-way, **do not tell the
 user rsc is ready**: name what is missing and what will create it. The installer holds the same rule
 — it prints `RSC_ONBOARDING_INCOMPLETE` instead of `RSC_ONBOARDING_READY` when the harness floor is

@@ -86,6 +86,10 @@ before more work in this one; see the contract.
 At a real fork, ask. Deciding alone is faster and wrong — the fork is the moment the person's
 judgment is worth more than yours.
 
+## The roadmap as the next step
+
+When `.rsc/overview/state.json` exists and its `roadmap` has milestones in state `due`, you may offer the first one as the `➡️` next step: its `milestone`, the `skill` it points to and a yes/no question to start it. If that skill is not installed, give the command to add it (`npx @damiangilgonzalez/harness@latest add <id>`). This is read-only: never write `overview.json` or `state.json`, `overview` owns them. Without `state.json`, or with nothing `due`, behave exactly as before and say nothing about a roadmap.
+
 ## See Also
 
 - `references/orientation-contract.md` — the full brújula contract: block anatomy, what each of the
