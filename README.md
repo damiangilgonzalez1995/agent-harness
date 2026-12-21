@@ -23,6 +23,7 @@ npx @damiangilgonzalez/harness@latest onboard
 |---|---|
 | Instalarlo | [1. Instalar](#1-instalar) |
 | Actualizarlo, compartirlo con el equipo o arreglarlo | [2. Actualizar y mantener](#2-actualizar-y-mantener) |
+| Empezar un proyecto con las preguntas que tocan | [`/overview start`](#antes-de-empezar-un-proyecto-overview-start) |
 | Entender cómo se trabaja (spec primero, test primero) | [3. La metodología](#3-la-metodología) |
 | Diseñar pantallas | [4. Interfaz (UX/UI)](#4-interfaz-uxui) |
 | Tener ideas de diseño de webs reales | [Inspo](#antes-de-diseñar-de-dónde-salen-las-ideas-inspo) |
@@ -84,6 +85,9 @@ npx @damiangilgonzalez/harness@latest onboard --technical-level mixed --accompan
 ```
 
 </details>
+
+¿Proyecto nuevo? Al terminar, `init` te ofrece `/overview start`: unas cuantas preguntas antes de la
+primera línea de código ([qué pregunta](#antes-de-empezar-un-proyecto-overview-start)).
 
 ### Qué perfil elegir
 
@@ -174,17 +178,41 @@ Son dos ideas encadenadas:
   `implement` lo pide con `tdd` (la skill de mattpocock/skills que se descarga al instalar) donde sea
   posible, en las costuras (seams) que se acuerdan de antemano.
 
+### Antes de empezar un proyecto: `/overview start`
+
+> [!IMPORTANT]
+> **Lo que no se decide al principio sale caro después.** Antes de escribir código, lanza
+> `/overview start` o di **«grill to start»**. Te pregunta por rondas lo que conviene decidir pronto
+> y te deja apuntado qué skill toca en cada momento del proyecto.
+
+Primero mira lo que ya se ve en el código y no te pregunta lo que ya sabe. Luego pregunta en dos tandas:
+
+| Tanda | Qué pregunta |
+|---|---|
+| **El producto** | Qué pantallas hay, qué perfiles de usuario y qué puede hacer cada uno, en qué plataformas (web, móvil, escritorio), qué formularios y con qué servicios externos se conecta. |
+| **El arranque técnico** | Si hay varios clientes en la misma app (multitenant), cómo duran las sesiones, quién accede a qué, dónde van los secretos y cómo se hacen las copias de seguridad. |
+
+Al terminar deja un **roadmap**: una lista de momentos con la skill que toca en cada uno («con la
+primera tabla, `hardening`; antes de lanzar, `frontend-reviewer`»). No lleva fechas: cada hito se
+enciende cuando el código da la señal.
+
+`init` te lo ofrece al acabar de instalar, con una pregunta; no lo lanza solo. El detalle, en
+[`overview`](#overview--qué-está-revisado-qué-está-mal-y-qué-hacer-primero).
+
 ### La cadena depende del tamaño
 
 ![Mapa de implementación: la cadena depende del tamaño de la tarea](docs/img/readme/readme-04-metodo.png)
 
-El agente la encadena solo; no hace falta escribir cada comando.
+El agente la encadena solo; no hace falta escribir cada comando. Y una regla vale para toda la cadena:
+**nada está hecho sin la salida que lo demuestra** (el test en verde, el comando que pasa). «Debería
+funcionar» no cuenta.
 
 | Tamaño | Cadena |
 |---|---|
 | Una línea (errata, config) | Hazlo sin más |
 | Pequeño (una sesión, un ticket) | `grilling` (la idea aún está verde) o `grill-with-docs` → `implement` |
 | Grande (varias sesiones, muchas piezas) | `grill-with-docs` o `wayfinder` → `to-spec` → `to-tickets` → `implement-spec` |
+| Algo se rompe y no sabes por qué | `diagnosing-bugs`: primero reproducirlo, luego las hipótesis |
 | Siempre, al final | `code-review` → `pr` |
 
 ![El trabajo grande paso a paso, con lo que deja cada paso](docs/img/readme/readme-05-cadena-grande.png)
@@ -362,9 +390,20 @@ Los cinco solo analizan: no tocan el código.
 | Parece hecho por IA | `tastemaker` |
 | Quiero pulirla antes de publicar | `revision-interfaz` |
 | Los datos raros la rompen | `break-ui` |
+| Quiero una revisión entera antes de lanzar | el agente `frontend-reviewer` (sigue `revision-interfaz`, no edita) |
 | Parece una web en el móvil | `mobile-native` |
 
 Para una pantalla nueva desde cero, `flujo-interfaz` decide qué skill lidera en cada paso.
+
+### Presentaciones, imágenes y profundidad
+
+Tres skills propias para lo que no es una pantalla de app. Van en los perfiles `ui` y `full`.
+
+| Skill | Para qué |
+|---|---|
+| `presentaciones-web` | Un deck en un solo HTML para **vender** o para **enseñar**, con fondos y diagramas que se mueven (y se quedan quietos si el sistema pide menos movimiento). Con `--design-md` toma los colores y las fuentes del `DESIGN.md` del proyecto y comprueba que se lean. |
+| `nano-banana` | Genera imágenes, separa una imagen en capas o cambia el color de una capa con Gemini. Necesita `GEMINI_API_KEY` en tu `.env`; nunca la enseña y te dice el coste antes de llamar. |
+| `web-capas-parallax` | Capas que se mueven a distinta velocidad al hacer scroll, para dar profundidad. Solo CSS cuando se puede, y quieto con `prefers-reduced-motion`. |
 
 ### Cuándo se ejecuta `/impeccable init`
 
@@ -573,6 +612,10 @@ Si alguna zona está en rojo, sale una sola línea: `overview: 2 zonas en rojo (
 | `teach` | Te enseña un concepto a lo largo de varias sesiones. |
 | `hardening` | Auditoría de seguridad antes de publicar. |
 
+**`lector-masivo`**, un agente que va en todos los proyectos: lee ficheros grandes, logs largos o
+carpetas enteras con un modelo barato (Haiku en Claude) y contesta solo a lo que se le pregunta, con
+fichero y línea. No edita nada. Así el agente principal no gasta su contexto en leer.
+
 ---
 
 ## 7. Plantillas de código (CopyPasta)
@@ -775,6 +818,23 @@ depuración) son ahora skills del catálogo: `tdd`, `diagnosing-bugs` y `codebas
 > ```
 >
 > Después, reinicia Claude Code. ¿No quieres el aviso en un proyecto? Crea `.rsc/.no-plugin-check`.
+
+### Skills externas
+
+Algunas skills son de otros autores y no vienen dentro del paquete. Al instalar, el harness las baja
+de su repo **fijadas a un commit** y comprueba el hash de cada fichero; si uno no cuadra, no escribe
+nada. Si no hay red, sigue sin ellas y te avisa. Por qué se hace así: [ADR-001](docs/adr/ADR-001-entradas-externas-en-el-catalogo.md).
+
+| Skill | De dónde viene | Perfiles |
+|---|---|---|
+| `tdd`, `diagnosing-bugs`, `codebase-design` | mattpocock/skills (MIT) | `core`, `ui`, `full` |
+| `humanizer` | blader/humanizer (MIT) | `core`, `ui`, `full` |
+| `gemini-frontend-design` | google-gemini/demolab (Apache-2.0) | `ui`, `full` |
+| `modern-web-guidance` | GoogleChrome/modern-web-guidance (Apache-2.0) | `ui`, `full` |
+| `stitch-extract-design-md` | google-labs-code/stitch-skills (Apache-2.0) | `ui`, `full` |
+| `ego-browser` | citrolabs/ego-lite (MIT) | `ui`, `full` |
+
+### Plugins de terceros opcionales
 
 Hay tres plugins de terceros que **no** van de serie: `floorplan` (mapa de tu código), `openaeo` (auditoría de
 cómo te ven las búsquedas con IA) y `web-agent-testers` (testers que usan tu web como personas). Cada uno se activa solo
