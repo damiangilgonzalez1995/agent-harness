@@ -39,7 +39,7 @@ Si el proyecto usa otra skill para lo mismo, se cambia en su `overview.json`, co
 | `auth` | Hay un archivo de auth sin cubrir (`uncoveredWeighty` de tipo `auth`) |
 | `endpoints` | Hay un endpoint nuevo sin cubrir (`uncoveredEndpoints`) |
 
-Un hito `auto` pasa a `done` cuando se registra una revisión de su skill (`record`, o el hook al lanzarla) después de que pasara a `due`. Un hito `manual` solo cambia cuando lo cambias tú.
+Un hito `auto` pasa a `done` cuando, después de pasar a `due`, se registra una revisión de su skill **con archivos** (`record`, o el hook al lanzarla). Lanzar la skill y no revisar nada no lo cierra: sigue `due`. Si ninguna zona revisa esa skill (`redesign`), no hay revisión que registrar: el hito lo cierra quien deja el resultado, cambiando su `state` a `done` en `overview.json` con `source` apuntando a ese resultado (`docs/redesign/<fecha>/informe.html`). Un hito `manual` solo cambia cuando lo cambias tú.
 
 ## Qué hacer con las filas que no aplican
 

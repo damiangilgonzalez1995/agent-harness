@@ -25,6 +25,16 @@
       "tags": { "type": "array", "items": { "type": "string" } },
       "recommends": { "type": "array", "items": { "type": "string" } },
       "profiles": { "type": "array", "items": { "enum": ["minimal", "core", "ui", "full"] } },
+      "exclude": {
+        "type": "array",
+        "maxItems": 20,
+        "items": {
+          "type": "string",
+          "maxLength": 300,
+          "pattern": "^(?!\\.{1,2}(?:/|$))[^/\\\\:?#%\\x00-\\x1f]+(?:/(?!\\.{1,2}(?:/|$))[^/\\\\:?#%\\x00-\\x1f]+)*$"
+        },
+        "$comment": "Carpetas o ficheros de la carpeta de la skill que external-pin NO pina (un corpus que se sirve por npx, los tests del repo). Es solo memoria del mantenedor para repetir el mismo corte al subir de commit: el instalador baja lo que dice files."
+      },
       "files": {
         "type": "array",
         "minItems": 1,

@@ -1,6 +1,6 @@
 # Catálogo de skills
 
-319 skills, agrupadas por lo que quieres hacer. Cada enlace abre la carpeta de la skill y su
+324 skills, agrupadas por lo que quieres hacer. Cada enlace abre la carpeta de la skill y su
 `SKILL.md`. Ninguna hace falta llamarla a mano: se activa sola cuando la tarea encaja.
 
 Para instalar una: `rsc add <id>`. Para que te recomiende: `rsc consult "lo que quieres hacer"`.
@@ -19,6 +19,8 @@ la descarga falla se salta esa skill con un aviso y el resto sigue (decisión en
 La puerta de entrada y el cerebro del espacio de trabajo.
 
 [init](../skills/init/) · [harness](../skills/harness/) · [orient](../skills/orient/) · [suggest](../skills/suggest/) · [bro](../skills/bro/) · [unslop](../skills/unslop/) · [author-skill](../skills/author-skill/)
+
+De terceros: **humanizer** *(externa · blader/humanizer@772ddef · MIT)*: reescribe prosa en inglés que suena a IA, sin cambiar lo que dice.
 
 > **harness** es el motor *caos → conocimiento* de Karpathy: una capa `01-TOOLS/` (una carpeta por
 > proveedor, cada una con su `test_connection` funcionando) y una wiki en `docs/` que se mejora
@@ -142,9 +144,17 @@ prohíbe las APIs obsoletas, para que el agente deje de escribir código de Godo
 
 [code-review](../skills/code-review/) · [security-scan](../skills/security-scan/) · [secure-coding](../skills/secure-coding/) · [testing-py](../skills/testing-py/) · [testing-web](../skills/testing-web/) · [testing-go](../skills/testing-go/) · [e2e-testing](../skills/e2e-testing/) · [accessibility](../skills/accessibility/) · [performance](../skills/performance/) · [error-handling](../skills/error-handling/) · [observability](../skills/observability/)
 
+De terceros: **ego-browser** *(externa · citrolabs/ego-lite@2240a0a · MIT)*: un navegador con tu sesión iniciada que el agente puede manejar. Hay que instalar aparte el navegador ego lite.
+
 ## 🌀 Movimiento e interfaz
 
 [motion-craft](../skills/motion-craft/) · [ui-engineering](../skills/ui-engineering/) · [variant-explorer](../skills/variant-explorer/)
+
+De terceros, se descargan de su repo al instalar:
+
+- **gemini-frontend-design** *(externa · google-gemini/demolab@5fea8df · Apache-2.0)*: dirección visual para una web desde el encargo.
+- **modern-web-guidance** *(externa · GoogleChrome/modern-web-guidance@f86bda7 · Apache-2.0)*: consulta la práctica actual de HTML, CSS y JS antes de escribir.
+- **stitch-extract-design-md** *(externa · google-labs-code/stitch-skills@10b1e07 · Apache-2.0)*: saca un `DESIGN.md` de un código o de una URL.
 
 ## 🎨 Diseño y contenido
 

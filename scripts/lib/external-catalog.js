@@ -17,6 +17,9 @@ export const COMMIT_RE = /^[0-9a-f]{40}$/;
 // Igual que el patrón de `repo` en schema/external.schema.json.
 export const REPO_RE = /^(?!\.{1,2}\/)[A-Za-z0-9_.-]+\/(?!\.{1,2}$)[A-Za-z0-9_.-]+$/;
 
+// Ruta relativa a la carpeta de la skill (la de `files[].path` y `exclude[]` en el esquema).
+export const SAFE_REL_RE = /^(?!\.{1,2}(?:\/|$))[^/\\:?#%\x00-\x1f]+(?:\/(?!\.{1,2}(?:\/|$))[^/\\:?#%\x00-\x1f]+)*$/;
+
 export const shortCommit = (commit) => String(commit).slice(0, 7);
 export const externalUpstream = (entry) => `${entry.repo}@${shortCommit(entry.commit)}`;
 

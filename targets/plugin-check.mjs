@@ -27,7 +27,7 @@ export function claudeConfigDir() {
   return process.env.CLAUDE_CONFIG_DIR || join(homedir(), '.claude');
 }
 
-// → { plugins: ['id@marketplace', …], marketplaces: [{ name, repo }, …] }
+// → { plugins: ['id@marketplace', …], marketplaces: [{ name, repo, ref? }, …] } (`ref`: el commit al que está fijado)
 export function pendingPlugins(projectRoot, configDir = claudeConfigDir()) {
   try {
     const settings = readJson(join(projectRoot, '.claude', 'settings.json')) || {};
@@ -44,7 +44,10 @@ export function pendingPlugins(projectRoot, configDir = claudeConfigDir()) {
     const names = [...new Set(plugins.map((id) => id.split('@')[1]).filter(Boolean))].sort();
     const marketplaces = names
       .filter((name) => !known[name] && declared[name]?.source?.repo)
-      .map((name) => ({ name, repo: declared[name].source.repo }));
+      .map((name) => {
+        const { repo, ref } = declared[name].source;
+        return typeof ref === 'string' && ref ? { name, repo, ref } : { name, repo };
+      });
     return { plugins, marketplaces };
   } catch {
     return { plugins: [], marketplaces: [] };
@@ -53,7 +56,8 @@ export function pendingPlugins(projectRoot, configDir = claudeConfigDir()) {
 
 export function pluginCommands({ plugins, marketplaces }) {
   return [
-    ...marketplaces.map((m) => `claude plugin marketplace add ${m.repo}`),
+    // Con `ref` (un commit fijado) el marketplace se añade en ese commit: `owner/repo@ref`.
+    ...marketplaces.map((m) => `claude plugin marketplace add ${m.repo}${m.ref ? `@${m.ref}` : ''}`),
     ...plugins.map((id) => `claude plugin install ${id} --scope user`),
   ];
 }

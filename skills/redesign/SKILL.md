@@ -81,6 +81,8 @@ Solo tras confirmación, en dos tiempos: primero la versión estática con las s
 
 Al terminar, actualiza `DESIGN.md` con lo que se construyó y se midió, no con lo que se planeó.
 
+Si el proyecto tiene `docs/overview/overview.json` con un hito `redesign` en `roadmap[]`, pásalo a `state: "done"` con `source: "docs/redesign/<AAAA-MM-DD>/informe.html"`: `overview` no lo cierra por lanzar la skill, solo por su resultado.
+
 ## Invocación
 
 ```

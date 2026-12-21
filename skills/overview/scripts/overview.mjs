@@ -49,7 +49,9 @@
 //
 // Roadmap: un hito `auto` pasa a 'due' cuando su señal aparece (tablas, auth y endpoints sin cubrir, o
 // el umbral de ficheros de página) y a 'done' cuando se registra una revisión de su skill desde
-// entonces; mientras tanto sigue 'due' aunque otra skill cubra el archivo. El «desde cuándo» se guarda
+// entonces que tenga archivos (sin archivos solo prueba que se lanzó); mientras tanto sigue 'due' aunque
+// otra skill cubra el archivo. Una skill que ninguna zona revisa (`redesign`) no deja revisión: ese hito
+// lo cierra quien deja su resultado, pasándolo a `done` en overview.json. El «desde cuándo» se guarda
 // en state.json (lo escribe el scan completo, lo lee también el rápido). Un hito `manual` nunca cambia
 // por scan. El roadmap no entra en la salud ni en el color de ninguna zona.
 //
@@ -243,9 +245,6 @@ function prPaths(root, main) {
 
 const stamp = (d) => d.toISOString().replace(/[-:]/g, '').replace(/\.\d+Z$/, 'Z').replace(/^(\d{4})(\d{2})(\d{2})/, '$1-$2-$3');
 
-// Hitos `auto` aún abiertos que nombran la skill: los `manual` y los `done` no abren la puerta.
-const namedByRoadmap = (cfg, skill) => auditRoadmap(cfg.roadmap).valid.some((r) => r.kind === 'auto' && r.state !== 'done' && r.skill === skill);
-
 /**
  * Escribe una revisión nueva en docs/overview/reviews/. Devuelve { path, file, review } o null si
  * no hay nada que registrar (sin overview.json, skill inválida o que no revisa ninguna zona).
@@ -256,9 +255,10 @@ export function record({ root = process.cwd(), skill, scope, pr, now = new Date(
   const cfg = readConfig(root);
   if (!cfg) return null;
   const zones = cfg.zones.filter((z) => Array.isArray(z.reviewSkills) && z.reviewSkills.includes(skill));
-  // Una skill que ninguna zona revisa (`redesign`) puede ser la de un hito del roadmap: entonces queda
-  // una revisión «de hito», sin zonas ni archivos, que es la prueba de que se lanzó.
-  if (!zones.length && !namedByRoadmap(cfg, skill)) return null;
+  // Una skill que ninguna zona revisa (`redesign`, aunque un hito del roadmap la nombre) no deja revisión:
+  // sin zonas ni archivos no probaría nada, y el hook solo ve que se lanzó. Ese hito lo cierra quien deja
+  // su resultado, en overview.json.
+  if (!zones.length) return null;
   // Sin git no hay blob sha: una revisión vacía solo sería ruido.
   if (git(root, ['rev-parse', '--is-inside-work-tree']) === null) return null;
 
@@ -528,6 +528,10 @@ function isInstalled(root, set, id) {
   return set ? set.has(id) : null;
 }
 
+// Evidencia de que un hito se trabajó: una revisión con archivos. El hook apunta la skill al lanzarla, antes
+// de que haga nada, así que una revisión sin archivos solo prueba que se lanzó, no que se revisó algo.
+const hasEvidence = (review) => Object.keys(review.files).length > 0;
+
 // Estado de cada hito del roadmap. `prev` es el del state.json anterior: de ahí sale «desde cuándo»
 // toca, que es lo que hace falta para saber si una revisión es posterior. Un hito reabierto a mano
 // (overview.json con `updated` posterior a ese momento) empieza de cero.
@@ -555,7 +559,7 @@ function computeRoadmap({ root, cfg, zones, blobs, reviews, now }) {
       const signal = row.signal === 'pages' ? pages >= (row.threshold ?? PAGES_THRESHOLD) : signals[row.signal];
       if (!since && (signal || row.state === 'due')) since = now.toISOString();
       if (!since) state = 'pending';
-      else state = reviews.some((r) => r.skill === row.skill && typeof r.at === 'string' && r.at >= since) ? 'done' : 'due';
+      else state = reviews.some((r) => r.skill === row.skill && typeof r.at === 'string' && r.at >= since && hasEvidence(r)) ? 'done' : 'due';
     }
     return {
       id: row.id, milestone: row.milestone, signal: row.signal, kind: row.kind, skill: row.skill, state, since,

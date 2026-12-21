@@ -5,10 +5,15 @@
 // en un PR (ADR-001 D6).
 //
 //   node scripts/external-pin.js <id> <commit> [--repo owner/name] [--path carpeta] [--license SPDX]
-//        [--description "texto nuestro"] [--tags a,b] [--profiles ui,full] [--file external/skills.json]
+//        [--description "texto nuestro"] [--tags a,b] [--profiles ui,full] [--exclude carpeta,otra]
+//        [--file external/skills.json]
 //
 // Para una entrada que ya existe, `repo`, `path`, `license` y la descripción salen de ella. Para una nueva
 // hacen falta --repo, --path (vacío = raíz del repo), --license y --description.
+//
+// --exclude deja fuera carpetas o ficheros de esa carpeta (un corpus de cientos de guías que la skill sirve
+// por npx, los tests del repo de terceros). Se guarda en la entrada como `exclude` para que subir de commit
+// repita el mismo corte; el instalador no lo mira: baja lo que dice `files`.
 //
 // Qué hace, por orden, y no escribe NADA hasta el último paso:
 //   1. exige un SHA de 40 hex: una rama o un tag cambian sin que nadie lo revise (y nunca se resuelven aquí);
@@ -23,7 +28,7 @@ import { mkdirSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import {
-  COMMIT_RE, EXTERNAL_FILE, REPO_RE, loadExternalCatalog, shortCommit, validateExternalCatalog,
+  COMMIT_RE, EXTERNAL_FILE, REPO_RE, SAFE_REL_RE, loadExternalCatalog, shortCommit, validateExternalCatalog,
 } from './lib/external-catalog.js';
 import { Fail, FETCH_TIMEOUT_MS, MAX_FILE_BYTES, downloadFile, externalFileUrl } from './lib/external.js';
 
@@ -121,7 +126,7 @@ function listSkillsOnDisk() {
 }
 
 export async function pinExternal({
-  id, commit, repo, path, license, description, tags, profiles,
+  id, commit, repo, path, license, description, tags, profiles, exclude,
   file = EXTERNAL_FILE, fetchImpl = globalThis.fetch, skillIds = listSkillsOnDisk(),
   token = process.env.GITHUB_TOKEN, maxBytes = MAX_FILE_BYTES, timeoutMs = FETCH_TIMEOUT_MS,
 } = {}) {
@@ -146,13 +151,20 @@ export async function pinExternal({
     if (typeof cfg.path !== 'string') return fail("falta --path (la carpeta de la skill dentro del repo; '' si está en la raíz)");
     if (!cfg.license) return fail('falta --license (la licencia SPDX que has comprobado en el repo; no se adivina)');
     if (!cfg.description) return fail('falta --description (el texto del catálogo lo escribimos nosotros, no se copia de la skill)');
+    const skip = exclude ?? existing?.exclude ?? [];
+    const badSkip = skip.filter((p) => typeof p !== 'string' || !SAFE_REL_RE.test(p));
+    if (badSkip.length) return fail(`--exclude no válido (ruta relativa a la carpeta de la skill, sin '..', sin '\\' ni '/' inicial o doble): ${badSkip.map((p) => JSON.stringify(p)).join(', ')}`);
+    if (skip.includes('SKILL.md')) return fail('--exclude no puede dejar fuera SKILL.md: sin él lo descargado no es una skill');
+    const isSkipped = (rel) => skip.some((p) => rel === p || rel.startsWith(`${p}/`));
 
     // 2. Los ficheros de esa carpeta en ese commit.
     const tree = await githubJson(`https://api.github.com/repos/${cfg.repo}/git/trees/${commit}?recursive=1`, { fetchImpl, token, timeoutMs });
     if (tree.truncated) return fail('GitHub devolvió el árbol truncado (repo demasiado grande): acota --path a una carpeta más pequeña');
     const blobs = (tree.tree || []).filter((n) => n.type === 'blob');
     const prefix = cfg.path ? `${cfg.path}/` : '';
-    const inside = blobs.filter((n) => n.path.startsWith(prefix)).map((n) => ({ rel: n.path.slice(prefix.length), size: n.size }));
+    const everything = blobs.filter((n) => n.path.startsWith(prefix)).map((n) => ({ rel: n.path.slice(prefix.length), size: n.size }));
+    const inside = everything.filter((f) => !isSkipped(f.rel));
+    const left = everything.filter((f) => isSkipped(f.rel));
     if (!inside.length) return fail(`no hay ningún fichero en ${cfg.repo}@${shortCommit(commit)} bajo "${cfg.path}"`);
     const tooBig = inside.filter((f) => Number.isFinite(f.size) && f.size > maxBytes);
     if (tooBig.length) return fail(`${tooBig.map((f) => `${f.rel} (${f.size} bytes)`).join(', ')}: pasa del límite de ${maxBytes} bytes por fichero; no es una skill, o hay que acotar --path`);
@@ -185,6 +197,10 @@ export async function pinExternal({
       }
     }
     report.push(`ficheros (${files.length}):`);
+    if (left.length) {
+      const sample = left.slice(0, 5).map((f) => f.rel).join(', ');
+      report.push(`  (fuera por --exclude ${skip.join(', ')}: ${left.length} ficheros, p. ej. ${sample}${left.length > 5 ? ', …' : ''})`);
+    }
     // Lo que no se ve en una terminal (bidi, ancho cero, bloque de etiquetas Unicode) y lo que da permisos a
     // la skill: la revisión humana es la barrera, así que se señala aquí en voz alta.
     for (const f of downloaded) {
@@ -236,12 +252,14 @@ export async function pinExternal({
         ...(description !== undefined ? { description } : {}),
         ...(tags ? { tags } : {}),
         ...(profiles ? { profiles } : {}),
+        ...(skip.length ? { exclude: skip } : {}),
         files,
       }
       : {
         id, repo: cfg.repo, commit, path: cfg.path, license: cfg.license, description: cfg.description,
         ...(tags ? { tags } : {}),
         ...(profiles ? { profiles } : {}),
+        ...(skip.length ? { exclude: skip } : {}),
         files,
       };
     const next = [...catalog.filter((e) => e.id !== id), entry].sort(byId);
@@ -258,7 +276,7 @@ export async function pinExternal({
 }
 
 const USAGE = `uso: node scripts/external-pin.js <id> <commit-sha-de-40> [--repo owner/name] [--path carpeta] [--license SPDX]
-                                    [--description "texto"] [--tags a,b] [--profiles ui,full] [--file ruta.json]
+                                    [--description "texto"] [--tags a,b] [--profiles ui,full] [--exclude carpeta,otra] [--file ruta.json]
 
 Herramienta de mantenedor: fija una skill de terceros a un commit, calcula los sha256 y reescribe su entrada en
 external/skills.json. No toca nada si algo falla. Una rama o un tag se rechazan: hace falta el SHA completo.
@@ -267,7 +285,7 @@ external/skills.json. No toca nada si algo falla. Una rama o un tag se rechazan:
 function parseArgs(argv) {
   const flags = {};
   const positional = [];
-  const valued = new Set(['repo', 'path', 'license', 'description', 'tags', 'profiles', 'file']);
+  const valued = new Set(['repo', 'path', 'license', 'description', 'tags', 'profiles', 'exclude', 'file']);
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
     if (arg.startsWith('--')) {
@@ -301,6 +319,7 @@ async function main() {
     description: flags.description,
     tags: list(flags.tags),
     profiles: list(flags.profiles),
+    exclude: list(flags.exclude),
     file: flags.file,
   });
   if (!result.ok) {

@@ -229,17 +229,38 @@ const skillIn = (id) => [root, homedir()].some((r) => existsSync(join(r, '.claud
 // unreadable or malformed answers "not connected": a broken config must never break the hook.
 const INSPO_ADD = 'claude mcp add --transport http --scope user inspo https://inspomcp.dev/api/mcp';
 function inspoConnected() {
-  const isInspo = (servers) => Boolean(servers) && typeof servers === 'object'
-    && Object.entries(servers).some(([k, v]) => k === 'inspo' || /inspomcp\.dev|inspo-mcp/.test(JSON.stringify(v ?? '')));
+  return mcpConnected('inspo', /inspomcp\.dev|inspo-mcp/);
+}
+
+// Same lookup for any MCP: a server counts when its key is `key` or its config matches `signature`
+// (a server can be registered under another name). Unreadable or malformed → "not connected".
+function mcpConnected(key, signature) {
+  const isIt = (servers) => Boolean(servers) && typeof servers === 'object'
+    && Object.entries(servers).some(([k, v]) => k === key || signature.test(JSON.stringify(v ?? '')));
   const norm = (p) => (process.platform === 'win32' ? resolve(p).toLowerCase() : resolve(p));
   try {
     const cfg = JSON.parse(readFileSync(join(homedir(), '.claude.json'), 'utf8'));
-    if (isInspo(cfg.mcpServers)) return true;
+    if (isIt(cfg.mcpServers)) return true;
     for (const [dir, entry] of Object.entries(cfg.projects || {})) {
-      if (norm(dir) === norm(root) && isInspo(entry && entry.mcpServers)) return true;
+      if (norm(dir) === norm(root) && isIt(entry && entry.mcpServers)) return true;
     }
   } catch { /* unreadable → keep looking in the project */ }
-  try { return isInspo(JSON.parse(readFileSync(join(root, '.mcp.json'), 'utf8')).mcpServers); } catch { return false; }
+  try { return isIt(JSON.parse(readFileSync(join(root, '.mcp.json'), 'utf8')).mcpServers); } catch { return false; }
+}
+
+// Chrome DevTools MCP (console, network, traces and screenshots of a live page). The harness never wires
+// it (an MCP connection is one person's consent, like Context7 and Inspo): it only prints the command,
+// with the version pinned. `npx -y chrome-devtools-mcp@latest` would run whatever gets published next.
+// Bumping the version is a reviewed change of this constant. Silenced by .rsc/.no-chrome-devtools.
+const CHROME_DEVTOOLS_VERSION = '1.17.0';
+const CHROME_DEVTOOLS_ADD = `claude mcp add --scope user chrome-devtools -- npx -y chrome-devtools-mcp@${CHROME_DEVTOOLS_VERSION}`;
+function devtoolsHint() {
+  if (has('.rsc', '.no-chrome-devtools')) return '';
+  if (mcpConnected('chrome-devtools', /chrome-devtools-mcp/)) return '';
+  return `
+Debugging a live page: the Chrome DevTools MCP (console, network, performance traces) is not connected. The first
+time this session has to debug or measure a running page, offer it once: \`! ${CHROME_DEVTOOLS_ADD}\`, restart
+Claude Code, check \`/mcp\`. The version is pinned on purpose. If they decline, create .rsc/.no-chrome-devtools.`;
 }
 
 // When and how to reach for Inspo, or a one-time offer to connect it. Silenced by .rsc/.no-inspo.
@@ -287,7 +308,7 @@ Secrets and server-only data never go into a client component.${skillIn('react')
 Design context: there is no PRODUCT.md. Before designing the FIRST screen of this project, ask the user once
 whether to run \`/impeccable init\` (install: \`npx impeccable install\`); it records audience, purpose and
 constraints that every later critique reads. If the UI already exists and there is no DESIGN.md, offer
-\`/impeccable document\` instead. If they decline, do not ask again.${skillIn('flujo-interfaz') ? ' Which design skill leads each step: `flujo-interfaz`.' : ''}`}${designIdeasHint()}
+\`/impeccable document\` instead. If they decline, do not ask again.${skillIn('flujo-interfaz') ? ' Which design skill leads each step: `flujo-interfaz`.' : ''}`}${designIdeasHint()}${devtoolsHint()}
 Opt out with .rsc/.no-stack-hints.
 ===============================
 `);
