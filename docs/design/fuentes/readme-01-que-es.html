@@ -95,11 +95,16 @@
   .hub svg{width:96px;height:96px;stroke-width:1.5}
   .hub b{font-family:var(--font-head);font-size:44px;font-weight:600}
   #h{grid-column:2;grid-row:1}
+
+  /* mascota: la IA naranja de la web (site/assets/ia), firma de cada diagrama */
+  .mascota{position:absolute;z-index:3;width:auto;pointer-events:none;user-select:none;
+           filter:drop-shadow(0 12px 16px rgba(60,40,10,.16)) drop-shadow(0 2px 3px rgba(60,40,10,.10))}
 </style>
 </head>
 <body>
 <div class="viewport">
   <section class="slide" id="slide">
+    <img class="mascota" src="../../../site/assets/ia/ia_senala_izq.webp" alt="" aria-hidden="true" style="top:56px;right:96px;height:168px">
     <div class="kicker">Qué es</div>
     <h1>El modelo es el cerebro. El harness es todo lo demás.</h1>
     <div class="stage" id="stage">
