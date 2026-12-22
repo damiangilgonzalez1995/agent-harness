@@ -202,7 +202,7 @@ export function migrateLegacyLayout(cwd = process.cwd(), { dryRun = false, now =
   for (const file of REWRITTEN_FILES.filter((f) => f.endsWith('.json'))) {
     try {
       const text = readFileSync(join(cwd, ...file.split('/')), 'utf8');
-      for (const m of text.matchAll(/(?<!rsc-bootstrap\.mjs[^\n]{0,200})[/\\]\.rsc[/\\]+([\w.-]+\.mjs)/g)) direct.add(m[1]);
+      for (const m of text.matchAll(/(?<!rsc-bootstrap\.mjs[^\n]{0,200})[/\\"'\s]\.rsc[/\\]+([\w.-]+\.mjs)/g)) direct.add(m[1]);
     } catch { /* no existe */ }
   }
 
