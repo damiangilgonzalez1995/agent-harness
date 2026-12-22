@@ -23,7 +23,7 @@ import { loadExternalCatalog } from './lib/external-catalog.js';
 import { readExternalLock } from './lib/external-lock.js';
 
 // Gates the committed manifest says the team disarmed, still armed here. Read through the same
-// partition the installer uses, so a machine-only switch somebody's older rsc wrote into the
+// partition the installer uses, so a machine-only switch somebody's older agent-harness wrote into the
 // manifest (`harness`, `context7`) is not reported as something to converge on.
 function optOutsNotApplied(root) {
   let manifest = null;
@@ -115,18 +115,18 @@ function worktreeCleanupStatus(root) {
   if (!hooksDirIsOurs(root, dir)) {
     return {
       state: 'unreachable',
-      action: `git reads hooks from ${dir}, which belongs to this repo or to another tool (husky, lefthook, a committed dispatcher). rsc will not write there. To arm the cleanup, add \`node "$(git rev-parse --show-toplevel)/.rsc/worktree-reaper.mjs" "$(git rev-parse --show-toplevel)" auto\` to your own post-merge hook.`,
+      action: `git reads hooks from ${dir}, which belongs to this repo or to another tool (husky, lefthook, a committed dispatcher). agent-harness will not write there. To arm the cleanup, add \`node "$(git rev-parse --show-toplevel)/.rsc/worktree-reaper.mjs" "$(git rev-parse --show-toplevel)" auto\` to your own post-merge hook.`,
     };
   }
   const hook = join(dir, 'post-merge');
   if (!existsSync(hook)) {
-    return { state: 'absent', action: 'Run `npx @damiangilgonzalez/harness repair` to arm the post-merge cleanup in this clone.' };
+    return { state: 'absent', action: 'Run `npx @damiangilgonzalez/agent-harness repair` to arm the post-merge cleanup in this clone.' };
   }
   try {
     const armed = readFileSync(hook, 'utf8').includes('rsc-managed worktree cleanup');
     return armed
       ? { state: 'armed' }
-      : { state: 'foreign', action: 'A post-merge hook from another tool is in place; `npx @damiangilgonzalez/harness repair` chains ours behind it.' };
+      : { state: 'foreign', action: 'A post-merge hook from another tool is in place; `npx @damiangilgonzalez/agent-harness repair` chains ours behind it.' };
   } catch { return { state: 'unreadable' }; }
 }
 
@@ -151,7 +151,7 @@ function ownSkillsIn(paths, declared = [], lock = {}) {
   let entries = [];
   try { entries = readdirSync(dir, { withFileTypes: true }); } catch { /* nothing installed here yet */ }
   for (const entry of entries) {
-    // Symlinks included, deliberately. rsc installs a catalog skill AS a symlink into `.rsc/skills/`
+    // Symlinks included, deliberately. agent-harness installs a catalog skill AS a symlink into `.rsc/skills/`
     // and a hand-written one is a real directory, so the entry type is itself a provenance signal —
     // and skipping symlinks would have made the frontmatter check below dead code that still looked
     // like it worked. It did: a mutant that removed the check passed every test until this line was
@@ -173,7 +173,7 @@ function ownSkillsIn(paths, declared = [], lock = {}) {
 }
 
 // Lo que el lock sabe de las externas instaladas frente a lo que el catálogo fija hoy. Un commit desfasado es
-// un aviso de actualización (`rsc add <id>` lo baja de nuevo), no una rotura; una carpeta que falta sí lo es.
+// un aviso de actualización (`agent-harness add <id>` lo baja de nuevo), no una rotura; una carpeta que falta sí lo es.
 function externalReport({ root, paths, state, catalog }) {
   const lock = readExternalLock(root);
   const pinned = new Map(catalog.map((e) => [e.id, e]));
@@ -184,11 +184,11 @@ function externalReport({ root, paths, state, catalog }) {
     // La base es de todos los asistentes; el enlace solo cuenta si este asistente la tiene instalada.
     const expected = [join(root, '.rsc', 'skills', id), ...(state.skills?.[id] ? [paths.skillDir(id)] : [])];
     const absent = expected.find((p) => !existsSync(p));
-    if (absent) out.missing.push({ id, path: absent, action: `Run \`rsc add ${id}\` to download it again.` });
+    if (absent) out.missing.push({ id, path: absent, action: `Run \`agent-harness add ${id}\` to download it again.` });
     const entry = pinned.get(id);
-    if (!entry) out.retired.push({ id, repo, commit, action: 'It is no longer in the catalog: keep it, or remove it with `rsc uninstall ' + id + '`.' });
+    if (!entry) out.retired.push({ id, repo, commit, action: 'It is no longer in the catalog: keep it, or remove it with `agent-harness uninstall ' + id + '`.' });
     else if (entry.commit !== commit) {
-      out.stale.push({ id, installed: commit, pinned: entry.commit, action: `The catalog pins a newer commit: run \`rsc add ${id}\` to update it.` });
+      out.stale.push({ id, installed: commit, pinned: entry.commit, action: `The catalog pins a newer commit: run \`agent-harness add ${id}\` to update it.` });
     }
   }
   return out;
@@ -228,14 +228,14 @@ export function doctor({ target, home, cwd, externalCatalog }) {
   if (targetHasCommands(target)) {
     for (const id of state.commands || []) {
       const path = commandPath(target, root, id);
-      if (!path || !existsSync(path)) missingCommands.push({ id, path, action: 'Run `npx @damiangilgonzalez/harness sync` to restore this managed command.' });
-      else if (!desiredCommands.has(id)) commandOrphans.push({ id, path, action: 'Restore its backing skill/agent with `rsc add`, or run `rsc sync` to reconcile it.' });
+      if (!path || !existsSync(path)) missingCommands.push({ id, path, action: 'Run `npx @damiangilgonzalez/agent-harness sync` to restore this managed command.' });
+      else if (!desiredCommands.has(id)) commandOrphans.push({ id, path, action: 'Restore its backing skill/agent with `agent-harness add`, or run `agent-harness sync` to reconcile it.' });
     }
   }
   const missingAgents = (state.agents || []).filter((id) => {
     const path = agentPath(target, root, id);
     return path && !existsSync(path);
-  }).map((id) => ({ id, path: agentPath(target, root, id), action: 'Run `npx @damiangilgonzalez/harness sync` to restore this managed agent.' }));
+  }).map((id) => ({ id, path: agentPath(target, root, id), action: 'Run `npx @damiangilgonzalez/agent-harness sync` to restore this managed agent.' }));
   const report = {
     target,
     installed: Object.keys(state.skills),
@@ -289,7 +289,7 @@ export function doctor({ target, home, cwd, externalCatalog }) {
   // #277 — the three "missing" lists share one shape, { id, path, action }, so whoever builds on top
   // of doctor reads them the same way; and `healthy` is what the exit code says.
   for (const [id, e] of Object.entries(state.skills)) {
-    for (const f of e.files) if (!existsSync(f)) report.missing.push({ id, path: f, action: 'Run `npx @damiangilgonzalez/harness sync` to restore this managed skill.' });
+    for (const f of e.files) if (!existsSync(f)) report.missing.push({ id, path: f, action: 'Run `npx @damiangilgonzalez/agent-harness sync` to restore this managed skill.' });
   }
   report.healthy = report.hookWired && !report.missing.length && !missingAgents.length && !missingCommands.length && !report.external.missing.length;
   return report;
@@ -319,7 +319,7 @@ function alwaysOnBytesFor(scopeRoot, settingsRaw) {
   return bytesOf(join(scopeRoot, '.rsc', 'skills', 'suggest', 'SKILL.md'));
 }
 
-// Every hook rsc wires, as a table rather than a chain of `if`s: adding one is a row, and
+// Every hook agent-harness wires, as a table rather than a chain of `if`s: adding one is a row, and
 // tests/doctor-hook-counts.test.js iterates it, so a hook added without a row fails the suite instead
 // of shipping uncounted. `needle` is the SCRIPT PATH, never the bare `.rsc` — a user's own hook that
 // merely mentions the directory must not be counted as ours.
@@ -347,7 +347,7 @@ export const RSC_HOOKS = [
 const entryWiring = (entry) => JSON.stringify(entry).replace(/\\\\/g, '/');
 
 /**
- * How many times each rsc hook is wired, per event.
+ * How many times each agent-harness hook is wired, per event.
  * @returns {{perEvent: Object<string, Object<string, number>>, indeterminate: string[]}}
  */
 export function countHookEntries(settings) {
@@ -452,7 +452,7 @@ function duplicateEntryFindings(scopes) {
       summary: `The ${scope.label} scope wires the same hook more than once: ${list}. `
         + `Execution cost is ${worst}× processes per event — every session start, every turn, and every `
         + `Bash command spawns that many. ${contextNote}`,
-      action: 'Re-run an install or sync with a current rsc (`npx @damiangilgonzalez/harness@latest`); one pass '
+      action: 'Re-run an install or sync with a current agent-harness (`npx @damiangilgonzalez/agent-harness@latest`); one pass '
         + 'collapses the extra copies. No need to hand-edit settings.json.',
     });
   }
@@ -478,7 +478,7 @@ export function contextBudget({ target, home = homedir(), cwd = process.cwd() } 
   const installed = Object.keys(state.skills || {});
   const hookless = HOOKLESS_TARGETS.has(target);
 
-  // Both scopes rsc can be wired in. They are independent installs: this is exactly the pair
+  // Both scopes agent-harness can be wired in. They are independent installs: this is exactly the pair
   // that silently doubles every injected block.
   const scopes = hookless ? [] : [
     readScope(cwd, 'project'),
@@ -499,9 +499,9 @@ export function contextBudget({ target, home = homedir(), cwd = process.cwd() } 
     findings.push({
       id: 'duplicate-wiring',
       severity: 'high',
-      summary: `rsc is wired in ${wired.length} scopes (${wired.map((s) => s.label).join(' + ')}), so every `
+      summary: `agent-harness is wired in ${wired.length} scopes (${wired.map((s) => s.label).join(' + ')}), so every `
         + `injected block lands ${wired.length} times — about ${doubled} wasted bytes per session.`,
-      action: 'Keep ONE scope. Remove the other with `npx @damiangilgonzalez/harness uninstall --all` run from that '
+      action: 'Keep ONE scope. Remove the other with `npx @damiangilgonzalez/agent-harness uninstall --all` run from that '
         + 'root, or update both to a version that de-duplicates at runtime.',
     });
   }
@@ -515,7 +515,7 @@ export function contextBudget({ target, home = homedir(), cwd = process.cwd() } 
       summary: `${orphanScripts.length} hook script(s) named by the wiring are not on disk, so those hooks `
         + 'fail every time they fire. This is what a fresh clone looks like: the settings travelled, the '
         + 'scripts did not.',
-      action: 'Rebuild them with `npx @damiangilgonzalez/harness repair` from this project root.',
+      action: 'Rebuild them with `npx @damiangilgonzalez/agent-harness repair` from this project root.',
     });
   }
   const drift = divergence({ cwd, target, home });
@@ -528,7 +528,7 @@ export function contextBudget({ target, home = homedir(), cwd = process.cwd() } 
       id: 'floor-missing',
       severity: 'high',
       summary: `.rsc.json predates a skill the catalog now requires: ${drift.floorMissing.join(', ')}. The always-on body routes work to it, so that route currently answers nowhere.`,
-      action: 'Run `npx @damiangilgonzalez/harness sync` — it adds what the catalog requires and touches nothing else.',
+      action: 'Run `npx @damiangilgonzalez/agent-harness sync` — it adds what the catalog requires and touches nothing else.',
     });
   }
   if (drift.missing.length || drift.extra.length || drift.ownMissing.length) {
@@ -544,8 +544,8 @@ export function contextBudget({ target, home = homedir(), cwd = process.cwd() } 
       severity: 'medium',
       summary: `This checkout does not match what .rsc.json declares: ${parts.join('; ')}.`,
       action: drift.ownMissing.length && !drift.missing.length && !drift.extra.length
-        ? 'Those come from the repo, not from rsc — pull, or ask whoever wrote them.'
-        : 'Align with `npx @damiangilgonzalez/harness sync`. Nothing is written until you run it.',
+        ? 'Those come from the repo, not from agent-harness — pull, or ask whoever wrote them.'
+        : 'Align with `npx @damiangilgonzalez/agent-harness sync`. Nothing is written until you run it.',
     });
   }
   findings.push(...duplicateEntryFindings(scopes));
@@ -557,7 +557,7 @@ export function contextBudget({ target, home = homedir(), cwd = process.cwd() } 
         summary: `In the ${s.label} scope, ${s.hookCountsUnknown.join(', ')} is not a list of hook entries, `
           + 'so its copies cannot be counted. A count this report cannot make is said out loud, never '
           + 'reported as zero.',
-        action: 'Fix that entry in settings.json (or remove it), then re-run `rsc doctor`.',
+        action: 'Fix that entry in settings.json (or remove it), then re-run `agent-harness doctor`.',
       });
     }
     if (s.status === 'unknown') {
@@ -565,7 +565,7 @@ export function contextBudget({ target, home = homedir(), cwd = process.cwd() } 
         id: 'unreadable-scope',
         severity: 'low',
         summary: `The ${s.label} scope at ${s.root} has a settings.json that cannot be parsed, so its weight is unknown.`,
-        action: 'Fix or remove that settings.json, then re-run `rsc doctor`.',
+        action: 'Fix or remove that settings.json, then re-run `agent-harness doctor`.',
       });
     }
   }

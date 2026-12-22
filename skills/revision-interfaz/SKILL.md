@@ -139,7 +139,7 @@ Para cada patron hecho a mano en el alcance (dialogos, menus emergentes, formula
 Si falta, la capa sale `No revisado: falta modern-web-guidance` y das esta linea:
 
 ```
-npx @damiangilgonzalez/harness@latest add modern-web-guidance
+npx @damiangilgonzalez/agent-harness@latest add modern-web-guidance
 ```
 
 ### Rendimiento y consola (Chrome DevTools, dueno `performance`)

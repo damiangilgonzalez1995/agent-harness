@@ -10,7 +10,7 @@ fallback is your own prior, which is the AI-template median — the thing the wh
 **Look before you offer.** Run it; do not reason about it:
 
 ```bash
-npx @damiangilgonzalez/harness doctor --json   # read `designStartingPoint`
+npx @damiangilgonzalez/agent-harness doctor --json   # read `designStartingPoint`
 ```
 
 | State | What it means | What you do |
@@ -44,7 +44,7 @@ bot-blocked, and a bar that cannot be fetched dies in the loop's preflight.
 
 **The collection is a source too.** A `DESIGN.md` from `design-md-collection.md` counts inside the same three,
 never as a fourth, and only under `none` in §0. For one of those, "open the reference" and "measure it" (§2)
-are two commands: `npx @damiangilgonzalez/harness design-md get <slug>`, then `design-md check <slug>`.
+are two commands: `npx @damiangilgonzalez/agent-harness design-md get <slug>`, then `design-md check <slug>`.
 A `falla` or an `ilegible` is not proposed. It lends a visual language, never a brand.
 
 Nothing here fits what they are building? **Say so and interview.** Do not stretch the nearest row: a bar

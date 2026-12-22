@@ -25,7 +25,7 @@ the result against the rubrics.
 
 ## A. Triggering eval
 
-1. Load **only** `roast-me` into the agent (no other rsc skills, so routing is honest).
+1. Load **only** `roast-me` into the agent (no other agent-harness skills, so routing is honest).
 2. For each `should_trigger` prompt: fresh session, paste verbatim, record
    whether the five-phase pipeline starts. Run **3–5 trials** per prompt.
 3. For each `should_not_trigger` prompt: same, but a **pass** = `roast-me`
@@ -62,7 +62,7 @@ beat the baseline, the skill or the rubrics need work.
   trend line is printed if prior entries exist.
 - **Runtime degradation**: unknown `--runtime` exits 0 with a clear message —
   no crash, no invented data.
-- **Original rsc voice**: no copied phrasing from other skill ecosystems.
+- **Original agent-harness voice**: no copied phrasing from other skill ecosystems.
 
 ## Judging notes
 

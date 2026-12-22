@@ -238,7 +238,7 @@ test('show: la franja «Siguiente en el roadmap» lleva el hito due y el comando
   assert.match(box, /Siguiente en el roadmap/);
   assert.match(box, /Cinco o más pantallas distintas/);
   assert.match(box, /redesign/);
-  assert.match(box, /npx @damiangilgonzalez\/harness@latest add redesign/);
+  assert.match(box, /npx @damiangilgonzalez\/agent-harness@latest add redesign/);
   // Está antes que las zonas.
   assert.ok(html.indexOf('class="road"') < html.indexOf('aria-label="Zonas"'));
 });

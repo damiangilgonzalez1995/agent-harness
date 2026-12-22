@@ -48,7 +48,7 @@ Al abrir una sesión nueva en la misma rama, el agente recibe un resumen corto (
 Puedes fijar una lección para que se inyecte en cada sesión de este proyecto. Solo se guarda si la apruebas expresamente:
 
 ```bash
-npx @damiangilgonzalez/harness@latest memory learn \
+npx @damiangilgonzalez/agent-harness@latest memory learn \
   --text "Los tests de integración necesitan Docker arrancado" \
   --evidence "falló el CI del 28/10 por esto" --confidence 0.9 --approve
 ```
@@ -65,7 +65,7 @@ Para lecciones que deben cambiar el comportamiento del agente de forma duradera 
 | `memory learn … --approve` | Guarda una lección aprobada |
 | `memory off` / `memory on` | Apaga o enciende la memoria en todo el proyecto |
 
-Todos se lanzan como `npx @damiangilgonzalez/harness@latest <comando>` desde la raíz del proyecto.
+Todos se lanzan como `npx @damiangilgonzalez/agent-harness@latest <comando>` desde la raíz del proyecto.
 
 ---
 
@@ -119,9 +119,9 @@ La primera vez que se activa, te lo anuncia en un mensaje. Lo que baja llega con
 En la raíz de un proyecto con el harness instalado:
 
 ```bash
-npx @damiangilgonzalez/harness@latest doctor                  # salud general, hooks y memoria
-npx @damiangilgonzalez/harness@latest memory status           # ¿diario activo?
-npx @damiangilgonzalez/harness@latest knowledge-sync status   # ¿sincronización activa? y si no, el motivo
+npx @damiangilgonzalez/agent-harness@latest doctor                  # salud general, hooks y memoria
+npx @damiangilgonzalez/agent-harness@latest memory status           # ¿diario activo?
+npx @damiangilgonzalez/agent-harness@latest knowledge-sync status   # ¿sincronización activa? y si no, el motivo
 ```
 
 Si `knowledge-sync status` da `"active": false`, el campo `reason` te dice por qué: `no-origin` (no hay remoto), `no-knowledge-folders` (no existe `docs/wiki/` ni `01-TOOLS/`), `opted-out` (alguien la apagó), `harness-not-at-repo-root` o `no-harness`.
@@ -131,7 +131,7 @@ Si `knowledge-sync status` da `"active": false`, el campo `reason` te dice por q
 Basta con actualizar desde la raíz del proyecto:
 
 ```bash
-npx @damiangilgonzalez/harness@latest sync
+npx @damiangilgonzalez/agent-harness@latest sync
 ```
 
 Eso copia `knowledge-sync.mjs` y `trunk-policy.mjs` en `.rsc/` y añade sus dos hooks (mensaje y fin de turno) al fichero de configuración local del asistente (`.claude/settings.local.json` en Claude Code), junto a los de la memoria.

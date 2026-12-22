@@ -233,14 +233,14 @@ export function mapRoles(colors) {
 // `checkPairings` vive en el harness (scripts/lib/starting-point.js) y es la única definición de
 // contraste que hay: aquí se importa, no se reescribe. Se busca junto al script (checkout del repo o
 // paquete npm) y, si esta copia está instalada en un proyecto, en `RSC_HARNESS_DIR` o en el paquete
-// `@damiangilgonzalez/harness` resoluble desde el proyecto. Si no aparece, `check` dice que no pudo
+// `@damiangilgonzalez/agent-harness` resoluble desde el proyecto. Si no aparece, `check` dice que no pudo
 // medir; nunca devuelve ok.
 async function loadCheckPairings(cwd) {
   const candidates = [
     () => new URL('../../../scripts/lib/starting-point.js', import.meta.url).href,
     () => (process.env.RSC_HARNESS_DIR ? pathToFileURL(join(process.env.RSC_HARNESS_DIR, 'scripts', 'lib', 'starting-point.js')).href : null),
     () => {
-      const pkg = createRequire(join(cwd, 'noop.js')).resolve('@damiangilgonzalez/harness/package.json');
+      const pkg = createRequire(join(cwd, 'noop.js')).resolve('@damiangilgonzalez/agent-harness/package.json');
       return pathToFileURL(join(dirname(pkg), 'scripts', 'lib', 'starting-point.js')).href;
     },
   ];
@@ -283,7 +283,7 @@ async function check({ entry, dest, cwd, contrast }) {
 
   const checkPairings = contrast || await loadCheckPairings(cwd);
   if (!checkPairings) {
-    return illegible('no encuentro el módulo de contraste del harness (scripts/lib/starting-point.js). Ejecuta esto con `npx @damiangilgonzalez/harness design-md check <slug>`, o fija RSC_HARNESS_DIR a la carpeta del paquete');
+    return illegible('no encuentro el módulo de contraste del harness (scripts/lib/starting-point.js). Ejecuta esto con `npx @damiangilgonzalez/agent-harness design-md check <slug>`, o fija RSC_HARNESS_DIR a la carpeta del paquete');
   }
 
   const ink = normHex(colors[roles.ink]);

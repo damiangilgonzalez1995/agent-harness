@@ -26,7 +26,7 @@ export function readManifest(cwd = process.cwd()) {
   // trusted, and silently treating it as absent would then overwrite it on the next
   // install. Say it and stop.
   try { raw = JSON.parse(readFileSync(file, 'utf8')); } catch {
-    throw new Error(`${MANIFEST} exists but is not readable JSON — fix or delete it; rsc will not overwrite it`);
+    throw new Error(`${MANIFEST} exists but is not readable JSON — fix or delete it; agent-harness will not overwrite it`);
   }
   return {
     version: raw.version ?? 1,

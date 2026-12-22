@@ -83,8 +83,8 @@ test('the notice names the gates and stays one frame', () => {
   const text = composeDivergence(readManifest(root), evaluateHarness(root, readManifest(root)));
   assert.match(text, /gitmoji/);
   assert.match(text, /heavy/);
-  assert.match(text, /npx @damiangilgonzalez\/harness@2\.0\.5 sync/);
-  const frames = text.split('\n').filter((l) => /^=+ ?(rsc)? ?=+$/.test(l.trim()));
+  assert.match(text, /npx @damiangilgonzalez\/agent-harness@2\.0\.5 sync/);
+  const frames = text.split('\n').filter((l) => /^=+ ?(agent-harness)? ?=+$/.test(l.trim()));
   assert.equal(frames.length, 2, `one opening frame and one closing frame, got: ${frames.join(' | ')}`);
 });
 

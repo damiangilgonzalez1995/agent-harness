@@ -1,19 +1,23 @@
 <div align="center">
 
-**🌐 [Visita la web del proyecto →](https://damiangilgonzalez1995.github.io/rsc-harness/)**
+**🌐 [Visita la web del proyecto →](https://damiangilgonzalez1995.github.io/agent-harness/)**
 
-![harness: un agente dentro de un arnés de cinco cintas (memoria, herramientas, conocimiento, reglas y método)](docs/img/readme/readme-00-portada.png)
+![agent-harness: un agente dentro de un arnés de cinco cintas (memoria, herramientas, conocimiento, reglas y método)](docs/img/readme/readme-00-portada.png)
 
-**Tú decides qué construir. harness construye el arnés de tu agente:**
+**Tú decides qué construir. agent-harness construye el arnés de tu agente:**
 le da el método, la memoria y los reflejos.
 
-[![npm](https://img.shields.io/npm/v/@damiangilgonzalez/harness?color=63d68a&labelColor=12161c&label=npm)](https://www.npmjs.com/package/@damiangilgonzalez/harness)
+[![npm](https://img.shields.io/npm/v/@damiangilgonzalez/agent-harness?color=63d68a&labelColor=12161c&label=npm)](https://www.npmjs.com/package/@damiangilgonzalez/agent-harness)
 
 ```bash
-npx @damiangilgonzalez/harness@latest onboard
+npx @damiangilgonzalez/agent-harness@latest onboard
 ```
 
 </div>
+
+> **Antes se llamaba rsc-harness / `@damiangilgonzalez/harness`.** Si ya lo tienes instalado, actualiza
+> con `npx @damiangilgonzalez/agent-harness@latest` desde la raíz del proyecto. Tus ficheros (`.rsc/`,
+> `.rsc.json`) siguen sirviendo tal cual.
 
 ---
 
@@ -59,13 +63,13 @@ Cuatro preguntas (nivel técnico, acompañamiento, tipo de proyecto, objetivo) y
 Lee solo la raíz del proyecto y **no escribe nada antes de que aceptes**.
 
 ```bash
-npx @damiangilgonzalez/harness@latest onboard
+npx @damiangilgonzalez/agent-harness@latest onboard
 ```
 
 ¿Usas un agente? Pega esto en el chat:
 
 ```text
-Lee https://github.com/damiangilgonzalez1995/rsc-harness y prepara rsc para este proyecto.
+Lee https://github.com/damiangilgonzalez1995/agent-harness y prepara agent-harness para este proyecto.
 Hazme las preguntas del onboarding, enséñame el plan exacto y espera a que lo acepte antes de escribir.
 ```
 
@@ -76,11 +80,11 @@ Pasa las preguntas a la persona; no inventes ni rellenes sus respuestas. La prim
 no escribe nada e imprime un id de plan; solo se repite con `--accept-plan` cuando la persona lo acepta.
 
 ```bash
-npx @damiangilgonzalez/harness@latest onboard --technical-level mixed --accompaniment L1 \
+npx @damiangilgonzalez/agent-harness@latest onboard --technical-level mixed --accompaniment L1 \
   --project-kind software --goal "small compound-interest website" \
   --software-scope small --target claude
 # Cuando la persona acepte el plan impreso:
-npx @damiangilgonzalez/harness@latest onboard --technical-level mixed --accompaniment L1 \
+npx @damiangilgonzalez/agent-harness@latest onboard --technical-level mixed --accompaniment L1 \
   --project-kind software --goal "small compound-interest website" \
   --software-scope small --target claude --accept-plan PRINTED_SHA256_ID
 ```
@@ -98,10 +102,10 @@ Empiezas pequeño. El resto se carga bajo demanda: el harness te propone una ski
 la pide, con la evidencia que lo justifica.
 
 ```bash
-rsc install --profile minimal   # la base: orient + suggest + bro + unslop + show-me + eli5 + harness + init + teach + tunel-ngrok + hardening + no-me-rayes + overview + sweep + redesign + pr + retro + copypasta + buenas-noches + eval-agentes + presentaciones-web
-rsc install --profile core      # la base + el método completo + seguridad (security-scan, secure-coding, agent-safety)
-rsc install --profile ui        # core + todo lo de interfaz
-rsc install --profile full      # ui + el resto de dominios (110 de las 329); lo demás, con `rsc add <id>`
+agent-harness install --profile minimal   # la base: orient + suggest + bro + unslop + show-me + eli5 + harness + init + teach + tunel-ngrok + hardening + no-me-rayes + overview + sweep + redesign + pr + retro + copypasta + buenas-noches + eval-agentes + presentaciones-web
+agent-harness install --profile core      # la base + el método completo + seguridad (security-scan, secure-coding, agent-safety)
+agent-harness install --profile ui        # core + todo lo de interfaz
+agent-harness install --profile full      # ui + el resto de dominios (110 de las 329); lo demás, con `agent-harness add <id>`
 ```
 
 ---
@@ -114,7 +118,7 @@ En un proyecto que ya tiene harness, el mismo comando ofrece *Update this projec
 Respeta lo que quitaste a mano y hace una copia antes de tocar nada.
 
 ```bash
-npx @damiangilgonzalez/harness@latest
+npx @damiangilgonzalez/agent-harness@latest
 ```
 
 ### ¿Algo raro?
@@ -125,8 +129,8 @@ npx @damiangilgonzalez/harness@latest
 guarda una copia y nunca toca las skills que escribiste a mano.
 
 ```bash
-npx @damiangilgonzalez/harness doctor
-npx @damiangilgonzalez/harness@latest repair --dry-run
+npx @damiangilgonzalez/agent-harness doctor
+npx @damiangilgonzalez/agent-harness@latest repair --dry-run
 ```
 
 ### Compartirlo con el equipo
@@ -141,17 +145,17 @@ Quien clona abre el proyecto y el asistente te lo dice en el primer mensaje: qu�
 comando exacto, con la versión fijada (el `catalogVersion` de `.rsc.json`). Pregunta; no instala solo.
 
 ```bash
-npx @damiangilgonzalez/harness@<catalogVersion> sync
+npx @damiangilgonzalez/agent-harness@<catalogVersion> sync
 ```
 
 Nunca `@latest` a escondidas: quien clone dentro de tres meses tendrá lo mismo que tú.
-Un `git pull` no escribe nada en tu máquina; `rsc doctor` te dice qué ya no cuadra.
+Un `git pull` no escribe nada en tu máquina; `agent-harness doctor` te dice qué ya no cuadra.
 
 > `.claude/rsc-bootstrap.mjs` es código que se ejecuta en cada sesión. Revisa los cambios a ese
 > fichero como revisarías un workflow de CI.
 
 **Skills propias.** Las que escribe tu equipo viven en el repo y funcionan al clonar.
-rsc nunca las instala, actualiza ni sobrescribe: su versión es el commit.
+agent-harness nunca las instala, actualiza ni sobrescribe: su versión es el commit.
 
 ### Una rama, una copia de trabajo
 
@@ -160,8 +164,8 @@ rsc nunca las instala, actualiza ni sobrescribe: su versión es el commit.
 Cada rama en su worktree, cortada siempre desde `origin`.
 
 ```bash
-rsc worktrees new avisos
-rsc worktrees reap --merged --confirm   # borra los ya fusionados, nunca los que tienen cambios
+agent-harness worktrees new avisos
+agent-harness worktrees reap --merged --confirm   # borra los ya fusionados, nunca los que tienen cambios
 ```
 
 ---
@@ -371,9 +375,9 @@ ni viene dentro del paquete:** el harness fija la colección a un commit y baja 
 comprobando su hash.
 
 ```bash
-npx @damiangilgonzalez/harness design-md list --filtro "dev tool"   # qué hay, sin red
-npx @damiangilgonzalez/harness design-md get linear.app             # lo baja a .rsc/design-md/
-npx @damiangilgonzalez/harness design-md check linear.app           # mide el contraste: ok, falla o ilegible
+npx @damiangilgonzalez/agent-harness design-md list --filtro "dev tool"   # qué hay, sin red
+npx @damiangilgonzalez/agent-harness design-md get linear.app             # lo baja a .rsc/design-md/
+npx @damiangilgonzalez/agent-harness design-md check linear.app           # mide el contraste: ok, falla o ilegible
 ```
 
 Lo usa el propio agente cuando el proyecto no tiene diseño y en la galería de `/redesign` (como mucho una de
@@ -477,7 +481,7 @@ responde a una pregunta distinta:
 |---|---|---|---|
 | **1. Wiki del proyecto** | Lo que el proyecto *sabe*: decisiones, stack, hechos del negocio | `docs/wiki/` (en git) | El agente cuando dices «recuerda que…» |
 | **2. Diario de sesión** | *Dónde lo dejaste*: rama, ficheros tocados, commits | `.rsc/memory/` (solo tu máquina, 30 días) | Los hooks, solos |
-| **3. Lecciones aprobadas** | Reglas cortas para cada sesión de este proyecto | `.rsc/memory/lessons/` (solo tu máquina) | Tú, con `rsc memory learn … --approve` |
+| **3. Lecciones aprobadas** | Reglas cortas para cada sesión de este proyecto | `.rsc/memory/lessons/` (solo tu máquina) | Tú, con `agent-harness memory learn … --approve` |
 | **4. Memoria de Claude Code** | *Cómo te gusta trabajar a ti* | `~/.claude/projects/` (fuera del repo) | Claude, cuando le hablas de ti |
 
 ![Quién escribe cada nivel, cómo se activa y cuándo se lee](docs/img/readme/readme-20-memoria-quien-cuando.png)
@@ -489,7 +493,7 @@ sitios:
 |---|---|---|---|
 | **1. Wiki** | El agente, cuando se lo pides, o una skill que documenta su trabajo (`harness`, `continuous-learning`…) | Decir «recuerda que…» | Cuando la tarea lo pide: `CLAUDE.md` le dice que existe `docs/wiki/index.md` |
 | **2. Diario** | Automático: los hooks, en cada evento | Nada | Automático, al abrir sesión |
-| **3. Lecciones** | Solo con un comando, y solo con `--approve` | `rsc memory learn --text "…" --approve` | Automático, al abrir sesión |
+| **3. Lecciones** | Solo con un comando, y solo con `--approve` | `agent-harness memory learn --text "…" --approve` | Automático, al abrir sesión |
 | **4. Memoria de Claude** | Claude Code, cuando le cuentas algo de ti | Decir «recuerda que prefiero…» | Automático, al abrir sesión (`MEMORY.md`) |
 
 «Recuerda que…» sobre el proyecto va al nivel 1, y el agente te dice la ruta de la página. Si no
@@ -515,10 +519,10 @@ mensaje anterior; si la última descarga tiene más de 3 minutos, descarga antes
 El diario (nivel 2) nunca guarda prompts, respuestas ni secretos, y no sale de tu máquina.
 
 ```bash
-npx @damiangilgonzalez/harness memory resume            # lo que recibirá el agente al abrir sesión
-npx @damiangilgonzalez/harness knowledge-sync status    # ¿se sincroniza la wiki? y si no, por qué
-npx @damiangilgonzalez/harness memory off               # apaga el diario y las lecciones
-npx @damiangilgonzalez/harness knowledge-sync off       # apaga la sincronización (todo el proyecto)
+npx @damiangilgonzalez/agent-harness memory resume            # lo que recibirá el agente al abrir sesión
+npx @damiangilgonzalez/agent-harness knowledge-sync status    # ¿se sincroniza la wiki? y si no, por qué
+npx @damiangilgonzalez/agent-harness memory off               # apaga el diario y las lecciones
+npx @damiangilgonzalez/agent-harness knowledge-sync off       # apaga la sincronización (todo el proyecto)
 ```
 
 Guía completa: [la memoria del harness](docs/como-funciona/memoria.md).
@@ -681,7 +685,7 @@ No. Funciona solo, en tres capas:
 
 | Capa | Qué hace | Tú |
 |---|---|---|
-| **Instalación** | La skill `copypasta` va en la base: la recibe todo proyecto con el harness, sea cual sea el perfil. Un proyecto que ya tenía el harness la recibe al actualizar (`npx @damiangilgonzalez/harness@latest`). | Actualizar, si el proyecto es anterior |
+| **Instalación** | La skill `copypasta` va en la base: la recibe todo proyecto con el harness, sea cual sea el perfil. Un proyecto que ya tenía el harness la recibe al actualizar (`npx @damiangilgonzalez/agent-harness@latest`). | Actualizar, si el proyecto es anterior |
 | **Aviso al abrir sesión** (Claude Code) | Con la skill instalada, cada sesión arranca con un recordatorio para el agente: *antes de crear una pieza nueva, mira el recetario y ofrécele al usuario la receta que encaje*. | Nada |
 | **Tu sí** | El agente te propone la receta en una línea («Para esto hay `fastapi-base`: API base con errores, CORS y `/health`. ¿La traigo?»). Solo copia si dices que sí. | Decir sí o no |
 
@@ -693,8 +697,8 @@ igual, pero se activa cuando la pides o cuando tu petición habla de plantillas.
 Para comprobarlo o ajustarlo:
 
 ```bash
-npx @damiangilgonzalez/harness list            # sale copypasta si está instalada
-npx @damiangilgonzalez/harness add copypasta   # si no sale (por ejemplo, en un proyecto antiguo)
+npx @damiangilgonzalez/agent-harness list            # sale copypasta si está instalada
+npx @damiangilgonzalez/agent-harness add copypasta   # si no sale (por ejemplo, en un proyecto antiguo)
 ```
 
 - **Llamarla a mano:** «usa copypasta» en el chat, o `/copypasta` en Claude Code.
@@ -713,10 +717,10 @@ base, mira primero si hay receta:
 A mano son tres pasos, siempre en este orden: mirar, leer y copiar.
 
 ```bash
-npx @damiangilgonzalez/harness recipes list                      # 1. qué recetas hay, una línea cada una
-npx @damiangilgonzalez/harness recipes list --category frontend  #    o filtradas: --category, --tag, --json
-npx @damiangilgonzalez/harness recipes show fastapi-base         # 2. leer una receta antes de traerla
-npx @damiangilgonzalez/harness recipes get fastapi-base --to backend --with-requires   # 3. copiarla
+npx @damiangilgonzalez/agent-harness recipes list                      # 1. qué recetas hay, una línea cada una
+npx @damiangilgonzalez/agent-harness recipes list --category frontend  #    o filtradas: --category, --tag, --json
+npx @damiangilgonzalez/agent-harness recipes show fastapi-base         # 2. leer una receta antes de traerla
+npx @damiangilgonzalez/agent-harness recipes get fastapi-base --to backend --with-requires   # 3. copiarla
 ```
 
 - **`--to`** es la carpeta de destino: la raíz del backend o del frontend.
@@ -772,7 +776,7 @@ cuándo**, revisa tu código y te deja los documentos empezados.
 No va en la base: se instala cuando la necesitas.
 
 ```bash
-npx @damiangilgonzalez/harness add ai-act
+npx @damiangilgonzalez/agent-harness add ai-act
 ```
 
 Después se le habla normal:
@@ -852,7 +856,7 @@ depuración) son ahora skills del catálogo: `tdd`, `diagnosing-bugs` y `codebas
 > claude plugin marketplace add hellosverre/claude-skins
 > claude plugin marketplace add johnnyvizz/claude-kit
 > claude plugin marketplace add karanb192/claude-code-mods
-> claude plugin marketplace add damiangilgonzalez1995/rsc-harness
+> claude plugin marketplace add damiangilgonzalez1995/agent-harness
 >
 > # 2. Instálalos para tu usuario (sirven en todos tus proyectos)
 > claude plugin install skins@hellosverre-mods --scope user

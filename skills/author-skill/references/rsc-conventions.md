@@ -1,9 +1,9 @@
-# rsc conventions — wiring a skill into the catalog
+# agent-harness conventions — wiring a skill into the catalog
 
 A skill is not done when `SKILL.md` reads well. It is done when it is *in the
 catalog* — frontmatter valid, indexed in the manifest, discoverable by the
-`npx @damiangilgonzalez/harness` recommender, and reachable where the agent will find it. This reference
-is the rsc plumbing.
+`npx @damiangilgonzalez/agent-harness` recommender, and reachable where the agent will find it. This reference
+is the agent-harness plumbing.
 
 ## The layout (single source of truth)
 
@@ -22,7 +22,7 @@ scripts/eval-lint.sh            ← gates evals/cases.yaml minimums
 ```
 
 Rule: **`skills/<id>/` is the only place you edit.** There are no generated skill
-copies in the repo any more — the `rsc-universal` CLI copies skills into the
+copies in the repo any more — the `agent-harness` CLI copies skills into the
 target IDE at install time. `manifest.json` is generated; editing it by hand is a
 defect because the next `npm run manifest` overwrites it.
 
@@ -50,13 +50,13 @@ profiles: [core, full]           # optional: named-profile membership
 ## Invocation
 
 There are no bundles and no `/<bundle>:<id>` namespacing. Most targets install a
-skill under their own rsc folder (e.g. `.codex/rsc/<id>/`), reached from that
+skill under their own agent-harness folder (e.g. `.codex/rsc/<id>/`), reached from that
 assistant's instructions file. **Claude is the exception:** Claude Code only
-discovers project skills one level under `.claude/skills/`, so rsc skills install
+discovers project skills one level under `.claude/skills/`, so agent-harness skills install
 **flat** at `.claude/skills/<id>/SKILL.md` (a nested `.claude/skills/rsc/<id>/`
 is never discovered). A skill is invoked by its `name`. The `suggest` detector is
 always installed (the floor) and proposes installing any skill a task needs via
-`npx @damiangilgonzalez/harness add <id>`.
+`npx @damiangilgonzalez/agent-harness add <id>`.
 
 ## Wiring steps for a new skill
 
@@ -92,4 +92,4 @@ A `scripts/verify.sh` belongs in a skill that emits something a script can *chec
 
 ## The originality rule (hard)
 
-The rsc catalog is its own ecosystem, not a re-skin. When mining ideas from other skill libraries, take the *idea* and re-express it in the rsc voice. Never reproduce another ecosystem's signature artifacts or phrasing: no borrowed urgency blocks ("1% chance…"), no copied rationalization-table wording, no `*-reviewer-prompt.md` file convention, no verbatim flowchart text. Git authorship on rsc commits is Eric, never the assistant. If a draft reads like it came from somewhere else, rewrite it.
+The agent-harness catalog is its own ecosystem, not a re-skin. When mining ideas from other skill libraries, take the *idea* and re-express it in the agent-harness voice. Never reproduce another ecosystem's signature artifacts or phrasing: no borrowed urgency blocks ("1% chance…"), no copied rationalization-table wording, no `*-reviewer-prompt.md` file convention, no verbatim flowchart text. Git authorship on agent-harness commits is Eric, never the assistant. If a draft reads like it came from somewhere else, rewrite it.

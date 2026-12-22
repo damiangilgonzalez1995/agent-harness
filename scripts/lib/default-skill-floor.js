@@ -42,7 +42,7 @@ export function withCodeFlowFloor(skillIds = [], policy, floor = CODE_FLOW_FLOOR
   return [...new Set([...skillIds, ...floor])];
 }
 
-// Los ids que instala `rsc install --profile <perfil>`: el perfil, el suelo por defecto y, cuando el perfil
+// Los ids que instala `agent-harness install --profile <perfil>`: el perfil, el suelo por defecto y, cuando el perfil
 // cablea el gate de código (todos menos `minimal`), el suelo del flujo, que es el mismo que `update` aplica.
 // Una externa llega por aquí si declara ese perfil en su entrada o si está en el suelo del flujo; una externa
 // sin perfiles que no está en el suelo no entra nunca por un perfil. `without` quita lo que la persona no quiere.

@@ -111,7 +111,7 @@ component", these outrank any gallery.
 | [Apple HIG](https://developer.apple.com/design/human-interface-guidelines) | The reference for platform behaviour and for what *not* to invent on Apple platforms. |
 | [Shopify Polaris](https://polaris.shopify.com) | Dense, commerce-grade product UI with unusually good content guidance. |
 | [IBM Carbon](https://carbondesignsystem.com) | Enterprise density and data-heavy patterns. |
-| [GitHub Primer](https://primer.style) | Developer-tool UI, which is the closest analogue for most rsc projects. |
+| [GitHub Primer](https://primer.style) | Developer-tool UI, which is the closest analogue for most agent-harness projects. |
 | [The Component Gallery](https://component.gallery) *(bot-blocked)* | The same component compared **across** design systems — the fastest way to see the range of correct answers. |
 | [Adele](https://adele.uxpin.com) | Index of public design systems and their pattern libraries. |
 | [Designsystems.com](https://www.designsystems.com) | Essays on building and maintaining a system, not a system itself. |

@@ -10,7 +10,7 @@ El roadmap ordena por señal, no por calendario: sin fechas ni estimaciones. Un 
 - **Quién la ve** (`kind`):
   - `auto`: la ve el motor al hacer `scan`. Solo hay cuatro señales con detector: `pages`, `tables`, `auth` y `endpoints` (abajo).
   - `manual`: no sale por patrones de ficheros. La marca el usuario, o tú por lo que te cuente: cambias el `state` del hito a `due` en `overview.json`.
-- **Skill o agente** (`skill`): lo que se lanza cuando toca. Si no está instalada, `scan` y `show` dan el comando `npx @damiangilgonzalez/harness@latest add <id>`.
+- **Skill o agente** (`skill`): lo que se lanza cuando toca. Si no está instalada, `scan` y `show` dan el comando `npx @damiangilgonzalez/agent-harness@latest add <id>`.
 - **Estados** (`state`): `pending` (aún no toca), `due` (toca ahora) y `done` (hecho, o no aplica; en ese caso `source` lo dice).
 
 ## Tabla

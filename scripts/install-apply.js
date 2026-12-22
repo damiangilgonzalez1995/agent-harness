@@ -97,7 +97,7 @@ function ensureBase(id, cwd, baseVersions) {
 
 // Every file wireHook() materializes, so they are covered by the pre-write backup and
 // reported by a --dry-run. Keep in sync with targets/claude.js wireHook(): a file it
-// writes but this omits is silently absent from the snapshot, so `rsc restore` cannot
+// writes but this omits is silently absent from the snapshot, so `agent-harness restore` cannot
 // bring it back.
 export function generatedHookFiles({ target, cwd, policy }) {
   if (target !== 'claude') return [];
@@ -217,7 +217,7 @@ export function hydrateLocalDecisions(cwd, manifest) {
     const file = join(dir, `.no-${name}`);
     if (existsSync(file)) continue;
     mkdirSync(dir, { recursive: true });
-    writeFileSync(file, `Declared in .rsc.json by this project; rebuilt here by rsc ${CLI_VERSION}.\n`);
+    writeFileSync(file, `Declared in .rsc.json by this project; rebuilt here by agent-harness ${CLI_VERSION}.\n`);
     applied.optOuts.push(name);
   }
   if (manifest.tier && !existsSync(join(dir, 'developer.json'))) {
@@ -379,7 +379,7 @@ export async function applyInstall({ skillIds = [], agentIds = [], target, home,
   writeState(paths.stateFile, state);
   mkdirSync(dirname(versionFile(cwd)), { recursive: true });
   writeFileSync(versionFile(cwd), CLI_VERSION + '\n');
-  // Lo que no se pudo bajar no consta como declarado: reintentarlo es `rsc add <id>` (o el próximo update).
+  // Lo que no se pudo bajar no consta como declarado: reintentarlo es `agent-harness add <id>` (o el próximo update).
   const failedIds = new Set(externalFailures.map((f) => f.id));
   recordInManifest({ cwd, target, skillIds: skillIds.filter((id) => !failedIds.has(id)), agentIds, onboarding });
   // The worktree cleanup's trigger. It lives in `.git/hooks/`, which is NOT cloned, so it has to be
@@ -430,7 +430,7 @@ export function ignoreLocalState(cwd = process.cwd(), target) {
   // are SHARED with the user — their own skills and rules live there too. Excluding the
   // whole directory would quietly stop versioning their work, which is the same sin this
   // release exists to fix: treating what is theirs as if it were ours. So shared
-  // directories are excluded entry by entry, and only the entries rsc manages.
+  // directories are excluded entry by entry, and only the entries agent-harness manages.
   const wanted = ['.rsc/'];
   if (target) {
     const paths = targetPaths(target, undefined, cwd);
@@ -461,7 +461,7 @@ export function ignoreLocalState(cwd = process.cwd(), target) {
   const present = new Set(text.split('\n').map(norm));
   // `.rsc/` is machine state and stays ignored. The two files below are the opposite: they are the
   // whole reason a clone can help itself, and a project that excluded the assistant's directory
-  // wholesale (rsc's own repo does exactly that, so copying the example is likely) swallows both with
+  // wholesale (agent-harness's own repo does exactly that, so copying the example is likely) swallows both with
   // no symptom at all.
   //
   // Asked of GIT, not of the pattern. The first attempt at this reasoned about spellings and shipped
@@ -487,7 +487,7 @@ export function ignoreLocalState(cwd = process.cwd(), target) {
 
   const add = wanted.filter((w) => !present.has(norm(w)));
   // Every append used to open a new block with its own header, so a project synced across a dozen
-  // versions carried a dozen copies of it. Adjacent rsc blocks are one block: fold them (only our
+  // versions carried a dozen copies of it. Adjacent agent-harness blocks are one block: fold them (only our
   // header lines and the blank seams between our blocks go; every entry stays, in order).
   const folded = foldIgnoreBlocks(text);
   if (!add.length) {
@@ -754,16 +754,17 @@ export async function syncInstalled({ target, home, cwd = process.cwd(), dryRun 
   return { synced: declared, syncedAgents: declaredAgents, backup: nextState.backup, externalFailures: nextState.externalFailures };
 }
 
-// Remove EVERYTHING rsc put in this project: installed skills across all targets,
+// Remove EVERYTHING agent-harness put in this project: installed skills across all targets,
 // the wired hooks (settings.json entries / AGENTS-blocks / cursor rules), and the
 // shared `.rsc/` (base + hook scripts + version marker). `docs/` is the user's
 // own knowledge — kept unless `withDocs` is set. Returns the paths touched.
 // Note: backups live under `.rsc/backups/`, which this removes — so purge does not
 // snapshot (a pre-purge backup would delete itself). It is the deliberate escape hatch.
 const CLAUDE_WORKTREES = '.claude/worktrees/';
+// Se queda con «rsc»: es la marca con la que se reconoce el bloque en los .gitignore que ya existen (fase 2, ADR-003).
 const RSC_IGNORE_HEADER = '# rsc local state (hooks, seals, logs) and managed skill links — machine-local';
 
-// Merge consecutive rsc blocks into the first: drop a repeated header and the blank seam before it
+// Merge consecutive agent-harness blocks into the first: drop a repeated header and the blank seam before it
 // when the block above was ours too. A block of the user's in between ends ours, so nothing of
 // theirs is ever moved or absorbed.
 export function foldIgnoreBlocks(text) {

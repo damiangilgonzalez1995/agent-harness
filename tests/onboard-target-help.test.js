@@ -35,7 +35,7 @@ for (const flag of ['--help', '-h', 'help']) {
     const cwd = mkdtempSync(join(tmpdir(), 'rsc-help-'));
     const r = spawnSync(process.execPath, [CLI, flag], { cwd, encoding: 'utf8', env: { ...process.env, CI: '1' } });
     assert.equal(r.status, 0, r.stderr);
-    assert.match(r.stdout, /Use: npx @damiangilgonzalez\/harness/);
+    assert.match(r.stdout, /Use: npx @damiangilgonzalez\/agent-harness/);
     assert.doesNotMatch(r.stdout, /Synced/);
     assert.deepEqual(readdirSync(cwd), []);
     assert.equal(existsSync(join(cwd, '.rsc')), false);

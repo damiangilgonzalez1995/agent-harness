@@ -89,7 +89,7 @@ export function diagnose({ cwd = process.cwd(), target, home = homedir(), invoke
 }
 
 // Remove the old wiring's skills. The list comes from the target's OWN state, which by
-// construction holds only what rsc installed — so "we never touch what we did not write"
+// construction holds only what agent-harness installed — so "we never touch what we did not write"
 // is a property of the input here, not a check that could be forgotten or drift.
 //
 // It was a check, once, sitting on a list that mixed state and manifest ids. A mutant that

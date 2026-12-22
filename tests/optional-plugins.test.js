@@ -156,10 +156,10 @@ test('plugin-check: un plugin opcional activado y no instalado aparece en el avi
 });
 
 test('plugin-check: un marketplace sin ref (los mods) sigue dando el comando de siempre', () => {
-  const { root, dir } = checkProject({ 'context-bar@harness-mods': true }, { 'harness-mods': { source: { source: 'github', repo: 'damiangilgonzalez1995/rsc-harness' } } });
+  const { root, dir } = checkProject({ 'context-bar@harness-mods': true }, { 'harness-mods': { source: { source: 'github', repo: 'damiangilgonzalez1995/agent-harness' } } });
   const pending = pendingPlugins(root, dir);
-  assert.deepEqual(pending.marketplaces, [{ name: 'harness-mods', repo: 'damiangilgonzalez1995/rsc-harness' }]);
-  assert.deepEqual(pluginCommands(pending)[0], 'claude plugin marketplace add damiangilgonzalez1995/rsc-harness');
+  assert.deepEqual(pending.marketplaces, [{ name: 'harness-mods', repo: 'damiangilgonzalez1995/agent-harness' }]);
+  assert.deepEqual(pluginCommands(pending)[0], 'claude plugin marketplace add damiangilgonzalez1995/agent-harness');
 });
 
 test('THIRD_PARTY_NOTICES los lista como plugins de terceros que no se distribuyen aquí, con repo, commit y licencia', () => {

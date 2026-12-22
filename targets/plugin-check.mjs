@@ -89,7 +89,7 @@ export function pluginCommands({ plugins, marketplaces }) {
 export function pluginNotice(pending) {
   if (!pending.plugins.length) return '';
   return `
-===== rsc plugins sin instalar =====
+===== agent-harness plugins sin instalar =====
 This project enables ${pending.plugins.length} Claude Code plugin(s) that are NOT installed on this
 machine, so they are not running: ${pending.plugins.join(', ')}.
 Enabling a plugin in .claude/settings.json does not install it.

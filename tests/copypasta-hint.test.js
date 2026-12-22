@@ -35,22 +35,22 @@ const INSTALLED = { '.claude/skills/copypasta/SKILL.md': '---\nname: copypasta\n
 
 test('copypasta installed in the project: the session is told to look in the recipe book first', () => {
   const out = run(dir('rsc-cp-', INSTALLED));
-  assert.match(out, /rsc recipe book/);
-  assert.match(out, /npx @damiangilgonzalez\/harness recipes list/);
+  assert.match(out, /agent-harness recipe book/);
+  assert.match(out, /npx @damiangilgonzalez\/agent-harness recipes list/);
   // The user decides: the agent proposes the recipe, it does not copy it behind their back.
   assert.match(out, /offer it to the user/i);
   assert.match(out, /\.rsc\/\.no-copypasta-hint/);
 });
 
 test('copypasta installed for the user (home): the hint is there too', () => {
-  assert.match(run(dir('rsc-cp-'), INSTALLED), /rsc recipe book/);
+  assert.match(run(dir('rsc-cp-'), INSTALLED), /agent-harness recipe book/);
 });
 
 test('copypasta not installed: no hint (it would name a command the project cannot use)', () => {
-  assert.doesNotMatch(run(dir('rsc-cp-')), /rsc recipe book/);
+  assert.doesNotMatch(run(dir('rsc-cp-')), /agent-harness recipe book/);
 });
 
 test('.rsc/.no-copypasta-hint silences it', () => {
   const out = run(dir('rsc-cp-', { ...INSTALLED, '.rsc/.no-copypasta-hint': '' }));
-  assert.doesNotMatch(out, /rsc recipe book/);
+  assert.doesNotMatch(out, /agent-harness recipe book/);
 });

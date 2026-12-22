@@ -85,7 +85,7 @@ const visibleWidth = (s) => [...s.replace(/\x1b\[[0-9;]*m/g, '')].length;
 
 function bannerText(skillCount, hello) {
   return [
-    `${ORANGE('rsc')} \x1b[1mharness\x1b[22m`,
+    `${ORANGE('agent-')}\x1b[1mharness\x1b[22m`,
     C.dim(tagline(skillCount)),
     '',
     hello ? `\x1b[38;5;223m${hello}\x1b[39m` : '',
@@ -97,7 +97,7 @@ export async function banner(skillCount = 'all', { out = stdout, env = process.e
   const mode = bannerMode({ out, env, argv });
   const write = (s) => out.write(s);
   if (mode === 'plain') {
-    write(`\n  rsc harness\n  ${tagline(skillCount)}\n\n`);
+    write(`\n  agent-harness\n  ${tagline(skillCount)}\n\n`);
     return mode;
   }
   const depth = colorDepth(out, env);

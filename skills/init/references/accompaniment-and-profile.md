@@ -69,7 +69,7 @@ A living document — updated whenever the user reveals new goals, context, cons
 ```markdown
 # User Profile
 
-> Source of truth for how every rsc skill talks to this user. Updated continuously.
+> Source of truth for how every agent-harness skill talks to this user. Updated continuously.
 
 ## Levels
 - technical_level: non-technical            <!-- non-technical | mixed | technical -->

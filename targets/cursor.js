@@ -4,7 +4,7 @@ import { dirname, join } from 'node:path';
 export function writeSkill(id, fromDir, toPath) {
   const body = readFileSync(join(fromDir, 'SKILL.md'), 'utf8');
   mkdirSync(dirname(toPath), { recursive: true });
-  writeFileSync(toPath, `---\ndescription: rsc skill ${id}\nalwaysApply: false\n---\n${stripFrontmatter(body)}`);
+  writeFileSync(toPath, `---\ndescription: agent-harness skill ${id}\nalwaysApply: false\n---\n${stripFrontmatter(body)}`);
   return [toPath];
 }
 
@@ -14,7 +14,7 @@ export function wireHook(paths, sourceMd, policy = {}) {
     ? `# rsc-suggest — always-on operations layer\n\nRead \`docs/wiki/harness/user-profile.md\` before acting. Use \`orient\` and offer missing skills through \`suggest\` only when needed.\n`
     : full;
   mkdirSync(dirname(paths.hookTarget), { recursive: true });
-  writeFileSync(paths.hookTarget, `---\ndescription: rsc auto-suggest\nalwaysApply: true\n---\n${body}`);
+  writeFileSync(paths.hookTarget, `---\ndescription: agent-harness auto-suggest\nalwaysApply: true\n---\n${body}`);
   return [paths.hookTarget];
 }
 

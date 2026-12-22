@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// rsc worktree reaper — the deterministic half of "the cleanup is the default".
+// agent-harness worktree reaper — the deterministic half of "the cleanup is the default".
 //
 // The catalog told agents, in prose, to remove a worktree once its work had landed. Prose is not an
 // executor: `ship` carried the procedure in a paragraph under "park/discard", the block that runs on
@@ -10,11 +10,11 @@
 // This module owns the one judgement that must never be made by feel: *can this be removed without
 // asking?* Three questions decide it, and every one of them fails towards keeping the directory:
 //
-//   provenance  — did rsc create it? (derived from the content, never from a registry: P3)
+//   provenance  — did agent-harness create it? (derived from the content, never from a registry: P3)
 //   integration — does the branch still carry anything the trunk does not have?
 //   contents    — is there anything inside that was never in git and cannot be regenerated?
 //
-// Imported by `.rsc/session-start.mjs` (the sweep) and by `scripts/rsc.js` (`rsc worktrees`), so the
+// Imported by `.rsc/session-start.mjs` (the sweep) and by `scripts/rsc.js` (`agent-harness worktrees`), so the
 // rule exists once and both entry points cannot drift apart. Same shape as `sello.mjs`.
 import { existsSync, realpathSync, mkdirSync, readFileSync, writeFileSync, renameSync, chmodSync } from 'node:fs';
 import { join, resolve, dirname, basename, relative, sep } from 'node:path';
@@ -62,11 +62,11 @@ const TRUNKS = ['origin/main', 'main', 'origin/master', 'master'];
 // signal, and were never swept, while `ftd` promises in writing that the cleanup is automatic once
 // the branch lands. Found by using it: the two fixes released on 2026-09-18 both had to be removed
 // by hand. These are the Conventional Commits types, which is what the commit guard already
-// enforces on every commit in a project rsc governs — so the branch shape and the commit shape now
+// enforces on every commit in a project agent-harness governs — so the branch shape and the commit shape now
 // come from the same vocabulary instead of two that drifted apart.
 //
 // Widening one signal, never the conjunction: a branch outside this vocabulary is still `ambiguous`
-// wherever it sits, and one of these in a directory rsc does not own is still `ambiguous` too.
+// wherever it sits, and one of these in a directory agent-harness does not own is still `ambiguous` too.
 const RSC_BRANCH = /^(?:feat|feature|fix|docs|chore|refactor|test|perf|ci|build|style)\//;
 
 function git(cwd, args) {
@@ -171,7 +171,7 @@ export function invalidWorktreeName(name) {
  * The preparation hook a project defines for a new worktree, or null.
  *
  * A worktree is born with what git tracks and nothing else: no `.env`, no dependencies. What each
- * project needs to be runnable is the project's knowledge, not ours, so rsc does not guess it — it
+ * project needs to be runnable is the project's knowledge, not ours, so agent-harness does not guess it — it
  * runs the project's own script if there is one. The new worktree's copy wins (it is the code of
  * the branch that will run), the main checkout's is the fallback (a hook not yet committed).
  */
@@ -272,7 +272,7 @@ export function listWorktrees(root) {
 }
 
 /**
- * Whose worktree is this? Derived, because a list of "worktrees rsc created" is the parallel
+ * Whose worktree is this? Derived, because a list of "worktrees agent-harness created" is the parallel
  * accounting P3 forbids — and a stale one would authorise deleting something it no longer describes.
  *
  * Two independent signals, and the conjunction is what counts as certainty. Deriving gets it wrong in
@@ -285,7 +285,7 @@ export function provenanceOf(root, wt) {
   const home = real(root);
   const inside = (dir) => p === dir || p.startsWith(dir + sep);
   // `.claude/worktrees/` is where Claude Code puts the worktrees it opens, and where
-  // `rsc worktrees new` puts them too. Left out, every one of them read as foreign: up to fourteen
+  // `agent-harness worktrees new` puts them too. Left out, every one of them read as foreign: up to fourteen
   // piled up in one user's project, invisible to the cleanup, until they were removed by hand.
   const location = inside(join(home, '.worktrees'))
     || inside(join(home, 'worktrees'))
@@ -381,7 +381,7 @@ export function contentOutsideHistory(wtPath, mainRoot) {
 }
 
 // A file byte-identical to the same path in the main checkout is a copy, not the only copy: the
-// preparation hook of `rsc worktrees new` puts the `.env` there exactly that way. Without this, every
+// preparation hook of `agent-harness worktrees new` puts the `.env` there exactly that way. Without this, every
 // prepared worktree would hold "a file in no commit" for ever and no cleanup could take it. Compared
 // by content, never by name: an `.env` edited inside the worktree differs and still blocks.
 function copiedFromMain(wtPath, mainRoot, path) {
@@ -585,7 +585,7 @@ export const HOOK_MARKER = '# rsc-managed worktree cleanup (post-merge) v1';
 // all of them are "do nothing", never "fail".
 const HOOK_BODY = `#!/bin/sh
 ${'# rsc-managed worktree cleanup (post-merge) v1'}
-# Retires worktrees whose work has just landed. Installed by rsc; safe to delete.
+# Retires worktrees whose work has just landed. Installed by agent-harness; safe to delete.
 # Turn it off for this project with: .rsc/.no-worktree-cleanup
 hook_dir=$(dirname "$0")
 if [ -x "$hook_dir/post-merge.rsc-local" ]; then
@@ -604,7 +604,7 @@ exit 0
  * The assumption was `<root>/.git/hooks`, and it is wrong in three ordinary situations at once:
  * a repo that sets `core.hooksPath` (husky v9 writes `.husky/_`, lefthook and committed
  * `.githooks/` dispatchers do the same), a linked worktree where `.git` is a FILE and the mkdir
- * raised ENOTDIR, and a submodule. Reported from a user's repo on 2026-09-18 against 2.0.1: rsc
+ * raised ENOTDIR, and a submodule. Reported from a user's repo on 2026-09-18 against 2.0.1: agent-harness
  * wrote the hook where git does not look, `doctor` read the same wrong path back, and the report
  * said `armed` about something that could never run. Verified there and here that a single
  * `rev-parse` answers all three.
@@ -620,7 +620,7 @@ export function hooksDir(root) {
 
 // Whether that directory is ours to write in. Inside the repository's own git dir: yes, it is
 // private plumbing that is never cloned and never committed. Anywhere else it belongs to the user
-// or to another tool — a committed `.githooks/` is their source tree (writing there would put rsc
+// or to another tool — a committed `.githooks/` is their source tree (writing there would put agent-harness
 // in their diff, and moving an existing hook aside would rename a TRACKED file), and `.husky/_` is
 // regenerated by husky, so anything we left there disappears on their next install. Report it and
 // let the person decide; that is P4, and it is the same reasoning the comment on this function has
@@ -649,7 +649,7 @@ export function installMergeHook(root) {
   try {
     const dir = hooksDir(root);
     if (!hooksDirIsOurs(root, dir)) {
-      return { installed: false, state: 'unreachable', reason: `git reads hooks from ${dir}, which belongs to this repository or to another tool — rsc will not write there.` };
+      return { installed: false, state: 'unreachable', reason: `git reads hooks from ${dir}, which belongs to this repository or to another tool — agent-harness will not write there.` };
     }
     const hook = join(dir, 'post-merge');
     mkdirSync(dir, { recursive: true });
@@ -678,7 +678,7 @@ export function refusal(candidate) {
   const parts = (candidate.reasons || []).map((reason) => {
     switch (reason) {
       case 'foreign':
-        return 'it was not created by rsc, so it is not ours to delete. Remove it yourself with `git worktree remove` if you want it gone.';
+        return 'it was not created by agent-harness, so it is not ours to delete. Remove it yourself with `git worktree remove` if you want it gone.';
       case 'not-integrated':
         return `\`${candidate.branch}\` still carries work that is not in the trunk. Land it (\`ship\`) or discard it deliberately first.`;
       case 'unknown':
@@ -696,7 +696,7 @@ export function refusal(candidate) {
       case 'content-outside-history':
         return `it holds files that are in no commit and would be lost: ${list(d.outside)}. Move or copy them out first.`;
       case 'provenance-ambiguous':
-        return `only half of the rsc convention matches (\`${candidate.branch}\`), so it may be yours rather than ours. Confirm before it is removed.`;
+        return `only half of the agent-harness convention matches (\`${candidate.branch}\`), so it may be yours rather than ours. Confirm before it is removed.`;
       default:
         return null;
     }
@@ -752,7 +752,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   if (process.argv[3] === 'auto') {
     // The unattended entry point, called by the post-merge hook. Prints only what it actually did.
     const out = autoReap(root);
-    for (const p of out.reaped) process.stdout.write(`rsc: retired worktree ${p}\n`);
+    for (const p of out.reaped) process.stdout.write(`agent-harness: retired worktree ${p}\n`);
   } else if (process.argv[3] === 'reap') {
     const one = process.argv[4];
     const targets = one ? [resolve(one)] : candidates.filter((c) => c.verdict === 'safe').map((c) => c.path);

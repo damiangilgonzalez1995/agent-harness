@@ -11,7 +11,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const PKG = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8')).name;
 
 test('ningún fichero del repo manda a instalar un paquete npm con el nombre de usuario de GitHub', () => {
-  assert.equal(PKG, '@damiangilgonzalez/harness');
+  assert.equal(PKG, '@damiangilgonzalez/agent-harness');
   let hits = '';
   try {
     hits = execFileSync('git', ['grep', '-n', '-E', '@damiangilgonzalez1995/harness', '--', '.', ':!tests/npm-package-name.test.js'], { cwd: ROOT, encoding: 'utf8' });

@@ -33,7 +33,7 @@ const GROUND_ROLE = 'ground';
 const REQUIRED = ['palette'];
 const DIMENSIONS = ['palette', 'type', 'space', 'surface', 'motion', 'signatures', 'voice'];
 
-/** Where `design-dna` emits, and where rsc installs, in both scopes. */
+/** Where `design-dna` emits, and where agent-harness installs, in both scopes. */
 export function defaultRoots({ home = homedir(), cwd = process.cwd() } = {}) {
   const roots = [];
   for (const base of home === cwd ? [cwd] : [cwd, home]) {

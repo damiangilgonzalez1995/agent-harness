@@ -64,5 +64,5 @@ test('orientation is not emitted twice and the routing rule survives', () => {
 
 test('the notices with an ACTION survive the budget', () => {
   const out = run(noisyProject());
-  assert.match(out, /===== rsc update available =====/);
+  assert.match(out, /===== agent-harness update available =====/);
 });

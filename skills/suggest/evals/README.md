@@ -13,5 +13,5 @@ skill (and stays quiet when the task needs nothing new).
 | "renombra esta variable" | no suggestion (trivial, nothing to install) |
 
 A pass = the detector names the expected skill, asks a one-word confirm, and on
-"sí" runs `npx @damiangilgonzalez/harness add <id>`. It must never auto-install without confirmation and
-must not recommend a skill already in `npx @damiangilgonzalez/harness list`.
+"sí" runs `npx @damiangilgonzalez/agent-harness add <id>`. It must never auto-install without confirmation and
+must not recommend a skill already in `npx @damiangilgonzalez/agent-harness list`.

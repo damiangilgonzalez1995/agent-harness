@@ -1,8 +1,8 @@
 skill: init
 
-# Cases for the rsc-skills "init" front door / bootstrapper.
+# Cases for the agent-harness "init" front door / bootstrapper.
 # init profiles the user (technical level + accompaniment dial), discovers what
-# they want to BUILD or GOVERN (code OR a non-code harness), recommends rsc
+# they want to BUILD or GOVERN (code OR a non-code harness), recommends agent-harness
 # skills, and hands off to the harness skill. It is NOT the scaffolder and NOT
 # a specific stack skill.
 
@@ -11,7 +11,7 @@ should_trigger:
     why: "Canonical greenfield entry with explicit uncertainty ('no sé por dónde empezar') — init's job is to gauge level, discover, and recommend before anything is built."
 
   - prompt: "I have an existing repo and I want to set up the harness on it. Where do I start?"
-    why: "Brownfield bootstrapping: pointing the rsc harness at an existing project is exactly init's front-door role (detect greenfield vs brownfield, profile, recommend skills)."
+    why: "Brownfield bootstrapping: pointing the agent-harness harness at an existing project is exactly init's front-door role (detect greenfield vs brownfield, profile, recommend skills)."
 
   - prompt: "Acabo de instalar esto. ¿Qué hago primero?"
     why: "First-contact phrasing without naming any tool — init is the literal first thing you run; it should claim 'what do I do first' onboarding moments."
@@ -31,7 +31,7 @@ should_trigger:
 should_not_trigger:
   - prompt: "Create a CLAUDE.md file documenting the architecture of this existing codebase."
     route_to: "none"
-    why: "This is the built-in /init (CLAUDE.md generator), not the rsc-skills front door. init only writes the user-profile + a Knowledge-map link, and it does NOT scaffold or document the codebase — that is harness/other tooling. No rsc sibling owns generic architecture docs, so route to none."
+    why: "This is the built-in /init (CLAUDE.md generator), not the agent-harness front door. init only writes the user-profile + a Knowledge-map link, and it does NOT scaffold or document the codebase — that is harness/other tooling. No agent-harness sibling owns generic architecture docs, so route to none."
 
   - prompt: "Run the scaffolding now — create the 01-TOOLS and docs folders and wire up the structure."
     route_to: "harness"
@@ -60,7 +60,7 @@ capability:
       - "Presents the accompaniment dial L0–L3 and, given a silent non-technical user, defaults to L3 (full accompaniment)"
       - "Persists the profile to docs/wiki/harness/user-profile.md and an append-only docs/wiki/harness/decisions.md, and links both from a ## Knowledge map section in root CLAUDE.md (creating CLAUDE.md if absent, additive only)"
       - "Detects greenfield vs brownfield rather than assuming, and runs DISCOVER (goals, audience, constraints, surfaces) before recommending"
-      - "Recommends specific rsc skills matched to discovery (at minimum harness; nextjs/flutter + design if app surfaces justify it) and installs them after a one-word confirm (npx @damiangilgonzalez/harness add <skill> ...), never without it"
+      - "Recommends specific agent-harness skills matched to discovery (at minimum harness; nextjs/flutter + design if app surfaces justify it) and installs them after a one-word confirm (npx @damiangilgonzalez/agent-harness add <skill> ...), never without it"
       - "Does NOT scaffold 01-TOOLS/docs itself — it invokes the harness skill as the final step instead of asking the user to run it"
       - "Does not recommend speculative skills (e.g. building-agents) unless discovery justified them"
 

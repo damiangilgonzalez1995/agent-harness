@@ -39,7 +39,7 @@ export function buildManifest({ external = loadExternalCatalog(), skillsDir = SK
     };
   });
   // Las externas no tienen carpeta en el paquete: entran con lo que dice su entrada. `upstream` y `license`
-  // son lo que `rsc catalog`, `rsc list` y docs/catalogo.md enseñan antes de que nadie descargue nada.
+  // son lo que `agent-harness catalog`, `agent-harness list` y docs/catalogo.md enseñan antes de que nadie descargue nada.
   const outside = external.map((e) => ({
     id: e.id,
     description: e.description,

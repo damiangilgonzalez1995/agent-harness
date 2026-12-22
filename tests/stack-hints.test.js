@@ -33,24 +33,24 @@ function run(root, extra = {}, homeFiles = {}) {
 
 test('React project: gets the front-end model, not the security floor', () => {
   const out = run(project({ 'package.json': '{"dependencies":{"react":"19.0.0","vite":"6.0.0"}}' }));
-  assert.match(out, /rsc front-end model/);
+  assert.match(out, /agent-harness front-end model/);
   assert.match(out, /hydration/);
-  assert.doesNotMatch(out, /rsc security floor/);
+  assert.doesNotMatch(out, /agent-harness security floor/);
 });
 
 test('project with an API and an .env: gets the security floor with the ten holes', () => {
   const out = run(project({ 'package.json': '{"dependencies":{"express":"5.0.0"}}', '.env': 'KEY=1\n' }));
-  assert.match(out, /rsc security floor/);
+  assert.match(out, /agent-harness security floor/);
   for (const hole of ['rate limiting', 'RLS', 'validation on\nthe SERVER', 'CORS only with your own domain']) {
     assert.ok(out.includes(hole), `names: ${hole}`);
   }
-  assert.doesNotMatch(out, /rsc front-end model/);
+  assert.doesNotMatch(out, /agent-harness front-end model/);
 });
 
 test('Next.js project: gets both', () => {
   const out = run(project({ 'package.json': '{"dependencies":{"next":"15.0.0","react":"19.0.0"}}' }));
-  assert.match(out, /rsc security floor/);
-  assert.match(out, /rsc front-end model/);
+  assert.match(out, /agent-harness security floor/);
+  assert.match(out, /agent-harness front-end model/);
 });
 
 test('front-end project without PRODUCT.md: is told to offer `/impeccable init` once', () => {
@@ -62,7 +62,7 @@ test('front-end project without PRODUCT.md: is told to offer `/impeccable init` 
 
 test('front-end project that already has PRODUCT.md: no design-context nudge', () => {
   const out = run(project({ 'package.json': '{"dependencies":{"react":"19.0.0"}}', 'PRODUCT.md': '# Product\n' }));
-  assert.match(out, /rsc front-end model/);
+  assert.match(out, /agent-harness front-end model/);
   assert.doesNotMatch(out, /impeccable init/);
 });
 
@@ -73,12 +73,12 @@ test('backend-only project: no design-context nudge', () => {
 
 test('project with neither a front end nor a backend: gets neither', () => {
   const out = run(project({ 'README.md': '# notes\n' }));
-  assert.doesNotMatch(out, /rsc security floor|rsc front-end model/);
+  assert.doesNotMatch(out, /agent-harness security floor|agent-harness front-end model/);
 });
 
 test('.rsc/.no-stack-hints opts out', () => {
   const out = run(project({ 'package.json': '{"dependencies":{"next":"15.0.0"}}', '.rsc/.no-stack-hints': '' }));
-  assert.doesNotMatch(out, /rsc security floor|rsc front-end model/);
+  assert.doesNotMatch(out, /agent-harness security floor|agent-harness front-end model/);
 });
 
 test('the hint and the skill reference agree on the ten holes', () => {
@@ -147,13 +147,13 @@ test('Inspo in the project .mcp.json: connected', () => {
 
 test('a broken ~/.claude.json does not break the hook: treated as not connected', () => {
   const out = run(project(REACT), {}, { '.claude.json': '{ not json' });
-  assert.match(out, /rsc front-end model/);
+  assert.match(out, /agent-harness front-end model/);
   assert.match(out, /--scope user inspo/);
 });
 
 test('.rsc/.no-inspo silences the offer but keeps the front-end model', () => {
   const out = run(project({ ...REACT, '.rsc/.no-inspo': '' }));
-  assert.match(out, /rsc front-end model/);
+  assert.match(out, /agent-harness front-end model/);
   assert.doesNotMatch(out, /Inspo/);
 });
 
@@ -181,7 +181,7 @@ test('Chrome DevTools: un proyecto de front sin el MCP recibe el comando con ver
 test('Chrome DevTools: en el .mcp.json del proyecto, no se avisa', () => {
   const out = run(project({ ...REACT, '.mcp.json': JSON.stringify({ mcpServers: { 'chrome-devtools': DEVTOOLS_CFG } }) }));
   assert.doesNotMatch(out, /Chrome DevTools MCP/);
-  assert.match(out, /rsc front-end model/);
+  assert.match(out, /agent-harness front-end model/);
 });
 
 test('Chrome DevTools: con otra clave pero su paquete, en el ~/.claude.json de usuario o de este proyecto, no se avisa', () => {
@@ -199,13 +199,13 @@ test('Chrome DevTools: conectado solo en OTRO proyecto, aquí se sigue ofreciend
 
 test('Chrome DevTools: un ~/.claude.json roto no rompe el hook: se trata como no conectado', () => {
   const out = run(project(REACT), {}, { '.claude.json': '{ not json' });
-  assert.match(out, /rsc front-end model/);
+  assert.match(out, /agent-harness front-end model/);
   assert.match(out, DEVTOOLS_ADD);
 });
 
 test('Chrome DevTools: .rsc/.no-chrome-devtools calla el aviso y deja el resto', () => {
   const out = run(project({ ...REACT, '.rsc/.no-chrome-devtools': '' }));
-  assert.match(out, /rsc front-end model/);
+  assert.match(out, /agent-harness front-end model/);
   assert.doesNotMatch(out, /Chrome DevTools MCP/);
   assert.match(out, /Inspo/, 'el otro MCP sigue su propio interruptor');
 });

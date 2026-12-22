@@ -76,9 +76,9 @@ copy what it needs, and install inside it, before running anything.
 "Is this safe to delete?" is a deterministic question. Ask the tool, don't guess:
 
 ```bash
-npx @damiangilgonzalez/harness worktrees                # each landed worktree, with a verdict
-npx @damiangilgonzalez/harness worktrees reap           # remove the safe ones
-npx @damiangilgonzalez/harness worktrees reap <path>    # one the person confirmed (add --confirm if it refuses)
+npx @damiangilgonzalez/agent-harness worktrees                # each landed worktree, with a verdict
+npx @damiangilgonzalez/agent-harness worktrees reap           # remove the safe ones
+npx @damiangilgonzalez/agent-harness worktrees reap <path>    # one the person confirmed (add --confirm if it refuses)
 ```
 
 Untracked and ignored files count as losable: a "clean" worktree can hold the only `.env` or a local

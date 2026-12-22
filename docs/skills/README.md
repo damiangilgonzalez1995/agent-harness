@@ -87,7 +87,7 @@ Para explicar todo esto a alguien no técnico: [guia-para-clase.md](guia-para-cl
 Ya no hace falta clonar nada ni ejecutar un instalador. En el proyecto:
 
 ```bash
-npx @damiangilgonzalez/harness@latest onboard
+npx @damiangilgonzalez/agent-harness@latest onboard
 ```
 
 El onboarding decide el paquete según el proyecto:
@@ -98,7 +98,7 @@ El onboarding decide el paquete según el proyecto:
 | Software con entidad | Básico + todo el flujo de trabajo, con `tdd` y `diagnosing-bugs` |
 | Con interfaz (React, Next, Vue, Svelte, Angular) | Lo anterior + las 16 de diseño + `ui-engineering` |
 
-Para añadir una skill suelta: `npx @damiangilgonzalez/harness@latest add <nombre>`.
+Para añadir una skill suelta: `npx @damiangilgonzalez/agent-harness@latest add <nombre>`.
 
 ## Los esquemas
 

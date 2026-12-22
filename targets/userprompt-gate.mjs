@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// rsc UserPromptSubmit payload (claude). Re-injects the SDD new-feature gate as the
+// agent-harness UserPromptSubmit payload (claude). Re-injects the SDD new-feature gate as the
 // MOST-RECENT instruction on every user turn. The SessionStart hook already injects the
 // full gate (the `suggest` body) once per session, but in a long session — or one with
 // many installed skills whose descriptions crowd the context — that single injection can
@@ -21,7 +21,7 @@ const root = process.argv[2] || process.cwd();
 // Opt-out: a project that does not want the always-on gate drops this marker file.
 if (existsSync(join(root, '.rsc', '.no-feature-gate'))) process.exit(0);
 
-// rsc wired in both user and project scope runs this once per scope, so the gate lands twice on
+// agent-harness wired in both user and project scope runs this once per scope, so the gate lands twice on
 // every turn. `prompt_id` is unique per turn and identical across scopes, which makes the dedup
 // exact — no time heuristic needed. Older Claude Code has no prompt_id: fall back to the prompt
 // text, and if there is nothing to key on at all, emit (a duplicated gate beats a missing one).

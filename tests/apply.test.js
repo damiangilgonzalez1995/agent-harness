@@ -29,7 +29,7 @@ test('session-start: emits suggest body + banner when no profile and no opt-out'
   const root = mkdtempSync(join(tmpdir(), 'rsc-ss-'));
   const out = runSessionStart(root);
   assert.ok(out.includes('detect & install'), 'always cats suggest body');
-  assert.ok(out.includes('rsc onboarding'), 'banner present on fresh install');
+  assert.ok(out.includes('agent-harness onboarding'), 'banner present on fresh install');
 });
 
 test('session-start: no banner once user-profile.md exists', () => {
@@ -38,7 +38,7 @@ test('session-start: no banner once user-profile.md exists', () => {
   writeFileSync(join(root, 'docs/wiki/harness/user-profile.md'), 'technical_level: technical\n');
   const out = runSessionStart(root);
   assert.ok(out.includes('detect & install'), 'still cats suggest body');
-  assert.ok(!out.includes('rsc onboarding'), 'no banner when profile exists');
+  assert.ok(!out.includes('agent-harness onboarding'), 'no banner when profile exists');
 });
 
 test('session-start: no banner when .rsc/.no-harness opt-out exists', () => {
@@ -46,7 +46,7 @@ test('session-start: no banner when .rsc/.no-harness opt-out exists', () => {
   mkdirSync(join(root, '.rsc'), { recursive: true });
   writeFileSync(join(root, '.rsc/.no-harness'), '');
   const out = runSessionStart(root);
-  assert.ok(!out.includes('rsc onboarding'), 'opt-out silences the banner');
+  assert.ok(!out.includes('agent-harness onboarding'), 'opt-out silences the banner');
 });
 
 test('session-start: nudges when CLAUDE.md exceeds the line budget', () => {
@@ -75,7 +75,7 @@ test('session-start: auto-ingest nudge when wiki exists and inbox has a real fil
   mkdirSync(join(root, 'docs/inbox'), { recursive: true });
   writeFileSync(join(root, 'docs/inbox/invoice.pdf'), '%PDF-1.4');
   const out = runSessionStart(root);
-  assert.ok(out.includes('rsc auto-ingest'), 'nudges the Auto-Ingest Sweep');
+  assert.ok(out.includes('agent-harness auto-ingest'), 'nudges the Auto-Ingest Sweep');
 });
 
 test('session-start: no auto-ingest nudge when inbox holds only README', () => {
@@ -84,7 +84,7 @@ test('session-start: no auto-ingest nudge when inbox holds only README', () => {
   mkdirSync(join(root, 'docs/inbox'), { recursive: true });
   writeFileSync(join(root, 'docs/inbox/README.md'), 'drop zone');
   const out = runSessionStart(root);
-  assert.ok(!out.includes('rsc auto-ingest'), 'README alone is not un-ingested material');
+  assert.ok(!out.includes('agent-harness auto-ingest'), 'README alone is not un-ingested material');
 });
 
 test('session-start: no auto-ingest nudge without a harness wiki', () => {
@@ -92,7 +92,7 @@ test('session-start: no auto-ingest nudge without a harness wiki', () => {
   mkdirSync(join(root, 'docs/inbox'), { recursive: true });
   writeFileSync(join(root, 'docs/inbox/invoice.pdf'), '%PDF-1.4');
   const out = runSessionStart(root);
-  assert.ok(!out.includes('rsc auto-ingest'), 'no wiki → nothing to ingest into yet');
+  assert.ok(!out.includes('agent-harness auto-ingest'), 'no wiki → nothing to ingest into yet');
 });
 
 test('session-start: update banner when a newer version is available', () => {
@@ -100,9 +100,9 @@ test('session-start: update banner when a newer version is available', () => {
   mkdirSync(join(root, '.rsc'), { recursive: true });
   writeFileSync(join(root, '.rsc/.version'), '0.1.0\n');
   const out = runSessionStart(root, { RSC_NO_UPDATE_CHECK: '', RSC_LATEST: '0.2.0' });
-  assert.ok(out.includes('rsc update available'), 'notifies when a newer version exists');
+  assert.ok(out.includes('agent-harness update available'), 'notifies when a newer version exists');
   assert.ok(out.includes('0.2.0') && out.includes('0.1.0'), 'shows latest and installed versions');
-  assert.ok(out.includes('npx @damiangilgonzalez/harness@latest'), 'gives the update command');
+  assert.ok(out.includes('npx @damiangilgonzalez/agent-harness@latest'), 'gives the update command');
 });
 
 test('session-start: no update banner when installed is current', () => {
@@ -110,7 +110,7 @@ test('session-start: no update banner when installed is current', () => {
   mkdirSync(join(root, '.rsc'), { recursive: true });
   writeFileSync(join(root, '.rsc/.version'), '0.2.0\n');
   const out = runSessionStart(root, { RSC_NO_UPDATE_CHECK: '', RSC_LATEST: '0.2.0' });
-  assert.ok(!out.includes('rsc update available'), 'no banner when up to date');
+  assert.ok(!out.includes('agent-harness update available'), 'no banner when up to date');
 });
 
 test('session-start: RSC_NO_UPDATE_CHECK silences the update check', () => {
@@ -118,13 +118,13 @@ test('session-start: RSC_NO_UPDATE_CHECK silences the update check', () => {
   mkdirSync(join(root, '.rsc'), { recursive: true });
   writeFileSync(join(root, '.rsc/.version'), '0.1.0\n');
   const out = runSessionStart(root, { RSC_NO_UPDATE_CHECK: '1', RSC_LATEST: '9.9.9' });
-  assert.ok(!out.includes('rsc update available'), 'opt-out disables the check');
+  assert.ok(!out.includes('agent-harness update available'), 'opt-out disables the check');
 });
 
 test('session-start: no update banner without a .rsc/.version baseline', () => {
   const root = mkdtempSync(join(tmpdir(), 'rsc-upd-'));
   const out = runSessionStart(root, { RSC_NO_UPDATE_CHECK: '', RSC_LATEST: '9.9.9' });
-  assert.ok(!out.includes('rsc update available'), 'no baseline → no banner (stay silent)');
+  assert.ok(!out.includes('agent-harness update available'), 'no baseline → no banner (stay silent)');
 });
 
 test('targetPaths exposes the project root', () => {
@@ -370,7 +370,7 @@ test('session-start: warns when another wired scope is on an older version', () 
   const out = runSessionStart(project, { HOME: home, RSC_HOOK_MARKER_DIR: mkdtempSync(join(tmpdir(), 'm-')) },
     JSON.stringify({ session_id: 's', source: 'startup', cwd: project }));
 
-  assert.ok(out.includes('duplicate rsc scope'), 'names the problem');
+  assert.ok(out.includes('agent-harness duplicate scope'), 'names the problem');
   assert.ok(out.includes('0.1.40'), 'names the lagging version');
   assert.ok(out.includes(home), 'names which scope to update');
 });
@@ -384,7 +384,7 @@ test('session-start: no warning when both scopes are on the same version', () =>
   const out = runSessionStart(project, { HOME: home, RSC_HOOK_MARKER_DIR: mkdtempSync(join(tmpdir(), 'm-')) },
     JSON.stringify({ session_id: 's', source: 'startup', cwd: project }));
 
-  assert.ok(!out.includes('duplicate rsc scope'), 'de-dup already handles it silently');
+  assert.ok(!out.includes('agent-harness duplicate scope'), 'de-dup already handles it silently');
 });
 
 test('session-start: the scope warning honors its opt-out and its cadence', () => {
@@ -395,13 +395,13 @@ test('session-start: the scope warning honors its opt-out and its cadence', () =
   const payload = JSON.stringify({ session_id: 's', source: 'startup', cwd: project });
   const env = () => ({ HOME: home, RSC_HOOK_MARKER_DIR: mkdtempSync(join(tmpdir(), 'm-')) });
 
-  assert.ok(runSessionStart(project, env(), payload).includes('duplicate rsc scope'), 'first run warns');
-  assert.ok(!runSessionStart(project, env(), payload).includes('duplicate rsc scope'),
+  assert.ok(runSessionStart(project, env(), payload).includes('agent-harness duplicate scope'), 'first run warns');
+  assert.ok(!runSessionStart(project, env(), payload).includes('agent-harness duplicate scope'),
     'cadence suppresses the repeat');
 
   writeFileSync(join(project, '.rsc/.no-scope-check'), '');
   rmSync(join(project, '.rsc/dup-scope.json'), { force: true });
-  assert.ok(!runSessionStart(project, env(), payload).includes('duplicate rsc scope'),
+  assert.ok(!runSessionStart(project, env(), payload).includes('agent-harness duplicate scope'),
     'opt-out silences it outright');
 });
 
@@ -686,20 +686,20 @@ test('claude: wires ship-guard on PreToolUse(Bash), materialized + idempotent', 
 
 test('session-start: git-required banner when no .git and no opt-out', () => {
   const root = mkdtempSync(join(tmpdir(), 'rsc-ss-'));
-  assert.ok(runSessionStart(root).includes('rsc git required'), 'nudges git init');
+  assert.ok(runSessionStart(root).includes('agent-harness git required'), 'nudges git init');
 });
 
 test('session-start: no git banner once the project is under git', () => {
   const root = mkdtempSync(join(tmpdir(), 'rsc-ss-'));
   mkdirSync(join(root, '.git'), { recursive: true });
-  assert.ok(!runSessionStart(root).includes('rsc git required'));
+  assert.ok(!runSessionStart(root).includes('agent-harness git required'));
 });
 
 test('session-start: .rsc/.no-git silences the git banner', () => {
   const root = mkdtempSync(join(tmpdir(), 'rsc-ss-'));
   mkdirSync(join(root, '.rsc'), { recursive: true });
   writeFileSync(join(root, '.rsc/.no-git'), '');
-  assert.ok(!runSessionStart(root).includes('rsc git required'));
+  assert.ok(!runSessionStart(root).includes('agent-harness git required'));
 });
 
 // ---- session-start: context7 MCP banner (active rsc projects only) -----------
@@ -712,19 +712,19 @@ function withProfile(root) {
 test('session-start: context7 banner when a profile exists and no MCP is wired', () => {
   const root = mkdtempSync(join(tmpdir(), 'rsc-ss-'));
   withProfile(root);
-  assert.ok(runSessionStart(root).includes('rsc context7 MCP'));
+  assert.ok(runSessionStart(root).includes('agent-harness context7 MCP'));
 });
 
 test('session-start: no context7 banner before there is a profile', () => {
   const root = mkdtempSync(join(tmpdir(), 'rsc-ss-'));
-  assert.ok(!runSessionStart(root).includes('rsc context7 MCP'), 'gated on an active rsc project');
+  assert.ok(!runSessionStart(root).includes('agent-harness context7 MCP'), 'gated on an active rsc project');
 });
 
 test('session-start: no context7 banner once .mcp.json wires context7', () => {
   const root = mkdtempSync(join(tmpdir(), 'rsc-ss-'));
   withProfile(root);
   writeFileSync(join(root, '.mcp.json'), JSON.stringify({ mcpServers: { context7: { url: 'x' } } }));
-  assert.ok(!runSessionStart(root).includes('rsc context7 MCP'));
+  assert.ok(!runSessionStart(root).includes('agent-harness context7 MCP'));
 });
 
 test('session-start: .rsc/.no-context7 silences the context7 banner', () => {
@@ -732,7 +732,7 @@ test('session-start: .rsc/.no-context7 silences the context7 banner', () => {
   withProfile(root);
   mkdirSync(join(root, '.rsc'), { recursive: true });
   writeFileSync(join(root, '.rsc/.no-context7'), '');
-  assert.ok(!runSessionStart(root).includes('rsc context7 MCP'));
+  assert.ok(!runSessionStart(root).includes('agent-harness context7 MCP'));
 });
 
 // ---- session-start: periodic skill-audit nudge -------------------------------
@@ -740,7 +740,7 @@ test('session-start: .rsc/.no-context7 silences the context7 banner', () => {
 test('session-start: skill-audit nudge when a profile exists and no audit has run', () => {
   const root = mkdtempSync(join(tmpdir(), 'rsc-ss-'));
   withProfile(root);
-  assert.ok(runSessionStart(root).includes('rsc skill audit'));
+  assert.ok(runSessionStart(root).includes('agent-harness skill audit'));
 });
 
 test('session-start: a fresh audit stamp silences the skill-audit nudge', () => {
@@ -748,7 +748,7 @@ test('session-start: a fresh audit stamp silences the skill-audit nudge', () => 
   withProfile(root);
   mkdirSync(join(root, '.rsc'), { recursive: true });
   writeFileSync(join(root, '.rsc/audit.json'), JSON.stringify({ lastRun: new Date().toISOString() }));
-  assert.ok(!runSessionStart(root).includes('rsc skill audit'));
+  assert.ok(!runSessionStart(root).includes('agent-harness skill audit'));
 });
 
 test('session-start: a stale audit stamp re-fires the nudge', () => {
@@ -757,7 +757,7 @@ test('session-start: a stale audit stamp re-fires the nudge', () => {
   mkdirSync(join(root, '.rsc'), { recursive: true });
   const old = new Date(Date.now() - 30 * 86400000).toISOString(); // 30 days ago > 14-day cadence
   writeFileSync(join(root, '.rsc/audit.json'), JSON.stringify({ lastRun: old }));
-  assert.ok(runSessionStart(root).includes('rsc skill audit'));
+  assert.ok(runSessionStart(root).includes('agent-harness skill audit'));
 });
 
 test('session-start: .rsc/.no-audit silences the skill-audit nudge', () => {
@@ -765,7 +765,7 @@ test('session-start: .rsc/.no-audit silences the skill-audit nudge', () => {
   withProfile(root);
   mkdirSync(join(root, '.rsc'), { recursive: true });
   writeFileSync(join(root, '.rsc/.no-audit'), '');
-  assert.ok(!runSessionStart(root).includes('rsc skill audit'));
+  assert.ok(!runSessionStart(root).includes('agent-harness skill audit'));
 });
 
 // ---- danger guard (PreToolUse, non-technical users) --------------------------

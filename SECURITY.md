@@ -4,7 +4,7 @@
 
 Use GitHub's private reporting, which is enabled on this repository:
 
-**[Report a vulnerability](https://github.com/damiangilgonzalez1995/rsc-harness/security/advisories/new)** — or
+**[Report a vulnerability](https://github.com/damiangilgonzalez1995/agent-harness/security/advisories/new)** — or
 Security → Advisories → Report a vulnerability.
 
 That channel is private between you and the maintainer. Please use it instead of a public issue for
@@ -19,9 +19,9 @@ once it exists. This is a solo, unfunded project, so there is no bug bounty and 
 is: your finding gets credited in the advisory and in the release notes unless you would rather it
 did not.
 
-## What rsc is, so scope is not a guess
+## What agent-harness is, so scope is not a guess
 
-rsc is a local command-line tool. It installs skill content into an AI assistant's directories,
+agent-harness is a local command-line tool. It installs skill content into an AI assistant's directories,
 writes hooks that the assistant then runs on your machine, and keeps session records under `.rsc/`.
 It has no server, no accounts and no network service. So the interesting attack surface is the
 places where **someone else's input reaches your machine or your assistant**:
@@ -37,14 +37,14 @@ places where **someone else's input reaches your machine or your assistant**:
 - **Skill and agent content** is injected into the model's context. Content that can make the
   assistant act against the user's intent is in scope even though the mechanism is prose.
 - **The installer** writes into directories you share with your own work. Anything that overwrites
-  or deletes what rsc did not create is a finding, whether or not it is exploitable.
+  or deletes what agent-harness did not create is a finding, whether or not it is exploitable.
 
 Out of scope: the assistants themselves (report those to their vendors), npm registry or GitHub
 infrastructure, and anything that needs an attacker who already has your shell.
 
 ## Before you report a guard
 
-rsc's guards (commit conventions, dangerous-command denial, branch discipline) **fail open on
+agent-harness's guards (commit conventions, dangerous-command denial, branch discipline) **fail open on
 purpose** and each one has a documented per-project switch. That is a design decision, written down,
 not an oversight: a guard that guesses is a guard that gets turned off, and a harness that blocks
 real work gets uninstalled. "The guard can be bypassed" is only a finding if the bypass makes the

@@ -173,7 +173,7 @@ export function wireHook(target, paths, sourceMd, policy) {
   return ADAPTER[SPEC[target].adapter].wireHook(paths, sourceMd, policy);
 }
 
-// Inverse of wireHook — remove rsc's always-on surface for a target (settings.json
+// Inverse of wireHook — remove agent-harness's always-on surface for a target (settings.json
 // hook entries / AGENTS-block / cursor rule file). Returns the paths it touched.
 export function unwireHook(target, paths) {
   const adapter = ADAPTER[SPEC[target].adapter];

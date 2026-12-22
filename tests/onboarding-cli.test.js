@@ -252,7 +252,7 @@ test('floor: an incomplete floor never blocks the maintenance commands', () => {
   assert.equal(added.status, 0, added.stderr);
 });
 
-// AC14 — había un segundo emisor. `printAgentHandoff` dice «Tell the user rsc is ready» desde el
+// AC14 — había un segundo emisor. `printAgentHandoff` dice «Tell the user agent-harness is ready» desde el
 // wizard y desde `install`, sin mirar el suelo.
 test('floor: the agent handoff does not claim ready while the floor is incomplete', () => {
   const cwd = fresh();
@@ -260,7 +260,7 @@ test('floor: the agent handoff does not claim ready while the floor is incomplet
   rmSync(join(cwd, '01-TOOLS'), { recursive: true });
   const installed = run(cwd, ['install', '--profile', 'minimal', '--target', 'codex']);
   assert.equal(installed.status, 0, installed.stderr);
-  assert.doesNotMatch(installed.stdout, /Tell the user rsc is ready/, 'no puede afirmarlo');
+  assert.doesNotMatch(installed.stdout, /Tell the user agent-harness is ready/, 'no puede afirmarlo');
   assert.match(installed.stdout, /01-TOOLS\/_TEMPLATE|floor is incomplete/i, 'y tiene que decir por qué');
 });
 
@@ -288,7 +288,7 @@ test('floor: a tampered receipt cannot inject instructions into the agent handof
 
 // Mutante que sobrevivía: el fallback de `printAgentHandoff` a `{ ready: true }`. Es la exención
 // retro-compatible del SEGUNDO emisor — una instalación de ≤1.3.3 no trae `floorPaths`, y hacerla
-// oír «do NOT tell the user rsc is ready» sería sobre-bloqueo sobre algo que funciona.
+// oír «do NOT tell the user agent-harness is ready» sería sobre-bloqueo sobre algo que funciona.
 test('floor: an install from before this version still hears the ready handoff', () => {
   const cwd = fresh();
   const preview = run(cwd, ['onboard', ...complete]);
@@ -303,7 +303,7 @@ test('floor: an install from before this version still hears the ready handoff',
   manifest.onboarding.acceptedPlanId = identifyPlan(manifest.onboarding.plan);
   writeFileSync(manifestPath, JSON.stringify(manifest));
   const installed = run(cwd, ['install', '--profile', 'minimal', '--target', 'codex']);
-  assert.match(installed.stdout, /Tell the user rsc is ready/, 'lo ya instalado no se pone en rojo');
+  assert.match(installed.stdout, /Tell the user agent-harness is ready/, 'lo ya instalado no se pone en rojo');
 });
 
 // Mutante superviviente: mover `ensureHarnessSkeleton` DENTRO del `try` del apply. La transacción ya
@@ -355,5 +355,5 @@ test('floor: a pre-onboarding harness with no receipt still hears the ready hand
   delete manifest.onboarding;
   writeFileSync(manifestPath, JSON.stringify(manifest));
   const installed = run(cwd, ['install', '--profile', 'minimal', '--target', 'codex']);
-  assert.match(installed.stdout, /Tell the user rsc is ready/, 'sin recibo no hay suelo que exigir');
+  assert.match(installed.stdout, /Tell the user agent-harness is ready/, 'sin recibo no hay suelo que exigir');
 });

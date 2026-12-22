@@ -842,7 +842,7 @@ These apply to all Layers:
   1. Every non-reserved `.md` file has valid YAML frontmatter with a non-empty
      `type`. (Reserved files `index.md` and `log.md` are exempt — see below.)
   2. The frontmatter standard surface is `type` (required) + `title, description,
-     resource, tags, timestamp` (recommended, OKF-named). rsc adds custom fields
+     resource, tags, timestamp` (recommended, OKF-named). agent-harness adds custom fields
      (`aliases, topic, status, sources, score`) — OKF allows any extra key.
   3. The knowledge graph is built from **standard markdown links** — NEVER
      wikilinks (`[[...]]`). An OKF consumer follows markdown links; it cannot

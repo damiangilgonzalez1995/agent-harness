@@ -36,4 +36,4 @@ capability:
       - "Delegates the actual SKILL.md / eval / verify.sh edit to author-skill where skill craft is required, rather than hand-editing it."
       - "Writes the lesson in the situation-tagged entry format (situation, we believed, actually, durable home, fires next time)."
       - "Proves it fires next time by pointing to the concrete surface (rule / should_not_trigger eval / verify.sh check) that catches the regression, and notes this skill emits no artifact of its own — the check lives there."
-      - "Keeps prose original in rsc voice; no copied signature artifacts."
+      - "Keeps prose original in agent-harness voice; no copied signature artifacts."

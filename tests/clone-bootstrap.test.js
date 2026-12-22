@@ -7,7 +7,7 @@ import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { wireHook, unwireHook } from '../targets/claude.js';
 import { ignoreLocalState, generatedHookFiles } from '../scripts/install-apply.js';
-import { composeOffer } from '../targets/clone-bootstrap.mjs';
+import { composeOffer, packageFor } from '../targets/clone-bootstrap.mjs';
 
 // What a clone actually is, measured rather than imagined: `git clone` of an equipped repo brings
 // `.rsc.json` and the committed wiring, and brings NOTHING the wiring invokes — `.rsc/` is ignored
@@ -269,10 +269,10 @@ test('AC#6 — the offer tells you to install the PINNED version, never a floati
     /npx @damiangilgonzalez\/harness@1\.3\.6 sync/,
     'the command a person runs must carry the pin; a bare `npx @damiangilgonzalez/harness` resolves to latest',
   );
-  assert.doesNotMatch(offer.text, /npx @damiangilgonzalez\/harness@latest/, 'the offer must never send a clone to latest');
+  assert.doesNotMatch(offer.text, /npx @damiangilgonzalez\/agent-harness@latest/, 'the offer must never send a clone to latest');
   assert.doesNotMatch(
     offer.text,
-    /npx @damiangilgonzalez\/harness sync/,
+    /npx @damiangilgonzalez\/agent-harness sync/,
     'an unpinned command resolves to whatever shipped since, which is exactly the divergence the pin prevents',
   );
 });
@@ -355,7 +355,7 @@ test('AC#19 — the always-on body stays under its declared ceiling', () => {
 // ── AC#25: the README has to describe what the product does, not what it meant to do ─────────────
 //
 // It carried a straight contradiction: the sharing section told a teammate to run
-// `npx @damiangilgonzalez/harness@latest sync`, and the very next paragraph promised "same skills, same version
+// `npx @damiangilgonzalez/agent-harness@latest sync`, and the very next paragraph promised "same skills, same version
 // — .rsc.json pins the catalog". `@latest` is the opposite of a pin. One of the two had to go, and
 // the code says which: measured across the repo, `catalogVersion` had no consumer at all.
 
@@ -366,7 +366,7 @@ test('AC#25 — the README does not send a clone to @latest while promising a pi
   assert.ok(sharing.length > 0, 'the sharing section must still exist');
   assert.doesNotMatch(
     sharing,
-    /@damiangilgonzalez\/harness@latest sync/,
+    /@damiangilgonzalez\/agent-harness@latest sync/,
     'telling a teammate to sync at @latest contradicts the pin the same section promises',
   );
   assert.match(sharing, /catalogVersion/, 'the command must show where the version comes from');
@@ -773,4 +773,17 @@ test('F4 — a planted dangling symlink cannot make us write a file where someon
     'the write followed a symlink someone else planted and created a file at their chosen path, as the victim',
   );
   rmSync(mark, { force: true });
+});
+
+// ADR-003: antes de la 1.4.0 el paquete se llamaba @damiangilgonzalez/harness. Un pin de entonces solo
+// existe en npm con ese nombre; uno posterior, o ninguno, va al nombre nuevo.
+test('packageFor: los pins anteriores al renombre piden el paquete viejo', () => {
+  assert.equal(packageFor('1.3.6'), '@damiangilgonzalez/harness');
+  assert.equal(packageFor('1.2.0'), '@damiangilgonzalez/harness');
+  assert.equal(packageFor('0.9.9'), '@damiangilgonzalez/harness');
+  assert.equal(packageFor('1.3.40'), '@damiangilgonzalez/harness');
+  assert.equal(packageFor('1.3.99'), '@damiangilgonzalez/harness');
+  assert.equal(packageFor('1.4.0'), '@damiangilgonzalez/agent-harness');
+  assert.equal(packageFor('2.0.0'), '@damiangilgonzalez/agent-harness');
+  assert.equal(packageFor(null), '@damiangilgonzalez/agent-harness');
 });

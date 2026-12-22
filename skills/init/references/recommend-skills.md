@@ -1,7 +1,7 @@
 # Recommend Skills — the skill map, sample printouts & the "siempre 3 opciones" pattern
 
-Phase 3 detail. Map discovery to individual rsc skills, propose the exact
-`npx @damiangilgonzalez/harness add <id>` commands, and run the requirements-first 3-option decision pattern
+Phase 3 detail. Map discovery to individual agent-harness skills, propose the exact
+`npx @damiangilgonzalez/agent-harness add <id>` commands, and run the requirements-first 3-option decision pattern
 for any significant choice. With a terminal, run them yourself after a one-word
 confirm ("say yes and I'll install them"); only without a shell, print them for the user to run.
 
@@ -27,11 +27,11 @@ usually does NOT want `fastapi`/`nextjs` unless they're also building software.
 
 ## What to propose
 
-One `npx @damiangilgonzalez/harness add` line per recommendation (or batch them on one line), each with
+One `npx @damiangilgonzalez/agent-harness add` line per recommendation (or batch them on one line), each with
 its *why* in the user's language and level.
 
 ```text
-npx @damiangilgonzalez/harness add <skill> [<skill> ...]
+npx @damiangilgonzalez/agent-harness add <skill> [<skill> ...]
 ```
 
 ### Sample printout — software, full-stack web app with marketing
@@ -40,11 +40,11 @@ npx @damiangilgonzalez/harness add <skill> [<skill> ...]
 Based on what you described (a web app with a backend, a Next.js UI, a landing
 page, and you want to ship it securely), I'll install these:
 
-npx @damiangilgonzalez/harness add harness        # the control plane — scaffolds and governs the workspace
-npx @damiangilgonzalez/harness add fastapi postgresdb   # the API and the database
-npx @damiangilgonzalez/harness add nextjs design  # the web UI people see
-npx @damiangilgonzalez/harness add marketing      # the words for your landing page
-npx @damiangilgonzalez/harness add secure-coding deployment   # ship it safely
+npx @damiangilgonzalez/agent-harness add harness        # the control plane — scaffolds and governs the workspace
+npx @damiangilgonzalez/agent-harness add fastapi postgresdb   # the API and the database
+npx @damiangilgonzalez/agent-harness add nextjs design  # the web UI people see
+npx @damiangilgonzalez/agent-harness add marketing      # the words for your landing page
+npx @damiangilgonzalez/agent-harness add secure-coding deployment   # ship it safely
 
 Say yes and I'll install them, then build the project structure.
 ```
@@ -55,9 +55,9 @@ Say yes and I'll install them, then build the project structure.
 You're organizing how your agency runs — client emails, contracts, invoicing,
 and you want it all findable. That's a non-code harness; I'll install:
 
-npx @damiangilgonzalez/harness add harness        # your 01-TOOLS (connections) + docs (your second brain)
-npx @damiangilgonzalez/harness add secure-coding deployment   # connect email, payments, drive — and keep credentials safe
-npx @damiangilgonzalez/harness add marketing      # for the proposals, decks and copy you send clients
+npx @damiangilgonzalez/agent-harness add harness        # your 01-TOOLS (connections) + docs (your second brain)
+npx @damiangilgonzalez/agent-harness add secure-coding deployment   # connect email, payments, drive — and keep credentials safe
+npx @damiangilgonzalez/agent-harness add marketing      # for the proposals, decks and copy you send clients
 
 Say yes and I'll install them, then set up the structure that holds it all.
 ```
@@ -67,10 +67,10 @@ Say yes and I'll install them, then set up the structure that holds it all.
 ```text
 You want an AI agent that answers questions over your own documents. I'll install:
 
-npx @damiangilgonzalez/harness add harness            # the control plane
-npx @damiangilgonzalez/harness add building-agents    # agent loops, tools, RAG
-npx @damiangilgonzalez/harness add fastapi postgresdb # an API + database to serve it
-npx @damiangilgonzalez/harness add secure-coding deployment   # ship it safely
+npx @damiangilgonzalez/agent-harness add harness            # the control plane
+npx @damiangilgonzalez/agent-harness add building-agents    # agent loops, tools, RAG
+npx @damiangilgonzalez/agent-harness add fastapi postgresdb # an API + database to serve it
+npx @damiangilgonzalez/agent-harness add secure-coding deployment   # ship it safely
 
 Say yes and I'll install them and set up the workspace.
 ```
