@@ -22,18 +22,18 @@ npm install -g @damiangilgonzalez/agent-harness   # después, solo: agent-harnes
 ¿Trabajas en el propio catálogo? Clona y enlaza:
 
 ```bash
-git clone https://github.com/damiangilgonzalez1995/agent-harness.git ~/rsc-skills
-cd ~/rsc-skills && npm install && npm link
+git clone https://github.com/damiangilgonzalez1995/agent-harness.git ~/agent-harness
+cd ~/agent-harness && npm install && npm link
 ```
 
 > **Ejecútalo dentro del proyecto que vas a equipar, no dentro de este repo.** El `package.json`
 > del catálogo se llama `@damiangilgonzalez/agent-harness`, así que `npx @damiangilgonzalez/agent-harness`
 > *desde dentro de un clon de `agent-harness`* resuelve al bin local (sin enlazar) y muere con
-> `sh: agent-harness: command not found`. Si trabajas en el catálogo, usa `node scripts/rsc.js …`, el
+> `sh: agent-harness: command not found`. Si trabajas en el catálogo, usa `node scripts/agent-harness.js …`, el
 > `npm link` de arriba, o fija la versión publicada con `npx @damiangilgonzalez/agent-harness@latest …`.
 
 Todo se queda **en el proyecto**, y los ficheros reales de cada skill se escriben **una sola vez**
-en `.rsc/skills/<id>/`. Cada asistente que eliges recibe un enlace simbólico a esa base compartida:
+en `.agent-harness/skills/<id>/`. Cada asistente que eliges recibe un enlace simbólico a esa base compartida:
 ninguna copia se duplica entre IDEs. (Si el sistema de ficheros no admite enlaces, cae a una copia
 real automáticamente.) En los asistentes con agentes en fichero se instalan también los agentes
 base; los especialistas de stack siguen siendo selectivos. Los asistentes con comandos nativos
@@ -45,7 +45,7 @@ En una terminal interactiva, el asistente de instalación abre con la mascota de
 naranja, saludando con el brazo (algo más de 1 s), y la muestra contenta al terminar de instalar.
 Es pixel art en medios bloques, con color de 24 bits o de 256 colores según anuncie la terminal, y
 cabe en 80 columnas. Sin TTY, con `NO_COLOR`, con `CI` o con `TERM=dumb` sale texto plano. Para
-verla quieta, sin animación, usa `RSC_NO_ANIMATION=1` o `--no-animation`. El dibujo se genera con
+verla quieta, sin animación, usa `AGENT_HARNESS_NO_ANIMATION=1` o `--no-animation`. El dibujo se genera con
 `node docs/design/fuentes/mascota-terminal.mjs`, que escribe `scripts/lib/mascot-frames.js`.
 
 ## El onboarding por dentro
@@ -62,7 +62,7 @@ How much accompaniment do you want?
 What are you building or running?
 What do you want this project to achieve?
 
-RSC_ONBOARDING_PLAN
+AGENT_HARNESS_ONBOARDING_PLAN
 Plan id: <sha256>
 Selected: …
 Deferred: …
@@ -78,10 +78,10 @@ pero no puede instalar nada sin un plan aceptado de nuevo.
 
 Los adaptadores de terminal y de chat producen las mismas respuestas normalizadas y el mismo id de
 plan. Si la evidencia del proyecto cambia entre la vista previa y la aceptación, agent-harness devuelve
-`RSC_PLAN_CHANGED` y no escribe nada. Tras aplicar un plan aceptado verifica el recibo y el estado
-gestionado antes de imprimir `RSC_ONBOARDING_READY`. Ese veredicto exige además que exista el suelo
+`AGENT_HARNESS_PLAN_CHANGED` y no escribe nada. Tras aplicar un plan aceptado verifica el recibo y el estado
+gestionado antes de imprimir `AGENT_HARNESS_ONBOARDING_READY`. Ese veredicto exige además que exista el suelo
 del harness: `01-TOOLS/_TEMPLATE/` y `docs/wiki/harness/`. Si falta, la instalación se aplica pero
-imprime `RSC_ONBOARDING_INCOMPLETE` con cada ruta que falta y la acción que la crea.
+imprime `AGENT_HARNESS_ONBOARDING_INCOMPLETE` con cada ruta que falta y la acción que la crea.
 
 Si el proyecto ya tiene una skill propia con el nombre de una del catálogo, el plan la lista en
 **Your own skills this plan replaces**: avisa antes de aceptar; renombrar tu carpeta y regenerar el
@@ -107,7 +107,7 @@ npx @damiangilgonzalez/agent-harness@latest onboard --technical-level mixed --ac
 ## La CLI completa
 
 Los proyectos nuevos entran por `agent-harness onboard`. Las formas directas `add` e `install --profile` son
-controles de mantenimiento para proyectos que ya tienen un `.rsc.json`; no se saltan el onboarding
+controles de mantenimiento para proyectos que ya tienen un `.agent-harness.json`; no se saltan el onboarding
 en una carpeta nueva.
 
 ```bash
@@ -122,7 +122,7 @@ agent-harness install --profile core           # la base + el flujo SDD completo
 agent-harness install --profile full           # todo (las 329 skills)
 agent-harness install --profile full --without go
 agent-harness consult "I want to launch a SaaS"  # solo recomienda, no instala
-agent-harness registry refresh                 # escribe .rsc/skill-registry.{json,md}
+agent-harness registry refresh                 # escribe .agent-harness/skill-registry.{json,md}
 agent-harness list                             # skills, agentes y comandos instalados
 agent-harness capabilities                    # superficies instaladas/disponibles + modo de memoria
 agent-harness recipes list                    # las plantillas del recetario CopyPasta-Kitchen; `show <id>` la lee, `get <id> --to <dir>` la copia
@@ -133,8 +133,8 @@ agent-harness memory save --session handoff    # fuerza un checkpoint local dete
 agent-harness memory resume                    # imprime la continuación de esta rama/worktree
 agent-harness memory learn --text "…" --evidence "…" --confidence 0.8 --approve
 agent-harness memory off                       # apaga hooks, comandos e inyección en todo el proyecto
-agent-harness knowledge-sync status            # ¿se sincronizan 01-TOOLS/ y docs/ por rsc/knowledge? y si no, por qué
-agent-harness knowledge-sync off               # deja de sincronizar el conocimiento en todo el proyecto (queda en .rsc.json)
+agent-harness knowledge-sync status            # ¿se sincronizan 01-TOOLS/ y docs/ por agent-harness/knowledge? y si no, por qué
+agent-harness knowledge-sync off               # deja de sincronizar el conocimiento en todo el proyecto (queda en .agent-harness.json)
 agent-harness sync --target claude,codex       # refresca skills/hooks gestionados desde la versión actual
 agent-harness backups                          # lista las instantáneas locales del proyecto
 agent-harness restore latest --dry-run         # previsualiza restaurar la más reciente
@@ -155,8 +155,8 @@ agent-harness worktrees reap --merged --confirm   # …y los borra de una vez (b
 local que puede ir muy atrás. Un worktree nace solo con lo que git versiona: los `.env` y las
 dependencias **no** se copian. Para preparar cada worktree nuevo, versiona un hook en
 `scripts/dev/preparar-worktree.sh` (se ejecuta con `bash`) o `scripts/dev/preparar-worktree.mjs`
-(con `node`); corre con el worktree nuevo como directorio de trabajo y `RSC_MAIN_WORKTREE` apuntando
-al checkout principal, por ejemplo `cp "$RSC_MAIN_WORKTREE/.env" . && npm ci`. Un fichero idéntico
+(con `node`); corre con el worktree nuevo como directorio de trabajo y `AGENT_HARNESS_MAIN_WORKTREE` apuntando
+al checkout principal, por ejemplo `cp "$AGENT_HARNESS_MAIN_WORKTREE/.env" . && npm ci`. Un fichero idéntico
 byte a byte al del checkout principal no bloquea la limpieza; uno editado dentro del worktree sí.
 `reap --merged` nunca se lleva un worktree con cambios, uno con un fichero que no está en ningún
 commit, ni uno cuya rama no se ha fusionado.
@@ -196,7 +196,7 @@ bytes. `agent-harness memory off` apaga toda la memoria del proyecto; `agent-har
 
 El diario se queda en tu máquina; el conocimiento del proyecto viaja. Encendida por defecto,
 `01-TOOLS/`, `docs/wiki/` y `docs/attachments/` se comitean al acabar cada turno y suben en
-segundo plano a la rama `rsc/knowledge` de `origin` (con `[skip ci]`). Antes de cada mensaje, lo
+segundo plano a la rama `agent-harness/knowledge` de `origin` (con `[skip ci]`). Antes de cada mensaje, lo
 que han subido los compañeros baja a tu rama de trabajo. Llega a `main` dentro de las PRs normales
 y nunca se comitea en una rama principal cerrada para el agente (CI, despliegue o equipo). Nunca
 sube código, un commit que no sea suyo ni el perfil personal. Es un hook aparte de la memoria:
@@ -213,7 +213,7 @@ flujo, los 10 puntos de seguridad…), comprueba accesos antes de preguntar y de
 con uno de siete estados. Cada revisión es un archivo propio en `docs/overview/reviews/` con el
 blob sha de los archivos cubiertos, así que un cambio posterior deja el archivo sin cubrir y las
 ramas en paralelo se suman sin conflictos. `scan` calcula la cobertura del contenido actual y
-el color por zona en `.rsc/overview/state.json`, fuera de git. Sin `overview.json` no hace nada.
+el color por zona en `.agent-harness/overview/state.json`, fuera de git. Sin `overview.json` no hace nada.
 
 El color mira dos ejes: cobertura y fallos (`findings`). Una comprobación de `checks[]` en `fail`
 pone la zona en rojo aunque esté revisada entera, y una verificación con `ok: false` (los docs no
@@ -223,7 +223,7 @@ cuadran), en ámbar como mínimo. El fallo solo se cierra cuando la comprobació
 Al abrir sesión (solo con `source=startup`), el hook de SessionStart lanza un scan rápido en un
 hilo aparte y, si alguna zona está en rojo (también por un fallo), añade una línea: «overview: 2 zonas en rojo (api,
 database) — `/overview scan`». El scan rápido no escribe nada en disco. Si tarda más del tope, el
-aviso se calla. El tope es de 800 ms y se cambia con `RSC_OVERVIEW_BUDGET_MS` (en milisegundos),
+aviso se calla. El tope es de 800 ms y se cambia con `AGENT_HARNESS_OVERVIEW_BUDGET_MS` (en milisegundos),
 por ejemplo en una máquina lenta o en los tests.
 
 ## Cómo recomienda
@@ -233,7 +233,7 @@ Dos caras, un catálogo (`manifest.json`):
 - **En la terminal:** `agent-harness` y `agent-harness consult` puntúan el catálogo contra tus palabras (TF-IDF
   multilingüe combinado con pesos exactos de tags e ids y sinónimos de intención), lo mezclan con lo
   que detectan en tu repo y lo amplían con el `recommends` de cada skill.
-- **En el chat:** `rsc-suggest` es una skill mínima siempre activa. Cuando una tarea se beneficiaría
+- **En el chat:** `agent-harness-suggest` es una skill mínima siempre activa. Cuando una tarea se beneficiaría
   de una skill que no tienes, la nombra y, con una confirmación de una palabra, ejecuta
   `agent-harness add <id>` por ti. Es parte del suelo: se instala con todos los perfiles.
 
@@ -245,28 +245,28 @@ en lenguaje llano.
 ## Asistentes soportados
 
 `skills/<name>/` es la fuente del catálogo. Al instalar, los ficheros reales caen **una vez** en
-`.rsc/skills/<id>/`; cada asistente elegido recibe un enlace (o un fichero convertido) a esa base.
+`.agent-harness/skills/<id>/`; cada asistente elegido recibe un enlace (o un fichero convertido) a esa base.
 El asistente pregunta cuáles; `--target a,b` lo hace sin preguntas.
 
-| Target | Destino de la skill (→ `.rsc/skills/<id>/`) | Detector siempre activo |
+| Target | Destino de la skill (→ `.agent-harness/skills/<id>/`) | Detector siempre activo |
 | --- | --- | --- |
 | `claude` | `.claude/skills/<id>/` → enlace (copia en Windows) | hook SessionStart en `.claude/settings.json` |
-| `codex` | `.codex/rsc/<id>/` → enlace | bloque en `AGENTS.md` |
-| `copilot` | `.github/rsc/<id>/` → enlace | bloque en `.github/copilot-instructions.md` |
+| `codex` | `.codex/agent-harness/<id>/` → enlace | bloque en `AGENTS.md` |
+| `copilot` | `.github/agent-harness/<id>/` → enlace | bloque en `.github/copilot-instructions.md` |
 | `cursor` | `.cursor/rules/<id>.mdc` (convertido) | regla always-apply |
-| `gemini` | `.gemini/rsc/<id>/` → enlace | bloque en `GEMINI.md` |
-| `windsurf` | `.windsurf/rsc/<id>/` → enlace | regla en `.windsurf/rules/rsc-suggest.md` |
-| `cline` | `.clinerules/rsc/<id>/` → enlace | regla en `.clinerules/rsc-suggest.md` |
-| `antigravity` | `.antigravity/rsc/<id>/` → enlace | bloque en `.antigravity/AGENTS.md` |
-| `zed` | `.zed/rsc/<id>/` → enlace | bloque en `AGENTS.md` |
-| `continue` | `.continue/rsc/<id>/` → enlace | regla en `.continue/rules/rsc-suggest.md` |
-| `roo` | `.roo/rsc/<id>/` → enlace | regla en `.roo/rules/rsc-suggest.md` |
-| `amp` | `.amp/rsc/<id>/` → enlace | bloque en `AGENTS.md` |
-| `opencode` | `.opencode/rsc/<id>/` → enlace | bloque en `AGENTS.md` |
-| `jules` | `.jules/rsc/<id>/` → enlace | bloque en `AGENTS.md` |
-| `junie` | `.junie/rsc/<id>/` → enlace | bloque en `.junie/guidelines.md` |
-| `kiro` | `.kiro/rsc/<id>/` → enlace | documento en `.kiro/steering/rsc-suggest.md` |
-| `aider` | `.aider/rsc/<id>/` → enlace | bloque en `CONVENTIONS.md` |
+| `gemini` | `.gemini/agent-harness/<id>/` → enlace | bloque en `GEMINI.md` |
+| `windsurf` | `.windsurf/agent-harness/<id>/` → enlace | regla en `.windsurf/rules/agent-harness-suggest.md` |
+| `cline` | `.clinerules/agent-harness/<id>/` → enlace | regla en `.clinerules/agent-harness-suggest.md` |
+| `antigravity` | `.antigravity/agent-harness/<id>/` → enlace | bloque en `.antigravity/AGENTS.md` |
+| `zed` | `.zed/agent-harness/<id>/` → enlace | bloque en `AGENTS.md` |
+| `continue` | `.continue/agent-harness/<id>/` → enlace | regla en `.continue/rules/agent-harness-suggest.md` |
+| `roo` | `.roo/agent-harness/<id>/` → enlace | regla en `.roo/rules/agent-harness-suggest.md` |
+| `amp` | `.amp/agent-harness/<id>/` → enlace | bloque en `AGENTS.md` |
+| `opencode` | `.opencode/agent-harness/<id>/` → enlace | bloque en `AGENTS.md` |
+| `jules` | `.jules/agent-harness/<id>/` → enlace | bloque en `AGENTS.md` |
+| `junie` | `.junie/agent-harness/<id>/` → enlace | bloque en `.junie/guidelines.md` |
+| `kiro` | `.kiro/agent-harness/<id>/` → enlace | documento en `.kiro/steering/agent-harness-suggest.md` |
+| `aider` | `.aider/agent-harness/<id>/` → enlace | bloque en `CONVENTIONS.md` |
 
 > `codex`, `zed`, `amp`, `opencode` y `jules` comparten el mismo `AGENTS.md` raíz; el bloque es
 > idempotente, así que elegir varios lo escribe una sola vez.
@@ -333,16 +333,16 @@ las PRs que arreglan patrones de detección, endpoints de proveedores o erratas 
 Hay skills de terceros que el paquete **no lleva dentro**: `external/skills.json` guarda solo de dónde salen
 (`repo`, un `commit` completo, la lista de ficheros y el `sha256` de cada uno), una descripción escrita aquí y
 su licencia. Al instalarlas, `agent-harness add`, `agent-harness install` y `agent-harness update` las bajan de `raw.githubusercontent.com`
-por ese commit, verifican cada fichero contra su hash y solo entonces las dejan en `.rsc/skills/<id>`; un hash
+por ese commit, verifican cada fichero contra su hash y solo entonces las dejan en `.agent-harness/skills/<id>`; un hash
 que no cuadra, un 404 o un corte de red saltan esa skill con un aviso
 (`⚠️ no se pudo instalar <id>: …; reintenta con agent-harness add <id>`) y el resto sigue.
 
 - Llegan por los perfiles de su dominio (campo `profiles` de su entrada) y por el suelo del flujo de código
   cuando el gate las nombra; nunca por el suelo por defecto. `agent-harness catalog` y `agent-harness list` las marcan con
   `externa · repo@commit · licencia`.
-- La procedencia queda en `.rsc/external.lock.json`; `agent-harness doctor` la lee (no son «skills tuyas»), avisa de un commit
+- La procedencia queda en `.agent-harness/external.lock.json`; `agent-harness doctor` la lee (no son «skills tuyas»), avisa de un commit
   desfasado y de una carpeta que falta, y `agent-harness uninstall` / `agent-harness purge` no dejan rastro.
-- `RSC_EXTERNAL_OFFLINE=1` las salta sin intentar la red.
+- `AGENT_HARNESS_EXTERNAL_OFFLINE=1` las salta sin intentar la red.
 - Para fijar o subir una (solo mantenedores): `node scripts/external-pin.js <id> <commit-de-40> --repo owner/name --path carpeta --license MIT --description "…"`.
   Baja los ficheros, calcula los hashes, enseña la licencia de la raíz del repo y el diff contra el commit anterior,
   y no escribe nada si algo falla. Una subida de commit es siempre un PR revisado por una persona.

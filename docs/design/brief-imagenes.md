@@ -233,12 +233,12 @@ que diga qué es y si se sube a git (candado = solo local, nube = se comparte).
 
 ```
 tu-proyecto/
-├── .rsc.json                  ☁ lo que el proyecto declara (skills, versión)
+├── .agent-harness.json                  ☁ lo que el proyecto declara (skills, versión)
 ├── .claude/
 │   ├── settings.json          ☁ hooks + plugins activados
-│   ├── rsc-bootstrap.mjs      ☁ arranque para quien clona
+│   ├── agent-harness-bootstrap.mjs      ☁ arranque para quien clona
 │   └── skills/<id>/           🔒 enlaces a las skills instaladas
-├── .rsc/                      🔒 base de skills, scripts de hooks, estado
+├── .agent-harness/                      🔒 base de skills, scripts de hooks, estado
 ├── docs/
 │   ├── wiki/                  ☁ memoria del proyecto
 │   ├── adr/                   ☁ decisiones
@@ -275,7 +275,7 @@ mini terminal `npx … @latest` → *Update this project*. En cada proyecto, chi
 
 **Compartir con el equipo.** Tres pasos:
 
-1. Tú: `git commit .rsc.json .claude/settings.json .claude/rsc-bootstrap.mjs`
+1. Tú: `git commit .agent-harness.json .claude/settings.json .claude/agent-harness-bootstrap.mjs`
 2. Compañero: `git clone` → abre Claude Code → el asistente avisa: *"Este proyecto declara un
    harness que aún no está construido aquí."*
 3. `npx @damiangilgonzalez/agent-harness@<versión fijada> sync` → el mismo harness, la misma versión.
@@ -306,8 +306,8 @@ viven: *en el repo* (1) · *solo en tu máquina* (2 y 3) · *fuera del proyecto*
 | # | Nombre | Pregunta | Ruta | Icono |
 |---|---|---|---|---|
 | 1 | Wiki del proyecto | ¿Qué sabe el proyecto? | `docs/wiki/` | libro |
-| 2 | Diario de sesión | ¿Dónde lo dejé? | `.rsc/memory/` | cuaderno |
-| 3 | Lecciones aprobadas | ¿Qué no se puede olvidar aquí? | `.rsc/memory/lessons/` | check en escudo |
+| 2 | Diario de sesión | ¿Dónde lo dejé? | `.agent-harness/memory/` | cuaderno |
+| 3 | Lecciones aprobadas | ¿Qué no se puede olvidar aquí? | `.agent-harness/memory/lessons/` | check en escudo |
 | 4 | Memoria de Claude | ¿Cómo trabajo yo? | `~/.claude/projects/` | persona |
 
 La tarjeta 1 destaca (borde en acento): es la que importa. Una nota junto a ella:
@@ -316,13 +316,13 @@ La tarjeta 1 destaca (borde en acento): es la que importa. Una nota junto a ella
 **Abajo · "Qué pasa en cada mensaje."** Un ciclo horizontal de cuatro pasos, en acento:
 
 1. **Envías un mensaje.**
-2. **📥 Trae** — un hook mete en *tu rama actual* lo nuevo de `rsc/knowledge` (solo `docs/wiki/`,
+2. **📥 Trae** — un hook mete en *tu rama actual* lo nuevo de `agent-harness/knowledge` (solo `docs/wiki/`,
    `docs/attachments/`, `01-TOOLS/`).
 3. **El agente responde** — con la wiki al día, el diario y las lecciones.
-4. **📝 Sube** — al terminar, otro hook sube a `rsc/knowledge` lo que cambió en esas carpetas.
+4. **📝 Sube** — al terminar, otro hook sube a `agent-harness/knowledge` lo que cambió en esas carpetas.
 
 Una flecha de vuelta del 4 al 1 (*siguiente mensaje*). A la derecha, una caja en mono
-`origin/rsc/knowledge` con flechas de doble sentido a los pasos 2 y 4, y otra persona
+`origin/agent-harness/knowledge` con flechas de doble sentido a los pasos 2 y 4, y otra persona
 ("compañero o tu otra rama") conectada a la misma caja. De esa caja sale una flecha discontinua
 en `texto-suave` hacia `main` con la etiqueta *solo por tus PR*.
 
@@ -330,11 +330,11 @@ Remate: *Al abrir rama no pasa nada: se pone al día en su primer mensaje.*
 
 ```mermaid
 flowchart LR
-  M[Envías un mensaje] --> T["📥 Trae de rsc/knowledge<br/>a tu rama actual"]
+  M[Envías un mensaje] --> T["📥 Trae de agent-harness/knowledge<br/>a tu rama actual"]
   T --> R[El agente responde]
-  R --> S["📝 Sube a rsc/knowledge<br/>lo que cambió"]
+  R --> S["📝 Sube a agent-harness/knowledge<br/>lo que cambió"]
   S -. siguiente mensaje .-> M
-  K[(origin/rsc/knowledge)] --> T
+  K[(origin/agent-harness/knowledge)] --> T
   S --> K
   C[Compañero o tu otra rama] <--> K
   K -. solo por tus PR .-> MAIN[main]
@@ -360,8 +360,8 @@ central lleva una **etiqueta de color** con el modo de activación:
 | Nivel | Cómo se escribe | Cuándo lo lee el agente |
 |---|---|---|
 | **1 · Wiki** `docs/wiki/` | `lo pides tú` — *«Recuerda que los pagos van por Stripe»* → el agente escribe `docs/wiki/pagos.md` y te dice la ruta. También la escriben skills que documentan (`harness`, `continuous-learning`). | **Cuando la tarea lo pide.** No se carga entera: `CLAUDE.md` le dice que existe `docs/wiki/index.md` y abre la página que necesita. |
-| **2 · Diario** `.rsc/memory/` | `automático` — los hooks apuntan rama, ficheros y commits. Nunca el texto de la conversación. | `automático` al abrir sesión: *«Retomas en feat/avisos…»* |
-| **3 · Lecciones** `.rsc/memory/lessons/` | `comando` — `agent-harness memory learn --text "…" --approve`. Sin `--approve` no se guarda. | `automático` al abrir sesión (hasta 5). |
+| **2 · Diario** `.agent-harness/memory/` | `automático` — los hooks apuntan rama, ficheros y commits. Nunca el texto de la conversación. | `automático` al abrir sesión: *«Retomas en feat/avisos…»* |
+| **3 · Lecciones** `.agent-harness/memory/lessons/` | `comando` — `agent-harness memory learn --text "…" --approve`. Sin `--approve` no se guarda. | `automático` al abrir sesión (hasta 5). |
 | **4 · Memoria de Claude** `~/.claude/projects/` | `lo pides tú` — *«Recuerda que prefiero que me hables de tú»*. | `automático` al abrir sesión (`MEMORY.md`). |
 
 Al pie, una franja con dos ejemplos de chat lado a lado, como burbujas:
@@ -546,7 +546,7 @@ Cómo se activa, en tres pasos numerados (círculos `acento` con 1, 2 y 3):
 2. **Reinicia** Claude Code · *los MCP se cargan al arrancar*
 3. **Comprueba** · `/mcp` → `inspo ✓ conectado`
 
-Nota lateral en `acento-2` (rombo): *¿No lo quieres? Di que no una vez → `.rsc/.no-inspo` y no vuelve a
+Nota lateral en `acento-2` (rombo): *¿No lo quieres? Di que no una vez → `.agent-harness/.no-inspo` y no vuelve a
 preguntar.* Pie: **Regla: primero estático, después movimiento.**
 
 ### `readme-32-sweep-problema.png` · 1600 × 800

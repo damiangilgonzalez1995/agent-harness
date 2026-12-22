@@ -5,11 +5,11 @@ Claude Code empieza cada conversación en blanco. El harness le da memoria guard
 | Nivel | Qué guarda | Dónde | Quién lo escribe | ¿Sale de tu máquina? |
 |---|---|---|---|---|
 | **1. La wiki del proyecto** | Lo que el proyecto *sabe*: decisiones, stack, cómo se hace cada cosa, hechos del negocio | `docs/wiki/` (y `docs/attachments/`, `01-TOOLS/`) | El agente cuando dices «recuerda que…», o tú | Sí: está en git, y la sincronización la lleva a tus otras ramas y a tu equipo |
-| **2. El diario de sesión** | *Dónde lo dejaste*: rama, ficheros tocados, commits | `.rsc/memory/` o `docs/raw/worklog/.rsc-memory/` | Los hooks, solos | No |
+| **2. El diario de sesión** | *Dónde lo dejaste*: rama, ficheros tocados, commits | `.agent-harness/memory/` o `docs/raw/worklog/.agent-harness-memory/` | Los hooks, solos | No |
 | **3. Las lecciones aprobadas** | Reglas cortas que quieres en cada sesión de este proyecto | `lessons/`, junto al diario | Tú, con `memory learn … --approve` | No |
 | **4. La memoria de Claude Code** | *Cómo te gusta trabajar a ti* | `~/.claude/projects/<proyecto>/memory/` | Claude, cuando le hablas de ti | No, y no está en el repo |
 
-La **sincronización del conocimiento** (rama `rsc/knowledge`) no es un nivel: no guarda nada propio, solo transporta el nivel 1 entre ramas y personas. Se explica al final.
+La **sincronización del conocimiento** (rama `agent-harness/knowledge`) no es un nivel: no guarda nada propio, solo transporta el nivel 1 entre ramas y personas. Se explica al final.
 
 ---
 
@@ -75,11 +75,11 @@ La escribe Claude Code, no el harness, en `~/.claude/projects/<proyecto>/memory/
 
 ---
 
-## La sincronización del conocimiento (`rsc/knowledge`)
+## La sincronización del conocimiento (`agent-harness/knowledge`)
 
 Transporta el nivel 1: hace que la wiki esté igual en todas tus ramas, en tus otros ordenadores y en los de tu equipo, sin que nadie piense en git. Está **encendida por defecto**.
 
-`rsc/knowledge` es una rama de intercambio en el remoto, no una PR: lo que escribe un compañero llega a tu rama sin revisión. A `main` sí llega por PR, dentro de las vuestras.
+`agent-harness/knowledge` es una rama de intercambio en el remoto, no una PR: lo que escribe un compañero llega a tu rama sin revisión. A `main` sí llega por PR, dentro de las vuestras.
 
 **Cuándo ocurre: en cada mensaje que envías**, no al abrir rama ni sesión. Una rama recién abierta se pone al día en su primer mensaje.
 
@@ -87,8 +87,8 @@ Transporta el nivel 1: hace que la wiki esté igual en todas tus ramas, en tus o
 
 **Cómo funciona:**
 
-1. **Antes de que el agente lea tu mensaje** (hook `UserPromptSubmit`), lo que tus compañeros han subido a `rsc/knowledge` baja a tu rama actual (`📥 docs(auto): sync desde rsc/knowledge`) y se te dice en una línea quién cambió qué.
-2. **Al acabar el turno del agente** (hook `Stop`), lo que haya cambiado en esas carpetas se comitea en tu rama (`📝 docs(auto): …`) y se sube en segundo plano a la rama `rsc/knowledge` del remoto, con `[skip ci]` para no lanzar despliegues.
+1. **Antes de que el agente lea tu mensaje** (hook `UserPromptSubmit`), lo que tus compañeros han subido a `agent-harness/knowledge` baja a tu rama actual (`📥 docs(auto): sync desde agent-harness/knowledge`) y se te dice en una línea quién cambió qué.
+2. **Al acabar el turno del agente** (hook `Stop`), lo que haya cambiado en esas carpetas se comitea en tu rama (`📝 docs(auto): …`) y se sube en segundo plano a la rama `agent-harness/knowledge` del remoto, con `[skip ci]` para no lanzar despliegues.
 3. **Llega a `main` dentro de vuestras pull requests normales**: cada rama ya lleva el conocimiento, así que entra con la primera que se fusione.
 
 **Lo que nunca hace:**
@@ -98,7 +98,7 @@ Transporta el nivel 1: hace que la wiki esté igual en todas tus ramas, en tus o
 - Sobrescribir un fichero que estás editando. Si un compañero cambió lo mismo que tú, te lo dice y deja tu versión intacta.
 - Hacer commit si tienes código del agente sin comitear: así la documentación no queda por delante del código que describe. Sube igualmente y los ficheros quedan para comitearlos junto con ese código.
 
-**Cuándo no hace nada (y es normal):** sin remoto `origin`, sin `.rsc.json` en la raíz del repo, sin ninguna de las carpetas de conocimiento, con un rebase o un merge a medias, o en agentes en la nube.
+**Cuándo no hace nada (y es normal):** sin remoto `origin`, sin `.agent-harness.json` en la raíz del repo, sin ninguna de las carpetas de conocimiento, con un rebase o un merge a medias, o en agentes en la nube.
 
 La primera vez que se activa, te lo anuncia en un mensaje. Lo que baja llega con un mensaje de retraso, salvo que la última consulta al remoto tenga más de 3 minutos: entonces consulta antes de responder (3 segundos como mucho).
 
@@ -107,7 +107,7 @@ La primera vez que se activa, te lo anuncia en un mensaje. Lo que baja llega con
 | Comando | Qué hace |
 |---|---|
 | `knowledge-sync status` | Si está activa (y si no, por qué), la rama, lo pendiente de subir y la última consulta al remoto |
-| `knowledge-sync off` | La apaga **para todo el proyecto**: se apunta en `.rsc.json`; comitéalo para que el equipo tenga la misma decisión |
+| `knowledge-sync off` | La apaga **para todo el proyecto**: se apunta en `.agent-harness.json`; comitéalo para que el equipo tenga la misma decisión |
 | `knowledge-sync on` | La vuelve a encender |
 
 `memory off` no apaga la sincronización, ni al revés: son dos decisiones distintas. La memoria promete no hacer peticiones de red; la sincronización existe precisamente para hablar con `origin`.
@@ -134,4 +134,4 @@ Basta con actualizar desde la raíz del proyecto:
 npx @damiangilgonzalez/agent-harness@latest sync
 ```
 
-Eso copia `knowledge-sync.mjs` y `trunk-policy.mjs` en `.rsc/` y añade sus dos hooks (mensaje y fin de turno) al fichero de configuración local del asistente (`.claude/settings.local.json` en Claude Code), junto a los de la memoria.
+Eso copia `knowledge-sync.mjs` y `trunk-policy.mjs` en `.agent-harness/` y añade sus dos hooks (mensaje y fin de turno) al fichero de configuración local del asistente (`.claude/settings.local.json` en Claude Code), junto a los de la memoria.

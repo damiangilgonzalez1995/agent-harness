@@ -125,7 +125,7 @@ footer{margin-top:120px;padding-top:32px;border-top:1px solid var(--line);color:
 <header>
   <div class="kicker">Cómo funciona por dentro · agent-harness 1.4.0 · Claude Code</div>
   <h1>El harness trabaja en seis momentos de cada sesión, y casi siempre sin que lo veas</h1>
-  <p class="lede">Qué ficheros ejecuta Claude Code solo, cuándo, qué texto le mete al agente y qué comandos para. Sacado de los scripts de <code>targets/</code>, que son los que se copian a <code>.rsc/</code> en tu proyecto.</p>
+  <p class="lede">Qué ficheros ejecuta Claude Code solo, cuándo, qué texto le mete al agente y qué comandos para. Sacado de los scripts de <code>targets/</code>, que son los que se copian a <code>.agent-harness/</code> en tu proyecto.</p>
   <div class="meta">
     <span class="chip">329 skills</span><span class="chip">36 agentes</span><span class="chip">43 entradas de comando</span><span class="chip">17 asistentes</span>
   </div>
@@ -141,7 +141,7 @@ footer{margin-top:120px;padding-top:32px;border-top:1px solid var(--line);color:
 
 <!-- ===================== 1 · MOMENTOS ===================== -->
 <h2 id="momentos">Cada momento de la sesión tiene su hook</h2>
-<p class="prose">Un hook es un programa corto que Claude Code lanza en un momento fijo. Todos los del harness se escriben en <code>.claude/settings.json</code>, viven en <code>.rsc/</code> y se ejecutan con <code>node</code>, así que funcionan igual en Windows, macOS y Linux. Si uno falla, deja pasar: un hook roto nunca te bloquea la sesión.</p>
+<p class="prose">Un hook es un programa corto que Claude Code lanza en un momento fijo. Todos los del harness se escriben en <code>.claude/settings.json</code>, viven en <code>.agent-harness/</code> y se ejecutan con <code>node</code>, así que funcionan igual en Windows, macOS y Linux. Si uno falla, deja pasar: un hook roto nunca te bloquea la sesión.</p>
 
 <div class="frame" data-slide>
   <section class="slide">
@@ -215,11 +215,11 @@ footer{margin-top:120px;padding-top:32px;border-top:1px solid var(--line);color:
     <div class="when"><b>2 · Escribes un mensaje</b><code>UserPromptSubmit</code></div>
     <div>
       <div class="hk"><div class="hk-head"><code>userprompt-gate.mjs</code><span class="tag t-in">inyecta texto</span></div>
-        <p>Vuelve a poner el gate como la instrucción más reciente, en cada mensaje. Así una skill cargada a mitad de conversación no arrastra al agente a programar antes de tiempo. Se apaga con <code>.rsc/.no-feature-gate</code>.</p></div>
+        <p>Vuelve a poner el gate como la instrucción más reciente, en cada mensaje. Así una skill cargada a mitad de conversación no arrastra al agente a programar antes de tiempo. Se apaga con <code>.agent-harness/.no-feature-gate</code>.</p></div>
       <div class="hk"><div class="hk-head"><code>overview-prompt-hook.mjs</code><span class="tag t-si">escribe en disco</span></div>
         <p>Si escribes <code>/code-review</code> u otra skill de revisión, apunta qué ficheros se revisaron y con qué contenido.</p></div>
       <div class="hk"><div class="hk-head"><code>knowledge-sync.mjs</code><span class="tag t-si">escribe en disco</span></div>
-        <p>Antes de tu mensaje baja lo que el equipo cambió en <code>docs/wiki/</code> desde la rama <code>rsc/knowledge</code>. Nunca toca la rama principal.</p></div>
+        <p>Antes de tu mensaje baja lo que el equipo cambió en <code>docs/wiki/</code> desde la rama <code>agent-harness/knowledge</code>. Nunca toca la rama principal.</p></div>
     </div>
   </article>
   <article class="ev-card">
@@ -242,9 +242,9 @@ footer{margin-top:120px;padding-top:32px;border-top:1px solid var(--line);color:
     <div class="when"><b>5 · Termina su turno</b><code>Stop</code></div>
     <div>
       <div class="hk"><div class="hk-head"><code>session-memory-adapter.mjs</code><span class="tag t-si">escribe en disco</span></div>
-        <p>Guarda la nota de sesión en <code>.rsc/memory/sessions/</code> si hubo trabajo.</p></div>
+        <p>Guarda la nota de sesión en <code>.agent-harness/memory/sessions/</code> si hubo trabajo.</p></div>
       <div class="hk"><div class="hk-head"><code>knowledge-sync.mjs</code><span class="tag t-si">escribe en disco</span></div>
-        <p>Sube lo que cambiaste en la wiki a <code>rsc/knowledge</code>, para el resto del equipo.</p></div>
+        <p>Sube lo que cambiaste en la wiki a <code>agent-harness/knowledge</code>, para el resto del equipo.</p></div>
       <div class="hk"><div class="hk-head"><span class="tag t-in">no es un hook</span></div>
         <p>La brújula: la skill <code>orient</code>, cargada al abrir, hace que cada turno acabe con dónde estás, qué ha pasado y el siguiente paso como pregunta.</p></div>
     </div>
@@ -349,7 +349,7 @@ Cambio de una linea, typo o ajuste de configuracion -> hazlo y di que te saltas 
 
 <!-- ===================== 4 · GUARDIAS ===================== -->
 <h2 id="guardias">Cuatro guardias paran lo que no tiene vuelta atrás</h2>
-<p class="prose">Se enganchan a <code>PreToolUse</code>. Cuando dicen que no, devuelven <code>permissionDecision: "deny"</code> con el motivo y cómo seguir; el agente lo lee y corrige. Cada una se apaga con un fichero en <code>.rsc/</code>.</p>
+<p class="prose">Se enganchan a <code>PreToolUse</code>. Cuando dicen que no, devuelven <code>permissionDecision: "deny"</code> con el motivo y cómo seguir; el agente lo lee y corrige. Cada una se apaga con un fichero en <code>.agent-harness/</code>.</p>
 
 <div class="frame" data-slide>
   <section class="slide">

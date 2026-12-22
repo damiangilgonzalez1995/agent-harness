@@ -16,7 +16,7 @@ Reglas de esta carpeta:
 
 | ADR | De qué trata | Estado |
 |---|---|---|
-| [003](./ADR-003-renombre-agent-harness.md) | El proyecto pasa a llamarse agent-harness (paquete, comandos, repo y web). Qué cambia ya, qué espera a la fase 2 (`.rsc/`, `RSC_*`, marcas) y los pasos manuales del renombre. Léelo antes de tocar nombres, rutas de estado o la publicación. | Aceptada |
+| [003](./ADR-003-renombre-agent-harness.md) | El proyecto pasa a llamarse agent-harness (paquete, comandos, repo y web). Fase 1 (lo visible) y fase 2 (`.rsc/` → `.agent-harness/`, `RSC_*`, marcas), las dos en la 1.4.0, con la migración automática de los proyectos ya instalados y los pasos manuales del renombre. Léelo antes de tocar nombres, rutas de estado o la publicación. | Aceptada |
 
 ### Catálogo e instalación
 

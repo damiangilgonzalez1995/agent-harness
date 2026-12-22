@@ -16,8 +16,9 @@ npx @damiangilgonzalez/agent-harness@latest onboard
 </div>
 
 > **Antes se llamaba rsc-harness / `@damiangilgonzalez/harness`.** Si ya lo tienes instalado, actualiza
-> con `npx @damiangilgonzalez/agent-harness@latest` desde la raíz del proyecto. Tus ficheros (`.rsc/`,
-> `.rsc.json`) siguen sirviendo tal cual.
+> con `npx @damiangilgonzalez/agent-harness@latest` desde la raíz del proyecto. Se migra solo: `.rsc/` pasa a
+> `.agent-harness/` y `.rsc.json` a `.agent-harness.json`, con todo lo que había dentro, y los hooks siguen
+> funcionando. Verás una línea «Migrado .rsc → .agent-harness»; haz commit de los ficheros renombrados.
 
 ---
 
@@ -138,11 +139,11 @@ npx @damiangilgonzalez/agent-harness@latest repair --dry-run
 ![Compartir con el equipo: commit, clone y sync a la versión fijada](docs/img/readme/readme-12-equipo.png)
 
 Tres ficheros llevan el harness por git. **Súbelos los tres:**
-`.rsc.json` (lo que decidió el equipo), `.claude/settings.json` (el cableado) y
-`.claude/rsc-bootstrap.mjs` (el que detecta, en un clon, que falta lo demás).
+`.agent-harness.json` (lo que decidió el equipo), `.claude/settings.json` (el cableado) y
+`.claude/agent-harness-bootstrap.mjs` (el que detecta, en un clon, que falta lo demás).
 
 Quien clona abre el proyecto y el asistente te lo dice en el primer mensaje: qué falta y el
-comando exacto, con la versión fijada (el `catalogVersion` de `.rsc.json`). Pregunta; no instala solo.
+comando exacto, con la versión fijada (el `catalogVersion` de `.agent-harness.json`). Pregunta; no instala solo.
 
 ```bash
 npx @damiangilgonzalez/agent-harness@<catalogVersion> sync
@@ -151,7 +152,7 @@ npx @damiangilgonzalez/agent-harness@<catalogVersion> sync
 Nunca `@latest` a escondidas: quien clone dentro de tres meses tendrá lo mismo que tú.
 Un `git pull` no escribe nada en tu máquina; `agent-harness doctor` te dice qué ya no cuadra.
 
-> `.claude/rsc-bootstrap.mjs` es código que se ejecuta en cada sesión. Revisa los cambios a ese
+> `.claude/agent-harness-bootstrap.mjs` es código que se ejecuta en cada sesión. Revisa los cambios a ese
 > fichero como revisarías un workflow de CI.
 
 **Skills propias.** Las que escribe tu equipo viven en el repo y funcionan al clonar.
@@ -293,7 +294,7 @@ un secreto o una pantalla):
 
 Los 10 puntos: rate limiting, claves fuera del código, secretos de producción en la plataforma,
 límites por IP, entradas validadas, validación en el servidor, RLS, contraseñas con hash y datos
-cifrados, sesiones que vencen y CORS solo con tu dominio. Se apaga con `.rsc/.no-stack-hints`.
+cifrados, sesiones que vencen y CORS solo con tu dominio. Se apaga con `.agent-harness/.no-stack-hints`.
 
 ---
 
@@ -338,7 +339,7 @@ producción que tu agente consulta por MCP.
 ![Activar Inspo en tres pasos](docs/img/readme/readme-31-inspo-activar.png)
 
 Si no lo tienes, el agente te avisa antes que nada la primera vez que va a diseñar en un proyecto
-de front. Si dices que no, crea `.rsc/.no-inspo` y no vuelve a preguntar.
+de front. Si dices que no, crea `.agent-harness/.no-inspo` y no vuelve a preguntar.
 
 **Cómo se usa:** hablando normal, sin comandos.
 
@@ -365,7 +366,7 @@ comando, con la versión fijada (nunca `@latest`), y lo ejecutas tú:
 claude mcp add --scope user chrome-devtools -- npx -y chrome-devtools-mcp@1.17.0
 ```
 
-Reinicia Claude Code y comprueba con `/mcp`. Si dices que no, crea `.rsc/.no-chrome-devtools` y no vuelve a preguntar.
+Reinicia Claude Code y comprueba con `/mcp`. Si dices que no, crea `.agent-harness/.no-chrome-devtools` y no vuelve a preguntar.
 
 ### Sin diseño propio: la colección DESIGN.md de marcas reales
 
@@ -376,7 +377,7 @@ comprobando su hash.
 
 ```bash
 npx @damiangilgonzalez/agent-harness design-md list --filtro "dev tool"   # qué hay, sin red
-npx @damiangilgonzalez/agent-harness design-md get linear.app             # lo baja a .rsc/design-md/
+npx @damiangilgonzalez/agent-harness design-md get linear.app             # lo baja a .agent-harness/design-md/
 npx @damiangilgonzalez/agent-harness design-md check linear.app           # mide el contraste: ok, falla o ilegible
 ```
 
@@ -457,7 +458,7 @@ Tres skills propias para lo que no es una pantalla de app. Van en los perfiles `
 `/redesign` ya lo cubre. Si trabajas sin él: una vez por proyecto, antes de diseñar la primera
 pantalla, guarda `PRODUCT.md` y el resto de comandos lo leen. Si ya hay interfaz y no hay
 `DESIGN.md`, `/impeccable document`. Al iniciar sesión en un proyecto de front sin `PRODUCT.md`,
-el agente te lo ofrece una vez (`.rsc/.no-stack-hints` lo apaga).
+el agente te lo ofrece una vez (`.agent-harness/.no-stack-hints` lo apaga).
 
 ### De dónde vienen
 
@@ -480,8 +481,8 @@ responde a una pregunta distinta:
 | Nivel | Qué guarda | Dónde | Quién lo escribe |
 |---|---|---|---|
 | **1. Wiki del proyecto** | Lo que el proyecto *sabe*: decisiones, stack, hechos del negocio | `docs/wiki/` (en git) | El agente cuando dices «recuerda que…» |
-| **2. Diario de sesión** | *Dónde lo dejaste*: rama, ficheros tocados, commits | `.rsc/memory/` (solo tu máquina, 30 días) | Los hooks, solos |
-| **3. Lecciones aprobadas** | Reglas cortas para cada sesión de este proyecto | `.rsc/memory/lessons/` (solo tu máquina) | Tú, con `agent-harness memory learn … --approve` |
+| **2. Diario de sesión** | *Dónde lo dejaste*: rama, ficheros tocados, commits | `.agent-harness/memory/` (solo tu máquina, 30 días) | Los hooks, solos |
+| **3. Lecciones aprobadas** | Reglas cortas para cada sesión de este proyecto | `.agent-harness/memory/lessons/` (solo tu máquina) | Tú, con `agent-harness memory learn … --approve` |
 | **4. Memoria de Claude Code** | *Cómo te gusta trabajar a ti* | `~/.claude/projects/` (fuera del repo) | Claude, cuando le hablas de ti |
 
 ![Quién escribe cada nivel, cómo se activa y cuándo se lee](docs/img/readme/readme-20-memoria-quien-cuando.png)
@@ -503,12 +504,12 @@ te da una ruta dentro de `docs/wiki/`, no lo ha guardado en el proyecto.
 
 1. Envías un mensaje.
 2. Antes de que el agente lo lea, un hook trae a **tu rama actual** lo nuevo de la rama
-   `rsc/knowledge` del remoto (solo `docs/wiki/`, `docs/attachments/` y `01-TOOLS/`) y te avisa
+   `agent-harness/knowledge` del remoto (solo `docs/wiki/`, `docs/attachments/` y `01-TOOLS/`) y te avisa
    con una línea `📥 Traídos…`.
 3. El agente responde con la wiki al día.
-4. Al terminar, otro hook sube a `rsc/knowledge` lo que cambió en esas carpetas.
+4. Al terminar, otro hook sube a `agent-harness/knowledge` lo que cambió en esas carpetas.
 
-`rsc/knowledge` es una rama de intercambio, no una PR: lo que escribe un compañero te llega sin
+`agent-harness/knowledge` es una rama de intercambio, no una PR: lo que escribe un compañero te llega sin
 revisión, y llega a `main` dentro de vuestras PRs normales. Nunca trae código, nunca pisa un
 fichero que estás editando y nunca comitea en una `main` cerrada. Trabajando solo, sirve para que
 lo que anotas en una rama aparezca en las demás. Lo que se trae es lo que se descargó en el
@@ -596,7 +597,7 @@ los TODOs viejos»).
 
 **El archivo queda cerrado al agente.** El hook `archive-guard` le impide leer o buscar en
 `docs/archive/`, para que no vuelva a obedecer lo archivado. Tú puedes abrirlo cuando quieras, y
-`.rsc/.no-archive-guard` lo apaga en un proyecto.
+`.agent-harness/.no-archive-guard` lo apaga en un proyecto.
 
 **Quién manda, la spec o el código.** Los tickets de `to-tickets` llevan `status:`. Mientras están
 `not_started` o `in_progress`, manda la spec; cuando pasan a `completed`, manda el código. Ante un
@@ -640,7 +641,7 @@ Cuando quieres saber qué está mal sin leer un dashboard, pide el informe. Es u
 
 ![Informe de overview: veredicto, recuento y un problema contado con su consecuencia](docs/img/readme/readme-23-overview-informe.png)
 
-Se guarda en `.rsc/overview/informe.html`; si tu asistente puede publicar artifacts, además te da un enlace.
+Se guarda en `.agent-harness/overview/informe.html`; si tu asistente puede publicar artifacts, además te da un enlace.
 
 #### Al abrir sesión
 
@@ -702,8 +703,8 @@ npx @damiangilgonzalez/agent-harness add copypasta   # si no sale (por ejemplo, 
 ```
 
 - **Llamarla a mano:** «usa copypasta» en el chat, o `/copypasta` en Claude Code.
-- **Apagar el aviso** (la skill sigue disponible): crea el fichero vacío `.rsc/.no-copypasta-hint`
-  en tu proyecto. Es una decisión del proyecto: queda en `.rsc.json` y le llega a todo el equipo.
+- **Apagar el aviso** (la skill sigue disponible): crea el fichero vacío `.agent-harness/.no-copypasta-hint`
+  en tu proyecto. Es una decisión del proyecto: queda en `.agent-harness.json` y le llega a todo el equipo.
 
 ### Cómo se usa
 
@@ -831,7 +832,7 @@ de IA.
 
 ![Qué deja en tu proyecto: qué se sube a git y qué se queda en local](docs/img/readme/readme-09-que-se-instala.png)
 
-Las skills se escriben una vez en `.rsc/skills/` y cada asistente las enlaza.
+Las skills se escriben una vez en `.agent-harness/skills/` y cada asistente las enlaza.
 Lo que se comparte va a git; el estado de la máquina, no.
 
 ![Los reflejos: gate, danger-guard, ship-guard, gitmoji-guard, memoria y limpieza de worktrees](docs/img/readme/readme-07-guardias.png)
@@ -866,7 +867,7 @@ depuración) son ahora skills del catálogo: `tdd`, `diagnosing-bugs` y `codebas
 > claude plugin install where-am-i@harness-mods --scope user
 > ```
 >
-> Después, reinicia Claude Code. ¿No quieres el aviso en un proyecto? Crea `.rsc/.no-plugin-check`.
+> Después, reinicia Claude Code. ¿No quieres el aviso en un proyecto? Crea `.agent-harness/.no-plugin-check`.
 
 ### Skills externas
 

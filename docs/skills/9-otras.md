@@ -89,7 +89,7 @@ verificador con contexto limpio, que solo ve la afirmación y sus pruebas. Te en
 
 Archivar es mover a `docs/archive/`, nunca borrar. Desde ese momento el hook `archive-guard`
 impide que el agente lea esa carpeta, para que no vuelva a obedecer lo archivado. Tú puedes abrirla
-cuando quieras. Si un proyecto no lo quiere, `.rsc/.no-archive-guard` lo apaga.
+cuando quieras. Si un proyecto no lo quiere, `.agent-harness/.no-archive-guard` lo apaga.
 
 ```
 /sweep
