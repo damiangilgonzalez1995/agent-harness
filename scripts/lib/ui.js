@@ -1,6 +1,7 @@
 import { createInterface } from 'node:readline/promises';
 import { emitKeypressEvents } from 'node:readline';
 import { stdin, stdout } from 'node:process';
+import { paint, frameWidth, frameHeight, WAVE, HAPPY } from './mascot.js';
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -41,105 +42,106 @@ const C = {
   green: (s) => `\x1b[32m${s}\x1b[39m`,
 };
 
-// Big block RSC wordmark, built from per-letter grids so rows always align.
-const _R = ['████████', '██    ██', '██    ██', '██    ██', '████████', '██  ██', '██   ██', '██    ██', '██    ██'];
-const _S = [' ███████', '██', '██', '██', ' ██████', '      ██', '      ██', '      ██', '███████'];
-const _C = [' ███████', '██    ██', '██', '██', '██', '██', '██', '██    ██', ' ███████'];
-const _padW = 9;
-const _pad = (s) => s + ' '.repeat(Math.max(0, _padW - [...s].length));
-const ART = _R.map((_, i) => `  ${_pad(_R[i])}  ${_pad(_S[i])}  ${_pad(_C[i])}`);
+// ---------------------------------------------------------------------------
+// Banner de bienvenida: la mascota de la web (la IA naranja) saluda con el brazo.
+// Arte en scripts/lib/mascot-frames.js, pintado con medios bloques por mascot.js.
+// ---------------------------------------------------------------------------
 
-// HSL → RGB (s=1, l=0.6) for a true rainbow.
-function hsl(h, s = 1, l = 0.6) {
-  const c = (1 - Math.abs(2 * l - 1)) * s;
-  const x = c * (1 - Math.abs(((h / 60) % 2) - 1));
-  const m = l - c / 2;
-  let r = 0; let g = 0; let b = 0;
-  if (h < 60) { r = c; g = x; } else if (h < 120) { r = x; g = c; }
-  else if (h < 180) { g = c; b = x; } else if (h < 240) { g = x; b = c; }
-  else if (h < 300) { r = x; b = c; } else { r = c; b = x; }
-  return [Math.round((r + m) * 255), Math.round((g + m) * 255), Math.round((b + m) * 255)];
+const ORANGE = (s) => `\x1b[1;38;5;209m${s}\x1b[22;39m`;
+const tagline = (n) => `${n} skills · one CLI · zero bloat`;
+const HELLO = 'hi! let\'s build your harness';
+const FRAME_MS = 80;  // 9 fotogramas de saludo ≈ 0,7 s
+const RISE_MS = 25;   // la mascota sube desde abajo, una fila por paso
+
+// Cómo se muestra el banner, en un solo sitio:
+//   plain    → texto sin color ni escapes: sin TTY, NO_COLOR, CI, TERM=dumb o terminal sin 256 colores
+//   static   → la mascota a color, sin esperas: RSC_NO_ANIMATION=1 o --no-animation
+//   animated → la mascota saluda (≈1,2 s en total)
+export function bannerMode({ out = stdout, env = process.env, argv = process.argv } = {}) {
+  if (!out.isTTY) return 'plain';
+  if ('NO_COLOR' in env && env.NO_COLOR !== '') return 'plain';
+  if (env.CI && env.CI !== 'false' && env.CI !== '0') return 'plain';
+  if (env.TERM === 'dumb') return 'plain';
+  if (colorDepth(out, env) < 8) return 'plain';
+  const off = (v) => v && v !== '0' && v !== 'false';
+  if (off(env.RSC_NO_ANIMATION) || argv.includes('--no-animation')) return 'static';
+  return 'animated';
 }
 
-// One frame: rainbow per character, diagonal phase, revealed up to `cols`.
-const SPARK = ['✦', '✧', '⋆', '✺', '·', '*'];
-const SPARK_C = ['\x1b[1;97m', '\x1b[1;93m', '\x1b[1;96m']; // bright white / yellow / cyan
+function colorDepth(out, env) {
+  try { return typeof out.getColorDepth === 'function' ? out.getColorDepth(env) : 8; } catch { return 8; }
+}
 
-// `n` random twinkles as a Map "r,c" -> pre-coloured glyph string.
-function sparkles(n, rows, W) {
-  const m = new Map();
-  for (let i = 0; i < n; i++) {
-    const r = Math.floor(Math.random() * rows);
-    const c = Math.floor(Math.random() * W);
-    const g = SPARK[Math.floor(Math.random() * SPARK.length)];
-    m.set(`${r},${c}`, SPARK_C[Math.floor(Math.random() * SPARK_C.length)] + g);
+// Mascota a la izquierda, texto a la derecha, centrado en vertical. Cabe en 80 columnas.
+function compose(mascot, text, width) {
+  const top = Math.max(0, Math.floor((mascot.length - text.length) / 2));
+  return mascot.map((m, i) => {
+    const t = text[i - top];
+    return t === undefined ? `  ${m}` : `  ${m}  ${' '.repeat(Math.max(0, width - visibleWidth(m)))}${t}`;
+  });
+}
+
+const visibleWidth = (s) => [...s.replace(/\x1b\[[0-9;]*m/g, '')].length;
+
+function bannerText(skillCount, hello) {
+  return [
+    `${ORANGE('rsc')} \x1b[1mharness\x1b[22m`,
+    C.dim(tagline(skillCount)),
+    '',
+    hello ? `\x1b[38;5;223m${hello}\x1b[39m` : '',
+  ];
+}
+
+// Pinta el banner en `out`. Opciones inyectables para los tests y la vista previa.
+export async function banner(skillCount = 'all', { out = stdout, env = process.env, argv = process.argv, wait = sleep } = {}) {
+  const mode = bannerMode({ out, env, argv });
+  const write = (s) => out.write(s);
+  if (mode === 'plain') {
+    write(`\n  rsc harness\n  ${tagline(skillCount)}\n\n`);
+    return mode;
   }
-  return m;
+  const depth = colorDepth(out, env);
+  const width = Math.max(...WAVE.map(frameWidth));
+  const blank = WAVE[0].map(() => '');
+  const draw = (rows, hello) => compose(paint(rows, depth, width), bannerText(skillCount, hello), width)
+    .map((l) => `\x1b[2K${l}\x1b[0m`).join('\n') + '\n';
+  const last = WAVE[WAVE.length - 1];
+  if (mode === 'static') {
+    write('\n' + draw(last, HELLO) + '\n');
+    return mode;
+  }
+  const height = frameHeight(WAVE[0]);
+  const up = `\x1b[${height}A`;
+  const restore = () => out.write('\x1b[?25h\x1b[0m');
+  process.once('exit', restore);  // si se corta a mitad, el cursor vuelve
+  write('\n\x1b[?25l' + draw(blank));
+  // 1) sube desde abajo: se ven primero los pies, luego el cuerpo
+  for (let shown = 2; shown <= WAVE[0].length; shown += 2) {
+    const rows = [...blank.slice(shown), ...WAVE[0].slice(0, shown)];
+    write(up + draw(rows));
+    await wait(RISE_MS);
+  }
+  // 2) saluda con el brazo mientras el saludo se escribe letra a letra
+  for (let f = 0; f < WAVE.length; f++) {
+    const typed = HELLO.slice(0, Math.ceil(((f + 1) / WAVE.length) * HELLO.length));
+    write(up + draw(WAVE[f], typed));
+    await wait(FRAME_MS);
+  }
+  write(up + draw(last, HELLO) + '\n');
+  restore();
+  process.removeListener('exit', restore);
+  return mode;
 }
 
-// One frame: rainbow per character (or white), revealed up to `cols`, with
-// sparkles overlaid on top wherever the map has a position.
-function frame(phase, cols, sparks, white) {
-  return ART.map((line, r) => {
-    const chars = [...line];
-    let out = '';
-    for (let c = 0; c < chars.length && c < cols; c++) {
-      const sp = sparks && sparks.get(`${r},${c}`);
-      if (sp) { out += sp; continue; }
-      const ch = chars[c];
-      if (ch === ' ') { out += ' '; continue; }
-      if (white) { out += `\x1b[1;97m${ch}`; continue; }
-      const [rr, gg, bb] = hsl((c * 5 + r * 14 + phase * 20) % 360);
-      out += `\x1b[1;38;2;${rr};${gg};${bb}m${ch}`;
-    }
-    return `\x1b[2K${out}\x1b[0m`;
-  }).join('\n') + '\n';
-}
-
-// Animated ASCII wordmark — the exaggerated "WOW". Static plain text when not a TTY.
-export async function banner(skillCount = 'all') {
-  if (!stdout.isTTY) {
-    say('');
-    for (const l of ART) say(l);
-    say(`  ${skillCount} skills · one CLI · zero bloat`);
+// Al terminar una instalación, la mascota contenta celebra junto al resumen. Sin esperas.
+export function celebrate(message, { out = stdout, env = process.env, argv = process.argv } = {}) {
+  if (bannerMode({ out, env, argv }) === 'plain') {
+    out.write(`\n${message}\n`);
     return;
   }
-  const rows = ART.length;
-  const W = Math.max(...ART.map((l) => [...l].length));
-  stdout.write('\x1b[?25l'); // hide cursor
-  say('');
-  // 1) letters slide in left → right, a sparkle riding the drawing edge
-  let first = true;
-  for (let cols = 2; cols <= W; cols += 2) {
-    if (!first) stdout.write(`\x1b[${rows}A`);
-    first = false;
-    const edge = new Map();
-    const er = Math.floor(Math.random() * rows);
-    edge.set(`${er},${Math.min(cols - 1, W - 1)}`, '\x1b[1;97m✦');
-    if (Math.random() < 0.5) edge.set(`${Math.floor(Math.random() * rows)},${Math.min(cols, W - 1)}`, '\x1b[1;93m·');
-    stdout.write(frame(0, cols, edge));
-    await sleep(12);
-  }
-  // 2) flowing rainbow diagonal sweeps with twinkling sparkles
-  for (let phase = 1; phase <= 30; phase++) {
-    stdout.write(`\x1b[${rows}A`);
-    stdout.write(frame(phase, W, sparkles(4, rows, W)));
-    await sleep(26);
-  }
-  // 3) double white flash with a sparkle burst — the pop
-  for (let f = 0; f < 2; f++) {
-    stdout.write(`\x1b[${rows}A`);
-    stdout.write(frame(0, W, sparkles(12, rows, W), true));
-    await sleep(60);
-    stdout.write(`\x1b[${rows}A`);
-    stdout.write(frame(15, W, sparkles(3, rows, W)));
-    await sleep(60);
-  }
-  // settle on a final rainbow snapshot
-  stdout.write(`\x1b[${rows}A`);
-  stdout.write(frame(15, W));
-  say(C.dim(`  ${skillCount} skills · one CLI · zero bloat`));
-  stdout.write('\x1b[?25h'); // show cursor
+  const depth = colorDepth(out, env);
+  const art = paint(HAPPY, depth);
+  out.write('\n' + compose(art, ['', `\x1b[1m${message}\x1b[22m`], frameWidth(HAPPY)).join('\n') + '\x1b[0m\n');
 }
 
 // Repaint a fixed block of lines in place (cursor ends just below the block).

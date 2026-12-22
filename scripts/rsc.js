@@ -8,7 +8,7 @@ import { expandRecommends, toOutcomes, hasOutcome } from './lib/recommend.js';
 import { applyInstall, listInstalled, listInstalledAgents, listInstalledCommands, uninstall, syncInstalled, purge, collisions, ownSkillPaths } from './install-apply.js';
 import { stackAgentNames } from '../targets/agents.js';
 import { doctor } from './doctor.js';
-import { ask, say, select, pickFrom, banner, confirm, isInteractive } from './lib/ui.js';
+import { ask, say, select, pickFrom, banner, celebrate, confirm, isInteractive } from './lib/ui.js';
 import { refreshRegistry, registryStatus } from './lib/registry.js';
 import { audit, writeAuditReport } from './audit.js';
 import { DOMAINS } from './lib/domains.js';
@@ -624,7 +624,7 @@ async function wizard(flagTargets, declaredTargets = []) {
       await applyInstall({ skillIds: ids, target, policy });
       say(`   ✅ ${target}`);
     }
-    say(`\n✅ Installed ${ids.length} skills for ${targets.length} assistant(s).`);
+    celebrate(`✅ Installed ${ids.length} skills for ${targets.length} assistant(s).`);
     printNextSteps(targets, ids);
     return;
   }

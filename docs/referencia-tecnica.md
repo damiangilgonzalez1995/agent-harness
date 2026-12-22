@@ -39,6 +39,15 @@ real automáticamente.) En los asistentes con agentes en fichero se instalan tam
 base; los especialistas de stack siguen siendo selectivos. Los asistentes con comandos nativos
 reciben solo las entradas cuya skill, agente o memoria local existe de verdad.
 
+### La mascota de bienvenida
+
+En una terminal interactiva, el asistente de instalación abre con la mascota de la web, la IA
+naranja, saludando con el brazo (algo más de 1 s), y la muestra contenta al terminar de instalar.
+Es pixel art en medios bloques, con color de 24 bits o de 256 colores según anuncie la terminal, y
+cabe en 80 columnas. Sin TTY, con `NO_COLOR`, con `CI` o con `TERM=dumb` sale texto plano. Para
+verla quieta, sin animación, usa `RSC_NO_ANIMATION=1` o `--no-animation`. El dibujo se genera con
+`node docs/design/fuentes/mascota-terminal.mjs`, que escribe `scripts/lib/mascot-frames.js`.
+
 ## El onboarding por dentro
 
 ```
