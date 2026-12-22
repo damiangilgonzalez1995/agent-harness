@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- render: 1920x768 -> ../../img/readme/readme-00-portada.png · regenerar con: node docs/design/fuentes/render.mjs readme-00-portada -->
 <meta name="render" content="1920x768 ../../img/readme/readme-00-portada.png">
-<title>harness</title>
+<title>agent-harness</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=block" rel="stylesheet">
@@ -89,6 +89,7 @@
   .stage{display:grid;grid-template-columns:1fr 800px;align-items:center;gap:64px}
   .big{font-family:var(--font-head);font-weight:700;font-size:216px;line-height:.9;letter-spacing:-.03em;font-variation-settings:"opsz" 144}
   .big em{font-style:normal;color:var(--accent)}
+  .big .pre{display:block;font-size:96px;line-height:1;letter-spacing:-.02em;color:var(--ink-2);margin-bottom:8px}
   .tl{font-size:44px;line-height:1.25;color:var(--ink-2);margin-top:40px;max-width:960px;text-wrap:balance}
   .tl b{color:var(--ink);font-weight:600}
   .meta{display:flex;flex-wrap:wrap;align-items:center;gap:16px;margin-top:48px;font-family:var(--font-mono);font-size:26px;color:var(--ink-2)}
@@ -113,9 +114,9 @@
       <svg class="links" id="links" aria-hidden="true"><defs><marker id="arrow-link" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="16" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M2 1.5 L10 6 L2 10.5" fill="none" stroke="var(--link)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></marker><marker id="arrow-acc" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="16" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M2 1.5 L10 6 L2 10.5" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></marker><marker id="arrow-teal" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="16" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M2 1.5 L10 6 L2 10.5" fill="none" stroke="var(--accent-2)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></marker><marker id="arrow-bad" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="16" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M2 1.5 L10 6 L2 10.5" fill="none" stroke="var(--bad)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></marker></defs></svg>
 
       <div class="in" style="--i:0">
-        <div class="big">harness<em>.</em></div>
+        <div class="big"><span class="pre">agent-</span>harness<em>.</em></div>
         <p class="tl">Tú decides qué construir. El harness le da a tu agente <b>el método, la memoria y los reflejos.</b></p>
-        <div class="meta"><div style="flex-basis:100%"><code class="chip ">npx @damiangilgonzalez/harness@latest</code></div>Claude Code<span class="dot"></span><b>329</b> skills<span class="dot"></span><b>36</b> agentes</div>
+        <div class="meta"><div style="flex-basis:100%"><code class="chip ">npx @damiangilgonzalez/agent-harness@latest</code></div>Claude Code<span class="dot"></span><b>329</b> skills<span class="dot"></span><b>36</b> agentes</div>
       </div>
       <div class="fig in" style="--i:1">
 <svg class="robot" viewBox="0 0 640 640" aria-hidden="true">
