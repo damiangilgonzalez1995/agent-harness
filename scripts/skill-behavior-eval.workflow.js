@@ -1,6 +1,6 @@
 export const meta = {
   name: 'skill-behavior-eval',
-  description: 'Behaviorally score one rsc skill: run each capability scenario with and without the skill, blind-grade both, emit raw signals',
+  description: 'Behaviorally score one agent-harness skill: run each capability scenario with and without the skill, blind-grade both, emit raw signals',
   phases: [
     { title: 'Load' },
     { title: 'Execute & Grade' },

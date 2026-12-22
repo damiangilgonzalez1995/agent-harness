@@ -353,7 +353,7 @@ test('16 · the session-start sweep names landed worktrees and tells the agent t
   mergeIntoTrunk(root, wt.branch);
 
   const out = sweep(root);
-  assert.match(out, /rsc worktree cleanup/);
+  assert.match(out, /agent-harness worktree cleanup/);
   assert.match(out, /rho/);
   // Asserting the wording of the offer proves nothing: that string is a literal inside the block and
   // stays true whether or not the sweep touched the disk. Ask the disk.

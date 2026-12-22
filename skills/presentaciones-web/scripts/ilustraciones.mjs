@@ -72,12 +72,12 @@ export function decidirVia({ nanoBanana, gemini, replicate }) {
   if (replicate) {
     const porque = nanoBanana
       ? "Se usa Replicate porque falta GEMINI_API_KEY para nano-banana."
-      : gemini ? "Se usa Replicate: hay GEMINI_API_KEY pero la skill nano-banana no está instalada (npx @damiangilgonzalez/harness add nano-banana)." : undefined;
+      : gemini ? "Se usa Replicate: hay GEMINI_API_KEY pero la skill nano-banana no está instalada (npx @damiangilgonzalez/agent-harness add nano-banana)." : undefined;
     return { via: "replicate", modelo: "google/nano-banana-2", nota: "Sigue la skill replicate-images; el token se lee del entorno.", ...(porque ? { aviso: porque } : {}) };
   }
   let falta;
   if (nanoBanana) falta = "Falta GEMINI_API_KEY (la skill nano-banana está instalada).";
-  else if (gemini) falta = "Hay GEMINI_API_KEY pero falta la skill nano-banana: instálala con npx @damiangilgonzalez/harness add nano-banana.";
+  else if (gemini) falta = "Hay GEMINI_API_KEY pero falta la skill nano-banana: instálala con npx @damiangilgonzalez/agent-harness add nano-banana.";
   else falta = "No hay GEMINI_API_KEY ni REPLICATE_API_TOKEN, ni la skill nano-banana.";
   return {
     via: "ninguna",

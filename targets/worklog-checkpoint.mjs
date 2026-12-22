@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// rsc Worklog checkpoint (claude). Wired by targets/claude.js onto PreCompact and
+// agent-harness Worklog checkpoint (claude). Wired by targets/claude.js onto PreCompact and
 // SessionEnd as `node ...` so it runs on every platform including Windows.
 //   argv[2] = absolute project root
 // Reminds the agent to run a Worklog Sweep (capture what we did this session into
@@ -28,7 +28,7 @@ try {
 }
 
 process.stdout.write(`
-===== rsc worklog checkpoint =====
+===== agent-harness worklog checkpoint =====
 If this session did meaningful work (files changed, a decision made, a commit),
 run a WORKLOG SWEEP before context is lost:
   ${state}

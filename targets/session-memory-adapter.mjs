@@ -79,7 +79,7 @@ function hookEventName(target, event, native) {
   return names[event] || event;
 }
 
-const COMPACTION_HINT = 'rsc memory: consider compacting at the next phase boundary; nothing was compacted automatically.';
+const COMPACTION_HINT = 'agent-harness memory: consider compacting at the next phase boundary; nothing was compacted automatically.';
 
 /**
  * Two different things used to share one channel, and that is the whole bug.
@@ -121,7 +121,7 @@ export function isolationContext({ project, here, sessionId, target, memoryRoot 
   const others = otherActiveSessions({ cwd: project, worktreeCwd: here, sessionId, target, memoryRoot });
   if (!others.length) return '';
   const who = others.map((o) => `${o.target}${o.branch ? ` en «${o.branch}»` : ''}`).join(', ');
-  return `rsc · aislamiento: otra sesión está trabajando en esta misma carpeta (${who}). ` +
+  return `agent-harness · aislamiento: otra sesión está trabajando en esta misma carpeta (${who}). ` +
     'Cualquier cambio de esta petición se hace en un worktree en `.worktrees/` de la raíz, nunca dentro de una carpeta de proyecto: ' +
     '`git worktree add .worktrees/<rama> -b <rama>` (si el proyecto está en una subcarpeta, `git -C <proyecto> worktree add <raíz>/.worktrees/<proyecto>-<rama> -b <rama>`, con la ruta absoluta) y se trabaja dentro. ' +
     'No cambies de rama en esta carpeta. Dile a la persona en una línea dónde estás trabajando, para que ' +

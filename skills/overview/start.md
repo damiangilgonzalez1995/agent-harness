@@ -108,7 +108,7 @@ Con las respuestas ya dadas, escribe `roadmap[]` en `overview.json` a partir de 
 2. Cruza cada fila con lo que sabes. Sin pantallas, sin `redesign` ni `listings-break`; sin base de datos (la zona `database` está en `hiddenZones`), sin `db-schema` ni `db-hardening`; sin endpoints, sin `api-security`; sin login, sin `auth-secure`; sin prompts ni SDK de modelos, sin `ai-eval`.
 3. Una fila que no aplica nunca desaparece sin decirlo: va como `done` con `source: "no aplica: <motivo>"`, o se omite y dices el motivo en el chat. Si hay una skill distinta a la de la tabla (otra herramienta de migraciones, por ejemplo), cámbiala en la fila.
 4. Añade los hitos propios del proyecto con un `id` nuevo y su `kind`.
-5. Cuéntaselo al usuario en pocas líneas: el siguiente hito, qué lo dispara y qué skill toca. Si la skill no está instalada, da el comando `npx @damiangilgonzalez/harness@latest add <id>`.
+5. Cuéntaselo al usuario en pocas líneas: el siguiente hito, qué lo dispara y qué skill toca. Si la skill no está instalada, da el comando `npx @damiangilgonzalez/agent-harness@latest add <id>`.
 
 *Hecho cuando:* `roadmap[]` existe, cada fila de [`roadmap.md`](roadmap.md) está en él o tiene su motivo dicho, y `node scripts/overview.mjs scan` devuelve `roadmapErrors` vacío.
 

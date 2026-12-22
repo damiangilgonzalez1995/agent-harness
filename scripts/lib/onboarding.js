@@ -183,7 +183,7 @@ export function buildOnboardingPlan(record, evidence) {
   // Skills the user asked for BY NAME are kept across an update; skills a profile handed out are not.
   //
   // Without this, an update recomputed the set from the profile and the detected stacks alone, and
-  // the install step then deleted from disk whatever was not in that fresh set — every `rsc add`,
+  // the install step then deleted from disk whatever was not in that fresh set — every `agent-harness add`,
   // on every update. But choosing a narrower scope on purpose still has to be able to REMOVE what the
   // wider one installed, so the difference comes from where the skill came from: a profile skill
   // declares its profiles, and a skill you can only get by naming it declares none. What a profile

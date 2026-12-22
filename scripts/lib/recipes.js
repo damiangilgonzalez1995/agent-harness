@@ -30,7 +30,7 @@ export async function runRecipes(rawArgv) {
   } catch (error) {
     if (error?.code !== 'ERR_MODULE_NOT_FOUND') throw error;
     console.error(
-      'rsc: the recipe book (@damiangilgonzalez/copypasta) is not installed next to the harness.\n' +
+      'agent-harness: the recipe book (@damiangilgonzalez/copypasta) is not installed next to the harness.\n' +
       '     Reinstall the harness, or run it directly:  npx @damiangilgonzalez/copypasta list',
     );
     return 1;

@@ -102,9 +102,9 @@ ni viene dentro del paquete:** el harness fija la colección a un commit y baja 
 comprobando su hash.
 
 ```bash
-npx @damiangilgonzalez/harness design-md list --filtro "dev tool"   # qué hay, sin red
-npx @damiangilgonzalez/harness design-md get linear.app             # lo baja a .rsc/design-md/
-npx @damiangilgonzalez/harness design-md check linear.app           # mide el contraste: ok, falla o ilegible
+npx @damiangilgonzalez/agent-harness design-md list --filtro "dev tool"   # qué hay, sin red
+npx @damiangilgonzalez/agent-harness design-md get linear.app             # lo baja a .rsc/design-md/
+npx @damiangilgonzalez/agent-harness design-md check linear.app           # mide el contraste: ok, falla o ilegible
 ```
 
 Lo usa el propio agente cuando el proyecto no tiene diseño y en la galería de `/redesign` (como mucho una de

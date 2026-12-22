@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-// Which rsc is running, and which rsc this project was last built with. Two different numbers, and
+// Which agent-harness is running, and which agent-harness this project was last built with. Two different numbers, and
 // the gap between them is where a published fix fails to arrive: hooks are materialized as copies
 // under `.rsc/`, so a release changes nothing in a project until someone syncs it. Nobody could see
 // that gap before — there was no `--version`, and bug reports arrived without one.

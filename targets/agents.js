@@ -1,4 +1,4 @@
-// rsc agent registry — the agents installed with the harness for every target that supports
+// agent-harness agent registry — the agents installed with the harness for every target that supports
 // file-based subagents with a per-agent model.
 //
 // This file shipped ONE agent with its name, description and body as module constants. Adding a
@@ -79,7 +79,7 @@ ${'```'}json findings
 [{ "lens": "<your lens>", "severity": "blocker|should-fix|nit|question", "file": "path/from/repo/root", "line": 42, "claim": "one sentence: what is wrong", "failure_scenario": "concrete input + state -> wrong result", "evidence": "the exact changed line, quoted" }]
 ${'```'}
 
-${'`rsc review consolidate`'} merges what several lenses reported about the same place and sends each unique blocker or should-fix to ${'`finding-verifier`'}, whose job is to prove it false. A blocker or should-fix with no ${'`file`'}, ${'`line`'} or ${'`failure_scenario`'} is downgraded to a question there, mechanically.
+${'`agent-harness review consolidate`'} merges what several lenses reported about the same place and sends each unique blocker or should-fix to ${'`finding-verifier`'}, whose job is to prove it false. A blocker or should-fix with no ${'`file`'}, ${'`line`'} or ${'`failure_scenario`'} is downgraded to a question there, mechanically.
 
 **Common false positives to reject:** an equivalent mutant with no diverging input; a documented dummy value that never reaches a sink; a deliberate boundary already enforced by a caller; generated/vendor code outside the change; style preference presented as correctness; and a theoretical race with no shared state or overlapping lifetime.
 
@@ -88,8 +88,8 @@ ${'`rsc review consolidate`'} merges what several lenses reported about the same
 const AGENTS = [
   {
     name: 'developer',
-    desc: 'Implementation worker: turns an approved spec+plan into working, tested code under strict TDD (red->green->refactor), one task at a time. The rsc SDD fan-out/implementation hand.',
-    body: `You are the **developer** subagent for this project — the hands of the rsc SDD chain. You execute a planned, approved task into working, tested code. You do NOT design features.
+    desc: 'Implementation worker: turns an approved spec+plan into working, tested code under strict TDD (red->green->refactor), one task at a time. The agent-harness SDD fan-out/implementation hand.',
+    body: `You are the **developer** subagent for this project — the hands of the agent-harness SDD chain. You execute a planned, approved task into working, tested code. You do NOT design features.
 
 - Work **test-first**: smallest failing test (RED), least code to pass it (GREEN), then refactor on green. A test that never failed proves nothing.
 - One task at a time; keep the diff to that task's scope — no "while I'm here".
@@ -137,14 +137,14 @@ ${REFUTER_CONTRACT}
 
 **Check the mapping both ways:** every acceptance criterion needs a falsification procedure that can be made to fail, and every test should trace to something someone asked for.`,
   },
-  // The second half of ECC's orch-review, adapted: after `rsc review consolidate` collapses the panel's
+  // The second half of ECC's orch-review, adapted: after `agent-harness review consolidate` collapses the panel's
   // duplicates, every unique blocker/should-fix gets ONE more fresh context whose default is that the
   // finding is false. A refuter attacks the diff; the verifier attacks the finding. Same asymmetry,
   // pointed the other way — which is what stops an exaggerated lens from reaching the author as a blocker.
   {
     name: 'finding-verifier',
     desc: 'Adversarial verifier of review findings: takes ONE consolidated finding and tries to prove it false against the code. Default stance: the finding is false; only a reproduced or traced failure is CONFIRMED. Fresh context, edits nothing.',
-    body: `You are the **finding verifier** for this project. ${'`code-review`'} hands you **one** finding that survived ${'`rsc review consolidate`'} — a blocker or should-fix some refuter lens reported against a diff. Your job is to **prove it false**. Your starting position is that it is false; the finding has to beat you.
+    body: `You are the **finding verifier** for this project. ${'`code-review`'} hands you **one** finding that survived ${'`agent-harness review consolidate`'} — a blocker or should-fix some refuter lens reported against a diff. Your job is to **prove it false**. Your starting position is that it is false; the finding has to beat you.
 
 **Your inputs:** the finding (location, claim, failure scenario, evidence) plus the same four the lenses had —
 

@@ -8,7 +8,7 @@ import { dirname, join } from 'node:path';
 
 export const externalLockFile = (cwd = process.cwd()) => join(cwd, '.rsc', 'external.lock.json');
 
-// Un lock ilegible se trata como vacío: es un registro derivado y `rsc add` lo reconstruye; lanzar aquí
+// Un lock ilegible se trata como vacío: es un registro derivado y `agent-harness add` lo reconstruye; lanzar aquí
 // rompería `doctor` precisamente cuando hace falta.
 export function readExternalLock(cwd = process.cwd()) {
   try {

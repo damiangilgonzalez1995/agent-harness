@@ -12,7 +12,7 @@ const surfaces = {
   package: read('package.json'),
 };
 
-test('public surfaces define rsc-harness as the guided harness builder', () => {
+test('public surfaces define agent-harness as the guided harness builder', () => {
   assert.match(surfaces.readme.slice(0, 2400), /Tú decides qué construir[\s\S]*construye el arnés de tu agente/i);
   assert.match(JSON.parse(surfaces.package).description, /guided harness builder/i);
 });

@@ -12,6 +12,12 @@ Reglas de esta carpeta:
 
 ## Por dónde empezar según lo que vayas a tocar
 
+### Nombre y publicación
+
+| ADR | De qué trata | Estado |
+|---|---|---|
+| [003](./ADR-003-renombre-agent-harness.md) | El proyecto pasa a llamarse agent-harness (paquete, comandos, repo y web). Qué cambia ya, qué espera a la fase 2 (`.rsc/`, `RSC_*`, marcas) y los pasos manuales del renombre. Léelo antes de tocar nombres, rutas de estado o la publicación. | Aceptada |
+
 ### Catálogo e instalación
 
 | ADR | De qué trata | Estado |

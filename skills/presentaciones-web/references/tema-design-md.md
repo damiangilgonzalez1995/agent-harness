@@ -8,9 +8,9 @@ Dónde sale el tema cuando hay una marca detrás, qué calcula `crear-deck.mjs -
 2. **Uno de la colección** de la skill `design` (marcas reales, un hash por fichero), cuando no hay ninguno y quieren algo "como" una marca. Siempre en este orden y desde la carpeta del proyecto:
 
 ```bash
-npx @damiangilgonzalez/harness design-md list --filtro <palabra>   # nunca sin filtro: imprime cien líneas
-npx @damiangilgonzalez/harness design-md get <slug>                # deja .rsc/design-md/<slug>.md
-npx @damiangilgonzalez/harness design-md check <slug>              # ok | falla | ilegible
+npx @damiangilgonzalez/agent-harness design-md list --filtro <palabra>   # nunca sin filtro: imprime cien líneas
+npx @damiangilgonzalez/agent-harness design-md get <slug>                # deja .rsc/design-md/<slug>.md
+npx @damiangilgonzalez/agent-harness design-md check <slug>              # ok | falla | ilegible
 node <skill>/scripts/crear-deck.mjs deck-x --design-md <slug>      # solo si el check salió ok
 ```
 

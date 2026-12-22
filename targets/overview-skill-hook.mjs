@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// rsc PostToolUse(Skill) hook (claude): apunta en docs/overview/reviews/ cada skill de revisión que
+// agent-harness PostToolUse(Skill) hook (claude): apunta en docs/overview/reviews/ cada skill de revisión que
 // se lanza con la herramienta Skill. Qué skills revisan qué lo dice el overview.json del proyecto, no
 // una lista fija; sin overview.json no hace nada.
 //
@@ -13,7 +13,7 @@ try {
   const { readHookInput, claimOnce } = await import('./hook-once.mjs');
   const hook = readHookInput();
   const input = hook.tool_input && typeof hook.tool_input === 'object' ? hook.tool_input : {};
-  // rsc cableado en el scope de usuario y en el de proyecto dispara esto dos veces por llamada.
+  // agent-harness cableado en el scope de usuario y en el de proyecto dispara esto dos veces por llamada.
   // tool_use_id es único por llamada e igual en los dos scopes.
   const once = !hook.session_id || !hook.tool_use_id || claimOnce(`overview-skill:${hook.session_id}:${hook.tool_use_id}`);
   if (once && typeof input.skill === 'string') {

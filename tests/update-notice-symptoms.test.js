@@ -46,19 +46,19 @@ const FIXES = [
 test('rsc --version prints the CLI version, offline', () => {
   for (const flag of ['--version', '-v', 'version']) {
     const out = spawnSync('node', [CLI, flag], { cwd: project(), encoding: 'utf8' }).stdout;
-    assert.match(out, new RegExp(`rsc ${PKG.version.replace(/\./g, '\\.')}`), `${flag} → ${out}`);
+    assert.match(out, new RegExp(`agent-harness ${PKG.version.replace(/\./g, '\\.')}`), `${flag} → ${out}`);
   }
 });
 
 test('rsc --version names the version installed in this project, and says when it is behind', () => {
   const out = spawnSync('node', [CLI, '--version'], { cwd: project('1.0.4'), encoding: 'utf8' }).stdout;
   assert.match(out, /1\.0\.4/);
-  assert.match(out, /npx @damiangilgonzalez\/harness@latest/, 'behind → the exact command to catch up');
+  assert.match(out, /npx @damiangilgonzalez\/agent-harness@latest/, 'behind → the exact command to catch up');
 });
 
 test('rsc --version stays quiet about catching up when the project is current', () => {
   const out = spawnSync('node', [CLI, '--version'], { cwd: project(PKG.version), encoding: 'utf8' }).stdout;
-  assert.doesNotMatch(out, /npx @damiangilgonzalez\/harness@latest/);
+  assert.doesNotMatch(out, /npx @damiangilgonzalez\/agent-harness@latest/);
 });
 
 // --- doctor --------------------------------------------------------------------
@@ -74,7 +74,7 @@ test('doctor reports the CLI and installed versions, and whether the project is 
 
 test('the update notice names the symptoms fixed since the installed version', () => {
   const out = sessionStart(project('2.0.10'), { version: '2.0.12', rscFixes: FIXES });
-  assert.match(out, /rsc update available/);
+  assert.match(out, /agent-harness update available/);
   assert.match(out, /Stop hook error/);
   assert.match(out, /another git worktree/);
   assert.doesNotMatch(out, /commandOrphans/, 'fixed before 2.0.10 — this install already has it');
@@ -83,7 +83,7 @@ test('the update notice names the symptoms fixed since the installed version', (
 
 test('without fixes in range the notice stays the plain one', () => {
   const out = sessionStart(project('2.0.11'), { version: '2.0.12', rscFixes: [FIXES[0]] });
-  assert.match(out, /rsc 2\.0\.12 is out/);
+  assert.match(out, /agent-harness 2\.0\.12 is out/);
   assert.doesNotMatch(out, /commandOrphans/);
 });
 
@@ -110,7 +110,7 @@ test('registry data cannot break out of the notice frame', () => {
 
 test('malformed rscFixes never costs the plain notice', () => {
   const out = sessionStart(project('2.0.10'), { version: '2.0.12', rscFixes: 'not an array' });
-  assert.match(out, /rsc 2\.0\.12 is out/);
+  assert.match(out, /agent-harness 2\.0\.12 is out/);
 });
 
 // The list ships in package.json and is read by every installed session-start on every session.

@@ -20,8 +20,8 @@ export const CLAUDE_CODE_MODS = Object.freeze([
   { id: 'skins@hellosverre-mods', marketplace: 'hellosverre-mods', repo: 'hellosverre/claude-skins' },
   { id: 'savvy-progress@claude-kit', marketplace: 'claude-kit', repo: 'johnnyvizz/claude-kit' },
   { id: 'cache-tax@claude-code-mods', marketplace: 'claude-code-mods', repo: 'karanb192/claude-code-mods' },
-  { id: 'context-bar@harness-mods', marketplace: 'harness-mods', repo: 'damiangilgonzalez1995/rsc-harness' },
-  { id: 'where-am-i@harness-mods', marketplace: 'harness-mods', repo: 'damiangilgonzalez1995/rsc-harness' },
+  { id: 'context-bar@harness-mods', marketplace: 'harness-mods', repo: 'damiangilgonzalez1995/agent-harness' },
+  { id: 'where-am-i@harness-mods', marketplace: 'harness-mods', repo: 'damiangilgonzalez1995/agent-harness' },
 ]);
 
 // Plugins de terceros que acompañan a la skill de su dominio (issue #66, ADR-001 D5). No pasan por el
@@ -81,13 +81,13 @@ export function writeSkill(id, fromDir, toPath) {
 // mutation pass showed nothing depended on it.
 //
 // Normalizing the HAYSTACK (never the needle) keeps every call site readable as a plain POSIX path,
-// and keeps a user's own `C:\...\my-own-hook.mjs` from ever looking like an rsc hook.
+// and keeps a user's own `C:\...\my-own-hook.mjs` from ever looking like an agent-harness hook.
 // `scripts/doctor.js` already handled both forms; this is that knowledge, shared.
 export function hookWiringOf(entry) {
   return JSON.stringify(entry).replace(/\\\\/g, '/');
 }
 
-// Inverse of wireHook: drop every rsc-wired hook entry (any command pointing at a
+// Inverse of wireHook: drop every agent-harness hook entry (any command pointing at a
 // .rsc/ script — session-start, worklog-checkpoint, ship-guard, danger-guard, … —
 // plus the legacy cat-form) from settings.json, across all events. User hooks and
 // other settings are preserved. Empty event arrays (and an empty hooks object) are
@@ -121,10 +121,10 @@ export function unwireHook(paths) {
 // suggest's always-on body, an onboarding banner when the workspace has no harness
 // profile yet, and an auto-ingest nudge when the inbox has un-ingested material. We
 // invoke with `node` (not bash) so the hook runs on Windows too. We materialize the
-// script next to the shared base and point the hook at it. Any prior rsc SessionStart
+// script next to the shared base and point the hook at it. Any prior agent-harness SessionStart
 // entry (the old `cat …/suggest/SKILL.md` form, or a previous `.sh`/`.mjs` script
 // form) is dropped before we add the current one — idempotent, migrating legacy and
-// bash-era hooks in place. Other (non-rsc) SessionStart hooks are preserved.
+// bash-era hooks in place. Other (non-agent-harness) SessionStart hooks are preserved.
 // Commands name the project through ${CLAUDE_PROJECT_DIR}, never through the absolute
 // path of the folder it happened to be installed in. Baking that path in is what made a
 // harness unshareable: a committed settings.json was broken in every other checkout, and
@@ -194,7 +194,7 @@ export function wireHook(paths, sourceMd, policy = {}) {
   // worklog-checkpoint.mjs via `node` that reminds the agent to capture what we did
   // this session into docs/raw/worklog/ (the work-driven on-ramp). Silent when
   // the workspace has no harness wiki. Registered idempotently on both events, with
-  // any prior rsc worklog-checkpoint entry (.sh or .mjs) dropped first.
+  // any prior agent-harness worklog-checkpoint entry (.sh or .mjs) dropped first.
   const wlDest = join(paths.projectRoot, '.rsc', 'worklog-checkpoint.mjs');
   const written = [paths.hookTarget, scriptDest, wlDest, bootstrapDest];
   copyFileSync(join(HERE, 'worklog-checkpoint.mjs'), wlDest);
@@ -213,7 +213,7 @@ export function wireHook(paths, sourceMd, policy = {}) {
   // worktree hint: they may be the user's own) — forcing the
   // commit → push → PR close (the `ship` skill). Materialized + node-run (Windows-safe),
   // registered idempotently, fail-open, opt-out via .rsc/.no-ship-guard. Other
-  // (non-rsc) PreToolUse hooks are preserved.
+  // (non-agent-harness) PreToolUse hooks are preserved.
   const sgDest = join(paths.projectRoot, '.rsc', 'ship-guard.mjs');
   copyFileSync(join(HERE, 'ship-guard.mjs'), sgDest);
   // sello.mjs is ship-guard's sibling import (hooks are materialized file-by-file,
@@ -261,7 +261,7 @@ export function wireHook(paths, sourceMd, policy = {}) {
   // skill can pull the model to code despite the gate being in context). UserPromptSubmit
   // stdout is added to context, so a plain print suffices. Materialized + node-run
   // (Windows-safe), idempotent, fail-open, opt-out via .rsc/.no-feature-gate. Other
-  // (non-rsc) UserPromptSubmit hooks are preserved.
+  // (non-agent-harness) UserPromptSubmit hooks are preserved.
   const fgDest = join(paths.projectRoot, '.rsc', 'userprompt-gate.mjs');
   copyFileSync(join(HERE, 'userprompt-gate.mjs'), fgDest);
   const fgCmd = viaBootstrap('quiet', at('.rsc', 'userprompt-gate.mjs'), `"${P}"`);
@@ -373,7 +373,7 @@ export function wireHook(paths, sourceMd, policy = {}) {
   mkdirSync(dirname(file), { recursive: true });
   writeFileSync(file, JSON.stringify(settings, null, 2) + '\n');
 
-  // settings.json now names this project as rsc-wired, which is the predicate the shadow reads —
+  // settings.json now names this project as agent-harness-wired, which is the predicate the shadow reads —
   // so this call belongs AFTER the write, not before it. No-op unless the root AGENTS.md also
   // carries the always-on body and no CLAUDE.md exists: see targets/agents-md-shadow.js.
   const shadow = ensureShadowClaudeMd(paths.projectRoot);

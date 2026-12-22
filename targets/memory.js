@@ -106,7 +106,7 @@ const nestedEvents = {
     ['PostToolUse', 'edit', 'apply_patch|Edit|Write'], ['PostToolUse', 'boundary', 'Bash'],
     ['Stop', 'turn'], ['PreCompact', 'compact'], ['SessionEnd', 'end'],
   ],
-  // DeepSeek Harness runs Codex-format hooks through rsc's bridge: only these five points exist there.
+  // DeepSeek Harness runs Codex-format hooks through agent-harness's bridge: only these five points exist there.
   gemini: [
     ['SessionStart', 'start'], ['BeforeAgent', 'request'], ['AfterTool', 'edit', 'write_file|replace'],
     ['AfterTool', 'boundary', 'run_shell_command'], ['AfterAgent', 'turn'], ['PreCompress', 'compact'], ['SessionEnd', 'end'],
@@ -200,7 +200,7 @@ export function wireMemory(target, cwd = process.cwd()) {
   }
   if (target === 'cursor') {
     mkdirSync(dirname(assistedRule), { recursive: true });
-    writeFileSync(assistedRule, `---\ndescription: Read rsc local continuation before the first action in a new desktop session.\nalwaysApply: true\n---\n<!-- rsc-memory:managed -->\nOn the first turn of a local desktop session, run \`node .rsc/session-memory.mjs resume\` and read its \`context\` field before acting. Skip this rule for background or cloud agents.\n`);
+    writeFileSync(assistedRule, `---\ndescription: Read agent-harness local continuation before the first action in a new desktop session.\nalwaysApply: true\n---\n<!-- rsc-memory:managed -->\nOn the first turn of a local desktop session, run \`node .rsc/session-memory.mjs resume\` and read its \`context\` field before acting. Skip this rule for background or cloud agents.\n`);
   }
   const paths = memoryManagedPaths(target, cwd);
   for (const path of paths) exclude(cwd, path);
@@ -247,7 +247,7 @@ export function inspectMemoryWiring(target, cwd = process.cwd(), recorded = null
           : recorded?.reason || 'wired',
     missing,
     tracked: trackedPaths,
-    action: status === 'degraded' ? 'Run `npx @damiangilgonzalez/harness sync`; if a config is tracked, move memory hooks to an untracked local config first.' : null,
+    action: status === 'degraded' ? 'Run `npx @damiangilgonzalez/agent-harness sync`; if a config is tracked, move memory hooks to an untracked local config first.' : null,
     trustRequired: target === 'codex' && status === 'ready',
   };
 }

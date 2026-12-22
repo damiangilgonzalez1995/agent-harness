@@ -24,7 +24,7 @@ Equivale a `claude --plugin-dir mods/plugins/<mod>`.
 Dentro de Claude Code, en la terminal:
 
 ```
-/plugin marketplace add damiangilgonzalez1995/rsc-harness
+/plugin marketplace add damiangilgonzalez1995/agent-harness
 /plugin install where-am-i@harness-mods
 ```
 

@@ -1,6 +1,6 @@
-// hook-once.mjs — cross-scope single-shot guard for rsc hooks.
+// hook-once.mjs — cross-scope single-shot guard for agent-harness hooks.
 //
-// rsc can be wired in more than one scope at once (user-level ~/.claude/settings.json AND
+// agent-harness can be wired in more than one scope at once (user-level ~/.claude/settings.json AND
 // project-level .claude/settings.json). Each scope runs its OWN copy of the hook scripts, so
 // the same always-on body and the same SDD gate get injected twice — once per scope. wireHook()
 // is idempotent within a settings file but blind to the other one, so the duplication cannot be
@@ -87,7 +87,7 @@ export function claimOnce(key, { dir = markerDir(), windowMs = 30_000, now = Dat
 }
 
 // The workflow gate text lives here, not inline in userprompt-gate.mjs, so it has exactly one
-// definition: the hook emits it and `rsc doctor` measures it from the same constant. Anything
+// definition: the hook emits it and `agent-harness doctor` measures it from the same constant. Anything
 // that reports a byte count for text it does not own drifts the moment the text changes.
 export const WORKFLOW_GATE_TEXT = `===== workflow gate · metodologia (maxima prioridad) =====
 Responde en el idioma en que escribe la persona, no en el de este texto.

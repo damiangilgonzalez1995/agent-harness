@@ -222,7 +222,7 @@ test('una copia instalada fuera del paquete no encuentra el contraste: lo dice y
     assert.equal(json.estado, 'ilegible', 'sin poder medir, nunca ok');
     assert.notEqual(code, 0);
     assert.match(json.motivo, /contraste/i);
-    assert.match(json.motivo, /npx @damiangilgonzalez\/harness design-md/, 'dice cómo medirlo');
+    assert.match(json.motivo, /npx @damiangilgonzalez\/agent-harness design-md/, 'dice cómo medirlo');
 
     t.logs.out.length = 0;
     process.env.RSC_HARNESS_DIR = ROOT;

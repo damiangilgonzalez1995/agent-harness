@@ -10,27 +10,27 @@ dentro, cómo recomienda, los asistentes soportados, el formato de una skill y c
 ## Instalar
 
 ```bash
-npx @damiangilgonzalez/harness@latest onboard
+npx @damiangilgonzalez/agent-harness@latest onboard
 ```
 
-¿Prefieres el comando corto `rsc`? Instálalo una vez, de forma global:
+¿Prefieres el comando corto `agent-harness`? Instálalo una vez, de forma global:
 
 ```bash
-npm install -g @damiangilgonzalez/harness   # después, solo: rsc
+npm install -g @damiangilgonzalez/agent-harness   # después, solo: agent-harness
 ```
 
 ¿Trabajas en el propio catálogo? Clona y enlaza:
 
 ```bash
-git clone https://github.com/damiangilgonzalez1995/rsc-harness.git ~/rsc-skills
+git clone https://github.com/damiangilgonzalez1995/agent-harness.git ~/rsc-skills
 cd ~/rsc-skills && npm install && npm link
 ```
 
 > **Ejecútalo dentro del proyecto que vas a equipar, no dentro de este repo.** El `package.json`
-> del catálogo se llama `@damiangilgonzalez/harness`, así que `npx @damiangilgonzalez/harness`
-> *desde dentro de un clon de `rsc-harness`* resuelve al bin local (sin enlazar) y muere con
-> `sh: rsc: command not found`. Si trabajas en el catálogo, usa `node scripts/rsc.js …`, el
-> `npm link` de arriba, o fija la versión publicada con `npx @damiangilgonzalez/harness@latest …`.
+> del catálogo se llama `@damiangilgonzalez/agent-harness`, así que `npx @damiangilgonzalez/agent-harness`
+> *desde dentro de un clon de `agent-harness`* resuelve al bin local (sin enlazar) y muere con
+> `sh: agent-harness: command not found`. Si trabajas en el catálogo, usa `node scripts/rsc.js …`, el
+> `npm link` de arriba, o fija la versión publicada con `npx @damiangilgonzalez/agent-harness@latest …`.
 
 Todo se queda **en el proyecto**, y los ficheros reales de cada skill se escriben **una sola vez**
 en `.rsc/skills/<id>/`. Cada asistente que eliges recibe un enlace simbólico a esa base compartida:
@@ -51,7 +51,7 @@ verla quieta, sin animación, usa `RSC_NO_ANIMATION=1` o `--no-animation`. El di
 ## El onboarding por dentro
 
 ```
-$ rsc onboard
+$ agent-harness onboard
  ██████╗ ███████╗ ██████╗     ← logotipo con degradado animado
  ██╔══██╗██╔════╝██╔════╝
  ██████╔╝███████╗██║
@@ -73,11 +73,11 @@ La primera pasada pregunta **qué nivel técnico** quieres en la conversación, 
 acompañamiento, para qué es el proyecto, su objetivo y los asistentes. Después enseña el plan
 completo. Una web pequeña puede aplazar SDD, agentes y guardias de código; un harness de
 operaciones no los recibe solo por vivir en un repositorio. Cada componente aplazado guarda la
-evidencia que haría que rsc lo recomendara más adelante. `rsc reassess` informa de esa evidencia,
+evidencia que haría que agent-harness lo recomendara más adelante. `agent-harness reassess` informa de esa evidencia,
 pero no puede instalar nada sin un plan aceptado de nuevo.
 
 Los adaptadores de terminal y de chat producen las mismas respuestas normalizadas y el mismo id de
-plan. Si la evidencia del proyecto cambia entre la vista previa y la aceptación, rsc devuelve
+plan. Si la evidencia del proyecto cambia entre la vista previa y la aceptación, agent-harness devuelve
 `RSC_PLAN_CHANGED` y no escribe nada. Tras aplicar un plan aceptado verifica el recibo y el estado
 gestionado antes de imprimir `RSC_ONBOARDING_READY`. Ese veredicto exige además que exista el suelo
 del harness: `01-TOOLS/_TEMPLATE/` y `docs/wiki/harness/`. Si falta, la instalación se aplica pero
@@ -90,67 +90,67 @@ plan conserva la tuya.
 ### Para un agente sin modo interactivo
 
 ```bash
-npx @damiangilgonzalez/harness@latest onboard --technical-level mixed --accompaniment L1 \
+npx @damiangilgonzalez/agent-harness@latest onboard --technical-level mixed --accompaniment L1 \
   --project-kind software --goal "small compound-interest website" \
   --software-scope small --target codex
 # Cuando la persona acepte el plan impreso:
-npx @damiangilgonzalez/harness@latest onboard --technical-level mixed --accompaniment L1 \
+npx @damiangilgonzalez/agent-harness@latest onboard --technical-level mixed --accompaniment L1 \
   --project-kind software --goal "small compound-interest website" \
   --software-scope small --target codex --accept-plan PRINTED_SHA256_ID
 ```
 
 - **Elegir asistentes sin preguntas:** añade `--target claude` (separados por comas para varios).
-- **¿Dos asistentes ya instalados?** rsc pregunta en vez de adivinar. `--target` lo zanja.
-- **Ya instalado, solo refrescar skills y hooks:** `rsc sync`.
-- **Añadir una skill por id:** `rsc add <id>` · **explorar:** `rsc consult "<lo que quieres>"` o `rsc list`.
+- **¿Dos asistentes ya instalados?** agent-harness pregunta en vez de adivinar. `--target` lo zanja.
+- **Ya instalado, solo refrescar skills y hooks:** `agent-harness sync`.
+- **Añadir una skill por id:** `agent-harness add <id>` · **explorar:** `agent-harness consult "<lo que quieres>"` o `agent-harness list`.
 
 ## La CLI completa
 
-Los proyectos nuevos entran por `rsc onboard`. Las formas directas `add` e `install --profile` son
+Los proyectos nuevos entran por `agent-harness onboard`. Las formas directas `add` e `install --profile` son
 controles de mantenimiento para proyectos que ya tienen un `.rsc.json`; no se saltan el onboarding
 en una carpeta nueva.
 
 ```bash
-rsc onboard                         # onboarding en lenguaje llano (recomendado)
-rsc reassess                        # revisa los disparadores de lo aplazado; nunca instala solo
-rsc add fastapi postgresdb           # instala skills concretas, por nombre
-rsc add youtube-api remotion-video   # …crecer un canal, editar con Remotion
-rsc add fastapi --target claude,codex   # en varios asistentes a la vez
-rsc add <id> --dry-run               # qué haría, y qué skills externas descargaría, sin tocar nada ni la red
-rsc install --profile minimal        # la base: orient + suggest + bro + unslop + show-me + eli5 + harness + init + teach + tunel-ngrok + hardening + no-me-rayes + overview + sweep + redesign + pr + retro + copypasta
-rsc install --profile core           # la base + el flujo SDD completo + seguridad (security-scan, secure-coding, agent-safety)
-rsc install --profile full           # todo (las 329 skills)
-rsc install --profile full --without go
-rsc consult "I want to launch a SaaS"  # solo recomienda, no instala
-rsc registry refresh                 # escribe .rsc/skill-registry.{json,md}
-rsc list                             # skills, agentes y comandos instalados
-rsc capabilities                    # superficies instaladas/disponibles + modo de memoria
-rsc recipes list                    # las plantillas del recetario CopyPasta-Kitchen; `show <id>` la lee, `get <id> --to <dir>` la copia
-rsc doctor                           # salud, respaldo, hooks y memoria local; sale con 1 si algo falla
-rsc repair                           # devuelve el harness a lo declarado (--dry-run para ver sin escribir)
-rsc memory status                    # full / assisted / unsupported / degraded
-rsc memory save --session handoff    # fuerza un checkpoint local determinista
-rsc memory resume                    # imprime la continuación de esta rama/worktree
-rsc memory learn --text "…" --evidence "…" --confidence 0.8 --approve
-rsc memory off                       # apaga hooks, comandos e inyección en todo el proyecto
-rsc knowledge-sync status            # ¿se sincronizan 01-TOOLS/ y docs/ por rsc/knowledge? y si no, por qué
-rsc knowledge-sync off               # deja de sincronizar el conocimiento en todo el proyecto (queda en .rsc.json)
-rsc sync --target claude,codex       # refresca skills/hooks gestionados desde la versión actual
-rsc backups                          # lista las instantáneas locales del proyecto
-rsc restore latest --dry-run         # previsualiza restaurar la más reciente
-rsc restore <snapshot-id>            # restaura una instantánea
-rsc upgrade --dry-run                # muestra los comandos npm + sync
-rsc uninstall postgresdb --dry-run   # previsualiza una desinstalación
-rsc worktrees new login              # fetch y .claude/worktrees/login en la rama login desde la rama por defecto de origin
-rsc worktrees new login --branch feat/login
-rsc worktrees                        # lista los worktrees cuyo trabajo ya está fusionado
-rsc worktrees reap --merged          # lista todos los worktrees fusionados y limpios…
-rsc worktrees reap --merged --confirm   # …y los borra de una vez (branch -d, nunca -D)
+agent-harness onboard                         # onboarding en lenguaje llano (recomendado)
+agent-harness reassess                        # revisa los disparadores de lo aplazado; nunca instala solo
+agent-harness add fastapi postgresdb           # instala skills concretas, por nombre
+agent-harness add youtube-api remotion-video   # …crecer un canal, editar con Remotion
+agent-harness add fastapi --target claude,codex   # en varios asistentes a la vez
+agent-harness add <id> --dry-run               # qué haría, y qué skills externas descargaría, sin tocar nada ni la red
+agent-harness install --profile minimal        # la base: orient + suggest + bro + unslop + show-me + eli5 + harness + init + teach + tunel-ngrok + hardening + no-me-rayes + overview + sweep + redesign + pr + retro + copypasta
+agent-harness install --profile core           # la base + el flujo SDD completo + seguridad (security-scan, secure-coding, agent-safety)
+agent-harness install --profile full           # todo (las 329 skills)
+agent-harness install --profile full --without go
+agent-harness consult "I want to launch a SaaS"  # solo recomienda, no instala
+agent-harness registry refresh                 # escribe .rsc/skill-registry.{json,md}
+agent-harness list                             # skills, agentes y comandos instalados
+agent-harness capabilities                    # superficies instaladas/disponibles + modo de memoria
+agent-harness recipes list                    # las plantillas del recetario CopyPasta-Kitchen; `show <id>` la lee, `get <id> --to <dir>` la copia
+agent-harness doctor                           # salud, respaldo, hooks y memoria local; sale con 1 si algo falla
+agent-harness repair                           # devuelve el harness a lo declarado (--dry-run para ver sin escribir)
+agent-harness memory status                    # full / assisted / unsupported / degraded
+agent-harness memory save --session handoff    # fuerza un checkpoint local determinista
+agent-harness memory resume                    # imprime la continuación de esta rama/worktree
+agent-harness memory learn --text "…" --evidence "…" --confidence 0.8 --approve
+agent-harness memory off                       # apaga hooks, comandos e inyección en todo el proyecto
+agent-harness knowledge-sync status            # ¿se sincronizan 01-TOOLS/ y docs/ por rsc/knowledge? y si no, por qué
+agent-harness knowledge-sync off               # deja de sincronizar el conocimiento en todo el proyecto (queda en .rsc.json)
+agent-harness sync --target claude,codex       # refresca skills/hooks gestionados desde la versión actual
+agent-harness backups                          # lista las instantáneas locales del proyecto
+agent-harness restore latest --dry-run         # previsualiza restaurar la más reciente
+agent-harness restore <snapshot-id>            # restaura una instantánea
+agent-harness upgrade --dry-run                # muestra los comandos npm + sync
+agent-harness uninstall postgresdb --dry-run   # previsualiza una desinstalación
+agent-harness worktrees new login              # fetch y .claude/worktrees/login en la rama login desde la rama por defecto de origin
+agent-harness worktrees new login --branch feat/login
+agent-harness worktrees                        # lista los worktrees cuyo trabajo ya está fusionado
+agent-harness worktrees reap --merged          # lista todos los worktrees fusionados y limpios…
+agent-harness worktrees reap --merged --confirm   # …y los borra de una vez (branch -d, nunca -D)
 ```
 
 ### Worktrees
 
-`rsc worktrees new <nombre>` ejecuta `git fetch origin` y corta la rama nueva desde
+`agent-harness worktrees new <nombre>` ejecuta `git fetch origin` y corta la rama nueva desde
 `origin/<por defecto>` (leída de `origin/HEAD`, o `main`/`master` si no hay), nunca desde un `main`
 local que puede ir muy atrás. Un worktree nace solo con lo que git versiona: los `.env` y las
 dependencias **no** se copian. Para preparar cada worktree nuevo, versiona un hook en
@@ -164,18 +164,18 @@ commit, ni uno cuya rama no se ha fusionado.
 ### Actualizar a mano
 
 ```bash
-npm install -g @damiangilgonzalez/harness@latest   # instalación global: trae el catálogo nuevo
-rsc sync                                           # refresca skills + hooks (detecta tu asistente)
-rsc upgrade --dry-run                              # enseña los comandos sin escribir nada
+npm install -g @damiangilgonzalez/agent-harness@latest   # instalación global: trae el catálogo nuevo
+agent-harness sync                                           # refresca skills + hooks (detecta tu asistente)
+agent-harness upgrade --dry-run                              # enseña los comandos sin escribir nada
 ```
 
-Con `npx` no hay nada que actualizar: `npx @damiangilgonzalez/harness@latest` siempre trae el
+Con `npx` no hay nada que actualizar: `npx @damiangilgonzalez/agent-harness@latest` siempre trae el
 último catálogo publicado. Cada `sync` hace antes una instantánea del proyecto, así que una
-actualización mala siempre se puede deshacer con `rsc backups` y `rsc restore`.
+actualización mala siempre se puede deshacer con `agent-harness backups` y `agent-harness restore`.
 
 ## Memoria de sesión
 
-En los asistentes locales soportados, rsc guarda un checkpoint del estado observable del
+En los asistentes locales soportados, agent-harness guarda un checkpoint del estado observable del
 repositorio en momentos seguros: rama, worktree, HEAD, rutas cambiadas, commits y estado del
 registro SDD. Cuando se abre una sesión nueva en el mismo checkout, ese estado se inyecta antes de
 la primera acción del agente. Una edición terminada se conserva aunque el cliente anterior se
@@ -183,14 +183,14 @@ cerrara antes de su evento normal de fin de sesión.
 
 - **Completa:** Claude Code, Codex, Gemini CLI y OpenCode. Codex pide revisar y confiar en el hook
   del proyecto una vez con `/hooks`; hasta entonces `doctor` avisa de que falta esa confianza.
-- **Asistida:** Cursor de escritorio. Su hook de arranque no espera, así que rsc instala además una
+- **Asistida:** Cursor de escritorio. Su hook de arranque no espera, así que agent-harness instala además una
   regla local siempre activa que hace la lectura antes de actuar.
 - **Nunca en la nube:** Cursor Cloud, Codex Cloud, agentes remotos, almacenamiento en la nube y
   sincronización no están soportados a propósito. La memoria no hace ninguna petición de red.
 
 El diario nunca guarda prompts, respuestas, salidas de herramientas, contenido de ficheros ni
 secretos. Vive en una ruta local excluida de git, se queda 30 días e inyecta como mucho 4.096
-bytes. `rsc memory off` apaga toda la memoria del proyecto; `rsc memory on` la vuelve a encender.
+bytes. `agent-harness memory off` apaga toda la memoria del proyecto; `agent-harness memory on` la vuelve a encender.
 
 ## Sincronización del conocimiento
 
@@ -200,7 +200,7 @@ segundo plano a la rama `rsc/knowledge` de `origin` (con `[skip ci]`). Antes de 
 que han subido los compañeros baja a tu rama de trabajo. Llega a `main` dentro de las PRs normales
 y nunca se comitea en una rama principal cerrada para el agente (CI, despliegue o equipo). Nunca
 sube código, un commit que no sea suyo ni el perfil personal. Es un hook aparte de la memoria:
-`rsc memory off` no la apaga, y `rsc knowledge-sync off` la apaga para todo el proyecto.
+`agent-harness memory off` no la apaga, y `agent-harness knowledge-sync off` la apaga para todo el proyecto.
 «Recuerda esto» guarda el hecho en su página de `docs/wiki/` y dice la ruta. Guía completa:
 [la memoria del harness](como-funciona/memoria.md).
 
@@ -230,12 +230,12 @@ por ejemplo en una máquina lenta o en los tests.
 
 Dos caras, un catálogo (`manifest.json`):
 
-- **En la terminal:** `rsc` y `rsc consult` puntúan el catálogo contra tus palabras (TF-IDF
+- **En la terminal:** `agent-harness` y `agent-harness consult` puntúan el catálogo contra tus palabras (TF-IDF
   multilingüe combinado con pesos exactos de tags e ids y sinónimos de intención), lo mezclan con lo
   que detectan en tu repo y lo amplían con el `recommends` de cada skill.
 - **En el chat:** `rsc-suggest` es una skill mínima siempre activa. Cuando una tarea se beneficiaría
   de una skill que no tienes, la nombra y, con una confirmación de una palabra, ejecuta
-  `rsc add <id>` por ti. Es parte del suelo: se instala con todos los perfiles.
+  `agent-harness add <id>` por ti. Es parte del suelo: se instala con todos los perfiles.
 
 La detección del repo asocia señales reales a skills: `package.json` + `next` → `nextjs`;
 `go.mod` → `go`; `pyproject.toml` → `fastapi`; `*.sql`/`prisma/` → `postgresdb`;
@@ -286,7 +286,7 @@ Las superficies más ricas son, a propósito, más estrechas que el soporte de s
 
 `manifest.json` es el inventario público generado: 36 agentes (6 base + 30 especialistas
 selectivos) y 43 entradas de comando (10 fijas + 33 alias de stack). "No soportado" significa que
-rsc no escribe nada para esa superficie; no imita una función del proveedor con un fichero sin
+agent-harness no escribe nada para esa superficie; no imita una función del proveedor con un fichero sin
 verificar.
 
 ## Formato de una skill
@@ -325,23 +325,23 @@ está desactualizado o si el número de skills no cuadra. Añadir una skill es: 
 `skills/<id>/SKILL.md` con `tags` y `recommends`, ejecutar `npm run manifest` y listo. La rúbrica
 con la que se mide es `scripts/skill-rubric.md`.
 
-Los bugs, por las [issues de GitHub](https://github.com/damiangilgonzalez1995/rsc-harness/issues);
+Los bugs, por las [issues de GitHub](https://github.com/damiangilgonzalez1995/agent-harness/issues);
 las PRs que arreglan patrones de detección, endpoints de proveedores o erratas son bienvenidas.
 
 ## Skills externas (descargadas, no copiadas)
 
 Hay skills de terceros que el paquete **no lleva dentro**: `external/skills.json` guarda solo de dónde salen
 (`repo`, un `commit` completo, la lista de ficheros y el `sha256` de cada uno), una descripción escrita aquí y
-su licencia. Al instalarlas, `rsc add`, `rsc install` y `rsc update` las bajan de `raw.githubusercontent.com`
+su licencia. Al instalarlas, `agent-harness add`, `agent-harness install` y `agent-harness update` las bajan de `raw.githubusercontent.com`
 por ese commit, verifican cada fichero contra su hash y solo entonces las dejan en `.rsc/skills/<id>`; un hash
 que no cuadra, un 404 o un corte de red saltan esa skill con un aviso
-(`⚠️ no se pudo instalar <id>: …; reintenta con rsc add <id>`) y el resto sigue.
+(`⚠️ no se pudo instalar <id>: …; reintenta con agent-harness add <id>`) y el resto sigue.
 
 - Llegan por los perfiles de su dominio (campo `profiles` de su entrada) y por el suelo del flujo de código
-  cuando el gate las nombra; nunca por el suelo por defecto. `rsc catalog` y `rsc list` las marcan con
+  cuando el gate las nombra; nunca por el suelo por defecto. `agent-harness catalog` y `agent-harness list` las marcan con
   `externa · repo@commit · licencia`.
-- La procedencia queda en `.rsc/external.lock.json`; `rsc doctor` la lee (no son «skills tuyas»), avisa de un commit
-  desfasado y de una carpeta que falta, y `rsc uninstall` / `rsc purge` no dejan rastro.
+- La procedencia queda en `.rsc/external.lock.json`; `agent-harness doctor` la lee (no son «skills tuyas»), avisa de un commit
+  desfasado y de una carpeta que falta, y `agent-harness uninstall` / `agent-harness purge` no dejan rastro.
 - `RSC_EXTERNAL_OFFLINE=1` las salta sin intentar la red.
 - Para fijar o subir una (solo mantenedores): `node scripts/external-pin.js <id> <commit-de-40> --repo owner/name --path carpeta --license MIT --description "…"`.
   Baja los ficheros, calcula los hashes, enseña la licencia de la raíz del repo y el diff contra el commit anterior,
@@ -358,7 +358,7 @@ Casi todo el catálogo se escribe aquí. Estas no, y conservan el crédito de su
 | `design-eng` · `animate` · `animate-expo` · `review-animations` · `improve-animations` · `find-animation-opportunities` · `animation-vocabulary` · `apple-design` · `prototype` · `pick-ui-library` · `write-swift` · `ask-sonner` | [emilkowalski/skills](https://github.com/emilkowalski/skills), de Emil Kowalski, commit `d23d7f8` | MIT |
 | parte del corpus de señales de IA en `design` | [Leonxlnx/taste-skill](https://github.com/Leonxlnx/taste-skill) | MIT |
 
-Adaptadas, no copiadas: cada una lleva frontmatter de rsc, evals de enrutado, traspasos a sus
+Adaptadas, no copiadas: cada una lleva frontmatter de agent-harness, evals de enrutado, traspasos a sus
 hermanas y, donde declara una regla obligatoria, un comprobador con su test. El nivel de oficio es
 del autor original. Si quieres la fuente del material de movimiento y no esta adaptación, ve a
 [animations.dev](https://animations.dev/).

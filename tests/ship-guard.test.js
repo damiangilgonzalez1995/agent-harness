@@ -55,7 +55,7 @@ test('árbol sucio en una rama empujada: no se deniega, se sugiere un worktree',
   assert.equal(decision(out), 'allow', 'un árbol sucio ya no es motivo para denegar');
   const ctx = out.hookSpecificOutput.additionalContext;
   assert.match(ctx, /git worktree add \.claude\/worktrees\/<name> -b <branch> origin\/main/);
-  assert.match(ctx, /npx @damiangilgonzalez\/harness worktrees new <name>/);
+  assert.match(ctx, /npx @damiangilgonzalez\/agent-harness worktrees new <name>/);
   assert.match(ctx, /do not commit, stash or discard them/);
 });
 

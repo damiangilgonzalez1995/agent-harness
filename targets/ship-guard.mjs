@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// rsc Ship guard (claude). Wired by targets/claude.js onto PreToolUse (matcher Bash|PowerShell)
+// agent-harness Ship guard (claude). Wired by targets/claude.js onto PreToolUse (matcher Bash|PowerShell)
 // as `node ...` so it runs on every platform including Windows.
 //   argv[2] = absolute project root   stdin = PreToolUse hook JSON
 //
@@ -96,7 +96,7 @@ const worktreeHint = dirty && dirty.length > 0
   ? `The working tree on "${branch}" has uncommitted changes, and they may be the user's, not yours: ` +
     `do not commit, stash or discard them to make room. If git refuses the switch, work in a separate ` +
     `worktree instead: \`git worktree add .claude/worktrees/<name> -b <branch> origin/main\` ` +
-    `(or \`npx @damiangilgonzalez/harness worktrees new <name>\`).`
+    `(or \`npx @damiangilgonzalez/agent-harness worktrees new <name>\`).`
   : '';
 function hint() {
   if (!worktreeHint) allow();

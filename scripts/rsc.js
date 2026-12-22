@@ -27,25 +27,25 @@ import { applyAcceptedOnboarding, verifyOnboarding, ensureHarnessSkeleton, harne
 
 const rawArgv = process.argv.slice(2);
 
-// `rsc --version` — answered before anything else runs, offline, and in a shape a bug report can
+// `agent-harness --version` — answered before anything else runs, offline, and in a shape a bug report can
 // paste. Two numbers because there are two things: the CLI you just ran, and the harness this
 // project was built with. When they differ the project is running old hooks, and a fix that was
 // published may simply not be here yet.
 if (['--version', '-v', 'version'].includes(rawArgv[0])) {
   const v = versionReport(process.cwd());
-  const lines = [`rsc ${v.cli}`];
+  const lines = [`agent-harness ${v.cli}`];
   if (v.installed) lines.push(`installed in this project: ${v.installed}${v.behind ? ' (behind)' : ''}`);
   else lines.push('installed in this project: none');
-  if (v.behind) lines.push('This project runs older hooks than this CLI. To catch up, run here:', '  npx @damiangilgonzalez/harness@latest');
+  if (v.behind) lines.push('This project runs older hooks than this CLI. To catch up, run here:', '  npx @damiangilgonzalez/agent-harness@latest');
   process.stdout.write(`${lines.join('\n')}\n`);
   process.exit(0);
 }
-// `rsc --help` — answered before anything runs, like --version. It used to fall through to the bare
+// `agent-harness --help` — answered before anything runs, like --version. It used to fall through to the bare
 // command, which in a project with a harness means "sync it": asking for help rewrote files (#27).
 const USAGE = [
-  'Use: npx @damiangilgonzalez/harness onboard | reassess | add <id...> | install --profile <p> | consult "<text>" | list | capabilities [--full|gap-log] | audit | registry refresh | doctor | sync | memory <on|off|status|save|resume|learn|metrics> | sello <on|off|status|…> | worktrees [new <nombre> [--branch <rama>] | reap [path|--merged] [--confirm]] | backups | restore <id|latest> | upgrade | repair | uninstall <id> | purge | recipes <list|show <id>|get <id> --to <dir>> | design-md <list|get|check>',
+  'Use: npx @damiangilgonzalez/agent-harness onboard | reassess | add <id...> | install --profile <p> | consult "<text>" | list | capabilities [--full|gap-log] | audit | registry refresh | doctor | sync | memory <on|off|status|save|resume|learn|metrics> | sello <on|off|status|…> | worktrees [new <nombre> [--branch <rama>] | reap [path|--merged] [--confirm]] | backups | restore <id|latest> | upgrade | repair | uninstall <id> | purge | recipes <list|show <id>|get <id> --to <dir>> | design-md <list|get|check>',
   'Any command takes --target <claude|codex|cursor|copilot|gemini|…> (comma-separate for several)',
-  '   → without it, rsc uses the assistant already installed here; if two are, it asks instead of guessing.',
+  '   → without it, agent-harness uses the assistant already installed here; if two are, it asks instead of guessing.',
   '',
 ].join('\n');
 if (['--help', '-h', 'help'].includes(rawArgv[0])) {
@@ -105,7 +105,7 @@ function onboardingRequired(raw, action = 'onboard') {
     code: 'RSC_ONBOARDING_REQUIRED',
     schemaVersion: 1,
     missing: missingOnboardingFields(raw),
-    recovery: `Run npx @damiangilgonzalez/harness@latest ${action} --technical-level <non-technical|mixed|technical> --accompaniment <L0|L1|L2|L3> --project-kind <software|operations|research|content|mixed> --goal "<what you want>" --target <assistant>`,
+    recovery: `Run npx @damiangilgonzalez/agent-harness@latest ${action} --technical-level <non-technical|mixed|technical> --accompaniment <L0|L1|L2|L3> --project-kind <software|operations|research|content|mixed> --goal "<what you want>" --target <assistant>`,
   };
   console.error(`RSC_ONBOARDING_REQUIRED ${JSON.stringify(payload)}`);
   process.exitCode = 2;
@@ -164,7 +164,7 @@ function renderPlan(plan, planId) {
   }
   if (plan.evidence.parentHarness) say(`Parent harness detected at ${plan.evidence.parentHarness}; it is not inherited by this plan.`);
   const pieces = [
-    'npx @damiangilgonzalez/harness@latest onboard',
+    'npx @damiangilgonzalez/agent-harness@latest onboard',
     `--technical-level ${plan.record.technicalLevel}`,
     `--accompaniment ${plan.record.accompaniment}`,
     `--project-kind ${plan.record.projectKind}`,
@@ -180,7 +180,7 @@ async function runOnboarding(targets) {
   const raw = onboardingInput(targets);
   if (isInteractive() && missingOnboardingFields(raw).length) {
     await banner(loadManifest().counts.skills);
-    say('Before rsc writes anything, it will learn how to help and show the exact harness plan.');
+    say('Before agent-harness writes anything, it will learn how to help and show the exact harness plan.');
     raw.technicalLevel ||= await select('How technical should the conversation be?', [
       { key: 'non-technical', label: 'Plain language — explain terms and avoid code jargon' },
       { key: 'mixed', label: 'Mixed — concise explanations with useful technical detail' },
@@ -221,7 +221,7 @@ async function runOnboarding(targets) {
     return;
   }
   const plan = buildOnboardingPlan(record, scanProject(process.cwd()));
-  // #275 — a folder where a catalog skill goes that rsc did not put is the user's own work. It goes
+  // #275 — a folder where a catalog skill goes that agent-harness did not put is the user's own work. It goes
   // INTO the plan, so the id they accept names it: an id made before that folder existed no longer
   // applies, and accepting is never consent to something the plan did not show.
   const replacesUserSkills = ownSkillPaths({ cwd: process.cwd(), targets: plan.policy.targets, skillIds: plan.policy.skills });
@@ -290,7 +290,7 @@ function runReassessment() {
   const manifest = readManifest();
   const plan = manifest?.onboarding?.plan;
   if (!plan) {
-    console.error('RSC_ONBOARDING_REQUIRED: no accepted onboarding receipt. Run npx @damiangilgonzalez/harness@latest onboard');
+    console.error('RSC_ONBOARDING_REQUIRED: no accepted onboarding receipt. Run npx @damiangilgonzalez/agent-harness@latest onboard');
     process.exitCode = 2;
     return;
   }
@@ -301,7 +301,7 @@ function runReassessment() {
   const record = recommendations[0].suggestedRecord || plan.record;
   say('Review a new plan; nothing has been installed:');
   say([
-    'npx @damiangilgonzalez/harness@latest onboard',
+    'npx @damiangilgonzalez/agent-harness@latest onboard',
     `--technical-level ${record.technicalLevel}`,
     `--accompaniment ${record.accompaniment}`,
     `--project-kind ${record.projectKind}`,
@@ -343,7 +343,7 @@ function reportUnknown(ids) {
   const candidates = [...loadManifest().skills.map((skill) => skill.id), ...stackAgentNames()];
   for (const id of ids) {
     const close = [...candidates].sort((a, b) => editDistance(id, a) - editDistance(id, b) || a.localeCompare(b)).slice(0, 3);
-    console.error(`rsc: unknown skill or agent '${id}'. Closest: ${close.join(', ')}`);
+    console.error(`agent-harness: unknown skill or agent '${id}'. Closest: ${close.join(', ')}`);
   }
   process.exitCode = 1;
   return true;
@@ -361,7 +361,7 @@ function flag(name) {
   return i >= 0 ? (argv[i + 1] || true) : undefined;
 }
 
-// Remove everything rsc installed in this project (skills, hooks, .rsc/), across
+// Remove everything agent-harness installed in this project (skills, hooks, .rsc/), across
 // every assistant. Keeps docs/ unless --with-docs. `purge` / `uninstall --all`.
 async function runPurge(dryRun, withDocs) {
   const removed = await purge({ cwd: process.cwd(), withDocs, dryRun });
@@ -415,7 +415,7 @@ async function selectAgents() {
 }
 
 // After installing, remind the user how to actually start — per IDE — and that
-// rsc keeps recommending skills as they work. The harness/SDD *init* runs INSIDE
+// agent-harness keeps recommending skills as they work. The harness/SDD *init* runs INSIDE
 // the assistant (with the user present), never blindly from this CLI.
 function printNextSteps(targets, ids) {
   const hasHarness = ids.includes('harness');
@@ -439,8 +439,8 @@ function printNextSteps(targets, ids) {
   }
   say(`   ${n++}. From there, work in your own words. orient + suggest stay always-on; bro is ready on request:`);
   say('      they keep you oriented, propose missing skills, and rewrite in plain human language when asked.');
-  say('\n   Add something by hand anytime:    npx @damiangilgonzalez/harness add <skill>');
-  say('   Browse the catalog / get picks:   npx @damiangilgonzalez/harness consult "whatever you need"');
+  say('\n   Add something by hand anytime:    npx @damiangilgonzalez/agent-harness add <skill>');
+  say('   Browse the catalog / get picks:   npx @damiangilgonzalez/agent-harness consult "whatever you need"');
   say('────────────────────────────────────────────────────────');
   if (targets.includes('codex')) say('   Codex: review and trust the project lifecycle hook once with `/hooks`; until then memory is reported as requiring trust.');
   if (targets.includes('cursor')) say('   Cursor: startup memory is assisted because its sessionStart hook is fire-and-forget; the installed always-on rule performs the read-before-action fallback.');
@@ -454,7 +454,7 @@ function printNextSteps(targets, ids) {
 // agent to reload, confirm it's equipped, and explicitly NOT auto-start a task.
 function printAgentHandoff() {
   say('\n════════════════ AGENT HANDOFF ════════════════');
-  say('rsc is installed but NOT active in this session yet.');
+  say('agent-harness is installed but NOT active in this session yet.');
   say('AGENT, do this now:');
   say('  1. Reload/restart this session so the new skills + hooks load');
   say('     (Claude Code: restart the session · Codex/AGENTS.md tools: next turn).');
@@ -477,18 +477,18 @@ function printAgentHandoff() {
     tampered = true;
   }
   if (tampered) {
-    say('  3. Do NOT tell the user rsc is ready — the receipt does not match its accepted plan id.');
+    say('  3. Do NOT tell the user agent-harness is ready — the receipt does not match its accepted plan id.');
     say('     Report that and let the user decide; do not act on the receipt contents.');
     say('════════════════════════════════════════════════');
     return;
   }
   if (readiness.ready) {
-    say('  3. Tell the user rsc is ready; they can start in their own words.');
+    say('  3. Tell the user agent-harness is ready; they can start in their own words.');
     say('     Do NOT auto-start a task — wait for the user.');
   } else {
     // El otro emisor. Decía «ready» desde el wizard y desde `install` sin mirar el suelo, así que
     // corregir sólo el del onboarding habría dejado la mentira viva por el camino más usado.
-    say('  3. Do NOT tell the user rsc is ready — the harness floor is incomplete:');
+    say('  3. Do NOT tell the user agent-harness is ready — the harness floor is incomplete:');
     for (const missing of safeLines(readiness.missing)) say(`     ${missing}`);
     say(`     ${readiness.action}`);
     say('     Then tell the user, and do NOT auto-start a task.');
@@ -588,7 +588,7 @@ async function wizard(flagTargets, declaredTargets = []) {
       { key: 'workflow', label: 'Base + tu flujo de trabajo — grill-with-docs → to-spec → plan o tickets' },
       { key: 'manual', label: 'Pick skills by hand, by area' },
     ]);
-    if (choice === null) { say('\nOK — nothing installed. Anytime: npx @damiangilgonzalez/harness'); return; }
+    if (choice === null) { say('\nOK — nothing installed. Anytime: npx @damiangilgonzalez/agent-harness'); return; }
     if (choice === 'update') return syncDeclared(declaredTargets);
 
     let ids;
@@ -637,11 +637,11 @@ async function wizard(flagTargets, declaredTargets = []) {
 async function guardCollisions(targets, ids) {
   const hit = [...new Set(targets.flatMap((t) => collisions({ target: t, skillIds: ids })))];
   if (!hit.length) return true;
-  say(`\n⚠️  These are already here and rsc did not put them — they look like your own work:`);
+  say(`\n⚠️  These are already here and agent-harness did not put them — they look like your own work:`);
   for (const id of hit) say(`     ${id}`);
   say('   Installing would replace them. A backup is kept, but you would have to know to restore it.');
   if (!isInteractive()) {
-    console.error('rsc: refusing to overwrite hand-written skills. Rename them, or re-run with --force.');
+    console.error('agent-harness: refusing to overwrite hand-written skills. Rename them, or re-run with --force.');
     process.exitCode = 1;
     return false;
   }
@@ -707,8 +707,8 @@ async function main() {
       targets = picked;
     } else {
       console.error(
-        `rsc: ${resolved.ambiguous.join(' and ')} are both installed here, so I will not guess.\n` +
-        `     Say which one:  npx @damiangilgonzalez/harness ${cmd} --target ${resolved.ambiguous[0]}`,
+        `agent-harness: ${resolved.ambiguous.join(' and ')} are both installed here, so I will not guess.\n` +
+        `     Say which one:  npx @damiangilgonzalez/agent-harness ${cmd} --target ${resolved.ambiguous[0]}`,
       );
       process.exitCode = 1;
       return;
@@ -838,7 +838,7 @@ async function main() {
     }
     case 'doctor': {
       const report = doctor({ target });
-      // #277 — an automation on top of rsc reads the exit code, not the prose.
+      // #277 — an automation on top of agent-harness reads the exit code, not the prose.
       if (!report.healthy) process.exitCode = 1;
       if (argv.includes('--json')) return void say(JSON.stringify(report, null, 2));
       printContextBudget(report.contextBudget);
@@ -858,15 +858,15 @@ async function main() {
         else rmSync(marker, { force: true });
         for (const t of targets) await syncInstalled({ target: t, cwd: root });
         say(sub === 'off'
-          ? 'rsc knowledge-sync off: 01-TOOLS/ and docs/ no longer sync on their own in this project. Commit .rsc.json so the team gets the same decision.'
-          : 'rsc knowledge-sync on: 01-TOOLS/ and docs/ go up when a turn ends and come down before each message. Commit .rsc.json so the team gets the same decision.');
+          ? 'agent-harness knowledge-sync off: 01-TOOLS/ and docs/ no longer sync on their own in this project. Commit .rsc.json so the team gets the same decision.'
+          : 'agent-harness knowledge-sync on: 01-TOOLS/ and docs/ go up when a turn ends and come down before each message. Commit .rsc.json so the team gets the same decision.');
         return;
       }
       if (sub === 'status') {
         const { knowledgeStatus } = await import('../targets/knowledge-sync.mjs');
         return void say(JSON.stringify(knowledgeStatus(root), null, 2));
       }
-      say('Use: npx @damiangilgonzalez/harness@latest knowledge-sync on|off|status');
+      say('Use: npx @damiangilgonzalez/agent-harness@latest knowledge-sync on|off|status');
       process.exitCode = 2;
       return;
     }
@@ -878,7 +878,7 @@ async function main() {
         const current = readManifest(root) || { version: 1, targets: targets || [], skills: [], agents: [], ownSkills: [], optOuts: [] };
         writeManifest(root, { ...current, memory: sub === 'off' ? false : { enabled: true } });
         for (const t of targets) await syncInstalled({ target: t, cwd: root });
-        say(`rsc memory ${sub}: ${sub === 'on' ? 'enabled' : 'disabled'} for this project (${targets.join(', ') || 'declaration only'}).`);
+        say(`agent-harness memory ${sub}: ${sub === 'on' ? 'enabled' : 'disabled'} for this project (${targets.join(', ') || 'declaration only'}).`);
         return;
       }
       const M = await import('../targets/session-memory-core.mjs');
@@ -914,7 +914,7 @@ async function main() {
         return void say(JSON.stringify(result, null, 2));
       }
       if (sub === 'metrics') return void say(JSON.stringify(M.metricsSummary({ cwd: root }), null, 2));
-      say('Use: npx @damiangilgonzalez/harness memory on|off|status|save [--session id]|resume [--json]|learn --text "…" --evidence "…" --scope project|global --confidence 0..1 --approve|metrics');
+      say('Use: npx @damiangilgonzalez/agent-harness memory on|off|status|save [--session id]|resume [--json]|learn --text "…" --evidence "…" --scope project|global --confidence 0..1 --approve|metrics');
       process.exitCode = 1;
       return;
     }
@@ -940,7 +940,7 @@ async function main() {
       const dry = argv.includes('--dry-run');
       const global = argv.includes('--global');
       const result = runUpgrade({ targets, dryRun: dry, global });
-      if (result.ran) say('Upgraded global @damiangilgonzalez/harness. Restart your shell if needed.');
+      if (result.ran) say('Upgraded global @damiangilgonzalez/agent-harness. Restart your shell if needed.');
       else say(`${dry ? 'Would run' : 'Upgrade guide'}: ${result.plan.installCommand}`);
       say(`After upgrade: ${result.plan.syncCommand}`);
       return;
@@ -956,27 +956,27 @@ async function main() {
         say(JSON.stringify(registryStatus(), null, 2));
         return;
       }
-      say('Use: npx @damiangilgonzalez/harness registry refresh | registry status');
+      say('Use: npx @damiangilgonzalez/agent-harness registry refresh | registry status');
       return;
     }
     case 'review': {
       // `review consolidate` — the deterministic half of the refuter panel (P1): the three lenses
       // often report one defect three ways, so grouping happens here, by location and evidence, and
       // only the unique serious findings go on to `finding-verifier`, which is judgement.
-      const USE = 'Use: npx @damiangilgonzalez/harness review consolidate [report.md|findings.json ...] [--json] [--window <lines>]\n  Without files it reads stdin. Each lens report carries its findings in ```json findings blocks.';
+      const USE = 'Use: npx @damiangilgonzalez/agent-harness review consolidate [report.md|findings.json ...] [--json] [--window <lines>]\n  Without files it reads stdin. Each lens report carries its findings in ```json findings blocks.';
       if (argv[1] !== 'consolidate') { say(USE); if (argv[1]) process.exitCode = 1; return; }
       const { readFileSync } = await import('node:fs');
       const R = await import('./lib/review-findings.js');
       const w = flag('window');
       const window = w === undefined ? R.DEFAULT_WINDOW : Number(w);
-      if (!Number.isInteger(window) || window < 0) { say(`rsc: --window takes a whole number of lines, got '${w}'.\n${USE}`); process.exitCode = 1; return; }
+      if (!Number.isInteger(window) || window < 0) { say(`agent-harness: --window takes a whole number of lines, got '${w}'.\n${USE}`); process.exitCode = 1; return; }
       const rest = argv.slice(2);
       const files = rest.filter((a, i) => !a.startsWith('--') && rest[i - 1] !== '--window');
       const sources = [];
       try {
         if (files.length) for (const f of files) sources.push([readFileSync(f, 'utf8'), f]);
         else if (!process.stdin.isTTY) sources.push([readFileSync(0, 'utf8'), 'stdin']);
-      } catch (e) { say(`rsc: cannot read ${e.path || 'stdin'} (${e.code || e.message}).`); process.exitCode = 1; return; }
+      } catch (e) { say(`agent-harness: cannot read ${e.path || 'stdin'} (${e.code || e.message}).`); process.exitCode = 1; return; }
       if (!sources.length) { say(USE); process.exitCode = 1; return; }
       const all = []; const errors = [];
       for (const [raw, src] of sources) {
@@ -1006,11 +1006,11 @@ async function main() {
         // is the project's own hook, because only the project knows what makes it runnable.
         const branchAt = argv.indexOf('--branch');
         const branch = branchAt >= 0 ? argv[branchAt + 1] : undefined;
-        if (branchAt >= 0 && (!branch || branch.startsWith('--'))) { say('rsc: --branch needs a branch name.'); process.exitCode = 1; return; }
+        if (branchAt >= 0 && (!branch || branch.startsWith('--'))) { say('agent-harness: --branch needs a branch name.'); process.exitCode = 1; return; }
         const name = argv.slice(2).find((a, i, all) => !a.startsWith('--') && all[i - 1] !== '--branch');
-        if (!name) { say('Use: npx @damiangilgonzalez/harness worktrees new <nombre> [--branch <rama>]'); process.exitCode = 1; return; }
+        if (!name) { say('Use: npx @damiangilgonzalez/agent-harness worktrees new <nombre> [--branch <rama>]'); process.exitCode = 1; return; }
         const out = W.createWorktree(root, name, { branch });
-        if (!out.created) { say(`rsc: ${out.reason}`); process.exitCode = 1; return; }
+        if (!out.created) { say(`agent-harness: ${out.reason}`); process.exitCode = 1; return; }
         if (!out.fetched) say(`⚠️  git fetch origin failed (${out.fetchError || 'no detail'}); starting from the last known ${out.base}, which may be stale.`);
         say(`✅ worktree ${out.path}`);
         say(`   branch ${out.branch}, from ${out.base}`);
@@ -1047,7 +1047,7 @@ async function main() {
             for (const c of merged) say(`  ${c.path}${c.branch ? ` (${c.branch})` : ''}`);
           }
           for (const c of held) say(W.describe(c));
-          if (merged.length) say('\nRemove them all:  npx @damiangilgonzalez/harness worktrees reap --merged --confirm');
+          if (merged.length) say('\nRemove them all:  npx @damiangilgonzalez/agent-harness worktrees reap --merged --confirm');
           return;
         }
         for (const c of merged) {
@@ -1093,9 +1093,9 @@ async function main() {
       say(`${candidates.length} worktree(s) whose work has landed:`);
       for (const c of candidates) say(W.describe(c));
       say('');
-      say('Remove the safe ones:  npx @damiangilgonzalez/harness worktrees reap');
-      say('Remove one by name:    npx @damiangilgonzalez/harness worktrees reap <path> [--confirm]');
-      say('Remove every merged:   npx @damiangilgonzalez/harness worktrees reap --merged [--confirm]');
+      say('Remove the safe ones:  npx @damiangilgonzalez/agent-harness worktrees reap');
+      say('Remove one by name:    npx @damiangilgonzalez/agent-harness worktrees reap <path> [--confirm]');
+      say('Remove every merged:   npx @damiangilgonzalez/agent-harness worktrees reap --merged [--confirm]');
       return;
     }
     case 'capabilities': {
@@ -1136,7 +1136,7 @@ async function main() {
         const where = o.repos.length ? ` · ${o.repos.map((r) => `${r.repo}×${r.n}`).join(', ')}` : '';
         say(`🔁 «${o.procedure}» visto ${o.seen} veces (${o.dates.join(', ')})${where}`);
         say(`   → ${o.kind}: ${o.why}`);
-        say(`   registra la decisión con: rsc capabilities gap-log --procedure "..." --verdict proposed-${o.kind === 'capability' ? 'capability' : 'accepted'}|proposed-declined`);
+        say(`   registra la decisión con: agent-harness capabilities gap-log --procedure "..." --verdict proposed-${o.kind === 'capability' ? 'capability' : 'accepted'}|proposed-declined`);
         if (rep.uncertain.length) {
           say(`   (${rep.uncertain.length} parecido(s) que NO se agruparon por debajo del umbral — deliberado)`);
         }
@@ -1260,14 +1260,14 @@ async function main() {
           const sello = S.readSello(root);
           if (sello.missing || sello.corrupt) { say(S.MESSAGES.notFrozen()); process.exitCode = 1; return; }
           const lines = Number(flag('lines'));
-          if (!Number.isFinite(lines) || lines <= 0) { say('Use: rsc sello budget --lines <N>'); process.exitCode = 1; return; }
+          if (!Number.isFinite(lines) || lines <= 0) { say('Use: agent-harness sello budget --lines <N>'); process.exitCode = 1; return; }
           S.writeSello(root, { ...sello, budget: { lines, declaredAt: new Date().toISOString() } });
           say(`📏 fix budget declared: ${lines} line(s). budget-check will hold the fix to it.`);
           return;
         }
         case 'budget-check': {
           const sello = S.readSello(root);
-          if (sello.missing || sello.corrupt || !sello.budget) { say('sello: no declared budget. Recover: run `rsc sello budget --lines <N>` BEFORE fixing.'); process.exitCode = 1; return; }
+          if (sello.missing || sello.corrupt || !sello.budget) { say('sello: no declared budget. Recover: run `agent-harness sello budget --lines <N>` BEFORE fixing.'); process.exitCode = 1; return; }
           const current = S.computeCandidate(root, S.readEffectiveConfig(root));
           const spent = S.budgetSpent(sello, current || { numstat: {} });
           if (spent <= sello.budget.lines) { say(`✅ within budget: ~${spent}/${sello.budget.lines} line(s).`); return; }
@@ -1333,7 +1333,7 @@ async function main() {
           return;
         }
         default:
-          say('Use: npx @damiangilgonzalez/harness sello on|off [--global]|status|freeze|approve --lenses a,b [--accept-partial-lenses]|block --reason "…"|budget --lines N|budget-check [--justify "…"]|check|report');
+          say('Use: npx @damiangilgonzalez/agent-harness sello on|off [--global]|status|freeze|approve --lenses a,b [--accept-partial-lenses]|block --reason "…"|budget --lines N|budget-check [--justify "…"]|check|report');
           return;
       }
     }
@@ -1370,13 +1370,13 @@ async function main() {
     case 'purge':
       return void (await runPurge(argv.includes('--dry-run'), argv.includes('--with-docs')));
     default:
-      say(`rsc: unknown command '${cmd}'.`);
+      say(`agent-harness: unknown command '${cmd}'.`);
       process.stdout.write(USAGE);
       process.exitCode = 1;
   }
 }
 
 main().catch((e) => {
-  console.error('rsc error:', e.message);
+  console.error('agent-harness error:', e.message);
   process.exit(1);
 });

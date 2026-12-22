@@ -26,7 +26,7 @@ Nobody wrote down **why** the winner was beautiful. Next time you ask for "the s
 If a `dna.json` already exists for the style named, you are in REUSE. Never re-derive a style that has a record.
 
 To find out which records exist — in either scope, without guessing at paths — run
-`npx @damiangilgonzalez/harness doctor --json` and read `designStartingPoint`. A record it reports as `unreadable`
+`npx @damiangilgonzalez/agent-harness doctor --json` and read `designStartingPoint`. A record it reports as `unreadable`
 is **not** a record you can reuse: say what is missing, do not use half of one.
 
 ## Hard rules (these are the skill)
@@ -84,7 +84,7 @@ The folder above makes the style **reusable**. Writing the record into the harne
 - A style captured before this convention still works from its folder. To bring it into the harness,
   write its record as the article above; nothing needs re-deriving.
 
-`npx @damiangilgonzalez/harness doctor` reports whether this harness has an identity, so the rule is not just prose.
+`npx @damiangilgonzalez/agent-harness doctor` reports whether this harness has an identity, so the rule is not just prose.
 
 Scaffold from `templates/` and validate before you claim it works:
 
@@ -135,7 +135,7 @@ Last line of every `PROMPT.md`, verbatim:
 ## Styles captured so far
 
 None ship with this harness. Captured styles live as their own folders under `~/.claude/skills/<slug>/`
-and as a record under `docs/wiki/brand/`. List them with `npx @damiangilgonzalez/harness doctor --json`
+and as a record under `docs/wiki/brand/`. List them with `npx @damiangilgonzalez/agent-harness doctor --json`
 (`designStartingPoint`); never assume a style exists because a name sounds familiar.
 
 Never merge two of them: the average of two good designs is a bad design.

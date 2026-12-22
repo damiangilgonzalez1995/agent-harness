@@ -85,7 +85,7 @@ test('doctor: un commit fijado distinto del instalado se marca y sugiere rsc add
   assert.equal(r.external.stale[0].id, 'ext-skill');
   assert.equal(r.external.stale[0].installed, SHA_A);
   assert.equal(r.external.stale[0].pinned, SHA_B);
-  assert.match(r.external.stale[0].action, /rsc add ext-skill/);
+  assert.match(r.external.stale[0].action, /agent-harness add ext-skill/);
   assert.equal(r.healthy, true, 'un commit desfasado es un aviso de actualización, no una rotura');
 });
 
@@ -96,7 +96,7 @@ test('doctor: si falta la carpeta de la externa se marca, sugiere rsc add y el a
   const r = report(cwd);
   assert.equal(r.external.missing.length, 1);
   assert.equal(r.external.missing[0].id, 'ext-skill');
-  assert.match(r.external.missing[0].action, /rsc add ext-skill/);
+  assert.match(r.external.missing[0].action, /agent-harness add ext-skill/);
   assert.equal(r.healthy, false);
 });
 

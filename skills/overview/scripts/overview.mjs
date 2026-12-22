@@ -887,7 +887,7 @@ function roadmapHtml(state) {
   const errors = Array.isArray(state.roadmapErrors) ? state.roadmapErrors : [];
   if (!due.length && !errors.length) return '';
   const items = due.map((r) => `<li><span class="m">${esc(r.milestone)}</span><code class="sk">${esc(r.skill)}</code>`
-    + `${r.installed === false ? `<code class="cmd">npx @damiangilgonzalez/harness@latest add ${esc(r.skill)}</code>` : ''}</li>`);
+    + `${r.installed === false ? `<code class="cmd">npx @damiangilgonzalez/agent-harness@latest add ${esc(r.skill)}</code>` : ''}</li>`);
   return `<section class="road" aria-label="Siguiente en el roadmap"><h2>Siguiente en el roadmap</h2>`
     + `${items.length ? `<ul>${items.join('')}</ul>` : ''}`
     + `${errors.length ? `<p class="warn">${esc(plural(errors.length, 'hito', 'hitos'))} del roadmap con errores, sin calcular: ${esc(errors.join(' · '))}</p>` : ''}</section>`;

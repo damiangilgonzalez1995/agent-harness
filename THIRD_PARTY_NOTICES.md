@@ -129,9 +129,9 @@ is added or bumped. See `docs/adr/ADR-001-entradas-externas-en-el-catalogo.md`.
 ### In the catalog today
 
 Not distributed here. Each one is downloaded from its repository at the commit pinned in `external/skills.json`
-(`rsc catalog` and `docs/catalogo.md` show `repo@commit` and the license next to it).
+(`agent-harness catalog` and `docs/catalogo.md` show `repo@commit` and the license next to it).
 
-| Skill | Repository | License | What `rsc` fetches |
+| Skill | Repository | License | What `agent-harness` fetches |
 | --- | --- | --- | --- |
 | `gemini-frontend-design` | https://github.com/google-gemini/demolab (`skills/gemini-frontend-design`) | Apache-2.0 | `SKILL.md` |
 | `modern-web-guidance` | https://github.com/GoogleChrome/modern-web-guidance (`skills/modern-web-guidance`) | Apache-2.0 | `SKILL.md` only. The guide corpus is not pinned: the skill reads it through the `modern-web-guidance` npm package |

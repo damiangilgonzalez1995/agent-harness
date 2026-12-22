@@ -59,7 +59,7 @@ Portada. Título grande y una frase.
 
 - Título: **harness**
 - Frase: *Tú decides qué construir. El harness le da a tu agente el método, la memoria y los reflejos.*
-- Pie pequeño: `npx @damiangilgonzalez/harness@latest` · Claude Code · 329 skills · 36 agentes
+- Pie pequeño: `npx @damiangilgonzalez/agent-harness@latest` · Claude Code · 329 skills · 36 agentes
 - Visual: un agente (un cursor o un pequeño robot de línea) dentro de un arnés de escalada hecho de
   cinco cintas de colores, una por pieza: memoria, herramientas, conocimiento, reglas y método.
 
@@ -218,7 +218,7 @@ una con su icono, su nombre en mono, *cuándo salta* y *qué hace*.
 
 **Instalar: un comando, cuatro preguntas, un plan que apruebas.** Cuatro pasos en horizontal:
 
-1. Terminal: `npx @damiangilgonzalez/harness@latest onboard`
+1. Terminal: `npx @damiangilgonzalez/agent-harness@latest onboard`
 2. **Cuatro preguntas:** nivel técnico · acompañamiento · tipo de proyecto · objetivo
 3. **El plan:** una lista con lo que se instala, lo que se aplaza y lo que se excluye, cada cosa
    con su porqué. Sello: *Nada se escribe sin tu sí.*
@@ -264,7 +264,7 @@ Nota: *Empiezas pequeño. El harness te propone una skill cuando la tarea la pid
 
 ### `readme-11-actualizar.png` · 1600 × 700
 
-**Un update, todos tus proyectos al día.** A la izquierda, una caja `npm @damiangilgonzalez/harness
+**Un update, todos tus proyectos al día.** A la izquierda, una caja `npm @damiangilgonzalez/agent-harness
 1.3.x`. De ella salen flechas a tres proyectos (ATI_PLATFORM, dog-funny, otro), cada uno con un
 mini terminal `npx … @latest` → *Update this project*. En cada proyecto, chips de lo que llega:
 *skills del método*, *hooks*, *mods*. Nota: *Respeta lo que quitaste a mano.*
@@ -278,7 +278,7 @@ mini terminal `npx … @latest` → *Update this project*. En cada proyecto, chi
 1. Tú: `git commit .rsc.json .claude/settings.json .claude/rsc-bootstrap.mjs`
 2. Compañero: `git clone` → abre Claude Code → el asistente avisa: *"Este proyecto declara un
    harness que aún no está construido aquí."*
-3. `npx @damiangilgonzalez/harness@<versión fijada> sync` → el mismo harness, la misma versión.
+3. `npx @damiangilgonzalez/agent-harness@<versión fijada> sync` → el mismo harness, la misma versión.
 
 Remate: *La versión va fijada: nunca `@latest` a escondidas.*
 
@@ -361,7 +361,7 @@ central lleva una **etiqueta de color** con el modo de activación:
 |---|---|---|
 | **1 · Wiki** `docs/wiki/` | `lo pides tú` — *«Recuerda que los pagos van por Stripe»* → el agente escribe `docs/wiki/pagos.md` y te dice la ruta. También la escriben skills que documentan (`harness`, `continuous-learning`). | **Cuando la tarea lo pide.** No se carga entera: `CLAUDE.md` le dice que existe `docs/wiki/index.md` y abre la página que necesita. |
 | **2 · Diario** `.rsc/memory/` | `automático` — los hooks apuntan rama, ficheros y commits. Nunca el texto de la conversación. | `automático` al abrir sesión: *«Retomas en feat/avisos…»* |
-| **3 · Lecciones** `.rsc/memory/lessons/` | `comando` — `rsc memory learn --text "…" --approve`. Sin `--approve` no se guarda. | `automático` al abrir sesión (hasta 5). |
+| **3 · Lecciones** `.rsc/memory/lessons/` | `comando` — `agent-harness memory learn --text "…" --approve`. Sin `--approve` no se guarda. | `automático` al abrir sesión (hasta 5). |
 | **4 · Memoria de Claude** `~/.claude/projects/` | `lo pides tú` — *«Recuerda que prefiero que me hables de tú»*. | `automático` al abrir sesión (`MEMORY.md`). |
 
 Al pie, una franja con dos ejemplos de chat lado a lado, como burbujas:
@@ -380,11 +380,11 @@ Remate: *Si el agente no te dice una ruta, no lo ha guardado.*
 **¿Algo raro? Un comando.** Terminal grande:
 
 ```
-$ npx @damiangilgonzalez/harness doctor
+$ npx @damiangilgonzalez/agent-harness doctor
 ✓ skills declaradas = instaladas
 ✓ hooks conectados una sola vez
 ✗ falta .claude/worktrees/ en .gitignore
-→ npx @damiangilgonzalez/harness repair
+→ npx @damiangilgonzalez/agent-harness repair
 ```
 
 Al lado, tres síntomas que lo justifican: *el hook se ejecuta dos veces*, *una skill desapareció*,

@@ -206,7 +206,7 @@ En ambas: cada decision dificil de revertir va a `write-adr`, en docs/adr/.</pre
   <ol class="rail">
     <li class="pt big k-mem"><span class="dot"></span><button><span class="t">La nota de ayer entra en el contexto<span class="s">Misma rama, veinte horas después.</span></span><span class="tag">memoria</span><span class="chev">▶</span></button>
       <div class="body"><p>Sin esto, el agente exploraría el repo desde cero o te preguntaría «¿por dónde íbamos?». Con esto lo sabe antes de tu primer mensaje.</p>
-      <h5>El agente recibe</h5><pre>[rsc local exact continuation]
+      <h5>El agente recibe</h5><pre>[agent-harness local exact continuation]
 branch: feat/busqueda
 head: c71e09a
 done: 📝 docs(adr): búsqueda con pgvector
@@ -244,7 +244,7 @@ Push them and open the PR with the `pr` skill before switching to the trunk.</pr
   <ol class="rail">
     <li class="pt big k-mem"><span class="dot"></span><button><span class="t">Abres en <code>fix/subtitulos</code>: la lección entra igual<span class="s">Las lecciones son del proyecto, no de la rama.</span></span><span class="tag">memoria</span><span class="chev">▶</span></button>
       <div class="body"><p>No hay nota de esta rama. El hook encuentra la del martes en el mismo directorio y la pasa como «cercana», no como continuación exacta. Las lecciones entran siempre.</p>
-      <h5>El agente recibe</h5><pre>[rsc local nearby continuation]
+      <h5>El agente recibe</h5><pre>[agent-harness local nearby continuation]
 branch: feat/busqueda
 files: aurora/search.py, aurora/tests/test_search.py, ...
 approved lesson (0.9): Los tests de aurora necesitan AURORA_MODE=mock; sin la variable fallan por falta de API key</pre></div></li>

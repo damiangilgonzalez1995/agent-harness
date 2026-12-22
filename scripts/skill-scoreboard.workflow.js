@@ -1,6 +1,6 @@
 export const meta = {
   name: 'skill-scoreboard',
-  description: 'Behaviorally evaluate several rsc skills in parallel (detect only, no fixing) and return each one\'s raw A/B grader signals for local scoring',
+  description: 'Behaviorally evaluate several agent-harness skills in parallel (detect only, no fixing) and return each one\'s raw A/B grader signals for local scoring',
   phases: [
     { title: 'Score' },
   ],

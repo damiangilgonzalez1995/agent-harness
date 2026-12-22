@@ -1,6 +1,6 @@
 # Evals — sales-pipeline
 
-`cases.yaml` is run by the rsc eval harness. The `should_trigger` and
+`cases.yaml` is run by the agent-harness eval harness. The `should_trigger` and
 `should_not_trigger` prompts test the description router: each should-trigger
 prompt must load this skill, and each should-not-trigger prompt must route to
 the named real sibling (`forecasting`, `lead-gen`, `cold-outreach`,

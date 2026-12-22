@@ -110,7 +110,7 @@ Un sub-agente que busca problemas puede exagerar uno. Antes de agregar, **dentro
 por separado** (nunca mezclando Estándares con Spec):
 
 1. **Agrupar.** Cada reporte trae su bloque ` ```json findings ` (esquema en el paso 4). Guarda
-   cada reporte y ejecuta `npx @damiangilgonzalez/harness review consolidate <reporte>`. Junta los
+   cada reporte y ejecuta `npx @damiangilgonzalez/agent-harness review consolidate <reporte>`. Junta los
    duplicados y baja a pregunta un blocker o should-fix sin `file:line` o sin escenario de fallo.
 2. **Verificar.** Cada hallazgo que marque `verify` va al agente **`finding-verifier`** (si el
    proyecto no lo tiene, a un `general-purpose` con esa misma postura): contexto limpio, parte de que

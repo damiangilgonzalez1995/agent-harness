@@ -20,7 +20,7 @@ rejects it. It counts inside the same maximum of three candidates, not on top of
 
 ## 2. Use it
 
-From the project, with no install: `npx @damiangilgonzalez/harness design-md <command>`. Inside the
+From the project, with no install: `npx @damiangilgonzalez/agent-harness design-md <command>`. Inside the
 harness repo, `node skills/design/scripts/design-md.mjs <command>` does the same.
 
 | Command | Does |

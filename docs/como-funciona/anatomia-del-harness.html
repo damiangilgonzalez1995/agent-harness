@@ -123,7 +123,7 @@ footer{margin-top:120px;padding-top:32px;border-top:1px solid var(--line);color:
 <main>
 
 <header>
-  <div class="kicker">Cómo funciona por dentro · harness 1.3.6 · Claude Code</div>
+  <div class="kicker">Cómo funciona por dentro · agent-harness 1.4.0 · Claude Code</div>
   <h1>El harness trabaja en seis momentos de cada sesión, y casi siempre sin que lo veas</h1>
   <p class="lede">Qué ficheros ejecuta Claude Code solo, cuándo, qué texto le mete al agente y qué comandos para. Sacado de los scripts de <code>targets/</code>, que son los que se copian a <code>.rsc/</code> en tu proyecto.</p>
   <div class="meta">
@@ -430,8 +430,8 @@ Cambio de una linea, typo o ajuste de configuracion -> hazlo y di que te saltas 
 <!-- ===================== 6 · MANTENER ===================== -->
 <h2 id="mantener">doctor diagnostica; repair devuelve el harness a lo declarado</h2>
 <p class="prose"><code>doctor</code> compara lo que hay en tu proyecto con lo que dice el plan aceptado: hooks que faltan, skills cambiadas, plugins sin instalar. <code>repair</code> lo arregla, enseña antes lo que va a tocar, guarda copia y nunca pisa las skills que escribiste a mano.</p>
-<pre class="inject">npx @damiangilgonzalez/harness doctor
-npx @damiangilgonzalez/harness@latest repair --dry-run</pre>
+<pre class="inject">npx @damiangilgonzalez/agent-harness doctor
+npx @damiangilgonzalez/agent-harness@latest repair --dry-run</pre>
 
 <footer>
   Sigue con <a href="tres-sesiones-con-memoria.html">Tres sesiones con memoria</a> (la misma maquinaria, contada como una historia) o vuelve al <a href="../../README.md#cómo-trabajamos-de-principio-a-fin">README</a>.

@@ -1,6 +1,6 @@
 // agents-md-shadow.js — keep the always-on body from arriving twice in Claude Code.
 //
-// THE DEFECT. rsc delivers its always-on layer through two different surfaces, one per
+// THE DEFECT. agent-harness delivers its always-on layer through two different surfaces, one per
 // assistant family:
 //   - Claude Code  → a SessionStart hook (targets/claude.js) that PRINTS suggest's body.
 //   - AGENTS.md family (codex, opencode, amp, jules, zed) → the body is written INTO the
@@ -27,7 +27,7 @@
 // hook as the single source of the always-on body, and leaves AGENTS.md to the assistants it
 // was written for. No version sniffing, no guess, same bytes on every client.
 //
-// The shadow deliberately does NOT `@AGENTS.md`-import: the import would expand the rsc block
+// The shadow deliberately does NOT `@AGENTS.md`-import: the import would expand the agent-harness block
 // into context and recreate the duplication it exists to prevent.
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, parse } from 'node:path';
@@ -48,9 +48,9 @@ Claude Code reads this file. Every other assistant wired in this project reads \
 Project instructions for Claude Code go below.
 
 <!--
-  Why rsc created this file
+  Why agent-harness created this file
   =========================
-  rsc's always-on layer reaches Claude Code through its SessionStart hook, and reaches the
+  agent-harness's always-on layer reaches Claude Code through its SessionStart hook, and reaches the
   AGENTS.md-family assistants through the root AGENTS.md. From Claude Code 2.1.277, a project
   with no CLAUDE.md is read through AGENTS.md directly — which would deliver that same body a
   second time, every session. The existence of this file is what prevents it.
@@ -58,8 +58,8 @@ Project instructions for Claude Code go below.
   Do NOT add "@AGENTS.md" here: the import would expand the always-on block into context and
   bring the duplication back.
 
-  rsc removes this file on uninstall while it is still untouched. Edit it and it is yours —
-  rsc then leaves it alone, and it keeps doing its job just as well.
+  agent-harness removes this file on uninstall while it is still untouched. Edit it and it is yours —
+  agent-harness then leaves it alone, and it keeps doing its job just as well.
 -->
 `;
 
@@ -81,7 +81,7 @@ function claudeMdAboveOrAt(root) {
 }
 
 // Is the Claude Code target wired in this project? Same predicate session-start.mjs and doctor
-// use: an rsc command in .claude/settings.json. The backslash normalization is not cosmetic —
+// use: an agent-harness command in .claude/settings.json. The backslash normalization is not cosmetic —
 // a Windows install stores the path with separators that JSON escapes as pairs, and reading only
 // for `.rsc/` answered "not wired" on the exact platform where duplication hurt most.
 function claudeWired(root) {
@@ -92,14 +92,14 @@ function claudeWired(root) {
   } catch { return false; }
 }
 
-// Does the root AGENTS.md carry rsc's always-on block (as opposed to being the user's own prose)?
+// Does the root AGENTS.md carry agent-harness's always-on block (as opposed to being the user's own prose)?
 function agentsMdCarriesBody(root) {
   try { return readFileSync(join(root, 'AGENTS.md'), 'utf8').includes(SUGGEST_MARK); } catch { return false; }
 }
 
 /**
  * Write the shadow CLAUDE.md when — and only when — this project is in the configuration that
- * duplicates: Claude Code wired, the root AGENTS.md carrying rsc's block, and no CLAUDE.md of
+ * duplicates: Claude Code wired, the root AGENTS.md carrying agent-harness's block, and no CLAUDE.md of
  * any form at the root or above it.
  *
  * Called from BOTH adapters' wireHook. Installs run one target per call, so whichever of the two
@@ -122,7 +122,7 @@ export function ensureShadowClaudeMd(projectRoot) {
 /**
  * Where the shadow would go, or null when this project does not need one — the decision without
  * the write, so the installer can declare the file BEFORE it exists. A path this returns but the
- * install plan omits is a file no --dry-run mentions and no `rsc restore` can bring back.
+ * install plan omits is a file no --dry-run mentions and no `agent-harness restore` can bring back.
  *
  * @param assumeClaudeWired for a claude install in flight: settings.json names the project as
  * wired only after wireHook writes it, so at plan time the answer has to be assumed, not read.
@@ -139,7 +139,7 @@ export function shadowTarget(projectRoot, { assumeClaudeWired = false } = {}) {
 /**
  * Take back exactly what we gave: remove the shadow only while it is byte-identical to what
  * ensureShadowClaudeMd wrote. The moment the user edits it, it is their project instructions —
- * uninstalling rsc must not delete those. Same discipline _md-block.js applies to its block.
+ * uninstalling agent-harness must not delete those. Same discipline _md-block.js applies to its block.
  *
  * @returns the path removed, or null.
  */

@@ -138,7 +138,7 @@ test('si la descarga falla: aviso claro, el resto se instala y el id no queda co
   const { external, messages } = setup({ fail: 'sin conexión' });
   const state = await applyInstall({ skillIds: ['orient', 'bro', 'ext-skill'], target: 'claude', cwd, external });
 
-  assert.ok(messages.includes('⚠️ no se pudo instalar ext-skill: sin conexión; reintenta con rsc add ext-skill'), messages.join('\n'));
+  assert.ok(messages.includes('⚠️ no se pudo instalar ext-skill: sin conexión; reintenta con agent-harness add ext-skill'), messages.join('\n'));
   assert.deepEqual(state.externalFailures, [{ id: 'ext-skill', reason: 'sin conexión' }]);
   assert.ok(existsSync(join(cwd, '.claude', 'skills', 'orient', 'SKILL.md')), 'el resto sigue');
   assert.ok(existsSync(join(cwd, '.claude', 'skills', 'bro', 'SKILL.md')));
@@ -327,7 +327,7 @@ test('update: una externa del suelo del flujo se descarga con sync, y si falla e
     const { external, messages } = setup({ fail: 'sin red' });
     const r = await syncInstalled({ target: 'claude', home: cwd, cwd, external, codeFlowFloor: floor });
     assert.equal(r.externalFailures[0].id, 'ext-skill');
-    assert.match(messages.join('\n'), /reintenta con rsc add ext-skill/);
+    assert.match(messages.join('\n'), /reintenta con agent-harness add ext-skill/);
     assert.ok(existsSync(join(cwd, '.claude', 'skills', 'implement-spec', 'SKILL.md')), 'el resto del update sigue');
     assert.equal(existsSync(join(cwd, '.claude', 'skills', 'ext-skill')), false);
   }
@@ -371,7 +371,7 @@ test('rsc add --dry-run lista la descarga; rsc add sin red avisa y sale con 0', 
 
     const offline = inProj(['add', 'ext-skill', '--target', 'claude'], { RSC_EXTERNAL_OFFLINE: '1' });
     assert.equal(offline.status, 0, `${offline.stdout}\n${offline.stderr}`);
-    assert.match(`${offline.stdout}${offline.stderr}`, /⚠️ no se pudo instalar ext-skill: .*reintenta con rsc add ext-skill/);
+    assert.match(`${offline.stdout}${offline.stderr}`, /⚠️ no se pudo instalar ext-skill: .*reintenta con agent-harness add ext-skill/);
     assert.doesNotMatch(offline.stdout, /✅ Installed .*ext-skill/, 'no se anuncia como instalada una que no lo está');
     assert.equal(existsSync(join(proj, '.claude', 'skills', 'ext-skill')), false);
     assert.ok(existsSync(join(proj, '.claude', 'skills', 'suggest', 'SKILL.md')) || existsSync(join(proj, '.claude', 'skills', 'orient', 'SKILL.md')), 'el resto sí');

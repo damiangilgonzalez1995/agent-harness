@@ -1,6 +1,6 @@
-# El harness rsc explicado para cualquiera
+# El harness agent-harness explicado para cualquiera
 
-Este documento explica qué hace `rsc-harness` cuando lo instalas en un proyecto y trabajas con Claude Code. Sin tecnicismos. Cada sección tiene un dibujo y un ejemplo.
+Este documento explica qué hace `agent-harness` cuando lo instalas en un proyecto y trabajas con Claude Code. Sin tecnicismos. Cada sección tiene un dibujo y un ejemplo.
 
 Todo lo que se cuenta aquí se comprobó en dos proyectos reales en Windows los días 7 y 8 de septiembre de 2026.
 
@@ -10,7 +10,7 @@ Todo lo que se cuenta aquí se comprobó en dos proyectos reales en Windows los 
 
 Claude es un becario muy listo que llega a tu empresa el primer día. No conoce tu proyecto, no tiene normas, y puede meter la pata. Un **harness** es el kit de bienvenida: manual, normas, un cuaderno para apuntar lo que hizo y un supervisor que le frena antes de hacer algo peligroso.
 
-`rsc` es el que prepara ese kit y lo deja en la carpeta `.claude/` de tu proyecto.
+`agent-harness` es el que prepara ese kit y lo deja en la carpeta `.claude/` de tu proyecto.
 
 ```mermaid
 flowchart LR
@@ -43,7 +43,7 @@ Esto es lo que más confunde. Hay dos fases y en cada una trabaja gente distinta
 flowchart TD
     subgraph fase1["FASE 1 · Instalar (una vez)"]
         direction LR
-        tu1["👤 Tú escribes<br>npx @damiangilgonzalez/harness onboard"]:::trigger
+        tu1["👤 Tú escribes<br>npx @damiangilgonzalez/agent-harness onboard"]:::trigger
         wizard["📋 Wizard: 4 preguntas"]
         plan["📄 Plan con su código<br>(qué instala y por qué)"]:::decision
         acepta["👤 Tú aceptas"]:::trigger
@@ -113,9 +113,9 @@ Un hook es un programa que Claude Code ejecuta cuando pasa algo. Lo que ese prog
 Ejemplo real. Cada vez que abres Claude Code en el proyecto, se ejecuta `session-start.mjs`. Ese programa mira si hace más de 14 días que no se revisa la lista de skills. Si es así, imprime esto:
 
 ```
-===== rsc skill audit =====
+===== agent-harness skill audit =====
 A skill audit is due (runs at most every 14 days).
-ACTION: run `npx @damiangilgonzalez/harness audit`.
+ACTION: run `npx @damiangilgonzalez/agent-harness audit`.
 ===========================
 ```
 
@@ -456,13 +456,13 @@ Aclaración frecuente: el aviso de "CLAUDE.md demasiado largo" **no es una skill
 
 ## 11. Doctor y repair, con ejemplo
 
-`rsc doctor` es la revisión médica del kit. Lo lanzas tú en la terminal cuando algo va raro. No toca nada, solo informa.
+`agent-harness doctor` es la revisión médica del kit. Lo lanzas tú en la terminal cuando algo va raro. No toca nada, solo informa.
 
-Ejemplo típico: un compañero clona tu repo, abre Claude Code y no pasa nada. Ejecuta `doctor` y le dice: "settings.json menciona `.rsc/session-start.mjs` pero ese fichero no existe; ejecuta `rsc sync`". Eso pasa porque `.claude/settings.json` va en git pero `.rsc/` no. Sin `doctor`, se quedaría sin saber por qué el harness no arranca.
+Ejemplo típico: un compañero clona tu repo, abre Claude Code y no pasa nada. Ejecuta `doctor` y le dice: "settings.json menciona `.rsc/session-start.mjs` pero ese fichero no existe; ejecuta `agent-harness sync`". Eso pasa porque `.claude/settings.json` va en git pero `.rsc/` no. Sin `doctor`, se quedaría sin saber por qué el harness no arranca.
 
 También te dice cuánto contexto gasta el kit por sesión y por mensaje, y qué skills pesan más.
 
-`rsc repair` arregla lo que `doctor` encontró, con una regla: lo que solo devuelve el kit a como estaba (un enlace roto, un hook duplicado) lo hace solo tras un backup. Lo que cambiaría una decisión tuya (otra herramienta, desactivar un guarda) lo pregunta uno a uno.
+`agent-harness repair` arregla lo que `doctor` encontró, con una regla: lo que solo devuelve el kit a como estaba (un enlace roto, un hook duplicado) lo hace solo tras un backup. Lo que cambiaría una decisión tuya (otra herramienta, desactivar un guarda) lo pregunta uno a uno.
 
 ---
 

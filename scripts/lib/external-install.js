@@ -18,7 +18,7 @@ export async function defaultDownload(args) {
   return fetchExternalSkill(args);
 }
 
-export const externalWarning = (id, reason) => `⚠️ no se pudo instalar ${id}: ${reason}; reintenta con rsc add ${id}`;
+export const externalWarning = (id, reason) => `⚠️ no se pudo instalar ${id}: ${reason}; reintenta con agent-harness add ${id}`;
 
 // Lo que haría falta descargar para instalar `skillIds`: las externas cuya base no está al commit fijado.
 export function pendingExternalDownloads({ skillIds, catalog, cwd, baseVersions, ownIds = () => false }) {

@@ -171,6 +171,6 @@ test('code-review consolidates each axis on its own, and only CONFIRMED is prese
   const step = skill.slice(skill.indexOf('### 5. Verificar los graves'), skill.indexOf('### 6. Agregar'));
   assert.ok(step.length > 0, 'verification comes before aggregation');
   assert.match(step, /dentro de cada eje\s+por separado\*\*/);
-  assert.match(step, /npx @damiangilgonzalez\/harness review consolidate/);
+  assert.match(step, /npx @damiangilgonzalez\/agent-harness review consolidate/);
   assert.match(step, /`finding-verifier`[^]*Solo CONFIRMED se presenta como grave/);
 });

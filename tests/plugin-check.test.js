@@ -31,7 +31,7 @@ function claudeDir({ installed = {}, known = {} } = {}) {
 
 const MARKETS = {
   'hellosverre-mods': { source: { source: 'github', repo: 'hellosverre/claude-skins' } },
-  'harness-mods': { source: { source: 'github', repo: 'damiangilgonzalez1995/rsc-harness' } },
+  'harness-mods': { source: { source: 'github', repo: 'damiangilgonzalez1995/agent-harness' } },
 };
 
 test('un plugin activado que no está en installed_plugins.json queda pendiente', () => {
@@ -39,7 +39,7 @@ test('un plugin activado que no está en installed_plugins.json queda pendiente'
   const dir = claudeDir({ installed: { 'skins@hellosverre-mods': [{ scope: 'user' }] }, known: { 'hellosverre-mods': {} } });
   const p = pendingPlugins(root, dir);
   assert.deepEqual(p.plugins, ['context-bar@harness-mods']);
-  assert.deepEqual(p.marketplaces, [{ name: 'harness-mods', repo: 'damiangilgonzalez1995/rsc-harness' }]);
+  assert.deepEqual(p.marketplaces, [{ name: 'harness-mods', repo: 'damiangilgonzalez1995/agent-harness' }]);
 });
 
 test('un plugin retirado no se pide instalar aunque un settings.json viejo lo active', () => {
@@ -92,9 +92,9 @@ test('sin settings.json no hay nada pendiente y no rompe', () => {
 });
 
 test('los comandos añaden primero el marketplace y luego instalan con scope user', () => {
-  const cmds = pluginCommands({ plugins: ['context-bar@harness-mods'], marketplaces: [{ name: 'harness-mods', repo: 'damiangilgonzalez1995/rsc-harness' }] });
+  const cmds = pluginCommands({ plugins: ['context-bar@harness-mods'], marketplaces: [{ name: 'harness-mods', repo: 'damiangilgonzalez1995/agent-harness' }] });
   assert.deepEqual(cmds, [
-    'claude plugin marketplace add damiangilgonzalez1995/rsc-harness',
+    'claude plugin marketplace add damiangilgonzalez1995/agent-harness',
     'claude plugin install context-bar@harness-mods --scope user',
   ]);
   assert.equal(pluginNotice({ plugins: [], marketplaces: [] }), '');
@@ -110,7 +110,7 @@ test('el hook de inicio de sesión avisa mientras falten plugins y calla con .rs
       join(HERE, '..', 'skills', 'suggest', 'SKILL.md'), root], { encoding: 'utf8', env, input: '' });
     return r.stdout;
   };
-  assert.match(run(), /rsc plugins sin instalar[\s\S]*claude plugin install skins@hellosverre-mods --scope user/);
+  assert.match(run(), /agent-harness plugins sin instalar[\s\S]*claude plugin install skins@hellosverre-mods --scope user/);
   writeFileSync(join(root, '.rsc', '.no-plugin-check'), '');
-  assert.doesNotMatch(run(), /rsc plugins sin instalar/);
+  assert.doesNotMatch(run(), /agent-harness plugins sin instalar/);
 });

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // external-pin.js — herramienta de MANTENEDOR para fijar (o subir) una skill de terceros en
-// `external/skills.json`. No la llama el instalador ni ningún comando de `rsc`: viaja en el paquete porque
+// `external/skills.json`. No la llama el instalador ni ningún comando de `agent-harness`: viaja en el paquete porque
 // `scripts/` entero viaja, pero solo la usa quien mantiene el catálogo, y el cambio que produce se revisa
 // en un PR (ADR-001 D6).
 //
@@ -101,7 +101,7 @@ async function githubJson(url, { fetchImpl, token, timeoutMs }) {
   const expired = new Promise((_, reject) => { timer = setTimeout(() => { ctrl.abort(); reject(new Error('timeout')); }, timeoutMs); });
   try {
     const request = (async () => {
-      const headers = { accept: 'application/vnd.github+json', 'user-agent': 'rsc-harness-external-pin' };
+      const headers = { accept: 'application/vnd.github+json', 'user-agent': 'agent-harness-external-pin' };
       if (token) headers.authorization = `Bearer ${token}`;
       const res = await fetchImpl(url, { signal: ctrl.signal, headers });
       if (res.status !== 200) {

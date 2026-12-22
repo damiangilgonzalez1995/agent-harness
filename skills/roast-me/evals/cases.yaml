@@ -18,7 +18,7 @@ should_trigger:
     why: "Dual concern (prompt quality + cost) phrased as a question — maps directly to the two scores roast-me produces. No mention of 'roast' keyword."
 
   - prompt: "Analiza mis prompts de la última semana y dime dónde soy malo."
-    why: "Spanish-language request — rsc users write Spanish; routing must survive translation on meaning alone."
+    why: "Spanish-language request — agent-harness users write Spanish; routing must survive translation on meaning alone."
 
   - prompt: "Puntua els meus prompts i digue'm quins hàbits hauria de canviar."
     why: "Catalan-language request — a non-obvious language variant that must route on meaning, with no keyword resembling the skill id."

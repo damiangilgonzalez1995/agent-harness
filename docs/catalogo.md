@@ -3,7 +3,7 @@
 329 skills, agrupadas por lo que quieres hacer. Cada enlace abre la carpeta de la skill y su
 `SKILL.md`. Ninguna hace falta llamarla a mano: se activa sola cuando la tarea encaja.
 
-Para instalar una: `rsc add <id>`. Para que te recomiende: `rsc consult "lo que quieres hacer"`.
+Para instalar una: `agent-harness add <id>`. Para que te recomiende: `agent-harness consult "lo que quieres hacer"`.
 
 Las marcadas **externa · repo@commit · licencia** son de terceros: su código no viaja en este paquete. Al
 instalarlas se descargan de su repo, fijadas a ese commit y verificadas fichero a fichero por hash, y si
@@ -48,7 +48,7 @@ De terceros: **humanizer** *(externa · blader/humanizer@772ddef · MIT)*: reesc
 ## 📐 Spec-driven
 
 Dos skills que valen en cualquier fase, sea cual sea la cadena que construyó el código.
-`npx @damiangilgonzalez/harness install --profile core`.
+`npx @damiangilgonzalez/agent-harness install --profile core`.
 
 [source-grounded-development](../skills/source-grounded-development/) · [simplify-code](../skills/simplify-code/)
 

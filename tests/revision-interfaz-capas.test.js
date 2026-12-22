@@ -88,7 +88,7 @@ test('la línea para activar cada capa es la real: la versión de DevTools, el c
   const testers = OPTIONAL_PLUGINS.find((p) => p.id === 'web-agent-testers@web-agent-testers');
   assert.ok(body.includes(`claude plugin marketplace add ${testers.repo}@${testers.sha}`));
   assert.ok(body.includes(`claude plugin install ${testers.id} --scope user`));
-  assert.ok(body.includes('npx @damiangilgonzalez/harness@latest add modern-web-guidance'));
+  assert.ok(body.includes('npx @damiangilgonzalez/agent-harness@latest add modern-web-guidance'));
 });
 
 test('no copia ninguna regla de performance, de e2e-testing ni de las piezas de terceros: solo nombra al dueño', () => {

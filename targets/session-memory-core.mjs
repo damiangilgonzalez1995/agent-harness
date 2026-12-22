@@ -342,10 +342,10 @@ function nestedWorktreeOf(project, path) {
 
 function noticeText(info) {
   if (info.reason === 'placeholder-worklog') return null; // nothing the person needs to know
-  if (info.reason === 'tracked-worklog') return 'rsc memory: tracked worklog detected; using ignored local state instead.';
-  if (info.reason === 'untracked-worklog') return 'rsc memory: using the ignored wiki worklog store.';
-  if (info.reason === 'without-git') return 'rsc memory: running without git; branch and commit metadata are unavailable.';
-  if (info.reason === 'local-state-tracked') return 'rsc memory: .rsc memory was tracked; using git-private local state.';
+  if (info.reason === 'tracked-worklog') return 'agent-harness memory: tracked worklog detected; using ignored local state instead.';
+  if (info.reason === 'untracked-worklog') return 'agent-harness memory: using the ignored wiki worklog store.';
+  if (info.reason === 'without-git') return 'agent-harness memory: running without git; branch and commit metadata are unavailable.';
+  if (info.reason === 'local-state-tracked') return 'agent-harness memory: .rsc memory was tracked; using git-private local state.';
   // The ordinary case (no wiki worklog, local state) is not news: said to every new clone it was noise
   // (second team simulation), like the placeholder case above.
   return null;
@@ -376,7 +376,7 @@ function activeConcurrent(records, sessionId, target, worktree, now) {
 export const ACTIVE_WINDOW_MS = 30 * 60 * 1000;
 
 /**
- * Other sessions working in THIS checkout right now: any assistant with rsc, same worktree, an event
+ * Other sessions working in THIS checkout right now: any assistant with agent-harness, same worktree, an event
  * in the last 30 minutes, not closed, and not the asking session itself. It answers WHO is working,
  * never WHAT is in the project (constitution P3), reads only the local journal (no network, no
  * content), and its worst failure is one worktree too many or too few.
@@ -682,7 +682,7 @@ function renderContext(record, match, lessons, config, cwd = process.cwd()) {
   const done = record ? subjects(cwd, record.commits) : [];
   const next = record ? nextSteps(cwd, record.files) : [];
   const lines = record ? [
-    `[rsc local ${match} continuation]`,
+    `[agent-harness local ${match} continuation]`,
     `source: ${record.target}/${record.sessionId} (${record.timestamps.startedAt} → ${record.timestamps.updatedAt})`,
     `branch: ${record.branch || 'unavailable'}`,
     `worktree: ${record.worktree || 'unavailable'}`,
@@ -690,7 +690,7 @@ function renderContext(record, match, lessons, config, cwd = process.cwd()) {
     `done: ${done.length ? done.join(' | ') : 'no commits'}`,
     `files: ${record.files.join(', ') || 'none'}`,
     ...(next.length ? [`next: ${next.join(' | ')}`] : []),
-  ] : ['[rsc local approved lessons]'];
+  ] : ['[agent-harness local approved lessons]'];
   if (record?.ledger.length) lines.push(`ledger: ${record.ledger.map((item) => `${item.path}=${item.status}/${item.openItems}`).join(', ')}`);
   // Only when something is known: «cost=unknown toolCalls=unknown» on every resume told the model nothing.
   if (record && (record.cost != null || record.toolCalls != null)) lines.push(`metrics: cost=${record.cost ?? 'unknown'} toolCalls=${record.toolCalls ?? 'unknown'}`);

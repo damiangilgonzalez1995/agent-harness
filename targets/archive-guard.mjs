@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// rsc Archive guard (claude). Wired by targets/claude.js onto PreToolUse as `node ...`.
+// agent-harness Archive guard (claude). Wired by targets/claude.js onto PreToolUse as `node ...`.
 //   argv[2] = absolute project root   stdin = PreToolUse hook JSON
 //
 // docs/archive/ is where the `sweep` skill moves context that git proved stale: TODOs already done,

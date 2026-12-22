@@ -36,7 +36,7 @@ test('banner sin TTY: texto plano, sin escapes ni esperas', async () => {
   const mode = await banner(42, { out, env: {}, argv: [], wait: async (ms) => { waited += ms; } });
   assert.equal(mode, 'plain');
   assert.ok(!out.text.includes(ESC), 'ni un escape ANSI en una tubería');
-  assert.match(out.text, /rsc harness/);
+  assert.match(out.text, /agent-harness/);
   assert.match(out.text, /42 skills · one CLI · zero bloat/);
   assert.equal(waited, 0);
 });

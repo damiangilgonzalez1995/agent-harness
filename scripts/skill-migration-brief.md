@@ -137,7 +137,7 @@ bookkeeping that something else can quietly change.
 
 A skill's `description` is in context for everyone who installs it, so migrate by blast radius:
 
-1. `minimal` profile — in every rsc install.
+1. `minimal` profile — in every agent-harness install.
 2. `core` profile — the default install (the SDD chain plus the control plane).
 3. High-install stack skills — `nextjs`, `react`, `fastapi`, `postgresdb`, `design`, `typescript`,
    `python`, `go`, `flutter`, `secure-coding`, `deployment`.

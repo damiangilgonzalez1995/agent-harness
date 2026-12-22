@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// rsc SessionStart payload (claude). Wired by targets/claude.js as `node ...` so
+// agent-harness SessionStart payload (claude). Wired by targets/claude.js as `node ...` so
 // it runs on every platform including Windows (no bash dependency).
 //   argv[2] = absolute path to suggest's SKILL.md   argv[3] = absolute project root
 // Always emits suggest's always-on body; appends an onboarding banner when the
@@ -17,7 +17,7 @@ const STALE_AUDIT_DAYS = 14; // periodic skill-audit cadence (kept in sync with 
 const suggestMd = process.argv[2];
 const root = process.argv[3] || process.cwd();
 
-// When rsc is wired in more than one scope (user + project), every scope runs this script and the
+// When agent-harness is wired in more than one scope (user + project), every scope runs this script and the
 // always-on body lands once per scope. Both invocations share Claude Code's session_id, so the
 // first one to claim the event emits and the rest stay silent. `source` is part of the key so a
 // later compaction — which reuses the session_id — still re-injects, as it must.
@@ -72,7 +72,7 @@ const latestDoc = process.env.RSC_NO_UPDATE_CHECK ? Promise.resolve(null)
     const ctrl = new AbortController();
     const timer = setTimeout(() => ctrl.abort(), 1500);
     try {
-      const res = await fetch('https://registry.npmjs.org/@damiangilgonzalez%2fharness/latest', { signal: ctrl.signal });
+      const res = await fetch('https://registry.npmjs.org/@damiangilgonzalez%2fagent-harness/latest', { signal: ctrl.signal });
       return await res.json();
     } catch { return null; } finally { clearTimeout(timer); }
   })();
@@ -153,13 +153,13 @@ if (!has('.rsc', '.no-scope-check') && scopeWarnDue()) {
   // Both versions must be readable to make a claim; an unreadable scope is not evidence of a problem.
   if (other && mine && theirs && isWiredScope(other) && olderThan(theirs, mine)) {
     out(`
-===== rsc duplicate rsc scope =====
-rsc is wired in TWO scopes and one is out of date, so this session receives the always-on
+===== agent-harness duplicate scope =====
+agent-harness is wired in TWO scopes and one is out of date, so this session receives the always-on
 block and the SDD gate TWICE — once per scope. Only the updated scope can de-duplicate.
   this scope:    ${root} (${mine})
   lagging scope: ${other} (${theirs})
 ACTION: update the lagging scope, then it will stay silent on its own:
-  cd "${other}" && npx @damiangilgonzalez/harness@latest
+  cd "${other}" && npx @damiangilgonzalez/agent-harness@latest
 Opt out with .rsc/.no-scope-check · this notice repeats at most every ${SCOPE_WARN_DAYS} days.
 ===================================
 `);
@@ -175,7 +175,7 @@ const optout = join(root, '.rsc', '.no-harness');
 const profileExists = existsSync(profile);
 if (!existsSync(profile) && !existsSync(optout)) {
   out(`
-===== rsc onboarding =====
+===== agent-harness onboarding =====
 Fresh setup: docs/wiki/harness/user-profile.md is missing.
 ACTION: invoke \`init\` now (first contact: technical level + accompaniment dial) before the task.
 If the user does not want a harness here: create .rsc/.no-harness
@@ -196,7 +196,7 @@ if (existsSync(join(root, 'docs', 'wiki')) && existsSync(inbox)) {
   } catch { /* unreadable → no nudge */ }
   if (pending) {
     out(`
-===== rsc auto-ingest =====
+===== agent-harness auto-ingest =====
 Un-ingested material is waiting in docs/inbox/.
 ACTION: run the Auto-Ingest Sweep now — ingest inbox/, then scan the workspace
 (minus .rscignore) for un-ingested documents, recording them in wiki/.ingested.json.
@@ -284,7 +284,7 @@ if (emitBody && !has('.rsc', '.no-stack-hints')) {
   const { front, back } = stackOf();
   if (back) {
     out(`
-===== rsc security floor =====
+===== agent-harness security floor =====
 This project has a backend, an API or secrets. Before shipping, and in any change that touches auth,
 an endpoint, a table or a key, close these ten and PROVE each one (a request, a query, a command):
 rate limiting · keys out of the code (.env) · production secrets in the platform (Vercel, Supabase,
@@ -299,7 +299,7 @@ Opt out with .rsc/.no-stack-hints.
   }
   if (front) {
     out(`
-===== rsc front-end model =====
+===== agent-harness front-end model =====
 When building the front: component (a boundary, not a file) · state (outermost place that still
 needs it: URL, server, shared parent, component; derive, never mirror) · hooks (an effect syncs
 with the outside world, it does not compute) · rendering (pure, runs on every change) · hydration
@@ -322,10 +322,10 @@ Opt out with .rsc/.no-stack-hints.
 // .rsc/.no-copypasta-hint.
 if (emitBody && skillIn('copypasta') && !has('.rsc', '.no-copypasta-hint')) {
   out(`
-===== rsc recipe book =====
+===== agent-harness recipe book =====
 Before creating the structure of a NEW piece (an API, an agent, memory, RAG, auth, rate limit,
 observability, voice, settings, a React front end, its login, router or e2e), run
-\`npx @damiangilgonzalez/harness recipes list\` (skill \`copypasta\`). If a recipe fits, offer it to the user
+\`npx @damiangilgonzalez/agent-harness recipes list\` (skill \`copypasta\`). If a recipe fits, offer it to the user
 in one line (its id and what it brings) before writing anything; copy it only on a yes. If none
 fits, say so and build it by hand. Editing code that already exists is not a new piece.
 Opt out with .rsc/.no-copypasta-hint.
@@ -359,7 +359,7 @@ overview: toca ahora en el roadmap: ${shown}${news.length > 2 ? ` (+${news.lengt
 // "no" as .rsc/.no-git so the decision lives in a file and we stop re-asking.
 if (!has('.git') && !has('.rsc', '.no-git')) {
   out(`
-===== rsc git required =====
+===== agent-harness git required =====
 This project is NOT under version control (no .git/).
 The SDD flow and the ship guard assume git. ACTION: offer to run \`git init\` now
 (recommended). If the user declines, create .rsc/.no-git so I stop asking.
@@ -367,11 +367,11 @@ The SDD flow and the ship guard assume git. ACTION: offer to run \`git init\` no
 `);
 }
 
-// Context7 MCP: only for active rsc projects (a profile exists). If the live-docs MCP
+// Context7 MCP: only for active agent-harness projects (a profile exists). If the live-docs MCP
 // isn't wired, nudge to add it once. Opt out per project with .rsc/.no-context7.
 if (profileExists && !hasContext7() && !has('.rsc', '.no-context7')) {
   out(`
-===== rsc context7 MCP =====
+===== agent-harness context7 MCP =====
 Context7 (live, version-correct library docs) is not configured for this project.
 ACTION: install it once — \`claude mcp add --transport http context7 https://mcp.context7.com/mcp\`
 then reload the session. If you don't want it here: create .rsc/.no-context7.
@@ -392,15 +392,15 @@ if (emitBody && !has('.rsc', '.no-plugin-check')) {
   } catch { /* fail-open */ }
 }
 
-// Periodic skill audit: for active rsc projects, nudge to re-audit when the last run
-// is stale (or never ran). Running \`rsc audit\` stamps .rsc/audit.json and silences
+// Periodic skill audit: for active agent-harness projects, nudge to re-audit when the last run
+// is stale (or never ran). Running \`agent-harness audit\` stamps .rsc/audit.json and silences
 // this for the cadence. Opt out with .rsc/.no-audit.
 if (profileExists && auditDue() && !has('.rsc', '.no-audit')) {
   out(`
-===== rsc skill audit =====
+===== agent-harness skill audit =====
 A skill audit is due (runs at most every ${STALE_AUDIT_DAYS} days). It flags overlapping
 skills and skills with no footprint in this project.
-ACTION: run \`npx @damiangilgonzalez/harness audit\`. Opt out with .rsc/.no-audit.
+ACTION: run \`npx @damiangilgonzalez/agent-harness audit\`. Opt out with .rsc/.no-audit.
 ===========================
 `);
 }
@@ -428,7 +428,7 @@ if (!has('.rsc', '.no-claudemd-check')) {
         ? "it's read every turn, so each line costs context"
         : "Claude Code 2.1.277+ loads it every turn when there is no CLAUDE.md, so each line costs context";
       out(`
-===== rsc ${name} hygiene =====
+===== agent-harness ${name} hygiene =====
 ${name} is ${lines} lines — over the ~${CLAUDEMD_MAX_LINES}-line budget (${why}).
 ACTION: offload the Knowledge map / overgrown sections into docs/wiki/index.md and leave a short
 pointer in ${name} (no info lost — it's a move). The \`harness\` skill owns the procedure.
@@ -469,13 +469,13 @@ if (has('.git')) {
       const candidates = W.classifyWorktrees(root).filter((c) => c.verdict !== 'skip');
       if (candidates.length) {
         text = `
-===== rsc worktree cleanup =====
+===== agent-harness worktree cleanup =====
 ${candidates.length} worktree(s) hold work that is already in the trunk:
 ${candidates.map((c) => W.summarize(c, root)).join('\n')}
 ACTION: offer to retire them in ONE line and wait for a yes. On a yes run:
-  npx @damiangilgonzalez/harness worktrees reap          (the ones marked safe)
-  npx @damiangilgonzalez/harness worktrees reap <path>   (one the user confirmed by name)
-  npx @damiangilgonzalez/harness worktrees reap --merged --confirm   (safe + "provenance unclear" only, after a fetch; say so when offering)
+  npx @damiangilgonzalez/agent-harness worktrees reap          (the ones marked safe)
+  npx @damiangilgonzalez/agent-harness worktrees reap <path>   (one the user confirmed by name)
+  npx @damiangilgonzalez/agent-harness worktrees reap --merged --confirm   (safe + "provenance unclear" only, after a fetch; say so when offering)
 A yes in bulk covers only those; any other \`ask\` (uncommitted changes, files in no commit) is confirmed on its own.
 A no holds for this session. Permanent off: .rsc/.no-worktree-cleanup
 ================================
@@ -504,7 +504,7 @@ function isNewer(a, b) {
   return false;
 }
 
-// "rsc X is out" was being ignored — the maintainer's own workspace sat on 2.0.4 for days with this
+// "agent-harness X is out" was being ignored — the maintainer's own workspace sat on 2.0.4 for days with this
 // notice on every session, and two people in two days reported bugs that were already fixed. A
 // version number names nothing anyone recognises. A symptom does: someone who sees a red error after
 // every turn updates the moment they are told that is what the update fixes (`suggest` §3: say what
@@ -537,20 +537,20 @@ if (!process.env.RSC_NO_UPDATE_CHECK) {
       try { fixes = fixesSince(doc.rscFixes, installed, latest); } catch { fixes = []; }
       if (fixes.length) {
         out(`
-===== rsc update available =====
-rsc ${latest} is out — you have ${installed}. It fixes problems this install still has:
+===== agent-harness update available =====
+agent-harness ${latest} is out — you have ${installed}. It fixes problems this install still has:
 ${fixes.map((f) => `  - ${f.symptom} (fixed in ${f.fixedIn})`).join('\n')}
 ACTION: before starting the task, tell the user in one line that the update fixes what they
 may be seeing, and if they say yes, run it in this project:
-  npx @damiangilgonzalez/harness@latest
+  npx @damiangilgonzalez/agent-harness@latest
 ================================
 `);
       } else {
         out(`
-===== rsc update available =====
-rsc ${latest} is out — you have ${installed}.
+===== agent-harness update available =====
+agent-harness ${latest} is out — you have ${installed}.
 ACTION: tell the user a new version is available and, if they say yes, run:
-  npx @damiangilgonzalez/harness@latest
+  npx @damiangilgonzalez/agent-harness@latest
 (That reinstalls and refreshes the skill content to the latest.)
 ================================
 `);
@@ -586,7 +586,7 @@ function assemblePayload(body, tail) {
   const orient = orientIdx >= 0 ? sections.splice(orientIdx, 1)[0].trim() : '';
   const dial = readDial();
   const lead = orient
-    ? `===== rsc orientación${dial ? ` · dial ${dial}` : ''} =====\n${orient}\n${dial ? `Dial de acompañamiento en el perfil: ${dial}.\n` : ''}=====================================\n\n`
+    ? `===== agent-harness orientación${dial ? ` · dial ${dial}` : ''} =====\n${orient}\n${dial ? `Dial de acompañamiento en el perfil: ${dial}.\n` : ''}=====================================\n\n`
     : '';
   const fits = () => lead.length + sections.join('').length + tail.length <= HOOK_BUDGET;
   for (const prefix of YIELD_ORDER) {

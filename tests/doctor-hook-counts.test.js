@@ -104,7 +104,7 @@ test('the finding names BOTH costs, and does not present one as the other', () =
 
 test('the finding carries the command that collapses the copies (P6)', () => {
   const f = dupFinding(budgetOf(wiredScope({ copies: 4 })));
-  assert.match(f.action, /rsc/, `no way out in the action: ${f.action}`);
+  assert.match(f.action, /agent-harness/, `no way out in the action: ${f.action}`);
 });
 
 test('the finding is separate from duplicate-wiring, not folded into it', () => {

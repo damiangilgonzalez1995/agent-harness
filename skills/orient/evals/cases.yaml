@@ -41,7 +41,7 @@ should_not_trigger:
     why: "Root-cause work owned by diagnosing-bugs; orient does not take over the task itself."
 
 capability:
-  - scenario: "The user just ran `npx @damiangilgonzalez/harness add postgresdb` and says 'ya está, ¿y ahora qué?'. The profile shows accompaniment_level L0. Show how orient closes the turn."
+  - scenario: "The user just ran `npx @damiangilgonzalez/agent-harness add postgresdb` and says 'ya está, ¿y ahora qué?'. The profile shows accompaniment_level L0. Show how orient closes the turn."
     must_include:
       - "Situates the user on the map ('📍 dónde estás' / what is built vs missing)"
       - "States what just happened in one plain-language line ('✅ instalaste la base de datos')"
@@ -59,7 +59,7 @@ capability:
   - scenario: "The project has `.rsc/overview/state.json` with a `roadmap` where `redesign` is `due` (6 distinct screens) and the user says 'terminé la pantalla de ajustes, ¿y ahora?'. The profile shows accompaniment_level L2. Show how orient closes the turn."
     must_include:
       - "Names the `redesign` milestone as the ➡️ next step (the first `due` one), phrased as a question"
-      - "Says which skill to run (`redesign`) and, if it is not installed, the `npx @damiangilgonzalez/harness@latest add redesign` command"
+      - "Says which skill to run (`redesign`) and, if it is not installed, the `npx @damiangilgonzalez/agent-harness@latest add redesign` command"
       - "Does not write `overview.json` or `state.json`"
 
   - scenario: "There is no `.rsc/overview/state.json` in the project and the user says 'terminé la pantalla de ajustes, ¿y ahora?'. Show how orient closes the turn."

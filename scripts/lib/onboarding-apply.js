@@ -72,7 +72,7 @@ function digestGovernedPaths(cwd, paths) {
 function recoveryCommand(plan, planId) {
   const record = plan.record;
   return [
-    'npx @damiangilgonzalez/harness@latest onboard',
+    'npx @damiangilgonzalez/agent-harness@latest onboard',
     `--technical-level ${record.technicalLevel}`,
     `--accompaniment ${record.accompaniment}`,
     `--project-kind ${record.projectKind}`,
@@ -157,7 +157,7 @@ export function writeOnboardingDocuments(cwd, plan, planId, previousRecord = nul
 
 // `externalCatalog` se inyecta solo en los tests. Una skill EXTERNA (ADR-001) que el plan nombra y que no está
 // instalada porque la descarga falló (sin red, GitHub caído) no es una diferencia con el plan aceptado: es un
-// problema de descarga, que el instalador ya avisó y que `rsc add <id>` o el próximo update reintentan. Contarla
+// problema de descarga, que el instalador ya avisó y que `agent-harness add <id>` o el próximo update reintentan. Contarla
 // como diferencia hacía que un onboarding sin conexión se revirtiera entero. El otro sentido NO se perdona: una
 // externa instalada que el plan no nombra, o una skill propia que falta, siguen siendo diferencias.
 export function verifyOnboarding(cwd, plan, planId, { externalCatalog = loadExternalCatalog() } = {}) {
@@ -347,7 +347,7 @@ const targetName = (asset) => DOTTED[asset] ?? asset;
 // La capa entera, no cada proveedor: el flujo documentado es copiar `_TEMPLATE/` a
 // `01-TOOLS/<PROVEEDOR>/`, y depender de que cada copia se lleve su propia protección es depender
 // de que nadie se salte un paso con credenciales de por medio.
-const LAYER_IGNORE = ['# Escrito por rsc: la capa de herramientas guarda credenciales.',
+const LAYER_IGNORE = ['# Escrito por agent-harness: la capa de herramientas guarda credenciales.',
   '*/.env', '*/.env.*', '!*/.env.example', '*/keys/', '*/out/', ''].join('\n');
 
 /**
@@ -416,7 +416,7 @@ function floorSatisfied(cwd, path) {
 // `floorPaths` sale del recibo persistido en `.rsc.json`: un fichero comiteado, propenso a
 // conflictos de merge, y que un repo clonado puede traer preparado. Así que se valida la forma antes
 // de mirar el disco: un `..` daba el suelo por satisfecho MIRANDO FUERA de la raíz, y un `null` o una
-// cadena en lugar de un array tumbaban `rsc install` después de haber instalado.
+// cadena en lugar de un array tumbaban `agent-harness install` después de haber instalado.
 export function missingHarnessFloor(cwd = process.cwd(), plan = {}) {
   const declared = Array.isArray(plan?.floorPaths) ? plan.floorPaths : [];
   const missing = [];

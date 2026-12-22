@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// rsc UserPromptSubmit hook (claude): las skills que el usuario lanza escribiendo `/security-scan` no
+// agent-harness UserPromptSubmit hook (claude): las skills que el usuario lanza escribiendo `/security-scan` no
 // pasan por la herramienta Skill, así que este hook mira si el prompt EMPIEZA por `/<id>` y registra
 // igual que overview-skill-hook. El resto del prompt puede pedir el scope ("global", "la PR #41").
 //
@@ -14,7 +14,7 @@ try {
   const m = typeof hook.prompt === 'string' ? hook.prompt.match(/^\s*\/([^\s]+)(?:\s+([\s\S]*))?$/) : null;
   // El id se valida en el motor contra ^[a-z0-9:_-]+$ antes de tocar un nombre de fichero.
   if (m) {
-    // rsc cableado en dos scopes dispara esto dos veces por prompt. prompt_id es único por turno e
+    // agent-harness cableado en dos scopes dispara esto dos veces por prompt. prompt_id es único por turno e
     // igual en los dos; Claude Code antiguo no lo manda, y entonces la clave sale del texto (como en
     // userprompt-gate.mjs).
     const turnKey = hook.prompt_id || `p${hook.prompt.length}:${hook.prompt.slice(0, 64)}`;

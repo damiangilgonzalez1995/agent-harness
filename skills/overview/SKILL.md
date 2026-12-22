@@ -75,7 +75,7 @@ node scripts/overview.mjs scan [--fast] [--no-gh] [--root .]
   1. **Fallos abiertos primero**, uno por línea: zona, comprobación y `note`. No digas «en verde» ni «al día» de una zona con fallos.
   2. Después, la cobertura: una línea por zona que pida revisión, con su `recommendedSkill` (con un fallo abierto, la `skill` del check que falla; si no, la primera de `reviewSkills` que nunca se lanzó en la zona, o la de revisión más antigua).
   3. Al final, el roadmap: los hitos `due` de `roadmap[]`, uno por línea, con su `milestone` y la `skill` que toca. Es otro eje: no cambia el color ni la salud de ninguna zona.
-  - Si la `recommendedSkill` (o la `skill` de un hito) no está instalada en el proyecto, da el comando para añadirla: `npx @damiangilgonzalez/harness@latest add <id>`.
+  - Si la `recommendedSkill` (o la `skill` de un hito) no está instalada en el proyecto, da el comando para añadirla: `npx @damiangilgonzalez/agent-harness@latest add <id>`.
 - Roadmap (`roadmap[]` de `overview.json`, si lo hay; sin él, todo funciona igual): [`roadmap.md`](roadmap.md) dice qué señal dispara cada hito. Un hito `auto` pasa a `due` cuando el motor ve su señal (tabla o migración, auth o endpoint sin cubrir, o 5 ficheros de página) y a `done` cuando se registra después una revisión de su `skill` con archivos (una revisión sin archivos solo prueba que se lanzó); un hito `manual` solo cambia cuando lo cambia el usuario o `start`. `state.roadmap[]` lleva el estado calculado, `since` (desde cuándo toca), `installed` y `roadmapErrors` con los avisos de formato; el KPI `roadmapDue` cuenta los `due`. Una skill que ninguna zona revisa pero que nombra un hito `auto` (`redesign`) no deja revisión al lanzarse: el hito sigue `due` hasta que quien la termina lo pasa a `done` en `overview.json`, con `source` apuntando a su resultado.
 - Aviso de sesión: la línea de las zonas en rojo, y otra solo cuando un hito pasa a `due` desde la última vez que se avisó (`roadmap-seen.json`); si no hay hitos nuevos, no sale nada.
 
@@ -104,7 +104,7 @@ node scripts/overview.mjs render [--no-gh] [--root .]
 - `render` solo genera el HTML a partir del `state.json` que haya; si no hay, hace antes el scan.
 - Es un único HTML estático: se abre con doble clic (`file://`), sin servidor ni librerías, y lleva el estado incrustado en `<script type="application/json" id="overview-state">`.
 - Arriba van los KPIs (salud global, fallos abiertos, zonas que piden revisión, archivos sin cubrir, preguntas abiertas y última PR cubierta). Debajo, un cuadrado de color por zona: las de más peso (urgencia × archivos) ocupan 2×2, como mucho 3. Al final, dos gráficas: salud y commits por semana, y revisiones de este mes por skill.
-- Entre los KPIs y las zonas, si hay hitos `due`, va la franja «Siguiente en el roadmap»: cada hito con su skill y, si no está instalada, el comando `npx @damiangilgonzalez/harness@latest add <id>`.
+- Entre los KPIs y las zonas, si hay hitos `due`, va la franja «Siguiente en el roadmap»: cada hito con su skill y, si no está instalada, el comando `npx @damiangilgonzalez/agent-harness@latest add <id>`.
 - El cuadrado de `docs` dice si los docs cuadran y cuándo pasó el agente de docs.
 - Una zona con fallos dice «N fallos» en su cuadrado, en rojo (o ámbar si solo son docs que no cuadran).
 - Al pulsar un cuadrado se abre su detalle. Abre con los fallos abiertos; después, endpoints, archivos de peso y archivos sin cubrir, última verificación, comprobaciones, historial de revisiones y skill recomendada. Se enlaza directo con `overview.html#zone=<id>`.

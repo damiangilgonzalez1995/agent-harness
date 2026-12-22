@@ -30,7 +30,18 @@ import { tmpdir } from 'node:os';
 import { createHash } from 'node:crypto';
 import { pathToFileURL, fileURLToPath } from 'node:url';
 
-const PACKAGE = '@damiangilgonzalez/harness';
+const PACKAGE = '@damiangilgonzalez/agent-harness';
+// Todo lo anterior a la 1.4.0 se publicó como @damiangilgonzalez/harness (la última, 1.3.40; ADR-003).
+// Un proyecto fijado a una de esas versiones solo existe en npm con el nombre viejo: el comando pide ese.
+const LEGACY_PACKAGE = '@damiangilgonzalez/harness';
+const FIRST_RENAMED = [1, 4, 0];
+export function packageFor(version) {
+  if (!version) return PACKAGE;
+  const [a, b, c] = version.split(/[.-]/).map(Number);
+  const [x, y, z] = FIRST_RENAMED;
+  const legacy = a !== x ? a < x : b !== y ? b < y : c < z;
+  return legacy ? LEGACY_PACKAGE : PACKAGE;
+}
 const SEMVER = /^\d+\.\d+\.\d+(?:-[0-9a-z.-]+)?$/i;
 
 /**
@@ -85,7 +96,7 @@ export function readManifest(root) {
   // the only input it gets.
   // An allowlist, not a type check. `.rsc.json` travels through `git pull`, so its contents are
   // written by anyone who can open a pull request — and this feature now copies them into the text
-  // the model reads. A newline closes rsc's own `=====` frame and opens a forged one; a `;` turns the
+  // the model reads. A newline closes agent-harness's own `=====` frame and opens a forged one; a `;` turns the
   // command we tell someone to run EXACTLY into two commands; a `..` walks out of the project and
   // turns the divergence notice into an oracle for what exists on the reviewer's disk.
   //
@@ -171,14 +182,14 @@ function localTier(root) {
  * both converge on the MANIFEST, never on the newest release.
  *
  * The own skills are named separately and deliberately kept out of the sentence that follows the
- * command: rsc does not install them, their version is the commit, and listing them next to a thing
+ * command: agent-harness does not install them, their version is the commit, and listing them next to a thing
  * that installs would be a promise nothing keeps.
  */
 export function composeDivergence(manifest, evaluation) {
   const version = safeVersion(manifest.catalogVersion);
-  const command = version ? `npx ${PACKAGE}@${version} sync` : `npx ${PACKAGE} sync`;
+  const command = version ? `npx ${packageFor(version)}@${version} sync` : `npx ${PACKAGE} sync`;
   let text =
-    '===== rsc =====\n' +
+    '===== agent-harness =====\n' +
     'This project declares a harness that no longer matches what is built here — someone changed\n' +
     'it and git brought the change; nothing is broken.\n';
   if (evaluation.missing.length) {
@@ -194,11 +205,11 @@ export function composeDivergence(manifest, evaluation) {
     text += `DECLARED developer tier: ${evaluation.tierDiffers} — this machine runs the default.\n`;
   }
   // Before the command, never after: anything sitting under the action reads as part of what the
-  // action installs, and these are the one thing rsc will not install. Their version is the commit.
+  // action installs, and these are the one thing agent-harness will not install. Their version is the commit.
   if (evaluation.ownMissing.length) {
     text +=
       `ALSO DECLARED, written by the team: ${evaluation.ownMissing.join(', ')} — these arrive through\n` +
-      'git, not through any command, and rsc never installs or overwrites them.\n';
+      'git, not through any command, and agent-harness never installs or overwrites them.\n';
   }
   return (
     text +
@@ -218,7 +229,7 @@ export function composeOffer(manifest) {
     return {
       offers: false,
       text:
-        '===== rsc =====\n' +
+        '===== agent-harness =====\n' +
         `This project declares a harness, but its manifest cannot be read (${manifest.reason}).\n` +
         'Nothing has been installed and nothing was changed. Someone on the team needs to fix\n' +
         '.rsc.json before the harness can be rebuilt here.\n' +
@@ -229,19 +240,19 @@ export function composeOffer(manifest) {
   // accepting an install on a repo they just cloned is entitled to read the exact thing first
   // (spec AC#21). No pin is itself a fact worth showing, not a blank to fill in.
   //
-  // And it has to be IN THE COMMAND, not only in the prose above it. `npx @damiangilgonzalez/harness sync`
+  // And it has to be IN THE COMMAND, not only in the prose above it. `npx @damiangilgonzalez/agent-harness sync`
   // resolves to the latest published package, so an offer phrased that way hands a clone whatever
   // shipped since — the exact divergence the pin exists to prevent, introduced by the feature meant
   // to honour it. Pinned, the command is reproducible three months from now (spec AC#6).
   const version = safeVersion(manifest.catalogVersion);
-  const pin = version ? `${PACKAGE}@${version}` : `${PACKAGE} (no version pinned)`;
-  const command = version ? `npx ${PACKAGE}@${version} sync` : `npx ${PACKAGE} sync`;
+  const pin = version ? `${packageFor(version)}@${version}` : `${PACKAGE} (no version pinned)`;
+  const command = version ? `npx ${packageFor(version)}@${version} sync` : `npx ${PACKAGE} sync`;
   const count = manifest.skills.length;
   const own = manifest.own.length ? `, plus ${manifest.own.length} written by the team (never overwritten)` : '';
   return {
     offers: true,
     text:
-      '===== rsc =====\n' +
+      '===== agent-harness =====\n' +
       'This project declares a harness that is not built on this machine, so the assistant\n' +
       "cannot see any of the project's skills right now. Nothing is broken and nothing was\n" +
       'changed — the harness simply does not travel through git, by design.\n' +
@@ -373,9 +384,9 @@ function remindOnProtectedAction(root) {
     hookSpecificOutput: {
       hookEventName: 'PreToolUse',
       additionalContext:
-        `rsc: you are about to ${hit.what}, and this project's checks for that are not built on ` +
+        `agent-harness: you are about to ${hit.what}, and this project's checks for that are not built on ` +
         'this machine. Nothing is blocked, and this is the last time it will be mentioned. ' +
-        `To build them: npx ${PACKAGE}${pin} sync`,
+        `To build them: npx ${packageFor(version)}${pin} sync`,
     },
   }));
 }
@@ -448,7 +459,7 @@ if (sameFile(fileURLToPath(import.meta.url), process.argv[1])) {
     await bootstrap(target, root ?? process.cwd(), mode);
   } catch (err) {
     if (err?.code !== 'ERR_MODULE_NOT_FOUND') {
-      process.stderr.write(`rsc: hook failed and was ignored — ${err?.message ?? err}\n`);
+      process.stderr.write(`agent-harness: hook failed and was ignored — ${err?.message ?? err}\n`);
     }
   }
 }

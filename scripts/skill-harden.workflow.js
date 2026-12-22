@@ -1,6 +1,6 @@
 export const meta = {
   name: 'skill-harden',
-  description: 'Detect AND fix one rsc skill: behaviorally score it, diagnose the failure, edit the right artifact with anti-gaming guards, re-verify, and commit on pass (max 2 rounds)',
+  description: 'Detect AND fix one agent-harness skill: behaviorally score it, diagnose the failure, edit the right artifact with anti-gaming guards, re-verify, and commit on pass (max 2 rounds)',
   phases: [
     { title: 'Evaluate' },
     { title: 'Diagnose & Fix' },
