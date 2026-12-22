@@ -10,7 +10,7 @@ import { writeManifest } from '../scripts/lib/manifest-file.js';
 import { DEFAULT_SKILL_FLOOR } from '../scripts/lib/default-skill-floor.js';
 
 function repo() {
-  const d = mkdtempSync(join(tmpdir(), 'rsc-syncfloor-'));
+  const d = mkdtempSync(join(tmpdir(), 'agent-harness-syncfloor-'));
   execFileSync('git', ['init', '-q'], { cwd: d });
   return d;
 }
@@ -62,7 +62,7 @@ test('the floor sync added is recorded in the manifest, not just on disk', async
     catalogVersion: '1.2.2', tier: null, optOuts: [],
   });
   await syncInstalled({ target: 'claude', home: d, cwd: d });
-  const m = JSON.parse(readFileSync(join(d, '.rsc.json'), 'utf8'));
+  const m = JSON.parse(readFileSync(join(d, '.agent-harness.json'), 'utf8'));
   assert.ok(m.skills.includes('bro'), 'a declaration that still omits it would re-open the gap');
 });
 

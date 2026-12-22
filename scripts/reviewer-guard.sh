@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# reviewer-guard.sh — assert every rsc-review reviewer agent still carries the
+# reviewer-guard.sh — assert every agent-harness-review reviewer agent still carries the
 # confidence-filtering doctrine. A reviewer that loses these sections starts
 # inventing low-confidence findings and inflating severity, so this guard fails
 # the build if any required section goes missing.
@@ -10,7 +10,7 @@ set -euo pipefail
 
 SCRIPT_DIR=$(cd "$(dirname "$0")" && pwd)
 REPO_ROOT=$(cd "$SCRIPT_DIR/.." && pwd)
-AGENTS_DIR="$REPO_ROOT/plugins/rsc-review/agents"
+AGENTS_DIR="$REPO_ROOT/plugins/agent-harness-review/agents"
 
 # One required heading per line (literal substrings, matched with grep -F).
 REQUIRED='### Pre-report gate

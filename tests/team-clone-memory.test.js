@@ -8,13 +8,13 @@ import * as memory from '../targets/session-memory-core.mjs';
 
 // Team simulation D13 (G4). The harness commits `docs/raw/worklog/.gitkeep` so the folder exists
 // in every clone. The memory core read "anything tracked under worklog/" as "the team commits the
-// worklog" and every teammate got «rsc memory: tracked worklog detected…» — about a placeholder.
+// worklog" and every teammate got «agent-harness memory: tracked worklog detected…» — about a placeholder.
 // And a teammate's `sync` never excluded the personal profile the lead's onboarding excluded, so the
 // first answer to the one onboarding question sat untracked, one `git add -A` from the team repo.
 
 const git = (cwd, ...args) => execFileSync('git', args, { cwd, encoding: 'utf8' }).trim();
 function repo() {
-  const cwd = mkdtempSync(join(tmpdir(), 'rsc-team-mem-'));
+  const cwd = mkdtempSync(join(tmpdir(), 'agent-harness-team-mem-'));
   git(cwd, 'init', '-q');
   git(cwd, 'config', 'user.name', 'T'); git(cwd, 'config', 'user.email', 't@x');
   writeFileSync(join(cwd, 'safe.txt'), 'base\n');
@@ -41,13 +41,13 @@ test('a tracked .gitkeep alone is not a tracked worklog: no warning, and the sto
   assert.equal(git(cwd, 'status', '--porcelain', '--', 'docs'), '', 'nothing new to commit under docs');
 });
 
-test('a clone that already keeps its journal in .rsc/memory stays there, silently', () => {
+test('a clone that already keeps its journal in .agent-harness/memory stays there, silently', () => {
   const cwd = withPlaceholder(repo());
-  writeFileSync(join(cwd, '.gitignore'), '.rsc/\n');
-  mkdirSync(join(cwd, '.rsc', 'memory', 'sessions'), { recursive: true });
-  writeFileSync(join(cwd, '.rsc', 'memory', 'sessions', 'claude--old.json'), '{}\n');
+  writeFileSync(join(cwd, '.gitignore'), '.agent-harness/\n');
+  mkdirSync(join(cwd, '.agent-harness', 'memory', 'sessions'), { recursive: true });
+  writeFileSync(join(cwd, '.agent-harness', 'memory', 'sessions', 'claude--old.json'), '{}\n');
   const chosen = memory.chooseMemoryRoot(cwd);
-  assert.equal(chosen.root, join(cwd, '.rsc', 'memory'), 'the existing history is not orphaned');
+  assert.equal(chosen.root, join(cwd, '.agent-harness', 'memory'), 'the existing history is not orphaned');
   assert.notEqual(chosen.reason, 'tracked-worklog');
   memory.capture({ cwd, sessionId: 's2', target: 'claude', event: 'start' });
   writeFileSync(join(cwd, 'safe.txt'), 'changed\n');

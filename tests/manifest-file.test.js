@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { readManifest, writeManifest, manifestPath } from '../scripts/lib/manifest-file.js';
 import { resolveTargets, targetPaths } from '../targets/index.js';
 
-function tmp() { return mkdtempSync(join(tmpdir(), 'rsc-manifest-')); }
+function tmp() { return mkdtempSync(join(tmpdir(), 'agent-harness-manifest-')); }
 function installed(dir, target, skills = ['orient']) {
   const { stateFile } = targetPaths(target, undefined, dir);
   mkdirSync(join(stateFile, '..'), { recursive: true });
@@ -22,7 +22,7 @@ test('no manifest → null, never a throw', () => {
 test('an unreadable manifest is reported, not silently ignored', () => {
   const d = tmp();
   writeFileSync(manifestPath(d), '{{{not json');
-  assert.throws(() => readManifest(d), /\.rsc\.json/);
+  assert.throws(() => readManifest(d), /\.agent-harness\.json/);
 });
 
 test('round-trips the team decision, and only the team decision', () => {

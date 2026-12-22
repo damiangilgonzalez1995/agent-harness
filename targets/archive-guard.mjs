@@ -13,7 +13,7 @@
 // is reading it. A Grep with no path cannot be filtered here; `sweep` adds `docs/archive/` to the
 // root `.ignore`, which ripgrep honours, for that case.
 //
-// Off per project with .rsc/.no-archive-guard. Fail-open on any internal error.
+// Off per project with .agent-harness/.no-archive-guard. Fail-open on any internal error.
 import { existsSync, readFileSync } from 'node:fs';
 import { join, resolve, isAbsolute } from 'node:path';
 
@@ -23,7 +23,7 @@ const allow = () => process.exit(0);
 function deny() {
   const reason = 'docs/archive/ guarda contexto que sweep comprobó obsoleto: un agente no lo lee ni lo '
     + 'edita, para no volver a obedecer instrucciones muertas. Si de verdad hace falta, que lo abra una '
-    + 'persona, o que la persona cree .rsc/.no-archive-guard.';
+    + 'persona, o que la persona cree .agent-harness/.no-archive-guard.';
   process.stdout.write(JSON.stringify({
     hookSpecificOutput: { hookEventName: 'PreToolUse', permissionDecision: 'deny', permissionDecisionReason: reason },
   }));
@@ -38,7 +38,7 @@ const ARCHIVE_SEGMENT = /(^|[\\/])archive([\\/]|$)/i;
 const MESSAGE_FLAG = /(\s(?:-m|--message|-b|--body|-t|--title)(?:\s+|=))("(?:[^"\\]|\\[\s\S])*"|'[^']*')/g;
 
 try {
-  if (existsSync(join(root, '.rsc', '.no-archive-guard'))) allow();
+  if (existsSync(join(root, '.agent-harness', '.no-archive-guard'))) allow();
 
   const input = JSON.parse(readFileSync(0, 'utf8') || '{}');
   const tool = input.tool_name || input.toolName || '';

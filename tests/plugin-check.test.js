@@ -13,16 +13,16 @@ import { pendingPlugins, pluginCommands, pluginNotice, RETIRED_PLUGINS, retiredP
 const HERE = dirname(fileURLToPath(import.meta.url));
 
 function project(enabled, markets = {}) {
-  const root = mkdtempSync(join(tmpdir(), 'rsc-plug-proj-'));
+  const root = mkdtempSync(join(tmpdir(), 'agent-harness-plug-proj-'));
   mkdirSync(join(root, '.claude'), { recursive: true });
-  mkdirSync(join(root, '.rsc'), { recursive: true });
+  mkdirSync(join(root, '.agent-harness'), { recursive: true });
   writeFileSync(join(root, '.claude', 'settings.json'),
     JSON.stringify({ enabledPlugins: enabled, extraKnownMarketplaces: markets }));
   return root;
 }
 
 function claudeDir({ installed = {}, known = {} } = {}) {
-  const dir = mkdtempSync(join(tmpdir(), 'rsc-plug-home-'));
+  const dir = mkdtempSync(join(tmpdir(), 'agent-harness-plug-home-'));
   mkdirSync(join(dir, 'plugins'), { recursive: true });
   writeFileSync(join(dir, 'plugins', 'installed_plugins.json'), JSON.stringify({ version: 2, plugins: installed }));
   writeFileSync(join(dir, 'plugins', 'known_marketplaces.json'), JSON.stringify(known));
@@ -58,7 +58,7 @@ test('retiredPluginsEnabled dice cuáles de los retirados siguen activados en es
   const root = project({ 'superpowers@claude-plugins-official': true, 'modelo-justo@harness-mods': false, 'skins@hellosverre-mods': true }, MARKETS);
   assert.deepEqual(retiredPluginsEnabled(root), ['superpowers@claude-plugins-official']);
   assert.deepEqual(retiredPluginsEnabled(project({}, MARKETS)), []);
-  assert.deepEqual(retiredPluginsEnabled(mkdtempSync(join(tmpdir(), 'rsc-plug-none-'))), []);
+  assert.deepEqual(retiredPluginsEnabled(mkdtempSync(join(tmpdir(), 'agent-harness-plug-none-'))), []);
 });
 
 test('un `false` puesto a mano no cuenta como pendiente', () => {
@@ -82,12 +82,12 @@ test('un marketplace ya conocido no se vuelve a añadir', () => {
 
 test('sin Claude Code instalado todavía (no hay installed_plugins.json), todo queda pendiente', () => {
   const root = project({ 'skins@hellosverre-mods': true }, MARKETS);
-  const empty = mkdtempSync(join(tmpdir(), 'rsc-plug-empty-'));
+  const empty = mkdtempSync(join(tmpdir(), 'agent-harness-plug-empty-'));
   assert.deepEqual(pendingPlugins(root, empty).plugins, ['skins@hellosverre-mods']);
 });
 
 test('sin settings.json no hay nada pendiente y no rompe', () => {
-  const root = mkdtempSync(join(tmpdir(), 'rsc-plug-none-'));
+  const root = mkdtempSync(join(tmpdir(), 'agent-harness-plug-none-'));
   assert.deepEqual(pendingPlugins(root, claudeDir()), { plugins: [], marketplaces: [] });
 });
 
@@ -101,9 +101,9 @@ test('los comandos añaden primero el marketplace y luego instalan con scope use
   assert.match(pluginNotice({ plugins: ['context-bar@harness-mods'], marketplaces: [] }), /context-bar@harness-mods --scope user/);
 });
 
-test('el hook de inicio de sesión avisa mientras falten plugins y calla con .rsc/.no-plugin-check', () => {
+test('el hook de inicio de sesión avisa mientras falten plugins y calla con .agent-harness/.no-plugin-check', () => {
   const root = project({ 'skins@hellosverre-mods': true }, MARKETS);
-  const home = mkdtempSync(join(tmpdir(), 'rsc-plug-hh-'));
+  const home = mkdtempSync(join(tmpdir(), 'agent-harness-plug-hh-'));
   const run = () => {
     const env = { ...process.env, HOME: home, USERPROFILE: home, CLAUDE_CONFIG_DIR: claudeDir() };
     const r = spawnSync('node', [join(HERE, '..', 'targets', 'session-start.mjs'),
@@ -111,6 +111,6 @@ test('el hook de inicio de sesión avisa mientras falten plugins y calla con .rs
     return r.stdout;
   };
   assert.match(run(), /agent-harness plugins sin instalar[\s\S]*claude plugin install skins@hellosverre-mods --scope user/);
-  writeFileSync(join(root, '.rsc', '.no-plugin-check'), '');
+  writeFileSync(join(root, '.agent-harness', '.no-plugin-check'), '');
   assert.doesNotMatch(run(), /agent-harness plugins sin instalar/);
 });

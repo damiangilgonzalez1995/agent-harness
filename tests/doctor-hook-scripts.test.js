@@ -5,17 +5,17 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { doctor, missingHookScripts } from '../scripts/doctor.js';
 
-function tmp() { return mkdtempSync(join(tmpdir(), 'rsc-doctorhooks-')); }
+function tmp() { return mkdtempSync(join(tmpdir(), 'agent-harness-doctorhooks-')); }
 
-// A clone brings .claude/settings.json (committed) but not .rsc/ (ignored), so the
+// A clone brings .claude/settings.json (committed) but not .agent-harness/ (ignored), so the
 // hook commands point at scripts that are not there. Reporting "wired: true" on that
 // is the report saying all-clear while every session start fails.
 function wiredButScriptless(dir) {
   mkdirSync(join(dir, '.claude', 'skills'), { recursive: true });
-  writeFileSync(join(dir, '.claude', 'skills', '.rsc-state.json'), JSON.stringify({ skills: {} }));
+  writeFileSync(join(dir, '.claude', 'skills', '.agent-harness-state.json'), JSON.stringify({ skills: {} }));
   writeFileSync(join(dir, '.claude', 'settings.json'), JSON.stringify({
     hooks: {
-      SessionStart: [{ hooks: [{ type: 'command', command: `node "${join(dir, '.rsc', 'session-start.mjs')}" "x" "${dir}"` }] }],
+      SessionStart: [{ hooks: [{ type: 'command', command: `node "${join(dir, '.agent-harness', 'session-start.mjs')}" "x" "${dir}"` }] }],
     },
   }));
 }
@@ -39,16 +39,16 @@ test('the missing scripts produce exactly one actionable finding, not one per fi
 test('hookWired stays true when the wired scripts are present', () => {
   const d = tmp();
   wiredButScriptless(d);
-  mkdirSync(join(d, '.rsc'), { recursive: true });
-  writeFileSync(join(d, '.rsc', 'session-start.mjs'), '// present');
+  mkdirSync(join(d, '.agent-harness'), { recursive: true });
+  writeFileSync(join(d, '.agent-harness', 'session-start.mjs'), '// present');
   const r = doctor({ target: 'claude', home: d, cwd: d });
   assert.equal(r.hookWired, true);
 });
 
 test('a hookless target is unaffected — it has no scripts to lose', () => {
   const d = tmp();
-  mkdirSync(join(d, '.codex', 'rsc'), { recursive: true });
-  writeFileSync(join(d, '.codex', 'rsc', '.rsc-state.json'), JSON.stringify({ skills: {} }));
+  mkdirSync(join(d, '.codex', 'agent-harness'), { recursive: true });
+  writeFileSync(join(d, '.codex', 'agent-harness', '.agent-harness-state.json'), JSON.stringify({ skills: {} }));
   writeFileSync(join(d, 'AGENTS.md'), '# x');
   const r = doctor({ target: 'codex', home: d, cwd: d });
   assert.equal(r.hookWired, true);
@@ -60,11 +60,11 @@ test('a hookless target is unaffected — it has no scripts to lose', () => {
 test('a wired script named through the project variable is found, not reported missing', () => {
   const d = tmp();
   mkdirSync(join(d, '.claude', 'skills'), { recursive: true });
-  mkdirSync(join(d, '.rsc'), { recursive: true });
-  writeFileSync(join(d, '.claude', 'skills', '.rsc-state.json'), JSON.stringify({ skills: {} }));
-  writeFileSync(join(d, '.rsc', 'session-start.mjs'), '// present');
+  mkdirSync(join(d, '.agent-harness'), { recursive: true });
+  writeFileSync(join(d, '.claude', 'skills', '.agent-harness-state.json'), JSON.stringify({ skills: {} }));
+  writeFileSync(join(d, '.agent-harness', 'session-start.mjs'), '// present');
   writeFileSync(join(d, '.claude', 'settings.json'), JSON.stringify({
-    hooks: { SessionStart: [{ hooks: [{ type: 'command', command: 'node "${CLAUDE_PROJECT_DIR}/.rsc/session-start.mjs"' }] }] },
+    hooks: { SessionStart: [{ hooks: [{ type: 'command', command: 'node "${CLAUDE_PROJECT_DIR}/.agent-harness/session-start.mjs"' }] }] },
   }));
   assert.equal(doctor({ target: 'claude', home: d, cwd: d }).hookWired, true);
 });
@@ -73,10 +73,10 @@ test('a wired script named through the project variable is found, not reported m
 // whitespace, so in a project whose path has a space every wired script read as missing: a false
 // HIGH finding and, since #277, a non-zero exit that fails any CI built on `doctor`.
 function spaced() {
-  const d = join(mkdtempSync(join(tmpdir(), 'rsc-doctorhooks-')), 'app entreno');
+  const d = join(mkdtempSync(join(tmpdir(), 'agent-harness-doctorhooks-')), 'app entreno');
   mkdirSync(join(d, '.claude', 'skills'), { recursive: true });
-  mkdirSync(join(d, '.rsc'), { recursive: true });
-  writeFileSync(join(d, '.claude', 'skills', '.rsc-state.json'), JSON.stringify({ skills: {} }));
+  mkdirSync(join(d, '.agent-harness'), { recursive: true });
+  writeFileSync(join(d, '.claude', 'skills', '.agent-harness-state.json'), JSON.stringify({ skills: {} }));
   return d;
 }
 const wire = (d, ...commands) => writeFileSync(join(d, '.claude', 'settings.json'), JSON.stringify({
@@ -85,46 +85,46 @@ const wire = (d, ...commands) => writeFileSync(join(d, '.claude', 'settings.json
 
 test('#283 — scripts under a spaced project path are found, double- or single-quoted', () => {
   const d = spaced();
-  writeFileSync(join(d, '.rsc', 'one.mjs'), '// present');
-  writeFileSync(join(d, '.rsc', 'two.mjs'), '// present');
+  writeFileSync(join(d, '.agent-harness', 'one.mjs'), '// present');
+  writeFileSync(join(d, '.agent-harness', 'two.mjs'), '// present');
   wire(d,
-    'node "${CLAUDE_PROJECT_DIR}/.rsc/one.mjs"',
-    `node '${join(d, '.rsc', 'two.mjs')}'`,
-    'node "${CLAUDE_PROJECT_DIR}/.rsc/one.mjs" && node "${CLAUDE_PROJECT_DIR}/.rsc/two.mjs"');
+    'node "${CLAUDE_PROJECT_DIR}/.agent-harness/one.mjs"',
+    `node '${join(d, '.agent-harness', 'two.mjs')}'`,
+    'node "${CLAUDE_PROJECT_DIR}/.agent-harness/one.mjs" && node "${CLAUDE_PROJECT_DIR}/.agent-harness/two.mjs"');
   assert.deepEqual(missingHookScripts({ target: 'claude', home: d, cwd: d }), []);
   assert.equal(doctor({ target: 'claude', home: d, cwd: d }).hookWired, true);
 });
 
 test('#283 — a script really missing under a spaced path is reported by its whole path', () => {
   const d = spaced();
-  wire(d, 'node "${CLAUDE_PROJECT_DIR}/.rsc/gone.mjs"');
-  assert.deepEqual(missingHookScripts({ target: 'claude', home: d, cwd: d }), [join(d, '.rsc', 'gone.mjs')]);
+  wire(d, 'node "${CLAUDE_PROJECT_DIR}/.agent-harness/gone.mjs"');
+  assert.deepEqual(missingHookScripts({ target: 'claude', home: d, cwd: d }), [join(d, '.agent-harness', 'gone.mjs')]);
 });
 
 test('#283 — an unquoted path without spaces still resolves as before', () => {
   const d = tmp();
   mkdirSync(join(d, '.claude', 'skills'), { recursive: true });
-  wire(d, `node ${join(d, '.rsc', 'gone.mjs')} x`);
-  assert.deepEqual(missingHookScripts({ target: 'claude', home: d, cwd: d }), [join(d, '.rsc', 'gone.mjs')]);
+  wire(d, `node ${join(d, '.agent-harness', 'gone.mjs')} x`);
+  assert.deepEqual(missingHookScripts({ target: 'claude', home: d, cwd: d }), [join(d, '.agent-harness', 'gone.mjs')]);
 });
 
 // A whole shell snippet in quotes is not a path. Reading `"node …/a.mjs && node …/b.mjs"` as one
 // would report a present script missing — the same false alarm #283 removes, from the other side.
 test('#283 — a quoted shell snippet is read script by script, not as one path', () => {
   const d = spaced();
-  writeFileSync(join(d, '.rsc', 'a.mjs'), '// present');
+  writeFileSync(join(d, '.agent-harness', 'a.mjs'), '// present');
   wire(d,
-    `bash -c "node '\${CLAUDE_PROJECT_DIR}/.rsc/a.mjs' && node '\${CLAUDE_PROJECT_DIR}/.rsc/a.mjs'"`,
-    `sh -c 'node "\${CLAUDE_PROJECT_DIR}/.rsc/a.mjs"'`,
-    `sh -c 'node "\${CLAUDE_PROJECT_DIR}/.rsc/gone.mjs"'`);
-  assert.deepEqual(missingHookScripts({ target: 'claude', home: d, cwd: d }), [join(d, '.rsc', 'gone.mjs')]);
+    `bash -c "node '\${CLAUDE_PROJECT_DIR}/.agent-harness/a.mjs' && node '\${CLAUDE_PROJECT_DIR}/.agent-harness/a.mjs'"`,
+    `sh -c 'node "\${CLAUDE_PROJECT_DIR}/.agent-harness/a.mjs"'`,
+    `sh -c 'node "\${CLAUDE_PROJECT_DIR}/.agent-harness/gone.mjs"'`);
+  assert.deepEqual(missingHookScripts({ target: 'claude', home: d, cwd: d }), [join(d, '.agent-harness', 'gone.mjs')]);
 });
 
 test('#283 — a quoted snippet without a spaced path still yields each script', () => {
   const d = tmp();
   mkdirSync(join(d, '.claude', 'skills'), { recursive: true });
-  mkdirSync(join(d, '.rsc'), { recursive: true });
-  writeFileSync(join(d, '.rsc', 'a.mjs'), '// present');
-  wire(d, `bash -c "node ${d}/.rsc/a.mjs && node ${d}/.rsc/b.mjs"`, `sh -c 'node ${d}/.rsc/a.mjs'`);
-  assert.deepEqual(missingHookScripts({ target: 'claude', home: d, cwd: d }), [join(d, '.rsc', 'b.mjs')]);
+  mkdirSync(join(d, '.agent-harness'), { recursive: true });
+  writeFileSync(join(d, '.agent-harness', 'a.mjs'), '// present');
+  wire(d, `bash -c "node ${d}/.agent-harness/a.mjs && node ${d}/.agent-harness/b.mjs"`, `sh -c 'node ${d}/.agent-harness/a.mjs'`);
+  assert.deepEqual(missingHookScripts({ target: 'claude', home: d, cwd: d }), [join(d, '.agent-harness', 'b.mjs')]);
 });

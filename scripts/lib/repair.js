@@ -35,7 +35,7 @@ export function diagnose({ cwd = process.cwd(), target, home = homedir(), invoke
 
   // Nothing of ours here at all: say so and touch nothing. Running this in the wrong
   // folder must be harmless.
-  if (!installed.length && !manifest && !existsSync(join(cwd, '.rsc'))) return out;
+  if (!installed.length && !manifest && !existsSync(join(cwd, '.agent-harness'))) return out;
 
   // The 0.1 layout Claude Code never discovered. writeSkill() sweeps it, but only when
   // that skill is reinstalled — so anyone who never reinstalled still carries it.
@@ -69,7 +69,7 @@ export function diagnose({ cwd = process.cwd(), target, home = homedir(), invoke
   // command (they already said yes), asked when we are the ones who noticed.
   if (!manifest && installed.length) {
     out.push(finding('no-manifest', invoked ? 'restore' : 'change',
-      'This harness predates .rsc.json, so it cannot be shared by git yet.',
+      'This harness predates .agent-harness.json, so it cannot be shared by git yet.',
       'A manifest is written from what is already installed here.'));
   }
 

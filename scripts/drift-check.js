@@ -90,7 +90,7 @@ export function extractProseLinks(text) {
 
 // Report mode only: a path asserted inside backticks. Noisier by nature (this is where syntax
 // examples live), which is exactly why it never gates a build.
-const TOP_DIRS = /^(scripts|targets|skills|tests|bin|site|schema|docs|\.github|\.rsc)(\/|$)/;
+const TOP_DIRS = /^(scripts|targets|skills|tests|bin|site|schema|docs|\.github|\.agent-harness)(\/|$)/;
 export function extractInlinePaths(text) {
   const noFences = stripFences(text);
   const out = [];
@@ -114,8 +114,8 @@ export const CLASSES = {
   placeholder: (t) => /[<>*{}]/.test(t),
   // The file exists; the line number moves on its own. Anchors are recognised, not chased.
   anchored: (t) => /:\d+$/.test(t) || t.includes('#'),
-  // Born at runtime, never in a repo. Note the trailing slash: `.rsc-notes.md` is NOT this.
-  runtime: (t) => t.startsWith('~') || /(^|\/)\.rsc\//.test(t),
+  // Born at runtime, never in a repo. Note the trailing slash: `.agent-harness-notes.md` is NOT this.
+  runtime: (t) => t.startsWith('~') || /(^|\/)\.agent-harness\//.test(t),
   // A site route, not a file: `/llms.txt`, `/skills/`. Found by running the report on the real
   // wiki, where six route mentions arrived as "missing files". A genuinely absolute filesystem
   // path in these documents would start with a home or volume directory, and the P9 test in

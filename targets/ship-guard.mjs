@@ -13,7 +13,7 @@
 //
 // Design: precise (only fires on a trunk switch/merge), local-only (no network, no gh),
 // and FAIL-OPEN — any ambiguity (detached HEAD, no repo, git error) allows the command.
-// Opt out per project with .rsc/.no-ship-guard.
+// Opt out per project with .agent-harness/.no-ship-guard.
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
@@ -60,7 +60,7 @@ try {
 } catch { /* sello lib missing/unloadable → nothing to enforce, fail open */ }
 
 // Ship-guard's own opt-out (branch hygiene only — the sello above already ran).
-if (existsSync(join(root, '.rsc', '.no-ship-guard'))) allow();
+if (existsSync(join(root, '.agent-harness', '.no-ship-guard'))) allow();
 
 // Does this command try to land on / move to the trunk?
 // Global options may sit before the subcommand (`git -C . switch main`, `git -c k=v merge`), and the
@@ -83,7 +83,7 @@ const branch = git('rev-parse', '--abbrev-ref', 'HEAD');
 // Not on a feature branch (already trunk, detached, or git failed) → nothing to guard.
 if (!branch || branch === 'HEAD' || branch === 'main' || branch === 'master') allow();
 
-const tail = '\n(If this is intentional and you accept the risk, create .rsc/.no-ship-guard to disable this guard.)';
+const tail = '\n(If this is intentional and you accept the risk, create .agent-harness/.no-ship-guard to disable this guard.)';
 
 // 1) Uncommitted changes are NOT a reason to deny. They may well be the user's own work in the main
 // checkout, not the agent's: in real sessions this denied five branch switches over a diff the agent

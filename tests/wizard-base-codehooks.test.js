@@ -15,8 +15,8 @@ import { fileURLToPath } from 'node:url';
 // full gate unconditionally. The `onboard` path is unaffected: it always computes and persists a
 // real policy.
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
-const CLI = join(ROOT, 'scripts/rsc.js');
-const fresh = () => mkdtempSync(join(tmpdir(), 'rsc-wizard-base-'));
+const CLI = join(ROOT, 'scripts/agent-harness.js');
+const fresh = () => mkdtempSync(join(tmpdir(), 'agent-harness-wizard-base-'));
 const run = (cwd, args, input) => spawnSync(process.execPath, [CLI, ...args], { cwd, input, encoding: 'utf8', timeout: 20000 });
 
 // The non-interactive prompt fallback (no TTY) creates a brand-new readline.Interface for
@@ -26,7 +26,7 @@ const run = (cwd, args, input) => spawnSync(process.execPath, [CLI, ...args], { 
 // So answers have to be written progressively, each only after the prompt it answers appears.
 function driveWizard(cwd, steps) {
   return new Promise((resolve, reject) => {
-    const child = spawn(process.execPath, [CLI], { cwd, env: { ...process.env, RSC_FORCE_WIZARD: '1' } });
+    const child = spawn(process.execPath, [CLI], { cwd, env: { ...process.env, AGENT_HARNESS_FORCE_WIZARD: '1' } });
     let out = '';
     let err = '';
     let next = 0;
@@ -64,7 +64,7 @@ test('re-running the wizard and choosing "Base install" does not wire the code-h
   const accepted = run(cwd, [...onboard, '--accept-plan', id]);
   assert.equal(accepted.status, 0, accepted.stderr);
 
-  const manifestBefore = JSON.parse(readFileSync(join(cwd, '.rsc.json'), 'utf8'));
+  const manifestBefore = JSON.parse(readFileSync(join(cwd, '.agent-harness.json'), 'utf8'));
   assert.ok(manifestBefore.onboarding.plan.policy.codeHooks, 'fixture: onboarding must have wired the gate');
   for (const gateSkill of GATE_NAMED_SKILLS) {
     assert.ok(existsSync(join(cwd, '.claude', 'skills', gateSkill)), `fixture: onboarding must have installed ${gateSkill}`);

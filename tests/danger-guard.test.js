@@ -16,7 +16,7 @@ import { fileURLToPath } from 'node:url';
 // -f. The segment `-fixture` alone satisfies both (f-i-x-t-u-**r**-e).
 //
 // Why this matters more than the nuisance: the deny message tells the user how to switch the guard
-// OFF (`.rsc/.no-danger-guard`). A guard that cries wolf on `rm my-draft.md` teaches exactly that,
+// OFF (`.agent-harness/.no-danger-guard`). A guard that cries wolf on `rm my-draft.md` teaches exactly that,
 // and a guard that is off protects nothing (P7). P6 also requires the stated reason to be true.
 const HERE = dirname(fileURLToPath(import.meta.url));
 const GUARD = join(HERE, '..', 'targets', 'danger-guard.mjs');
@@ -25,7 +25,7 @@ const RF = `${DASH}rf`;
 
 // A guarded project: no opt-out file, and a non-technical profile (the default-safe stance).
 function guardedRoot() {
-  const root = mkdtempSync(join(tmpdir(), 'rsc-danger-'));
+  const root = mkdtempSync(join(tmpdir(), 'agent-harness-danger-'));
   mkdirSync(join(root, 'docs', 'wiki', 'harness'), { recursive: true });
   writeFileSync(join(root, 'docs/wiki/harness/user-profile.md'), 'technical_level: non-technical\n');
   return root;
@@ -131,19 +131,19 @@ test('the other rules are untouched by this change', () => {
 });
 
 test('a technical user is never guarded, and the opt-out still works', () => {
-  const technical = mkdtempSync(join(tmpdir(), 'rsc-danger-tech-'));
+  const technical = mkdtempSync(join(tmpdir(), 'agent-harness-danger-tech-'));
   mkdirSync(join(technical, 'docs', 'wiki', 'harness'), { recursive: true });
   writeFileSync(join(technical, 'docs/wiki/harness/user-profile.md'), 'technical_level: technical\n');
   assert.equal(decide(`rm ${RF} /tmp/x`, technical).decision, 'allow');
 
   const optedOut = guardedRoot();
-  mkdirSync(join(optedOut, '.rsc'), { recursive: true });
-  writeFileSync(join(optedOut, '.rsc', '.no-danger-guard'), '');
+  mkdirSync(join(optedOut, '.agent-harness'), { recursive: true });
+  writeFileSync(join(optedOut, '.agent-harness', '.no-danger-guard'), '');
   assert.equal(decide(`rm ${RF} /tmp/x`, optedOut).decision, 'allow');
 });
 
 test('a missing profile is still guarded — default-safe, not default-open', () => {
-  const bare = mkdtempSync(join(tmpdir(), 'rsc-danger-bare-'));
+  const bare = mkdtempSync(join(tmpdir(), 'agent-harness-danger-bare-'));
   assert.equal(decide(`rm ${RF} /tmp/x`, bare).decision, 'ask');
 });
 
@@ -156,25 +156,25 @@ test('the guard only judges Bash', () => {
 });
 
 test('the materialized copy of the guard has not drifted from the source', (t) => {
-  // .rsc/danger-guard.mjs is the copy targets/claude.js wires as the actual hook. If it drifts from
+  // .agent-harness/danger-guard.mjs is the copy targets/claude.js wires as the actual hook. If it drifts from
   // targets/, this WORKSPACE runs a different guard than the one these tests exercise — the
   // tested-thing-is-not-the-shipped-thing failure P2 keeps finding here. It is exactly how the fix
   // in this PR could pass its tests and still leave the developer blocked.
   //
-  // `.rsc/` is gitignored (it is per-workspace install state, not repo content), so a fresh clone
+  // `.agent-harness/` is gitignored (it is per-workspace install state, not repo content), so a fresh clone
   // and CI have nothing to compare — and nothing that can drift. The check therefore runs precisely
-  // where the risk lives: a workspace with rsc installed. It SKIPS elsewhere, loudly, rather than
+  // where the risk lives: a workspace with agent-harness installed. It SKIPS elsewhere, loudly, rather than
   // passing vacuously — a green that means "there was nothing to check" is the decorative gate this
   // repo has paid for repeatedly.
-  const materialized = join(HERE, '..', '.rsc', 'danger-guard.mjs');
+  const materialized = join(HERE, '..', '.agent-harness', 'danger-guard.mjs');
   if (!existsSync(materialized)) {
-    t.skip('no .rsc/danger-guard.mjs in this checkout (gitignored install state) — nothing to drift');
+    t.skip('no .agent-harness/danger-guard.mjs in this checkout (gitignored install state) — nothing to drift');
     return;
   }
   assert.equal(
     readFileSync(materialized, 'utf8'),
     readFileSync(GUARD, 'utf8'),
-    'run `npx rsc sync` — this workspace is running stale guard code, not the code under test',
+    'run `npx agent-harness sync` — this workspace is running stale guard code, not the code under test',
   );
 });
 
@@ -194,7 +194,7 @@ test('a PowerShell tool call is guarded the same as a Bash one', () => {
 // A deny cannot be lifted from the conversation; an `ask` puts the decision in the person's hands.
 
 test('mixed: not stopped — the command goes on with a short warning about its risk', () => {
-  const mixed = mkdtempSync(join(tmpdir(), 'rsc-danger-mixed-'));
+  const mixed = mkdtempSync(join(tmpdir(), 'agent-harness-danger-mixed-'));
   mkdirSync(join(mixed, 'docs', 'wiki', 'harness'), { recursive: true });
   writeFileSync(join(mixed, 'docs/wiki/harness/user-profile.md'), 'technical_level: mixed\n');
   for (const cmd of [`rm ${RF} build`, `git branch ${DASH}D feat/vieja`]) {
@@ -264,7 +264,7 @@ test('#380 — PowerShell Remove-Item -Recurse -Force asks the person; text and 
   // Only the PowerShell tool reads PowerShell words.
   assert.equal(decide(`${remove} .`).decision, 'allow');
   const opted = guardedRoot();
-  mkdirSync(join(opted, '.rsc'), { recursive: true });
-  writeFileSync(join(opted, '.rsc', '.no-danger-guard'), '');
+  mkdirSync(join(opted, '.agent-harness'), { recursive: true });
+  writeFileSync(join(opted, '.agent-harness', '.no-danger-guard'), '');
   assert.equal(ps(`${remove} .`, opted), 'allow');
 });

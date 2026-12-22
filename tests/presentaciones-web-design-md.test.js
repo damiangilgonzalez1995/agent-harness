@@ -51,7 +51,7 @@ const OSCURO = fm("  primary: '#ff6b00'\n  on-primary: '#000000'\n  ink: '#f5f5f
 // ---- Leer el DESIGN.md --------------------------------------------------------------------------
 
 test('parseDesignMd lee colors, typography anidada y rounded, con cabecera de procedencia, BOM y CRLF', () => {
-  const cabecera = '<!-- rsc:design-md\nrepo: VoltAgent/awesome-design-md\ncommit: f263c87\n-->\n';
+  const cabecera = '<!-- agent-harness:design-md\nrepo: VoltAgent/awesome-design-md\ncommit: f263c87\n-->\n';
   for (const texto of [CLARO, cabecera + CLARO, `\uFEFF${CLARO}`, CLARO.replace(/\n/g, '\r\n')]) {
     const d = parseDesignMd(texto);
     assert.equal(d.colors.primary, '#533afd');
@@ -280,15 +280,15 @@ test('aplicarTema escribe tokens.css, el @import, color-scheme y theme-color sin
 
 // ---- De donde sale el fichero ----------------------------------------------------------------------------
 
-test('resolverDesignMd: una ruta que existe, o un slug ya bajado en .rsc/design-md de la carpeta o de las de arriba', () => {
+test('resolverDesignMd: una ruta que existe, o un slug ya bajado en .agent-harness/design-md de la carpeta o de las de arriba', () => {
   const raiz = tmp();
-  mkdirSync(join(raiz, '.rsc', 'design-md'), { recursive: true });
+  mkdirSync(join(raiz, '.agent-harness', 'design-md'), { recursive: true });
   mkdirSync(join(raiz, 'web', 'decks'), { recursive: true });
-  writeFileSync(join(raiz, '.rsc', 'design-md', 'linear.app.md'), CLARO);
+  writeFileSync(join(raiz, '.agent-harness', 'design-md', 'linear.app.md'), CLARO);
   writeFileSync(join(raiz, 'DESIGN.md'), OSCURO);
   assert.equal(resolverDesignMd('DESIGN.md', { cwd: raiz }).texto, OSCURO);
   assert.equal(resolverDesignMd(join(raiz, 'DESIGN.md'), { cwd: tmp() }).texto, OSCURO);
-  assert.equal(resolverDesignMd('linear.app', { cwd: join(raiz, 'web', 'decks') }).texto, CLARO, 'sube por las carpetas hasta dar con .rsc/design-md');
+  assert.equal(resolverDesignMd('linear.app', { cwd: join(raiz, 'web', 'decks') }).texto, CLARO, 'sube por las carpetas hasta dar con .agent-harness/design-md');
 });
 
 test('resolverDesignMd: un slug sin bajar dice el comando exacto y una ruta rara no se trata como slug', () => {

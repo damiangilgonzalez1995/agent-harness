@@ -14,7 +14,7 @@ import { join } from 'node:path';
 import { backupsDir, createBackup, listBackups, restoreBackup } from '../scripts/lib/backups.js';
 
 function tmp() {
-  return mkdtempSync(join(tmpdir(), 'rsc-backup-'));
+  return mkdtempSync(join(tmpdir(), 'agent-harness-backup-'));
 }
 
 test('createBackup snapshots existing files and restoreBackup restores them', () => {
@@ -33,7 +33,7 @@ test('createBackup snapshots existing files and restoreBackup restores them', ()
 
 test('restoreBackup removes managed files that were missing before the snapshot', () => {
   const cwd = tmp();
-  const file = join(cwd, '.codex', 'rsc', 'fastapi');
+  const file = join(cwd, '.codex', 'agent-harness', 'fastapi');
 
   const snap = createBackup({ cwd, operation: 'install', target: 'codex', paths: [file], cliVersion: '0.0.0-test' });
   mkdirSync(file, { recursive: true });
@@ -86,13 +86,13 @@ test('listBackups returns newest snapshots first and latest restores newest', ()
 
 test('createBackup records symlinks as symlinks', () => {
   const cwd = tmp();
-  const real = join(cwd, '.rsc', 'skills', 'fastapi');
+  const real = join(cwd, '.agent-harness', 'skills', 'fastapi');
   const link = join(cwd, '.claude', 'skills', 'fastapi');
   mkdirSync(real, { recursive: true });
   writeFileSync(join(real, 'SKILL.md'), 'skill\n');
   mkdirSync(join(cwd, '.claude', 'skills'), { recursive: true });
   try {
-    symlinkSync('../../.rsc/skills/fastapi', link, 'dir');
+    symlinkSync('../../.agent-harness/skills/fastapi', link, 'dir');
   } catch {
     return;
   }

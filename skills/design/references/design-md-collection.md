@@ -26,7 +26,7 @@ harness repo, `node skills/design/scripts/design-md.mjs <command>` does the same
 | Command | Does |
 | --- | --- |
 | `design-md list --filtro <word>` | Reads the index, no network. Filter by category or word. Never run it bare: it prints a hundred lines |
-| `design-md get <slug>` | Downloads at the pinned commit, verifies sha256, writes `.rsc/design-md/<slug>.md` with a provenance header |
+| `design-md get <slug>` | Downloads at the pinned commit, verifies sha256, writes `.agent-harness/design-md/<slug>.md` with a provenance header |
 | `design-md check <slug> --json` | Measures contrast with the harness's own `checkPairings`. Returns `ok`, `falla` or `ilegible` |
 
 `get` then `check`, in that order. What the verdict means:
@@ -104,7 +104,7 @@ keeps the two in step.
 
 ## 6. From the file to the project's DESIGN.md
 
-1. Open `.rsc/design-md/<slug>.md`. That original stays there: it is not versioned, and it is **never**
+1. Open `.agent-harness/design-md/<slug>.md`. That original stays there: it is not versioned, and it is **never**
    copied as-is to the project root, whatever the collection's README says.
 2. Write the project's `DESIGN.md` as an **adaptation**: no brand name, fonts substituted (§4), values
    adjusted to this product, every value marked `propuesto`, and one provenance line

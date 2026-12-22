@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { detectTarget, installedTargets, resolveTargets, targetPaths } from '../targets/index.js';
 
-function tmp() { return mkdtempSync(join(tmpdir(), 'rsc-target-')); }
+function tmp() { return mkdtempSync(join(tmpdir(), 'agent-harness-target-')); }
 
 // Write the state file a real install would leave for `target`, so the fixture is
 // evidence of the same shape the CLI writes — not a hand-rolled approximation.

@@ -1,7 +1,7 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-// `.rsc.json` — the team's decision about this project's harness, committed.
+// `.agent-harness.json` — the team's decision about this project's harness, committed.
 //
 // It exists because nothing else could travel. The per-target state lives inside the
 // assistant's own directory, which is machine wiring; `syncInstalled()` reads it, so a
@@ -12,7 +12,7 @@ import { join } from 'node:path';
 // committing them reproduces in the manifest the very conflict this removes from the
 // skill directories. And a committed file gets merge conflicts by nature — one entry per
 // line, stable key order, so resolving one means reading it, not understanding a format.
-export const MANIFEST = '.rsc.json';
+export const MANIFEST = '.agent-harness.json';
 export const manifestPath = (cwd = process.cwd()) => join(cwd, MANIFEST);
 
 const KEYS = ['version', 'targets', 'skills', 'agents', 'ownSkills', 'catalogVersion', 'tier', 'optOuts', 'memory', 'onboarding'];

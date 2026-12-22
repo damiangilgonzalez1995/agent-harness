@@ -34,11 +34,13 @@ import { dirname, join, parse } from 'node:path';
 
 // The marker _md-block.js wraps the always-on body in. Its presence in a root AGENTS.md is
 // what makes that file a second carrier of the body rather than the user's own prose.
-const SUGGEST_MARK = '<!-- rsc-suggest:start -->';
+const SUGGEST_MARK = '<!-- agent-harness-suggest:start -->';
+// The same marker as written by 1.3.x (ADR-003), until the migration or the next write renames it.
+const LEGACY_SUGGEST_MARK = '<!-- rsc-suggest:start -->';
 
 // Identifies a CLAUDE.md as ours. Block-level HTML comments are stripped from Claude Code's
 // context before injection, so everything explanatory below costs the user zero tokens.
-export const SHADOW_MARK = '<!-- rsc:claude-md-shadow -->';
+export const SHADOW_MARK = '<!-- agent-harness:claude-md-shadow -->';
 
 export const SHADOW_BODY = `${SHADOW_MARK}
 # Project instructions
@@ -83,18 +85,20 @@ function claudeMdAboveOrAt(root) {
 // Is the Claude Code target wired in this project? Same predicate session-start.mjs and doctor
 // use: an agent-harness command in .claude/settings.json. The backslash normalization is not cosmetic —
 // a Windows install stores the path with separators that JSON escapes as pairs, and reading only
-// for `.rsc/` answered "not wired" on the exact platform where duplication hurt most.
+// for `.agent-harness/` answered "not wired" on the exact platform where duplication hurt most.
 function claudeWired(root) {
   try {
-    return readFileSync(join(root, '.claude', 'settings.json'), 'utf8')
-      .replace(/\\\\/g, '/')
-      .includes('.rsc/');
+    const wiring = readFileSync(join(root, '.claude', 'settings.json'), 'utf8').replace(/\\\\/g, '/');
+    return wiring.includes('.agent-harness/') || wiring.includes('/.rsc/');
   } catch { return false; }
 }
 
 // Does the root AGENTS.md carry agent-harness's always-on block (as opposed to being the user's own prose)?
 function agentsMdCarriesBody(root) {
-  try { return readFileSync(join(root, 'AGENTS.md'), 'utf8').includes(SUGGEST_MARK); } catch { return false; }
+  try {
+    const doc = readFileSync(join(root, 'AGENTS.md'), 'utf8');
+    return doc.includes(SUGGEST_MARK) || doc.includes(LEGACY_SUGGEST_MARK);
+  } catch { return false; }
 }
 
 /**

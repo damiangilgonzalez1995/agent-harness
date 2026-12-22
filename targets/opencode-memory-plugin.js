@@ -1,13 +1,13 @@
-// rsc-memory:managed
+// agent-harness-memory:managed
 // One file for both OpenCode plugin APIs (issue #289). V1 (1.x) calls the named export, or the default
 // export's server(); V2 (2.x) reads the default export's id + setup(ctx) and ignores the rest.
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { capture, resume } from '../../.rsc/session-memory-core.mjs';
+import { capture, resume } from '../../.agent-harness/session-memory-core.mjs';
 
 function memorySettings(cwd) {
   try {
-    const value = JSON.parse(readFileSync(join(cwd, '.rsc.json'), 'utf8')).memory;
+    const value = JSON.parse(readFileSync(join(cwd, '.agent-harness.json'), 'utf8')).memory;
     if (value === false) return { enabled: false };
     return value && typeof value === 'object' ? value : {};
   } catch {
@@ -23,7 +23,7 @@ function sessionId(input) {
 /** What the plugin does, whichever API delivers the moment. `put(text)` adds to the system prompt. */
 function memory(cwd) {
   const injected = new Set();
-  const local = () => process.env.RSC_REMOTE_AGENT !== '1' && process.env.OPENCODE_REMOTE !== '1';
+  const local = () => (process.env.AGENT_HARNESS_REMOTE_AGENT ?? process.env.RSC_REMOTE_AGENT) !== '1' && process.env.OPENCODE_REMOTE !== '1';
   const save = (id, event, editDelta = 0) => {
     if (!id || !local()) return;
     try { capture({ cwd, sessionId: id, target: 'opencode', event, editDelta, settings: memorySettings(cwd) }); } catch { /* fail open */ }
@@ -54,7 +54,7 @@ function memory(cwd) {
 
 // ---------------------------------------------------------------- OpenCode 1.x (V1 plugin API)
 
-export const RscMemoryPlugin = async ({ directory, worktree }) => {
+export const AgentHarnessMemoryPlugin = async ({ directory, worktree }) => {
   const m = memory(worktree || directory);
   return {
     'experimental.chat.system.transform': async (input, output) => {
@@ -86,8 +86,8 @@ export const RscMemoryPlugin = async ({ directory, worktree }) => {
 const TURN_END = new Set(['session.execution.succeeded', 'session.execution.failed']);
 
 export default {
-  id: 'rsc.memory',
-  server: RscMemoryPlugin,
+  id: 'agent-harness.memory',
+  server: AgentHarnessMemoryPlugin,
   async setup(ctx) {
     const m = memory(ctx.location?.project?.directory || ctx.location?.directory || process.cwd());
     const part = (event) => (text) => { if (Array.isArray(event?.system)) event.system.push({ type: 'text', text }); };

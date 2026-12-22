@@ -13,7 +13,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SESSION_START = join(ROOT, 'targets', 'session-start.mjs');
 
 function project(files = {}) {
-  const dir = mkdtempSync(join(tmpdir(), 'rsc-stack-'));
+  const dir = mkdtempSync(join(tmpdir(), 'agent-harness-stack-'));
   for (const [name, body] of Object.entries(files)) {
     mkdirSync(join(dir, name, '..'), { recursive: true });
     writeFileSync(join(dir, name), body);
@@ -22,12 +22,12 @@ function project(files = {}) {
 }
 
 function run(root, extra = {}, homeFiles = {}) {
-  const home = mkdtempSync(join(tmpdir(), 'rsc-stack-home-'));
+  const home = mkdtempSync(join(tmpdir(), 'agent-harness-stack-home-'));
   for (const [name, body] of Object.entries(homeFiles)) writeFileSync(join(home, name), body);
   return spawnSync('node', [SESSION_START, join(ROOT, 'skills', 'suggest', 'SKILL.md'), root], {
     encoding: 'utf8',
     input: JSON.stringify({ session_id: `s-${Math.random()}`, source: 'startup' }),
-    env: { ...process.env, RSC_NO_UPDATE_CHECK: '1', HOME: home, USERPROFILE: home, ...extra },
+    env: { ...process.env, AGENT_HARNESS_NO_UPDATE_CHECK: '1', HOME: home, USERPROFILE: home, ...extra },
   }).stdout;
 }
 
@@ -76,8 +76,8 @@ test('project with neither a front end nor a backend: gets neither', () => {
   assert.doesNotMatch(out, /agent-harness security floor|agent-harness front-end model/);
 });
 
-test('.rsc/.no-stack-hints opts out', () => {
-  const out = run(project({ 'package.json': '{"dependencies":{"next":"15.0.0"}}', '.rsc/.no-stack-hints': '' }));
+test('.agent-harness/.no-stack-hints opts out', () => {
+  const out = run(project({ 'package.json': '{"dependencies":{"next":"15.0.0"}}', '.agent-harness/.no-stack-hints': '' }));
   assert.doesNotMatch(out, /agent-harness security floor|agent-harness front-end model/);
 });
 
@@ -105,7 +105,7 @@ test('front-end project without Inspo: offered once with the install command', (
   assert.ok(out.includes(`claude mcp add --transport http --scope user inspo ${INSPO_URL}`), 'names the command');
   // A no must outlive the session: the agent is told to write the switch, as the git and context7
   // blocks do. Without it the offer came back every session.
-  assert.match(out, /If they decline, create \.rsc\/\.no-inspo/);
+  assert.match(out, /If they decline, create \.agent-harness\/\.no-inspo/);
   // The warning comes FIRST: before any design work, not tucked into the final report.
   assert.match(out, /BEFORE anything else/);
   assert.match(out, /\/mcp/, 'tells how to check it is connected');
@@ -151,15 +151,15 @@ test('a broken ~/.claude.json does not break the hook: treated as not connected'
   assert.match(out, /--scope user inspo/);
 });
 
-test('.rsc/.no-inspo silences the offer but keeps the front-end model', () => {
-  const out = run(project({ ...REACT, '.rsc/.no-inspo': '' }));
+test('.agent-harness/.no-inspo silences the offer but keeps the front-end model', () => {
+  const out = run(project({ ...REACT, '.agent-harness/.no-inspo': '' }));
   assert.match(out, /agent-harness front-end model/);
   assert.doesNotMatch(out, /Inspo/);
 });
 
-test('backend-only project and .rsc/.no-stack-hints: no Inspo at all', () => {
+test('backend-only project and .agent-harness/.no-stack-hints: no Inspo at all', () => {
   assert.doesNotMatch(run(project({ 'package.json': '{"dependencies":{"express":"5.0.0"}}', '.env': 'K=1\n' })), /Inspo/);
-  assert.doesNotMatch(run(project({ ...REACT, '.rsc/.no-stack-hints': '' })), /Inspo/);
+  assert.doesNotMatch(run(project({ ...REACT, '.agent-harness/.no-stack-hints': '' })), /Inspo/);
 });
 
 // Chrome DevTools MCP (issue #66, ADR-001 D5): como Context7 e Inspo, el harness NO lo conecta. Un
@@ -175,7 +175,7 @@ test('Chrome DevTools: un proyecto de front sin el MCP recibe el comando con ver
   assert.match(out, DEVTOOLS_ADD);
   assert.doesNotMatch(out, /chrome-devtools-mcp@latest/);
   assert.match(out, /\/mcp/, 'dice cómo comprobar que quedó conectado');
-  assert.match(out, /If they decline, create \.rsc\/\.no-chrome-devtools/);
+  assert.match(out, /If they decline, create \.agent-harness\/\.no-chrome-devtools/);
 });
 
 test('Chrome DevTools: en el .mcp.json del proyecto, no se avisa', () => {
@@ -203,16 +203,16 @@ test('Chrome DevTools: un ~/.claude.json roto no rompe el hook: se trata como no
   assert.match(out, DEVTOOLS_ADD);
 });
 
-test('Chrome DevTools: .rsc/.no-chrome-devtools calla el aviso y deja el resto', () => {
-  const out = run(project({ ...REACT, '.rsc/.no-chrome-devtools': '' }));
+test('Chrome DevTools: .agent-harness/.no-chrome-devtools calla el aviso y deja el resto', () => {
+  const out = run(project({ ...REACT, '.agent-harness/.no-chrome-devtools': '' }));
   assert.match(out, /agent-harness front-end model/);
   assert.doesNotMatch(out, /Chrome DevTools MCP/);
   assert.match(out, /Inspo/, 'el otro MCP sigue su propio interruptor');
 });
 
-test('Chrome DevTools: un proyecto sin front y .rsc/.no-stack-hints no lo reciben', () => {
+test('Chrome DevTools: un proyecto sin front y .agent-harness/.no-stack-hints no lo reciben', () => {
   assert.doesNotMatch(run(project({ 'package.json': '{"dependencies":{"express":"5.0.0"}}', '.env': 'K=1\n' })), /Chrome DevTools/);
-  assert.doesNotMatch(run(project({ ...REACT, '.rsc/.no-stack-hints': '' })), /Chrome DevTools/);
+  assert.doesNotMatch(run(project({ ...REACT, '.agent-harness/.no-stack-hints': '' })), /Chrome DevTools/);
 });
 
 test('Chrome DevTools: el aviso no empuja el payload fuera del presupuesto del hook', () => {

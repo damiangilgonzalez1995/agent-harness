@@ -2,8 +2,8 @@
 // design-md.mjs — trae un DESIGN.md de la colección VoltAgent/awesome-design-md (MIT) bajo demanda.
 //
 //   node design-md.mjs list [--filtro <texto>] [--todos] [--json]
-//   node design-md.mjs get <slug> [--dest .rsc/design-md]
-//   node design-md.mjs check <slug> [--dest .rsc/design-md] [--json]
+//   node design-md.mjs get <slug> [--dest .agent-harness/design-md]
+//   node design-md.mjs check <slug> [--dest .agent-harness/design-md] [--json]
 //
 // `list` lee el índice empaquetado (`../references/design-md-index.json`), sin red.
 // `get` baja el DESIGN.md de raw.githubusercontent.com FIJADO al commit del índice, comprueba su
@@ -24,11 +24,13 @@ import { dirname, isAbsolute, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const DEFAULT_INDEX = fileURLToPath(new URL('../references/design-md-index.json', import.meta.url));
-const DEFAULT_DEST = '.rsc/design-md';
+const DEFAULT_DEST = '.agent-harness/design-md';
 const SLUG = /^[a-z0-9][a-z0-9.-]*$/;
 const SHA40 = /^[0-9a-f]{40}$/;
 const SHA256 = /^[0-9a-f]{64}$/;
-const HEADER_OPEN = '<!-- rsc:design-md\n';
+const HEADER_OPEN = '<!-- agent-harness:design-md\n';
+// La cabecera que escribía la 1.3.x (ADR-003): se sigue reconociendo como nuestra.
+const LEGACY_HEADER_OPEN = '<!-- rsc:design-md\n';
 const HEADER_CLOSE = '\n-->\n';
 const FETCH_TIMEOUT_MS = 20_000;
 
@@ -75,7 +77,7 @@ function findEntry(index, slug) {
 
 function provenanceHeader(index, entry) {
   return [
-    '<!-- rsc:design-md',
+    '<!-- agent-harness:design-md',
     `repo: ${index.repo}`,
     `commit: ${index.commit.slice(0, 7)}`,
     `origen: https://github.com/${index.repo}/blob/${index.commit}/${entry.path}`,
@@ -90,8 +92,8 @@ function provenanceHeader(index, entry) {
 
 /** Separa nuestra cabecera del contenido original. Sin cabecera, todo es contenido. */
 function splitHeader(buf) {
-  const open = Buffer.from(HEADER_OPEN);
-  if (buf.length < open.length || !buf.subarray(0, open.length).equals(open)) return { header: null, content: buf };
+  const starts = (h) => buf.length >= h.length && buf.subarray(0, h.length).equals(Buffer.from(h));
+  if (!starts(HEADER_OPEN) && !starts(LEGACY_HEADER_OPEN)) return { header: null, content: buf };
   const end = buf.indexOf(HEADER_CLOSE);
   if (end === -1) return { header: null, content: buf };
   const cut = end + HEADER_CLOSE.length;
@@ -232,13 +234,13 @@ export function mapRoles(colors) {
 
 // `checkPairings` vive en el harness (scripts/lib/starting-point.js) y es la única definición de
 // contraste que hay: aquí se importa, no se reescribe. Se busca junto al script (checkout del repo o
-// paquete npm) y, si esta copia está instalada en un proyecto, en `RSC_HARNESS_DIR` o en el paquete
+// paquete npm) y, si esta copia está instalada en un proyecto, en `AGENT_HARNESS_DIR` o en el paquete
 // `@damiangilgonzalez/agent-harness` resoluble desde el proyecto. Si no aparece, `check` dice que no pudo
 // medir; nunca devuelve ok.
 async function loadCheckPairings(cwd) {
   const candidates = [
     () => new URL('../../../scripts/lib/starting-point.js', import.meta.url).href,
-    () => (process.env.RSC_HARNESS_DIR ? pathToFileURL(join(process.env.RSC_HARNESS_DIR, 'scripts', 'lib', 'starting-point.js')).href : null),
+    () => ((process.env.AGENT_HARNESS_DIR ?? process.env.RSC_HARNESS_DIR) ? pathToFileURL(join((process.env.AGENT_HARNESS_DIR ?? process.env.RSC_HARNESS_DIR), 'scripts', 'lib', 'starting-point.js')).href : null),
     () => {
       const pkg = createRequire(join(cwd, 'noop.js')).resolve('@damiangilgonzalez/agent-harness/package.json');
       return pathToFileURL(join(dirname(pkg), 'scripts', 'lib', 'starting-point.js')).href;
@@ -283,7 +285,7 @@ async function check({ entry, dest, cwd, contrast }) {
 
   const checkPairings = contrast || await loadCheckPairings(cwd);
   if (!checkPairings) {
-    return illegible('no encuentro el módulo de contraste del harness (scripts/lib/starting-point.js). Ejecuta esto con `npx @damiangilgonzalez/agent-harness design-md check <slug>`, o fija RSC_HARNESS_DIR a la carpeta del paquete');
+    return illegible('no encuentro el módulo de contraste del harness (scripts/lib/starting-point.js). Ejecuta esto con `npx @damiangilgonzalez/agent-harness design-md check <slug>`, o fija AGENT_HARNESS_DIR a la carpeta del paquete');
   }
 
   const ink = normHex(colors[roles.ink]);
@@ -368,8 +370,8 @@ function list({ index, filtro, todos, json, out }) {
 
 const USAGE = [
   'Uso: design-md.mjs list [--filtro <texto>] [--todos] [--json]',
-  '     design-md.mjs get <slug> [--dest .rsc/design-md]',
-  '     design-md.mjs check <slug> [--dest .rsc/design-md] [--json]',
+  '     design-md.mjs get <slug> [--dest .agent-harness/design-md]',
+  '     design-md.mjs check <slug> [--dest .agent-harness/design-md] [--json]',
   '',
 ].join('\n');
 

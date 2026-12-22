@@ -2,7 +2,7 @@
 //  P2: the gate proves it gates (real denials, real allowances — not a decorative hook).
 //  P6: every deny message carries its `Recover:` line, asserted here, not assumed.
 //  P7: friction proportional to risk — anything unreadable is allowed, and the
-//      kill-switch (.rsc/.no-gitmoji) is proven to actually disarm the guard.
+//      kill-switch (.agent-harness/.no-gitmoji) is proven to actually disarm the guard.
 //  P3: the reference table in `git-workflow` is checked AGAINST the guard's data, so the
 //      documented emoji set and the enforced one cannot drift apart in silence.
 import { test } from 'node:test';
@@ -42,7 +42,7 @@ function runGuard(root, command) {
   return parsed.hookSpecificOutput?.permissionDecision === 'deny' ? parsed : null;
 }
 const denyReason = (root, cmd) => runGuard(root, cmd)?.hookSpecificOutput?.permissionDecisionReason ?? null;
-const freshRoot = () => mkdtempSync(join(tmpdir(), 'rsc-gitmoji-'));
+const freshRoot = () => mkdtempSync(join(tmpdir(), 'agent-harness-gitmoji-'));
 
 // ---- the data table -------------------------------------------------------------
 
@@ -206,7 +206,7 @@ test('gitmoji-guard: every deny names the recovery, the fix and the kill switch'
   const reason = denyReason(root, 'git commit -m "feat(api): add paging"');
   assert.ok(reason.includes('Recover:'), 'the deny carries a Recover: line');
   assert.ok(reason.includes('✨ feat(api): add paging'), 'it hands back the corrected message');
-  assert.ok(reason.includes('.rsc/.no-gitmoji'), 'it names the opt-out');
+  assert.ok(reason.includes('.agent-harness/.no-gitmoji'), 'it names the opt-out');
   assert.ok(reason.includes('gitmoji.dev'), 'it names where the convention comes from');
 });
 
@@ -223,11 +223,11 @@ test('gitmoji-guard: the suggested rewrite matches the commit type', () => {
 
 // ---- P7: the kill switch really kills -------------------------------------------
 
-test('gitmoji-guard: .rsc/.no-gitmoji disarms it completely', () => {
+test('gitmoji-guard: .agent-harness/.no-gitmoji disarms it completely', () => {
   const root = freshRoot();
   assert.ok(runGuard(root, 'git commit -m "feat: x"'), 'armed before the opt-out');
-  mkdirSync(join(root, '.rsc'), { recursive: true });
-  writeFileSync(join(root, '.rsc', '.no-gitmoji'), '');
+  mkdirSync(join(root, '.agent-harness'), { recursive: true });
+  writeFileSync(join(root, '.agent-harness', '.no-gitmoji'), '');
   assert.equal(runGuard(root, 'git commit -m "feat: x"'), null, 'silent after the opt-out');
 });
 

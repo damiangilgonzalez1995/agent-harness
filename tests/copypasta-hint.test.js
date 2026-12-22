@@ -23,34 +23,34 @@ function dir(prefix, files = {}) {
 }
 
 function run(root, homeFiles = {}) {
-  const home = dir('rsc-cp-home-', homeFiles);
+  const home = dir('agent-harness-cp-home-', homeFiles);
   return spawnSync('node', [SESSION_START, join(ROOT, 'skills', 'suggest', 'SKILL.md'), root], {
     encoding: 'utf8',
     input: JSON.stringify({ session_id: `s-${Math.random()}`, source: 'startup' }),
-    env: { ...process.env, RSC_NO_UPDATE_CHECK: '1', HOME: home, USERPROFILE: home },
+    env: { ...process.env, AGENT_HARNESS_NO_UPDATE_CHECK: '1', HOME: home, USERPROFILE: home },
   }).stdout;
 }
 
 const INSTALLED = { '.claude/skills/copypasta/SKILL.md': '---\nname: copypasta\n---\n' };
 
 test('copypasta installed in the project: the session is told to look in the recipe book first', () => {
-  const out = run(dir('rsc-cp-', INSTALLED));
+  const out = run(dir('agent-harness-cp-', INSTALLED));
   assert.match(out, /agent-harness recipe book/);
   assert.match(out, /npx @damiangilgonzalez\/agent-harness recipes list/);
   // The user decides: the agent proposes the recipe, it does not copy it behind their back.
   assert.match(out, /offer it to the user/i);
-  assert.match(out, /\.rsc\/\.no-copypasta-hint/);
+  assert.match(out, /\.agent-harness\/\.no-copypasta-hint/);
 });
 
 test('copypasta installed for the user (home): the hint is there too', () => {
-  assert.match(run(dir('rsc-cp-'), INSTALLED), /agent-harness recipe book/);
+  assert.match(run(dir('agent-harness-cp-'), INSTALLED), /agent-harness recipe book/);
 });
 
 test('copypasta not installed: no hint (it would name a command the project cannot use)', () => {
-  assert.doesNotMatch(run(dir('rsc-cp-')), /agent-harness recipe book/);
+  assert.doesNotMatch(run(dir('agent-harness-cp-')), /agent-harness recipe book/);
 });
 
-test('.rsc/.no-copypasta-hint silences it', () => {
-  const out = run(dir('rsc-cp-', { ...INSTALLED, '.rsc/.no-copypasta-hint': '' }));
+test('.agent-harness/.no-copypasta-hint silences it', () => {
+  const out = run(dir('agent-harness-cp-', { ...INSTALLED, '.agent-harness/.no-copypasta-hint': '' }));
   assert.doesNotMatch(out, /agent-harness recipe book/);
 });

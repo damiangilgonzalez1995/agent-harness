@@ -12,15 +12,15 @@ import { handleLifecycle } from '../targets/session-memory-adapter.mjs';
 const git = (cwd, ...args) => execFileSync('git', args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
 const write = (root, rel, body) => { mkdirSync(dirname(join(root, rel)), { recursive: true }); writeFileSync(join(root, rel), body); };
 
-// A project the way a teammate clones it: `.rsc.json` and the ignore block are COMMITTED, so every
-// worktree checks out its own `.rsc.json` — the shape that used to give each worktree a private store.
+// A project the way a teammate clones it: `.agent-harness.json` and the ignore block are COMMITTED, so every
+// worktree checks out its own `.agent-harness.json` — the shape that used to give each worktree a private store.
 function teamProject() {
-  const root = realpathSync(mkdtempSync(join(tmpdir(), 'rsc-team-')));
+  const root = realpathSync(mkdtempSync(join(tmpdir(), 'agent-harness-team-')));
   git(root, 'init', '-q', '-b', 'main');
   git(root, 'config', 'user.email', 'bruno@team.test');
   git(root, 'config', 'user.name', 'Bruno');
-  write(root, '.rsc.json', JSON.stringify({ version: 1, targets: ['claude'], skills: [], agents: [], ownSkills: [] }));
-  write(root, '.gitignore', '.rsc/\n.worktrees/\n');
+  write(root, '.agent-harness.json', JSON.stringify({ version: 1, targets: ['claude'], skills: [], agents: [], ownSkills: [] }));
+  write(root, '.gitignore', '.agent-harness/\n.worktrees/\n');
   write(root, 'src/tasks.js', 'export const tasks = [];\n');
   git(root, 'add', '-A');
   git(root, 'commit', '-q', '-m', 'init');
@@ -32,7 +32,7 @@ const contextOf = (r) => r.output?.hookSpecificOutput?.additionalContext || '';
 const ISOLATION = /agent-harness · aislamiento/;
 
 function recordsIn(dir) {
-  const sessions = join(dir, '.rsc', 'memory', 'sessions');
+  const sessions = join(dir, '.agent-harness', 'memory', 'sessions');
   if (!existsSync(sessions)) return [];
   return readdirSync(sessions).filter((n) => n.endsWith('.json')).map((n) => JSON.parse(readFileSync(join(sessions, n), 'utf8')));
 }
@@ -106,7 +106,7 @@ test('W2 · a session that has only started is already visible to the next one i
   assert.match(ctx, ISOLATION, 'B must be told A is here, although A has edited nothing');
 
   // Privacy: presence says WHO, never WHAT.
-  for (const file of allFiles(join(root, '.rsc', 'memory'))) {
+  for (const file of allFiles(join(root, '.agent-harness', 'memory'))) {
     assert.doesNotMatch(readFileSync(file, 'utf8'), /PROMPT-CANARY-91/, file);
   }
   // A talk-only session does not become a record: resume would hand an empty one to the next session.

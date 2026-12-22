@@ -6,7 +6,7 @@
 // is idempotent within a settings file but blind to the other one, so the duplication cannot be
 // solved at install time; it has to be solved at injection time.
 //
-// The marker therefore CANNOT live in `.rsc/` — each scope has its own root, which is the whole
+// The marker therefore CANNOT live in `.agent-harness/` — each scope has its own root, which is the whole
 // problem. It lives in a per-user directory under the OS temp dir, which both scopes can see.
 //
 // Claude Code gives every hook the same `session_id` for both scopes, and the same `prompt_id`
@@ -21,16 +21,16 @@ import { join } from 'node:path';
 const PRUNE_AFTER_MS = 24 * 3600 * 1000;
 
 // Per-user so two accounts on one machine never share (or suppress) each other's markers.
-// RSC_HOOK_MARKER_DIR overrides it so tests get an isolated directory per case.
+// AGENT_HARNESS_HOOK_MARKER_DIR overrides it so tests get an isolated directory per case.
 export function markerDir() {
-  if (process.env.RSC_HOOK_MARKER_DIR) {
-    const dir = process.env.RSC_HOOK_MARKER_DIR;
+  if ((process.env.AGENT_HARNESS_HOOK_MARKER_DIR ?? process.env.RSC_HOOK_MARKER_DIR)) {
+    const dir = (process.env.AGENT_HARNESS_HOOK_MARKER_DIR ?? process.env.RSC_HOOK_MARKER_DIR);
     mkdirSync(dir, { recursive: true, mode: 0o700 });
     return dir;
   }
   let uid = 'anon';
   try { uid = String(userInfo().uid ?? userInfo().username ?? 'anon'); } catch { /* keep anon */ }
-  const dir = join(tmpdir(), `rsc-hooks-${uid}`);
+  const dir = join(tmpdir(), `agent-harness-hooks-${uid}`);
   mkdirSync(dir, { recursive: true, mode: 0o700 });
   return dir;
 }

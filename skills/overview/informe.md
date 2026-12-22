@@ -4,7 +4,7 @@ Un informe de lo que está mal en el proyecto, contado como lo contaría un amig
 
 ## 1. Reúne lo que hay
 
-1. Lanza `node scripts/overview.mjs scan` (completo, no `--fast`) y lee `.rsc/overview/state.json`: `kpis.health`, `findings` de cada zona, `uncoveredWeighty`, `uncoveredEndpoints`, zonas en `never`, `checks` en `unknown` y `pass`.
+1. Lanza `node scripts/overview.mjs scan` (completo, no `--fast`) y lee `.agent-harness/overview/state.json`: `kpis.health`, `findings` de cada zona, `uncoveredWeighty`, `uncoveredEndpoints`, zonas en `never`, `checks` en `unknown` y `pass`.
 2. Lee `docs/overview/overview.json`: `questions[]` abiertas y decididas, y las `verifications[]` con `ok: false`.
 3. Suma lo que se haya encontrado en esta sesión y no esté en el estado: salidas de escáneres (npm audit, pip-audit, Semgrep, gitleaks…), PR revisadas, búsquedas a mano.
 
@@ -41,7 +41,7 @@ Hecho cuando cada hallazgo rojo y ámbar tiene sus tres tiempos y cada consecuen
 
 ## 4. Genera la página
 
-1. Copia [`informe.html`](informe.html) a `.rsc/overview/informe.html` y rellena cada `{{…}}`. Repite los bloques marcados con `<!-- repetir -->` tantas veces como haga falta; borra una sección entera si no tiene nada.
+1. Copia [`informe.html`](informe.html) a `.agent-harness/overview/informe.html` y rellena cada `{{…}}`. Repite los bloques marcados con `<!-- repetir -->` tantas veces como haga falta; borra una sección entera si no tiene nada.
 2. Escapa `<`, `>` y `&` en todo texto que venga del repo (paths, notas, salidas de herramientas).
 3. El círculo de salud: `stroke-dasharray="<health> 100"`, en rojo por debajo de 40, ámbar hasta 80 y verde por encima (`--bad`, `--mid`, `--ok`).
 4. Si el asistente puede publicar artifacts, publica el archivo y da el enlace. Si no, da la ruta del archivo para abrirlo con doble clic.

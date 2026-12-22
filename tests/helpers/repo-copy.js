@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 
 export const REPO_ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 
-export function copyRepo(prefix = 'rsc-repo-copy-') {
+export function copyRepo(prefix = 'agent-harness-repo-copy-') {
   const dir = mkdtempSync(join(tmpdir(), prefix));
   const files = execFileSync('git', ['ls-files'], { cwd: REPO_ROOT, encoding: 'utf8' }).split('\n').filter(Boolean);
   for (const rel of files) {

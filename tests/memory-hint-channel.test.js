@@ -21,9 +21,9 @@ import { handleLifecycle } from '../targets/session-memory-adapter.mjs';
 // information for the model, the compaction HINT is a message for the person.
 
 function project() {
-  const cwd = mkdtempSync(join(tmpdir(), 'rsc-hint-'));
+  const cwd = mkdtempSync(join(tmpdir(), 'agent-harness-hint-'));
   execFileSync('git', ['init', '-q'], { cwd });
-  writeFileSync(join(cwd, '.rsc.json'), JSON.stringify({ version: 1, targets: ['claude'], skills: [], agents: [], ownSkills: [] }));
+  writeFileSync(join(cwd, '.agent-harness.json'), JSON.stringify({ version: 1, targets: ['claude'], skills: [], agents: [], ownSkills: [] }));
   writeFileSync(join(cwd, 'a.txt'), 'x');
   return cwd;
 }
@@ -105,16 +105,16 @@ test('a Stop hook that is already driving the turn adds nothing to the loop', ()
 
 // Turning the hint off is the documented escape hatch, and it must not cost the memory itself.
 test('compactionHint:false silences the hint and keeps recording', () => {
-  const cwd = mkdtempSync(join(tmpdir(), 'rsc-hint-off-'));
+  const cwd = mkdtempSync(join(tmpdir(), 'agent-harness-hint-off-'));
   execFileSync('git', ['init', '-q'], { cwd });
-  writeFileSync(join(cwd, '.rsc.json'), JSON.stringify({
+  writeFileSync(join(cwd, '.agent-harness.json'), JSON.stringify({
     version: 1, targets: ['claude'], skills: [], agents: [], ownSkills: [], memory: { compactionHint: false },
   }));
   writeFileSync(join(cwd, 'a.txt'), 'x');
   const native = { session_id: 'S7', cwd };
   past(cwd, native);
   assert.deepEqual(run(cwd, 'turn', native), {});
-  assert.ok(existsSync(join(cwd, '.rsc', 'memory')), 'memory must still be recorded');
+  assert.ok(existsSync(join(cwd, '.agent-harness', 'memory')), 'memory must still be recorded');
 });
 
 // The hint state had to live somewhere, and the session record was the wrong place: its schema is
@@ -123,7 +123,7 @@ test('records written before this change are still valid', () => {
   const cwd = project();
   const native = { session_id: 'S8', cwd };
   past(cwd, native, 3);
-  const dir = join(cwd, '.rsc', 'memory');
+  const dir = join(cwd, '.agent-harness', 'memory');
   const file = readdirSync(dir).find((f) => f.endsWith('.json') && !f.includes('anchor'));
   if (file) {
     const record = JSON.parse(readFileSync(join(dir, file), 'utf8'));

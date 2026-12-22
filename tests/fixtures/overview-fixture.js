@@ -40,7 +40,7 @@ export const CONFIG = {
 };
 
 export function repo({ config = CONFIG, files = { 'api/users.js': 'export const users = 1;\n', 'guide/intro.md': '# intro\n', 'README.md': 'hola\n' } } = {}) {
-  const root = mkdtempSync(join(tmpdir(), 'rsc-overview-'));
+  const root = mkdtempSync(join(tmpdir(), 'agent-harness-overview-'));
   git(root, 'init', '-q', '-b', 'main');
   git(root, 'config', 'user.email', 'test@example.com');
   git(root, 'config', 'user.name', 'Test');

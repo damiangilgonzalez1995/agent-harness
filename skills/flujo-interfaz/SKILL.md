@@ -59,9 +59,9 @@ una referencia en mente, busca webs reales antes de dibujar. Con el MCP Inspo co
 (`mcp__inspo__*`): `search_screens` con el objetivo en palabras, `find_by_color` si la paleta ya
 esta fijada, `find_examples_for_macrostructure` para una sola seccion. Ensena 3-5 resultados con su
 URL y deja que el usuario elija antes de construir. Si no esta conectado (y no existe
-`.rsc/.no-inspo`), avisa ANTES QUE TODO, antes de buscar o dibujar nada: que lo instale (gratis, sin
+`.agent-harness/.no-inspo`), avisa ANTES QUE TODO, antes de buscar o dibujar nada: que lo instale (gratis, sin
 clave) con `! claude mcp add --transport http --scope user inspo https://inspomcp.dev/api/mcp`,
-reinicie Claude Code y compruebe `/mcp`. Espera la respuesta; si dice que no, crea `.rsc/.no-inspo`
+reinicie Claude Code y compruebe `/mcp`. Espera la respuesta; si dice que no, crea `.agent-harness/.no-inspo`
 y sigue. Mas fuentes en `design/references/inspiration-sources.md`.
 
 **Proyecto nuevo sin diseno propio: punto de partida.** Si el proyecto no tiene identidad ni registro de

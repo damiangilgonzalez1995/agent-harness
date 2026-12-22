@@ -19,12 +19,12 @@ const BUDGET = 9000; // kept in sync with HOOK_BUDGET in session-start.mjs
 // A project that triggers every notice it can: stale install with a long fix list, no audit stamp,
 // no Context7, an overgrown CLAUDE.md.
 function noisyProject({ dial = 'L2' } = {}) {
-  const root = mkdtempSync(join(tmpdir(), 'rsc-budget-'));
+  const root = mkdtempSync(join(tmpdir(), 'agent-harness-budget-'));
   mkdirSync(join(root, 'docs', 'wiki', 'harness'), { recursive: true });
   writeFileSync(join(root, 'docs', 'wiki', 'harness', 'user-profile.md'),
     `---\ntechnical_level: beginner\naccompaniment_level: ${dial}\nproject_kind: software\n---\n\n# User profile\n`);
-  mkdirSync(join(root, '.rsc'), { recursive: true });
-  writeFileSync(join(root, '.rsc', '.version'), '1.0.0\n');
+  mkdirSync(join(root, '.agent-harness'), { recursive: true });
+  writeFileSync(join(root, '.agent-harness', '.version'), '1.0.0\n');
   writeFileSync(join(root, 'CLAUDE.md'), 'x\n'.repeat(400));
   return root;
 }
@@ -34,7 +34,7 @@ function run(root, env = {}) {
   const r = spawnSync(process.execPath, [SCRIPT, SUGGEST, root], {
     encoding: 'utf8',
     input: '',
-    env: { ...process.env, RSC_NO_UPDATE_CHECK: '', RSC_LATEST_JSON: JSON.stringify({ version: '9.9.9', rscFixes: fixes }), ...env },
+    env: { ...process.env, AGENT_HARNESS_NO_UPDATE_CHECK: '', AGENT_HARNESS_LATEST_JSON: JSON.stringify({ version: '9.9.9', agentHarnessFixes: fixes }), ...env },
   });
   assert.equal(r.status, 0, r.stderr);
   return r.stdout;

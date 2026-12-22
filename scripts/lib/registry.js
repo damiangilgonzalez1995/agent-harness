@@ -16,7 +16,7 @@ export function refreshRegistry({
   manifest = loadManifest(),
   catalogRoot = ROOT,
 } = {}) {
-  const dir = join(cwd, '.rsc');
+  const dir = join(cwd, '.agent-harness');
   mkdirSync(dir, { recursive: true });
   const registry = buildRegistry({ cwd, target, home, manifest, catalogRoot });
   writeFileSync(join(dir, 'skill-registry.json'), JSON.stringify(registry, null, 2) + '\n');
@@ -25,7 +25,7 @@ export function refreshRegistry({
 }
 
 export function registryStatus({ cwd = process.cwd() } = {}) {
-  const path = join(cwd, '.rsc', 'skill-registry.json');
+  const path = join(cwd, '.agent-harness', 'skill-registry.json');
   if (!existsSync(path)) return { exists: false, path };
   const data = JSON.parse(readFileSync(path, 'utf8'));
   return {

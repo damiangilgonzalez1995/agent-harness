@@ -32,12 +32,12 @@ const has = (...p) => existsSync(join(root, ...p));
 // overview: el scan rápido arranca ya, en un hilo aparte, y corre mientras se hacen las comprobaciones
 // locales. Solo el aviso (una vez por sesión) lo necesita. Devuelve { red, news }: las zonas en rojo y
 // los hitos del roadmap que han pasado a `due` desde la última vez (el motor lo recuerda en
-// .rsc/overview/roadmap-seen.json, así que la sesión siguiente no los repite). El motor viaja como hermano en
-// .rsc/overview.mjs; si falta, falla o se pasa del tope (~800 ms), el aviso se calla. El scan es
+// .agent-harness/overview/roadmap-seen.json, así que la sesión siguiente no los repite). El motor viaja como hermano en
+// .agent-harness/overview.mjs; si falta, falla o se pasa del tope (~800 ms), el aviso se calla. El scan es
 // síncrono (git), así que el tope solo es real en un Worker que se puede terminar.
 // Una vez por sesión de verdad: solo con source=startup. compact, resume y clear reutilizan el
 // session_id y reinyectan el cuerpo de suggest, pero el aviso ya se dio.
-const OVERVIEW_BUDGET_MS = Number(process.env.RSC_OVERVIEW_BUDGET_MS) || 800;
+const OVERVIEW_BUDGET_MS = Number((process.env.AGENT_HARNESS_OVERVIEW_BUDGET_MS ?? process.env.RSC_OVERVIEW_BUDGET_MS)) || 800;
 // La misma ruta que CONFIG_REL en overview.mjs. No se importa del motor: cargarlo aquí costaría
 // arranque, y si falta el import rompería el hook entero en vez de callar solo el aviso.
 const OVERVIEW_CONFIG = ['docs', 'overview', 'overview.json'];
@@ -63,11 +63,11 @@ const overviewScan = overviewNotice && has(...OVERVIEW_CONFIG) ? new Promise((do
 
 // The npm lookup (up to 1.5 s) starts now and runs while the local checks below do their work;
 // the update block at the end only awaits it.
-// The registry returns the whole package.json on `/latest`, so `rscFixes` arrives in the same
-// response as the version. RSC_LATEST_JSON / RSC_LATEST override the lookup (tests / mirrors).
-const latestDoc = process.env.RSC_NO_UPDATE_CHECK ? Promise.resolve(null)
-  : process.env.RSC_LATEST_JSON ? Promise.resolve().then(() => JSON.parse(process.env.RSC_LATEST_JSON)).catch(() => null)
-  : process.env.RSC_LATEST ? Promise.resolve({ version: process.env.RSC_LATEST })
+// The registry returns the whole package.json on `/latest`, so `agentHarnessFixes` arrives in the same
+// response as the version. AGENT_HARNESS_LATEST_JSON / AGENT_HARNESS_LATEST override the lookup (tests / mirrors).
+const latestDoc = (process.env.AGENT_HARNESS_NO_UPDATE_CHECK ?? process.env.RSC_NO_UPDATE_CHECK) ? Promise.resolve(null)
+  : (process.env.AGENT_HARNESS_LATEST_JSON ?? process.env.RSC_LATEST_JSON) ? Promise.resolve().then(() => JSON.parse((process.env.AGENT_HARNESS_LATEST_JSON ?? process.env.RSC_LATEST_JSON))).catch(() => null)
+  : (process.env.AGENT_HARNESS_LATEST ?? process.env.RSC_LATEST) ? Promise.resolve({ version: (process.env.AGENT_HARNESS_LATEST ?? process.env.RSC_LATEST) })
   : (async () => {
     const ctrl = new AbortController();
     const timer = setTimeout(() => ctrl.abort(), 1500);
@@ -88,7 +88,7 @@ function hasContext7() {
 // Has a skill audit run within the cadence? Missing stamp → never audited → due.
 function auditDue() {
   try {
-    const { lastRun } = JSON.parse(readFileSync(join(root, '.rsc', 'audit.json'), 'utf8'));
+    const { lastRun } = JSON.parse(readFileSync(join(root, '.agent-harness', 'audit.json'), 'utf8'));
     return (Date.now() - new Date(lastRun).getTime()) / 86400000 >= STALE_AUDIT_DAYS;
   } catch { return true; }
 }
@@ -110,21 +110,21 @@ if (emitBody) {
 const SCOPE_WARN_DAYS = 7;
 
 function versionAt(scopeRoot) {
-  try { return readFileSync(join(scopeRoot, '.rsc', '.version'), 'utf8').trim() || null; } catch { return null; }
+  try { return readFileSync(join(scopeRoot, '.agent-harness', '.version'), 'utf8').trim() || null; } catch { return null; }
 }
 
 function isWiredScope(scopeRoot) {
   // settings.json stores the wired command with the separator the installing platform produced, and
-  // JSON escapes a Windows backslash as a pair. Looking only for `.rsc/` therefore answered "not
+  // JSON escapes a Windows backslash as a pair. Looking only for `.agent-harness/` therefore answered "not
   // wired" for every Windows scope — which made THIS detector, the one that warns about a duplicated
   // always-on body, blind on the exact platform where the body was being injected four times.
   //
   // Normalized inline rather than imported: hooks are materialized file by file, so this script can
-  // only import a sibling in `.rsc/`. `targets/claude.js` (hookWiringOf) and `scripts/doctor.js`
+  // only import a sibling in `.agent-harness/`. `targets/claude.js` (hookWiringOf) and `scripts/doctor.js`
   // carry the same one-liner for the same reason; the duplication is the price of the hook layout.
   try {
     const raw = readFileSync(join(scopeRoot, '.claude', 'settings.json'), 'utf8');
-    return raw.replace(/\\\\/g, '/').includes('.rsc/');
+    return raw.replace(/\\\\/g, '/').includes('.agent-harness/');
   } catch { return false; }
 }
 
@@ -139,12 +139,12 @@ function olderThan(a, b) {
 
 function scopeWarnDue() {
   try {
-    const { lastRun } = JSON.parse(readFileSync(join(root, '.rsc', 'dup-scope.json'), 'utf8'));
+    const { lastRun } = JSON.parse(readFileSync(join(root, '.agent-harness', 'dup-scope.json'), 'utf8'));
     return (Date.now() - new Date(lastRun).getTime()) / 86400000 >= SCOPE_WARN_DAYS;
   } catch { return true; }
 }
 
-if (!has('.rsc', '.no-scope-check') && scopeWarnDue()) {
+if (!has('.agent-harness', '.no-scope-check') && scopeWarnDue()) {
   // The complementary scope: from a project root it is the user's home, and vice versa.
   const home = homedir();
   const other = resolve(root) === resolve(home) ? (hook.cwd && resolve(hook.cwd) !== resolve(home) ? hook.cwd : null) : home;
@@ -160,25 +160,25 @@ block and the SDD gate TWICE — once per scope. Only the updated scope can de-d
   lagging scope: ${other} (${theirs})
 ACTION: update the lagging scope, then it will stay silent on its own:
   cd "${other}" && npx @damiangilgonzalez/agent-harness@latest
-Opt out with .rsc/.no-scope-check · this notice repeats at most every ${SCOPE_WARN_DAYS} days.
+Opt out with .agent-harness/.no-scope-check · this notice repeats at most every ${SCOPE_WARN_DAYS} days.
 ===================================
 `);
     try {
-      mkdirSync(join(root, '.rsc'), { recursive: true });
-      writeFileSync(join(root, '.rsc', 'dup-scope.json'), JSON.stringify({ lastRun: new Date().toISOString() }) + '\n');
+      mkdirSync(join(root, '.agent-harness'), { recursive: true });
+      writeFileSync(join(root, '.agent-harness', 'dup-scope.json'), JSON.stringify({ lastRun: new Date().toISOString() }) + '\n');
     } catch { /* unwritable → the notice simply repeats next session */ }
   }
 }
 
 const profile = join(root, 'docs', 'wiki', 'harness', 'user-profile.md');
-const optout = join(root, '.rsc', '.no-harness');
+const optout = join(root, '.agent-harness', '.no-harness');
 const profileExists = existsSync(profile);
 if (!existsSync(profile) && !existsSync(optout)) {
   out(`
 ===== agent-harness onboarding =====
 Fresh setup: docs/wiki/harness/user-profile.md is missing.
 ACTION: invoke \`init\` now (first contact: technical level + accompaniment dial) before the task.
-If the user does not want a harness here: create .rsc/.no-harness
+If the user does not want a harness here: create .agent-harness/.no-harness
 ==========================
 `);
 }
@@ -199,7 +199,7 @@ if (existsSync(join(root, 'docs', 'wiki')) && existsSync(inbox)) {
 ===== agent-harness auto-ingest =====
 Un-ingested material is waiting in docs/inbox/.
 ACTION: run the Auto-Ingest Sweep now — ingest inbox/, then scan the workspace
-(minus .rscignore) for un-ingested documents, recording them in wiki/.ingested.json.
+(minus .agent-harness-ignore) for un-ingested documents, recording them in wiki/.ingested.json.
 Originals are copied, never moved; deleting an emptied folder needs explicit consent.
 ===========================
 `);
@@ -209,7 +209,7 @@ Originals are copied, never moved; deleting an emptied folder needs explicit con
 // Stack hints: a short reminder that matches what THIS project is made of, so it costs nothing
 // where it does not apply. The detail lives in the skills (`secure-coding`, `react`, `nextjs`);
 // these lines are only the part that must be present before anyone asks. Emitted once per session
-// (emitBody de-dups across scopes). Opt out with .rsc/.no-stack-hints.
+// (emitBody de-dups across scopes). Opt out with .agent-harness/.no-stack-hints.
 function readText(...p) { try { return readFileSync(join(root, ...p), 'utf8'); } catch { return ''; } }
 function stackOf() {
   const pkg = readText('package.json');
@@ -251,21 +251,21 @@ function mcpConnected(key, signature) {
 // Chrome DevTools MCP (console, network, traces and screenshots of a live page). The harness never wires
 // it (an MCP connection is one person's consent, like Context7 and Inspo): it only prints the command,
 // with the version pinned. `npx -y chrome-devtools-mcp@latest` would run whatever gets published next.
-// Bumping the version is a reviewed change of this constant. Silenced by .rsc/.no-chrome-devtools.
+// Bumping the version is a reviewed change of this constant. Silenced by .agent-harness/.no-chrome-devtools.
 const CHROME_DEVTOOLS_VERSION = '1.17.0';
 const CHROME_DEVTOOLS_ADD = `claude mcp add --scope user chrome-devtools -- npx -y chrome-devtools-mcp@${CHROME_DEVTOOLS_VERSION}`;
 function devtoolsHint() {
-  if (has('.rsc', '.no-chrome-devtools')) return '';
+  if (has('.agent-harness', '.no-chrome-devtools')) return '';
   if (mcpConnected('chrome-devtools', /chrome-devtools-mcp/)) return '';
   return `
 Debugging a live page: the Chrome DevTools MCP (console, network, performance traces) is not connected. The first
 time this session has to debug or measure a running page, offer it once: \`! ${CHROME_DEVTOOLS_ADD}\`, restart
-Claude Code, check \`/mcp\`. The version is pinned on purpose. If they decline, create .rsc/.no-chrome-devtools.`;
+Claude Code, check \`/mcp\`. The version is pinned on purpose. If they decline, create .agent-harness/.no-chrome-devtools.`;
 }
 
-// When and how to reach for Inspo, or a one-time offer to connect it. Silenced by .rsc/.no-inspo.
+// When and how to reach for Inspo, or a one-time offer to connect it. Silenced by .agent-harness/.no-inspo.
 function designIdeasHint() {
-  if (has('.rsc', '.no-inspo')) return '';
+  if (has('.agent-harness', '.no-inspo')) return '';
   if (inspoConnected()) {
     return `
 Design ideas: the Inspo MCP is connected (real, curated sites searchable by style, colour or section).
@@ -278,9 +278,9 @@ Design ideas: the Inspo MCP (free, no key; real sites searchable by style, colou
 connected. The first time this session designs a screen, redesigns, or the user is out of ideas,
 warn BEFORE anything else (no reference, no proposal, no code first): tell them to install it with
 \`! ${INSPO_ADD}\`, restart Claude Code, and check \`/mcp\` shows inspo connected. Wait for the
-answer. If they decline, create .rsc/.no-inspo so it is not offered again, and carry on.`;
+answer. If they decline, create .agent-harness/.no-inspo so it is not offered again, and carry on.`;
 }
-if (emitBody && !has('.rsc', '.no-stack-hints')) {
+if (emitBody && !has('.agent-harness', '.no-stack-hints')) {
   const { front, back } = stackOf();
   if (back) {
     out(`
@@ -293,7 +293,7 @@ the SERVER (the browser's is UX) · RLS: each user sees only their data · hashe
 data · sessions that expire · CORS only with your own domain.
 Browser validates -> server validates too -> database refuses what the server forgot.
 It is a starting point, not an audit.${skillIn('secure-coding') ? ' Detail and proofs: skill `secure-coding`, references/pre-publish.md. Audit: `hardening`.' : ''}
-Opt out with .rsc/.no-stack-hints.
+Opt out with .agent-harness/.no-stack-hints.
 ==============================
 `);
   }
@@ -309,7 +309,7 @@ Design context: there is no PRODUCT.md. Before designing the FIRST screen of thi
 whether to run \`/impeccable init\` (install: \`npx impeccable install\`); it records audience, purpose and
 constraints that every later critique reads. If the UI already exists and there is no DESIGN.md, offer
 \`/impeccable document\` instead. If they decline, do not ask again.${skillIn('flujo-interfaz') ? ' Which design skill leads each step: `flujo-interfaz`.' : ''}`}${designIdeasHint()}${devtoolsHint()}
-Opt out with .rsc/.no-stack-hints.
+Opt out with .agent-harness/.no-stack-hints.
 ===============================
 `);
   }
@@ -319,8 +319,8 @@ Opt out with .rsc/.no-stack-hints.
 // "bring me a template", so with `copypasta` installed the agent still built pieces from scratch.
 // Said once per session, only where the skill is installed (otherwise the command would not exist).
 // The user decides: the agent offers the recipe, it never copies it unasked. Opt out with
-// .rsc/.no-copypasta-hint.
-if (emitBody && skillIn('copypasta') && !has('.rsc', '.no-copypasta-hint')) {
+// .agent-harness/.no-copypasta-hint.
+if (emitBody && skillIn('copypasta') && !has('.agent-harness', '.no-copypasta-hint')) {
   out(`
 ===== agent-harness recipe book =====
 Before creating the structure of a NEW piece (an API, an agent, memory, RAG, auth, rate limit,
@@ -328,7 +328,7 @@ observability, voice, settings, a React front end, its login, router or e2e), ru
 \`npx @damiangilgonzalez/agent-harness recipes list\` (skill \`copypasta\`). If a recipe fits, offer it to the user
 in one line (its id and what it brings) before writing anything; copy it only on a yes. If none
 fits, say so and build it by hand. Editing code that already exists is not a new piece.
-Opt out with .rsc/.no-copypasta-hint.
+Opt out with .agent-harness/.no-copypasta-hint.
 ===========================
 `);
 }
@@ -356,25 +356,25 @@ overview: toca ahora en el roadmap: ${shown}${news.length > 2 ? ` (+${news.lengt
 
 // Git required: version control is the substrate the SDD chain + ship guard assume.
 // If the project is not under git, push for it once per session. Persist the user's
-// "no" as .rsc/.no-git so the decision lives in a file and we stop re-asking.
-if (!has('.git') && !has('.rsc', '.no-git')) {
+// "no" as .agent-harness/.no-git so the decision lives in a file and we stop re-asking.
+if (!has('.git') && !has('.agent-harness', '.no-git')) {
   out(`
 ===== agent-harness git required =====
 This project is NOT under version control (no .git/).
 The SDD flow and the ship guard assume git. ACTION: offer to run \`git init\` now
-(recommended). If the user declines, create .rsc/.no-git so I stop asking.
+(recommended). If the user declines, create .agent-harness/.no-git so I stop asking.
 ============================
 `);
 }
 
 // Context7 MCP: only for active agent-harness projects (a profile exists). If the live-docs MCP
-// isn't wired, nudge to add it once. Opt out per project with .rsc/.no-context7.
-if (profileExists && !hasContext7() && !has('.rsc', '.no-context7')) {
+// isn't wired, nudge to add it once. Opt out per project with .agent-harness/.no-context7.
+if (profileExists && !hasContext7() && !has('.agent-harness', '.no-context7')) {
   out(`
 ===== agent-harness context7 MCP =====
 Context7 (live, version-correct library docs) is not configured for this project.
 ACTION: install it once — \`claude mcp add --transport http context7 https://mcp.context7.com/mcp\`
-then reload the session. If you don't want it here: create .rsc/.no-context7.
+then reload the session. If you don't want it here: create .agent-harness/.no-context7.
 ============================
 `);
 }
@@ -383,8 +383,8 @@ then reload the session. If you don't want it here: create .rsc/.no-context7.
 // `claude plugin install`. Sale en cada sesión mientras falte alguno (se calla solo al instalarlos),
 // también en la primera, antes del onboarding. Una vez por sesión aunque haya dos scopes cableados.
 // El detector viaja como hermano; si falta (instalación vieja), el aviso se calla.
-// Opt-out: .rsc/.no-plugin-check.
-if (emitBody && !has('.rsc', '.no-plugin-check')) {
+// Opt-out: .agent-harness/.no-plugin-check.
+if (emitBody && !has('.agent-harness', '.no-plugin-check')) {
   try {
     const { pendingPlugins, pluginNotice } = await import('./plugin-check.mjs');
     const notice = pluginNotice(pendingPlugins(root));
@@ -393,14 +393,14 @@ if (emitBody && !has('.rsc', '.no-plugin-check')) {
 }
 
 // Periodic skill audit: for active agent-harness projects, nudge to re-audit when the last run
-// is stale (or never ran). Running \`agent-harness audit\` stamps .rsc/audit.json and silences
-// this for the cadence. Opt out with .rsc/.no-audit.
-if (profileExists && auditDue() && !has('.rsc', '.no-audit')) {
+// is stale (or never ran). Running \`agent-harness audit\` stamps .agent-harness/audit.json and silences
+// this for the cadence. Opt out with .agent-harness/.no-audit.
+if (profileExists && auditDue() && !has('.agent-harness', '.no-audit')) {
   out(`
 ===== agent-harness skill audit =====
 A skill audit is due (runs at most every ${STALE_AUDIT_DAYS} days). It flags overlapping
 skills and skills with no footprint in this project.
-ACTION: run \`npx @damiangilgonzalez/agent-harness audit\`. Opt out with .rsc/.no-audit.
+ACTION: run \`npx @damiangilgonzalez/agent-harness audit\`. Opt out with .agent-harness/.no-audit.
 ===========================
 `);
 }
@@ -409,9 +409,9 @@ ACTION: run \`npx @damiangilgonzalez/agent-harness audit\`. Opt out with .rsc/.n
 // the Knowledge map accreting a row per wiki article) is a permanent context tax that rots
 // adherence. When it passes the ~200-line 2026 budget, nudge to offload the index into
 // docs/wiki/index.md and keep CLAUDE.md a short pointer (the `harness` skill owns the move;
-// it's a relocation, not a delete). Opt out with .rsc/.no-claudemd-check.
+// it's a relocation, not a delete). Opt out with .agent-harness/.no-claudemd-check.
 const CLAUDEMD_MAX_LINES = 200;
-if (!has('.rsc', '.no-claudemd-check')) {
+if (!has('.agent-harness', '.no-claudemd-check')) {
   // WHICH file is the project's instructions is no longer a constant. From Claude Code 2.1.277, a
   // project with no CLAUDE.md is read through its root AGENTS.md instead — same per-turn cost, same
   // adherence rot when it grows, and until now nothing measured it. Measure the file that is
@@ -432,7 +432,7 @@ if (!has('.rsc', '.no-claudemd-check')) {
 ${name} is ${lines} lines — over the ~${CLAUDEMD_MAX_LINES}-line budget (${why}).
 ACTION: offload the Knowledge map / overgrown sections into docs/wiki/index.md and leave a short
 pointer in ${name} (no info lost — it's a move). The \`harness\` skill owns the procedure.
-Opt out with .rsc/.no-claudemd-check.
+Opt out with .agent-harness/.no-claudemd-check.
 =================================
 `);
     }
@@ -444,7 +444,7 @@ Opt out with .rsc/.no-claudemd-check.
 // retires the one it just landed; this is for the merge that happened somewhere else — a pull request
 // accepted in the forge, a merge by hand, a session that ended before ship. It only ever NAMES them:
 // at session start the user has asked for nothing, and acting on disk before they say a word is how a
-// safeguard earns itself an opt-out. Silent when there is nothing to say. Off with .rsc/.no-worktree-cleanup.
+// safeguard earns itself an opt-out. Silent when there is nothing to say. Off with .agent-harness/.no-worktree-cleanup.
 if (has('.git')) {
   try {
     // No opt-out check here: `classifyWorktrees` returns nothing when the project turned the cleanup
@@ -459,7 +459,7 @@ if (has('.git')) {
     const tip = trunk ? spawnSync('git', ['-C', root, 'rev-parse', trunk], { encoding: 'utf8', windowsHide: true }).stdout : '';
     const list = spawnSync('git', ['-C', root, 'worktree', 'list', '--porcelain'], { encoding: 'utf8', windowsHide: true }).stdout;
     const fingerprint = `${W.isCleanupEnabled(root)}\n${trunk}\n${tip}\n${list}`;
-    const cacheFile = join(root, '.rsc', 'worktree-sweep.json');
+    const cacheFile = join(root, '.agent-harness', 'worktree-sweep.json');
     let cached = null;
     try { cached = JSON.parse(readFileSync(cacheFile, 'utf8')); } catch { /* first run */ }
     if (cached && cached.fingerprint === fingerprint && typeof cached.text === 'string') {
@@ -477,23 +477,23 @@ ACTION: offer to retire them in ONE line and wait for a yes. On a yes run:
   npx @damiangilgonzalez/agent-harness worktrees reap <path>   (one the user confirmed by name)
   npx @damiangilgonzalez/agent-harness worktrees reap --merged --confirm   (safe + "provenance unclear" only, after a fetch; say so when offering)
 A yes in bulk covers only those; any other \`ask\` (uncommitted changes, files in no commit) is confirmed on its own.
-A no holds for this session. Permanent off: .rsc/.no-worktree-cleanup
+A no holds for this session. Permanent off: .agent-harness/.no-worktree-cleanup
 ================================
 `;
       }
       out(text);
       try {
-        mkdirSync(join(root, '.rsc'), { recursive: true });
+        mkdirSync(join(root, '.agent-harness'), { recursive: true });
         writeFileSync(cacheFile, JSON.stringify({ fingerprint, text }) + '\n');
       } catch { /* unwritable → scan again next session */ }
     }
   } catch { /* reaper missing or git unhappy → say nothing; this is never worth breaking startup for */ }
 }
 
-// Update check: compare the installed version (.rsc/.version, written at install)
+// Update check: compare the installed version (.agent-harness/.version, written at install)
 // against the latest published on npm, and nudge the agent to offer an update.
 // Fail-silent (offline / missing baseline / parse error → nothing). Disable with
-// RSC_NO_UPDATE_CHECK=1. RSC_LATEST overrides the npm lookup (tests / mirrors).
+// AGENT_HARNESS_NO_UPDATE_CHECK=1. AGENT_HARNESS_LATEST overrides the npm lookup (tests / mirrors).
 function isNewer(a, b) {
   const pa = String(a).split('.').map(Number);
   const pb = String(b).split('.').map(Number);
@@ -511,7 +511,7 @@ function isNewer(a, b) {
 // is wrong as a symptom, not as a cause).
 //
 // The symptoms travel for free: the registry's `/latest` document is the published package.json, so
-// its `rscFixes` field — `{ fixedIn, symptom }` — arrives in the response this check already makes.
+// its `agentHarnessFixes` field — `{ fixedIn, symptom }` — arrives in the response this check already makes.
 // It is text a model will read, so every entry is reduced to one short plain line or dropped.
 const SEMVER_ONLY = /^\d+\.\d+\.\d+$/;
 function fixesSince(list, installed, latest) {
@@ -527,14 +527,14 @@ function fixesSince(list, installed, latest) {
   return out.slice(0, 8);
 }
 
-if (!process.env.RSC_NO_UPDATE_CHECK) {
+if (!(process.env.AGENT_HARNESS_NO_UPDATE_CHECK ?? process.env.RSC_NO_UPDATE_CHECK)) {
   try {
-    const installed = readFileSync(join(root, '.rsc', '.version'), 'utf8').trim();
+    const installed = readFileSync(join(root, '.agent-harness', '.version'), 'utf8').trim();
     const doc = await latestDoc;
     const latest = doc?.version;
     if (installed && latest && isNewer(latest, installed)) {
       let fixes = [];
-      try { fixes = fixesSince(doc.rscFixes, installed, latest); } catch { fixes = []; }
+      try { fixes = fixesSince(doc.agentHarnessFixes, installed, latest); } catch { fixes = []; }
       if (fixes.length) {
         out(`
 ===== agent-harness update available =====

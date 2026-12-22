@@ -85,7 +85,7 @@ La primera skill de `reviewSkills` es la que recomienda `scan` cuando la zona pi
   - `signal`: lo que lo dispara. En un hito `auto` es una de las cuatro que ve el motor (`pages`, `tables`, `auth`, `endpoints`); en uno `manual`, una palabra libre (`launch`, `ai`).
   - `kind`: `auto` (lo marca `scan`) o `manual` (lo marca el usuario o `start`; `scan` no lo toca).
   - `skill`: la skill o el agente que toca (`hardening`, `frontend-reviewer`).
-  - `state`: `pending`, `due` (toca ahora) o `done`. En un hito `auto`, `scan` calcula el estado y lo deja en `.rsc/overview/state.json`; el de `overview.json` es el de partida.
+  - `state`: `pending`, `due` (toca ahora) o `done`. En un hito `auto`, `scan` calcula el estado y lo deja en `.agent-harness/overview/state.json`; el de `overview.json` es el de partida.
   - `source`: de dónde sale (`roadmap.md`, «usuario, <fecha>») o, si el hito no aplica, `no aplica: <motivo>`.
   - `updated`: la fecha en que se tocó.
   - `threshold` (opcional, solo para `pages`): el número de ficheros de página que lo dispara; por defecto 5.

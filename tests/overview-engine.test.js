@@ -15,7 +15,7 @@ test('sin overview.json, record y scan no hacen nada', () => {
   assert.equal(record({ root, skill: 'security-scan', scope: 'global' }), null);
   assert.equal(scan({ root }), null);
   assert.equal(existsSync(join(root, 'docs', 'overview')), false);
-  assert.equal(existsSync(join(root, '.rsc', 'overview', 'state.json')), false);
+  assert.equal(existsSync(join(root, '.agent-harness', 'overview', 'state.json')), false);
 });
 
 test('record global cubre todos los archivos de las zonas de esa skill, con su blob sha', () => {
@@ -91,12 +91,12 @@ test('dos registros seguidos escriben archivos distintos', () => {
   assert.equal(reviewsOf(root).length, 2);
 });
 
-test('scan: zona nunca revisada sale never y el estado va a .rsc/overview/state.json', () => {
+test('scan: zona nunca revisada sale never y el estado va a .agent-harness/overview/state.json', () => {
   const root = repo();
   const state = scan({ root });
   assert.equal(zone(state, 'api-endpoints').color, 'never');
   assert.equal(zone(state, 'docs').color, 'never');
-  const disk = JSON.parse(readFileSync(join(root, '.rsc', 'overview', 'state.json'), 'utf8'));
+  const disk = JSON.parse(readFileSync(join(root, '.agent-harness', 'overview', 'state.json'), 'utf8'));
   assert.deepEqual(disk.zones.map((z) => z.color), ['never', 'never']);
 });
 
@@ -178,13 +178,13 @@ test('scan --fast no escribe state.json', () => {
   const root = repo();
   record({ root, skill: 'security-scan', scope: 'global' });
   scan({ root, fast: true });
-  assert.equal(existsSync(join(root, '.rsc', 'overview', 'state.json')), false);
+  assert.equal(existsSync(join(root, '.agent-harness', 'overview', 'state.json')), false);
 });
 
 test('render no reutiliza un estado rápido ni uno truncado: vuelve a hacer el scan completo', () => {
   const root = repo();
   record({ root, skill: 'security-scan', scope: 'global' });
-  const dir = join(root, '.rsc', 'overview');
+  const dir = join(root, '.agent-harness', 'overview');
   mkdirSync(dir, { recursive: true });
   const renderedState = () => {
     const html = readFileSync(render({ root, gh: false }).path, 'utf8');

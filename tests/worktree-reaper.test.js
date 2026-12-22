@@ -15,7 +15,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 // refuse is not known to work.
 const HERE = dirname(fileURLToPath(import.meta.url));
 const MOD = join(HERE, '..', 'targets', 'worktree-reaper.mjs');
-const CLI = join(HERE, '..', 'scripts', 'rsc.js');
+const CLI = join(HERE, '..', 'scripts', 'agent-harness.js');
 
 const {
   classifyWorktrees, reapWorktree, isCleanupEnabled, resolveTrunk, listWorktrees, REGENERABLE, autoReap, installMergeHook, provenanceOf,
@@ -32,9 +32,9 @@ function write(root, rel, body) {
   writeFileSync(join(root, rel), body);
 }
 
-// A repo on `main` with one commit, plus a `.worktrees/` dir — the location rsc creates.
+// A repo on `main` with one commit, plus a `.worktrees/` dir — the location agent-harness creates.
 function repo({ trunkName = 'main' } = {}) {
-  const root = mkdtempSync(join(tmpdir(), 'rsc-wt-'));
+  const root = mkdtempSync(join(tmpdir(), 'agent-harness-wt-'));
   TMP.push(root);
   git(root, 'init', '-b', trunkName, '-q');
   git(root, 'config', 'user.email', 'eric@example.com');
@@ -46,16 +46,16 @@ function repo({ trunkName = 'main' } = {}) {
   return root;
 }
 
-// A worktree with rsc's own shape: under .worktrees/<slug> on branch feat/<slug>.
-function rscWorktree(root, slug = 'thing', { location = 'rsc', branch = 'rsc' } = {}) {
-  const path = location === 'rsc'
+// A worktree with agent-harness's own shape: under .worktrees/<slug> on branch feat/<slug>.
+function harnessWorktree(root, slug = 'thing', { location = 'harness', branch = 'harness' } = {}) {
+  const path = location === 'harness'
     ? join(root, '.worktrees', slug)
     : join(root, '..', `stray-${slug}-${Math.random().toString(36).slice(2, 7)}`);
   // A sibling path lives OUTSIDE the repo, so cleaning the repo does not clean it. Left unregistered,
   // these accumulated in the temp dir across runs — 303 of them — and turned this suite intermittent.
   // Evidence that only holds when the machine happens to be tidy is not evidence.
-  if (location !== 'rsc') TMP.push(path);
-  const ref = branch === 'rsc' ? `feat/${slug}` : `wip-${slug}`;
+  if (location !== 'harness') TMP.push(path);
+  const ref = branch === 'harness' ? `feat/${slug}` : `wip-${slug}`;
   git(root, 'worktree', 'add', '-q', '-b', ref, path);
   // git reports the real path; on macOS the temp dir arrives here through two symlinks.
   return { path: realpathSync.native(path), branch: ref };
@@ -83,9 +83,9 @@ test.after(() => {
 
 // ── 1. the positive direction: the gate must be able to PASS ────────────────────────────────
 
-test('1 · rsc worktree, clean, merged → safe, and reaping removes directory and branch', () => {
+test('1 · agent-harness worktree, clean, merged → safe, and reaping removes directory and branch', () => {
   const root = repo();
-  const wt = rscWorktree(root, 'alpha');
+  const wt = harnessWorktree(root, 'alpha');
   write(wt.path, 'feature.txt', 'work\n');
   git(wt.path, 'add', '-A');
   git(wt.path, 'commit', '-qm', 'feat: alpha');
@@ -105,7 +105,7 @@ test('1 · rsc worktree, clean, merged → safe, and reaping removes directory a
 
 test('2 · a tracked modification blocks the silent path and names the file', () => {
   const root = repo();
-  const wt = rscWorktree(root, 'beta');
+  const wt = harnessWorktree(root, 'beta');
   write(wt.path, 'feature.txt', 'work\n');
   git(wt.path, 'add', '-A');
   git(wt.path, 'commit', '-qm', 'feat: beta');
@@ -120,7 +120,7 @@ test('2 · a tracked modification blocks the silent path and names the file', ()
 
 test('3 · a file that was never in the history blocks it too — this is the .env case', () => {
   const root = repo();
-  const wt = rscWorktree(root, 'gamma');
+  const wt = harnessWorktree(root, 'gamma');
   write(wt.path, 'feature.txt', 'work\n');
   git(wt.path, 'add', '-A');
   git(wt.path, 'commit', '-qm', 'feat: gamma');
@@ -137,7 +137,7 @@ test('3 · a file that was never in the history blocks it too — this is the .e
 
 test('4 · but installed dependencies and build output do not block it', () => {
   const root = repo();
-  const wt = rscWorktree(root, 'delta');
+  const wt = harnessWorktree(root, 'delta');
   write(wt.path, 'feature.txt', 'work\n');
   git(wt.path, 'add', '-A');
   git(wt.path, 'commit', '-qm', 'feat: delta');
@@ -153,7 +153,7 @@ test('4 · but installed dependencies and build output do not block it', () => {
 
 test('5 · squash-merged: directory goes, branch STAYS (git cannot delete it safely)', () => {
   const root = repo();
-  const wt = rscWorktree(root, 'epsilon');
+  const wt = harnessWorktree(root, 'epsilon');
   write(wt.path, 'feature.txt', 'work\n');
   git(wt.path, 'add', '-A');
   git(wt.path, 'commit', '-qm', 'feat: epsilon');
@@ -173,7 +173,7 @@ test('5 · squash-merged: directory goes, branch STAYS (git cannot delete it saf
 
 test('6 · a branch that still carries work of its own is never a candidate', () => {
   const root = repo();
-  const wt = rscWorktree(root, 'zeta');
+  const wt = harnessWorktree(root, 'zeta');
   write(wt.path, 'feature.txt', 'work in progress\n');
   git(wt.path, 'add', '-A');
   git(wt.path, 'commit', '-qm', 'feat: zeta');
@@ -185,7 +185,7 @@ test('6 · a branch that still carries work of its own is never a candidate', ()
 
 test('7 · location matches but the branch does not → ambiguous, so it is asked, never silent', () => {
   const root = repo();
-  const wt = rscWorktree(root, 'eta', { branch: 'foreign' });
+  const wt = harnessWorktree(root, 'eta', { branch: 'foreign' });
   write(wt.path, 'feature.txt', 'work\n');
   git(wt.path, 'add', '-A');
   git(wt.path, 'commit', '-qm', 'feat: eta');
@@ -198,7 +198,7 @@ test('7 · location matches but the branch does not → ambiguous, so it is aske
 
 test('8 · neither signal matches → foreign: not removed and not even offered', () => {
   const root = repo();
-  const wt = rscWorktree(root, 'theta', { location: 'stray', branch: 'foreign' });
+  const wt = harnessWorktree(root, 'theta', { location: 'stray', branch: 'foreign' });
   write(wt.path, 'feature.txt', 'work\n');
   git(wt.path, 'add', '-A');
   git(wt.path, 'commit', '-qm', 'feat: theta');
@@ -217,15 +217,15 @@ test('8 · neither signal matches → foreign: not removed and not even offered'
 
 test('9 · the opt-out makes the whole thing a silent no-op', () => {
   const root = repo();
-  const wt = rscWorktree(root, 'iota');
+  const wt = harnessWorktree(root, 'iota');
   write(wt.path, 'feature.txt', 'work\n');
   git(wt.path, 'add', '-A');
   git(wt.path, 'commit', '-qm', 'feat: iota');
   mergeIntoTrunk(root, wt.branch);
   assert.equal(isCleanupEnabled(root), true);
 
-  mkdirSync(join(root, '.rsc'), { recursive: true });
-  writeFileSync(join(root, '.rsc', '.no-worktree-cleanup'), '');
+  mkdirSync(join(root, '.agent-harness'), { recursive: true });
+  writeFileSync(join(root, '.agent-harness', '.no-worktree-cleanup'), '');
 
   assert.equal(isCleanupEnabled(root), false);
   assert.deepEqual(classifyWorktrees(root), []);
@@ -235,7 +235,7 @@ test('9 · the opt-out makes the whole thing a silent no-op', () => {
 
 test('10 · no resolvable trunk → nothing is classified, and nothing throws', () => {
   const root = repo({ trunkName: 'trunk' });
-  const wt = rscWorktree(root, 'kappa');
+  const wt = harnessWorktree(root, 'kappa');
   write(wt.path, 'feature.txt', 'work\n');
   git(wt.path, 'add', '-A');
   git(wt.path, 'commit', '-qm', 'feat: kappa');
@@ -247,7 +247,7 @@ test('10 · no resolvable trunk → nothing is classified, and nothing throws', 
 
 test('11 · the main working tree is never a candidate', () => {
   const root = repo();
-  rscWorktree(root, 'lambda');
+  harnessWorktree(root, 'lambda');
   assert.ok(!classifyWorktrees(root).some((c) => c.path === root));
   assert.equal(reapWorktree(root, root).removed, false);
   assert.ok(existsSync(join(root, 'README.md')));
@@ -257,7 +257,7 @@ test('11 · the main working tree is never a candidate', () => {
 
 test('12 · reaping an un-integrated worktree is refused even when asked directly', () => {
   const root = repo();
-  const wt = rscWorktree(root, 'mu');
+  const wt = harnessWorktree(root, 'mu');
   write(wt.path, 'feature.txt', 'unmerged work\n');
   git(wt.path, 'add', '-A');
   git(wt.path, 'commit', '-qm', 'feat: mu');
@@ -271,7 +271,7 @@ test('12 · reaping an un-integrated worktree is refused even when asked directl
 
 test('13 · reaping works even when the process is standing inside the worktree', () => {
   const root = repo();
-  const wt = rscWorktree(root, 'nu');
+  const wt = harnessWorktree(root, 'nu');
   write(wt.path, 'feature.txt', 'work\n');
   git(wt.path, 'add', '-A');
   git(wt.path, 'commit', '-qm', 'feat: nu');
@@ -290,12 +290,12 @@ test('13 · reaping works even when the process is standing inside the worktree'
 
 test('14 · a bulk reap takes the safe ones and leaves the ones that were asked for a reason', () => {
   const root = repo();
-  const safe = rscWorktree(root, 'xi');
+  const safe = harnessWorktree(root, 'xi');
   write(safe.path, 'a.txt', 'a\n');
   git(safe.path, 'add', '-A'); git(safe.path, 'commit', '-qm', 'feat: xi');
   mergeIntoTrunk(root, safe.branch);
 
-  const risky = rscWorktree(root, 'omicron');
+  const risky = harnessWorktree(root, 'omicron');
   write(risky.path, 'b.txt', 'b\n');
   git(risky.path, 'add', '-A'); git(risky.path, 'commit', '-qm', 'feat: omicron');
   mergeIntoTrunk(root, risky.branch);
@@ -321,7 +321,7 @@ test('15 · the regenerable table is data the test can read, not conditionals it
 
 test('15c · the CLI classifies a real repository', () => {
   const root = repo();
-  const wt = rscWorktree(root, 'pi');
+  const wt = harnessWorktree(root, 'pi');
   write(wt.path, 'feature.txt', 'work\n');
   git(wt.path, 'add', '-A'); git(wt.path, 'commit', '-qm', 'feat: pi');
   mergeIntoTrunk(root, wt.branch);
@@ -339,7 +339,7 @@ test('15c · the CLI classifies a real repository', () => {
 function sweep(root) {
   const r = spawnSync('node', [join(HERE, '..', 'targets', 'session-start.mjs'), '/nonexistent/SKILL.md', root], {
     encoding: 'utf8',
-    env: { ...process.env, RSC_NO_UPDATE_CHECK: '1' },
+    env: { ...process.env, AGENT_HARNESS_NO_UPDATE_CHECK: '1' },
   });
   assert.equal(r.status, 0, r.stderr);
   return r.stdout;
@@ -347,7 +347,7 @@ function sweep(root) {
 
 test('16 · the session-start sweep names landed worktrees and tells the agent to ask first', () => {
   const root = repo();
-  const wt = rscWorktree(root, 'rho');
+  const wt = harnessWorktree(root, 'rho');
   write(wt.path, 'feature.txt', 'work\n');
   git(wt.path, 'add', '-A'); git(wt.path, 'commit', '-qm', 'feat: rho');
   mergeIntoTrunk(root, wt.branch);
@@ -364,7 +364,7 @@ test('16 · the session-start sweep names landed worktrees and tells the agent t
 
 test('16b · and stays completely silent when nothing has landed', () => {
   const root = repo();
-  const wt = rscWorktree(root, 'sigma');
+  const wt = harnessWorktree(root, 'sigma');
   write(wt.path, 'feature.txt', 'still working\n');
   git(wt.path, 'add', '-A'); git(wt.path, 'commit', '-qm', 'feat: sigma');
 
@@ -382,7 +382,7 @@ test('16c · the reaper travels with the hook that imports it', async () => {
 
 test('17 · a file NAMED like a build dir is not a build dir (config/env holds credentials)', () => {
   const root = repo();
-  const wt = rscWorktree(root, 'tau');
+  const wt = harnessWorktree(root, 'tau');
   write(wt.path, 'feature.txt', 'work\n');
   git(wt.path, 'add', '-A'); git(wt.path, 'commit', '-qm', 'feat: tau');
   mergeIntoTrunk(root, wt.branch);
@@ -398,7 +398,7 @@ test('17 · a file NAMED like a build dir is not a build dir (config/env holds c
 
 test('17b · a real build directory is still regenerable, and so is junk at any depth', () => {
   const root = repo();
-  const wt = rscWorktree(root, 'upsilon');
+  const wt = harnessWorktree(root, 'upsilon');
   write(wt.path, 'feature.txt', 'work\n');
   git(wt.path, 'add', '-A'); git(wt.path, 'commit', '-qm', 'feat: upsilon');
   mergeIntoTrunk(root, wt.branch);
@@ -411,7 +411,7 @@ test('17b · a real build directory is still regenerable, and so is junk at any 
 test('18 · a refusal names every reason, not just the first one it happened to record', async () => {
   const { refusal } = await import(pathToFileURL(MOD).href);
   const root = repo();
-  const wt = rscWorktree(root, 'phi');
+  const wt = harnessWorktree(root, 'phi');
   write(wt.path, 'feature.txt', 'work\n');
   git(wt.path, 'add', '-A'); git(wt.path, 'commit', '-qm', 'feat: phi');
   mergeIntoTrunk(root, wt.branch);
@@ -426,7 +426,7 @@ test('18 · a refusal names every reason, not just the first one it happened to 
 
 test('18b · and a worktree holding one is never reaped without confirmation', () => {
   const root = repo();
-  const wt = rscWorktree(root, 'chi');
+  const wt = harnessWorktree(root, 'chi');
   write(wt.path, 'feature.txt', 'work\n');
   git(wt.path, 'add', '-A'); git(wt.path, 'commit', '-qm', 'feat: chi');
   mergeIntoTrunk(root, wt.branch);
@@ -438,7 +438,7 @@ test('18b · and a worktree holding one is never reaped without confirmation', (
 
 test('19 · the sweep leaks neither machine paths nor the names of files at risk', () => {
   const root = repo();
-  const wt = rscWorktree(root, 'psi');
+  const wt = harnessWorktree(root, 'psi');
   write(wt.path, 'feature.txt', 'work\n');
   git(wt.path, 'add', '-A'); git(wt.path, 'commit', '-qm', 'feat: psi');
   mergeIntoTrunk(root, wt.branch);
@@ -453,7 +453,7 @@ test('19 · the sweep leaks neither machine paths nor the names of files at risk
 
 test('19b · and it stays bounded when a worktree holds thousands of stray files', () => {
   const root = repo();
-  const wt = rscWorktree(root, 'omega');
+  const wt = harnessWorktree(root, 'omega');
   write(wt.path, 'feature.txt', 'work\n');
   git(wt.path, 'add', '-A'); git(wt.path, 'commit', '-qm', 'feat: omega');
   mergeIntoTrunk(root, wt.branch);
@@ -465,7 +465,7 @@ test('19b · and it stays bounded when a worktree holds thousands of stray files
 
 test('20 · a reap target outside the project is refused', () => {
   const root = repo();
-  const outsider = mkdtempSync(join(tmpdir(), 'rsc-outside-'));
+  const outsider = mkdtempSync(join(tmpdir(), 'agent-harness-outside-'));
   TMP.push(outsider);
   writeFileSync(join(outsider, 'tax-returns.pdf'), 'precious');
 
@@ -497,7 +497,7 @@ test('21 · a path crafted to forge a second porcelain entry produces no candida
 
 test('22 · a freshly cut worktree that never produced a commit is NOT landed work', () => {
   const root = repo();
-  const wt = rscWorktree(root, 'fresh');
+  const wt = harnessWorktree(root, 'fresh');
   write(wt.path, 'node_modules/dep/index.js', 'installed\n'); // npm install ran, nothing written yet
 
   const v = verdictFor(root, wt.path);
@@ -508,7 +508,7 @@ test('22 · a freshly cut worktree that never produced a commit is NOT landed wo
 
 test('22b · and one cut from an older trunk, still with no commits, is not landed either', () => {
   const root = repo();
-  const wt = rscWorktree(root, 'stale');
+  const wt = harnessWorktree(root, 'stale');
   write(root, 'other.txt', 'trunk moved on\n');
   git(root, 'add', '-A'); git(root, 'commit', '-qm', 'trunk work');
 
@@ -517,7 +517,7 @@ test('22b · and one cut from an older trunk, still with no commits, is not land
 
 test('23 · naming a path selects it — it does not accept the risk of removing it', () => {
   const root = repo();
-  const wt = rscWorktree(root, 'named');
+  const wt = harnessWorktree(root, 'named');
   write(wt.path, 'feature.txt', 'work\n');
   git(wt.path, 'add', '-A'); git(wt.path, 'commit', '-qm', 'feat: named');
   mergeIntoTrunk(root, wt.branch);
@@ -534,7 +534,7 @@ test('23 · naming a path selects it — it does not accept the risk of removing
 
 test('24 · the trunk branch is never deleted, whatever the user confirms', () => {
   const root = repo();
-  // A sibling checkout of the trunk itself: location matches rsc's convention, branch does not.
+  // A sibling checkout of the trunk itself: location matches agent-harness's convention, branch does not.
   const path = join(root, '..', `${basename(root)}-main`);
   TMP.push(path);
   git(root, 'checkout', '-qb', 'feat/elsewhere');   // free the trunk so it can be checked out elsewhere
@@ -547,7 +547,7 @@ test('24 · the trunk branch is never deleted, whatever the user confirms', () =
 
 test('25 · a rename is parsed as one file, not as a truncated second one', () => {
   const root = repo();
-  const wt = rscWorktree(root, 'renamed');
+  const wt = harnessWorktree(root, 'renamed');
   write(wt.path, 'original-document.md', 'text\n');
   git(wt.path, 'add', '-A'); git(wt.path, 'commit', '-qm', 'feat: renamed');
   mergeIntoTrunk(root, wt.branch);
@@ -561,7 +561,7 @@ test('25 · a rename is parsed as one file, not as a truncated second one', () =
 
 test('26 · a locked worktree is left alone and is never announced as removable', () => {
   const root = repo();
-  const wt = rscWorktree(root, 'locked');
+  const wt = harnessWorktree(root, 'locked');
   write(wt.path, 'feature.txt', 'work\n');
   git(wt.path, 'add', '-A'); git(wt.path, 'commit', '-qm', 'feat: locked');
   mergeIntoTrunk(root, wt.branch);
@@ -574,11 +574,11 @@ test('26 · a locked worktree is left alone and is never announced as removable'
 
 test('27 · reaping one worktree does not de-register another whose media is absent', () => {
   const root = repo();
-  const a = rscWorktree(root, 'reapable');
+  const a = harnessWorktree(root, 'reapable');
   write(a.path, 'a.txt', 'a\n'); git(a.path, 'add', '-A'); git(a.path, 'commit', '-qm', 'feat: a');
   mergeIntoTrunk(root, a.branch);
 
-  const b = rscWorktree(root, 'absent');
+  const b = harnessWorktree(root, 'absent');
   write(b.path, 'precious.txt', 'never committed\n');
   rmSync(b.path, { recursive: true, force: true }); // the volume went away, the work did not
 
@@ -589,7 +589,7 @@ test('27 · reaping one worktree does not de-register another whose media is abs
 
 test('28 · a worktree too large for a 1 MiB pipe is still read, not called unreadable', () => {
   const root = repo();
-  const wt = rscWorktree(root, 'huge');
+  const wt = harnessWorktree(root, 'huge');
   write(wt.path, 'feature.txt', 'work\n');
   git(wt.path, 'add', '-A'); git(wt.path, 'commit', '-qm', 'feat: huge');
   mergeIntoTrunk(root, wt.branch);
@@ -604,7 +604,7 @@ test('28 · a worktree too large for a 1 MiB pipe is still read, not called unre
 test('28b · but a genuinely unreadable worktree is skipped, never called safe', async () => {
   const { classifyWorktrees: classify } = await import(pathToFileURL(MOD).href);
   const root = repo();
-  const wt = rscWorktree(root, 'gone');
+  const wt = harnessWorktree(root, 'gone');
   write(wt.path, 'feature.txt', 'work\n');
   git(wt.path, 'add', '-A'); git(wt.path, 'commit', '-qm', 'feat: gone');
   mergeIntoTrunk(root, wt.branch);
@@ -652,7 +652,7 @@ test('29c · and a feature/ prefix, which is what ship own examples write', () =
 
 test('30 · a monorepo keeps the carve-out: nested node_modules is still disposable', () => {
   const root = repo();
-  const wt = rscWorktree(root, 'mono');
+  const wt = harnessWorktree(root, 'mono');
   write(wt.path, 'feature.txt', 'work\n');
   git(wt.path, 'add', '-A'); git(wt.path, 'commit', '-qm', 'feat: mono');
   mergeIntoTrunk(root, wt.branch);
@@ -665,7 +665,7 @@ test('30 · a monorepo keeps the carve-out: nested node_modules is still disposa
 
 test('30b · but a FILE called env, deep in the tree, is still content to lose', () => {
   const root = repo();
-  const wt = rscWorktree(root, 'deepenv');
+  const wt = harnessWorktree(root, 'deepenv');
   write(wt.path, 'feature.txt', 'work\n');
   git(wt.path, 'add', '-A'); git(wt.path, 'commit', '-qm', 'feat: deepenv');
   mergeIntoTrunk(root, wt.branch);
@@ -704,7 +704,7 @@ test('32 · a submodule is not a worktree of this repository', async () => {
 test('33 · from inside a worktree, home is the main checkout — not where you stand', async () => {
   const { resolveMainRoot } = await import(pathToFileURL(MOD).href);
   const root = repo();
-  const wt = rscWorktree(root, 'standing');
+  const wt = harnessWorktree(root, 'standing');
 
   assert.equal(resolveMainRoot(wt.path), realpathSync.native(root),
     'this is what the CLI calls, and it is why you can close a branch from the worktree you built it in');
@@ -712,13 +712,13 @@ test('33 · from inside a worktree, home is the main checkout — not where you 
 
 test('34 · the remote tip wins over a stale local trunk', () => {
   const root = repo();
-  const remote = mkdtempSync(join(tmpdir(), 'rsc-remote-'));
+  const remote = mkdtempSync(join(tmpdir(), 'agent-harness-remote-'));
   TMP.push(remote);
   git(remote, 'init', '--bare', '-q', '-b', 'main');
   git(root, 'remote', 'add', 'origin', remote);
   git(root, 'push', '-q', 'origin', 'main');
 
-  const wt = rscWorktree(root, 'pushed');
+  const wt = harnessWorktree(root, 'pushed');
   write(wt.path, 'f.txt', 'work\n'); git(wt.path, 'add', '-A'); git(wt.path, 'commit', '-qm', 'feat: pushed');
   mergeIntoTrunk(root, wt.branch);
 
@@ -733,7 +733,7 @@ test('34 · the remote tip wins over a stale local trunk', () => {
 test('35 · an integration question git cannot answer is never read as "landed"', async () => {
   const { integrationOf, listWorktrees: list, refusal } = await import(pathToFileURL(MOD).href);
   const root = repo();
-  const wt = rscWorktree(root, 'unanswerable');
+  const wt = harnessWorktree(root, 'unanswerable');
   write(wt.path, 'f.txt', 'work\n'); git(wt.path, 'add', '-A'); git(wt.path, 'commit', '-qm', 'feat: u');
 
   const entry = list(root).find((w) => w.branch === wt.branch);
@@ -744,13 +744,13 @@ test('35 · an integration question git cannot answer is never read as "landed"'
 
 test('36 · the sweep respects the opt-out, not only the library does', () => {
   const root = repo();
-  const wt = rscWorktree(root, 'quiet');
+  const wt = harnessWorktree(root, 'quiet');
   write(wt.path, 'f.txt', 'work\n'); git(wt.path, 'add', '-A'); git(wt.path, 'commit', '-qm', 'feat: q');
   mergeIntoTrunk(root, wt.branch);
   assert.match(sweep(root), /worktree cleanup/, 'precondition: it would speak');
 
-  mkdirSync(join(root, '.rsc'), { recursive: true });
-  writeFileSync(join(root, '.rsc', '.no-worktree-cleanup'), '');
+  mkdirSync(join(root, '.agent-harness'), { recursive: true });
+  writeFileSync(join(root, '.agent-harness', '.no-worktree-cleanup'), '');
   assert.doesNotMatch(sweep(root), /worktree cleanup/, 'off means off at both entry points');
 });
 
@@ -760,13 +760,13 @@ test('36 · the sweep respects the opt-out, not only the library does', () => {
 // re-classifies before removing anything, so reusing the last notice is safe.
 test('36b · an unchanged repository reuses the cached sweep instead of re-scanning', () => {
   const root = repo();
-  const wt = rscWorktree(root, 'tau');
+  const wt = harnessWorktree(root, 'tau');
   write(wt.path, 'feature.txt', 'work\n');
   git(wt.path, 'add', '-A'); git(wt.path, 'commit', '-qm', 'feat: tau');
   mergeIntoTrunk(root, wt.branch);
 
   assert.match(sweep(root), /tau/);
-  const cache = join(root, '.rsc', 'worktree-sweep.json');
+  const cache = join(root, '.agent-harness', 'worktree-sweep.json');
   assert.ok(existsSync(cache), 'the first sweep leaves its result behind');
   const saved = JSON.parse(readFileSync(cache, 'utf8'));
   writeFileSync(cache, JSON.stringify({ ...saved, text: 'CACHED-SWEEP\n' }));
@@ -790,7 +790,7 @@ test('36b · an unchanged repository reuses the cached sweep instead of re-scann
 
 test('37 · autoReap removes what classification already calls safe, and reports it', () => {
   const root = repo();
-  const wt = rscWorktree(root, 'auto-alpha');
+  const wt = harnessWorktree(root, 'auto-alpha');
   write(wt.path, 'feature.txt', 'work\n');
   git(wt.path, 'add', '-A');
   git(wt.path, 'commit', '-qm', 'feat: auto-alpha');
@@ -805,7 +805,7 @@ test('37 · autoReap removes what classification already calls safe, and reports
 
 test('38 · autoReap never touches one that would have been ASKED about', () => {
   const root = repo();
-  const wt = rscWorktree(root, 'auto-beta');
+  const wt = harnessWorktree(root, 'auto-beta');
   write(wt.path, 'feature.txt', 'work\n');
   git(wt.path, 'add', '-A');
   git(wt.path, 'commit', '-qm', 'feat: auto-beta');
@@ -823,13 +823,13 @@ test('38 · autoReap never touches one that would have been ASKED about', () => 
 
 test('39 · the opt-out silences autoReap exactly like everything else', () => {
   const root = repo();
-  const wt = rscWorktree(root, 'auto-gamma');
+  const wt = harnessWorktree(root, 'auto-gamma');
   write(wt.path, 'feature.txt', 'work\n');
   git(wt.path, 'add', '-A');
   git(wt.path, 'commit', '-qm', 'feat: auto-gamma');
   mergeIntoTrunk(root, wt.branch);
-  mkdirSync(join(root, '.rsc'), { recursive: true });
-  writeFileSync(join(root, '.rsc', '.no-worktree-cleanup'), '');
+  mkdirSync(join(root, '.agent-harness'), { recursive: true });
+  writeFileSync(join(root, '.agent-harness', '.no-worktree-cleanup'), '');
 
   const out = autoReap(root);
 
@@ -841,7 +841,7 @@ test('39 · the opt-out silences autoReap exactly like everything else', () => {
 test('40 · autoReap never throws — it runs from a git hook, where throwing breaks a merge', () => {
   // No trunk to compare against, so every internal question is unanswerable. The interactive path
   // is allowed to return nothing; this one must ALSO not blow up, because its caller is git.
-  const root = mkdtempSync(join(tmpdir(), 'rsc-wt-bare-'));
+  const root = mkdtempSync(join(tmpdir(), 'agent-harness-wt-bare-'));
   TMP.push(root);
   git(root, 'init', '-b', 'main', '-q');
 
@@ -861,17 +861,17 @@ test('40 · autoReap never throws — it runs from a git hook, where throwing br
 // it either way — but the script is also wired into repair and re-run on machines nobody watches, so
 // its own exit code is a contract worth holding. 43 asks the script directly, for that reason.
 
-// Give a repo what an installed project has: the reaper materialized under .rsc/.
+// Give a repo what an installed project has: the reaper materialized under .agent-harness/.
 function materializeReaper(root) {
-  mkdirSync(join(root, '.rsc'), { recursive: true });
-  copyFileSync(MOD, join(root, '.rsc', 'worktree-reaper.mjs'));
+  mkdirSync(join(root, '.agent-harness'), { recursive: true });
+  copyFileSync(MOD, join(root, '.agent-harness', 'worktree-reaper.mjs'));
 }
 
 test('41 · after the hook is installed, a real merge retires the landed worktree by itself', () => {
   const root = repo();
   materializeReaper(root);
   installMergeHook(root);
-  const wt = rscWorktree(root, 'hooked');
+  const wt = harnessWorktree(root, 'hooked');
   write(wt.path, 'feature.txt', 'work\n');
   git(wt.path, 'add', '-A');
   git(wt.path, 'commit', '-qm', 'feat: hooked');
@@ -890,7 +890,7 @@ test('42 · an existing post-merge hook is preserved and still runs', () => {
   writeFileSync(join(hooks, 'post-merge'), `#!/bin/sh\ntouch "${join(root, 'THEIRS-RAN')}"\n`, { mode: 0o755 });
 
   installMergeHook(root);
-  const wt = rscWorktree(root, 'chained');
+  const wt = harnessWorktree(root, 'chained');
   write(wt.path, 'f.txt', 'x\n');
   git(wt.path, 'add', '-A'); git(wt.path, 'commit', '-qm', 'feat: chained');
   mergeIntoTrunk(root, wt.branch);
@@ -905,9 +905,9 @@ test('43 · a broken cleanup still exits 0 — asked of the hook, not of git', (
   // that version was asserting a guarantee git already makes, and would have passed over any hook
   // at all. The contract that is actually ours is the script's own exit code, so ask the script.
   const root = repo();
-  mkdirSync(join(root, '.rsc'), { recursive: true });
+  mkdirSync(join(root, '.agent-harness'), { recursive: true });
   // A reaper that throws on import is the worst case the hook can meet.
-  writeFileSync(join(root, '.rsc', 'worktree-reaper.mjs'), 'throw new Error("boom");\n');
+  writeFileSync(join(root, '.agent-harness', 'worktree-reaper.mjs'), 'throw new Error("boom");\n');
   installMergeHook(root);
 
   const r = spawnSync(join(root, '.git', 'hooks', 'post-merge'), [], { cwd: root, encoding: 'utf8' });
@@ -918,10 +918,10 @@ test('43 · a broken cleanup still exits 0 — asked of the hook, not of git', (
 
 test('43b · and the merge itself is of course unaffected', () => {
   const root = repo();
-  mkdirSync(join(root, '.rsc'), { recursive: true });
-  writeFileSync(join(root, '.rsc', 'worktree-reaper.mjs'), 'throw new Error("boom");\n');
+  mkdirSync(join(root, '.agent-harness'), { recursive: true });
+  writeFileSync(join(root, '.agent-harness', 'worktree-reaper.mjs'), 'throw new Error("boom");\n');
   installMergeHook(root);
-  const wt = rscWorktree(root, 'survivor');
+  const wt = harnessWorktree(root, 'survivor');
   write(wt.path, 'f.txt', 'x\n');
   git(wt.path, 'add', '-A'); git(wt.path, 'commit', '-qm', 'feat: survivor');
 
@@ -932,7 +932,7 @@ test('43b · and the merge itself is of course unaffected', () => {
 test('44 · no reaper materialized at all is a silent no-op, not an error', () => {
   const root = repo();
   installMergeHook(root);
-  const wt = rscWorktree(root, 'bare');
+  const wt = harnessWorktree(root, 'bare');
   write(wt.path, 'f.txt', 'x\n');
   git(wt.path, 'add', '-A'); git(wt.path, 'commit', '-qm', 'feat: bare');
 
@@ -965,11 +965,11 @@ test('46 · installing the harness wires the merge hook, on any target', async (
 
   const hook = join(root, '.git', 'hooks', 'post-merge');
   assert.equal(existsSync(hook), true, 'a feature nothing installs is a feature nobody has');
-  assert.match(readFileSync(hook, 'utf8'), /rsc-managed worktree cleanup/);
+  assert.match(readFileSync(hook, 'utf8'), /agent-harness-managed worktree cleanup/);
 });
 
 test('47 · a project that is not a git repository installs fine and grows no hook', async () => {
-  const root = mkdtempSync(join(tmpdir(), 'rsc-nogit-'));
+  const root = mkdtempSync(join(tmpdir(), 'agent-harness-nogit-'));
   TMP.push(root);
   const { applyInstall } = await import(pathToFileURL(join(HERE, '..', 'scripts', 'install-apply.js')).href);
 
@@ -997,7 +997,7 @@ test('48b · and it does not claim a foreign hook as its own', async () => {
   const root = repo();
   mkdirSync(join(root, '.git', 'hooks'), { recursive: true });
   writeFileSync(join(root, '.git', 'hooks', 'post-merge'), '#!/bin/sh\nexit 0\n', { mode: 0o755 });
-  // Deliberately NOT installing ours: this is the state a husky user is in before rsc ever ran.
+  // Deliberately NOT installing ours: this is the state a husky user is in before agent-harness ever ran.
   const report = DOCTOR({ target: 'codex', cwd: root, home: join(root, '.home') });
   assert.equal(report.worktreeCleanup.state, 'foreign');
 });
@@ -1009,11 +1009,11 @@ test('49 · with two worktrees open, landing one leaves the other alone', () => 
   materializeReaper(root);
   installMergeHook(root);
 
-  const a = rscWorktree(root, 'stream-a');
+  const a = harnessWorktree(root, 'stream-a');
   write(a.path, 'a.txt', 'a\n');
   git(a.path, 'add', '-A'); git(a.path, 'commit', '-qm', 'feat: a');
 
-  const b = rscWorktree(root, 'stream-b');
+  const b = harnessWorktree(root, 'stream-b');
   write(b.path, 'b.txt', 'b\n');
   git(b.path, 'add', '-A'); git(b.path, 'commit', '-qm', 'feat: b');
 
@@ -1035,13 +1035,13 @@ test('49 · with two worktrees open, landing one leaves the other alone', () => 
 // "once the branch lands, the cleanup is automatic and you do not run anything". Found by using it:
 // the fix for the sync floor and the fix for the hooks path both had to be swept by hand.
 
-test('50 · a fix/ worktree in rsc own directory is ours, like feat/ always was', () => {
+test('50 · a fix/ worktree in agent-harness own directory is ours, like feat/ always was', () => {
   const root = repo();
   for (const branch of ['fix/a', 'docs/b', 'chore/c', 'refactor/d', 'test/e', 'perf/f', 'ci/g', 'build/h', 'style/i']) {
     const dir = join(root, '.worktrees', branch.replace('/', '-'));
     git(root, 'worktree', 'add', '-q', '-b', branch, dir);
     const wt = listWorktrees(root).find((w) => realpathSync(w.path) === realpathSync(dir));
-    assert.equal(provenanceOf(root, wt), 'rsc', `${branch} follows the convention and sits where rsc puts them`);
+    assert.equal(provenanceOf(root, wt), 'harness', `${branch} follows the convention and sits where agent-harness puts them`);
   }
 });
 
@@ -1050,7 +1050,7 @@ test('50b · and feat/ still is, because nothing about SDD changed', () => {
   const dir = join(root, '.worktrees', 'x');
   git(root, 'worktree', 'add', '-q', '-b', 'feat/x', dir);
   const wt = listWorktrees(root).find((w) => realpathSync(w.path) === realpathSync(dir));
-  assert.equal(provenanceOf(root, wt), 'rsc');
+  assert.equal(provenanceOf(root, wt), 'harness');
 });
 
 // The conjunction is the safety, and widening one signal must not quietly dissolve it. A branch
@@ -1067,7 +1067,7 @@ test('50c · a branch of their own in that directory is still only half a signal
 
 test('50d · and a conventional branch somewhere else entirely is still only half a signal', () => {
   const root = repo();
-  const outside = mkdtempSync(join(tmpdir(), 'rsc-elsewhere-'));
+  const outside = mkdtempSync(join(tmpdir(), 'agent-harness-elsewhere-'));
   TMP.push(outside);
   const dir = join(outside, 'algo');
   git(root, 'worktree', 'add', '-q', '-b', 'fix/z', dir);

@@ -90,9 +90,9 @@ if (!loaded || !Array.isArray(loaded.scenarios) || loaded.scenarios.length === 0
   return { skillId, scenarios: [], error: 'no-capability-scenarios' }
 }
 
-// A distinct write zone per (scenario, arm). Under .rsc/, which is already gitignored, so an eval
+// A distinct write zone per (scenario, arm). Under .agent-harness/, which is already gitignored, so an eval
 // write can neither dirty the tracked tree nor show up later as an abandoned diff.
-const sandbox = (index, arm) => `.rsc/eval-sandbox/${skillId}/${arm}-${index}/`
+const sandbox = (index, arm) => `.agent-harness/eval-sandbox/${skillId}/${arm}-${index}/`
 
 phase('Execute & Grade')
 const results = await pipeline(

@@ -1,7 +1,7 @@
 // external-install.js — lo que `applyInstall` hace distinto con una skill externa (ADR-001).
 //
 // Una propia se copia de `skills/<id>` del paquete. Una externa se descarga de su repo, fijada a un
-// commit y verificada por hash (scripts/lib/external.js), y su marca en `.rsc/.base-versions.json` es
+// commit y verificada por hash (scripts/lib/external.js), y su marca en `.agent-harness/.base-versions.json` es
 // `ext:<commit>` en vez de la versión del CLI: subir la versión del harness no vuelve a bajarla, cambiar
 // el commit fijado sí. Nada de aquí lanza: un fallo es un aviso y el resto de la instalación sigue.
 import { existsSync } from 'node:fs';
@@ -11,10 +11,10 @@ import { fetchExternalSkill } from './external.js';
 
 export const externalMarkFor = (entry) => `ext:${entry.commit}`;
 
-// El descargador por defecto. RSC_EXTERNAL_OFFLINE=1 salta las externas sin intentar la red: sirve en un
+// El descargador por defecto. AGENT_HARNESS_EXTERNAL_OFFLINE=1 salta las externas sin intentar la red: sirve en un
 // avión y en cualquier test que ejecute una instalación real con el catálogo del paquete.
 export async function defaultDownload(args) {
-  if (/^(1|true|yes)$/i.test(process.env.RSC_EXTERNAL_OFFLINE || '')) return { ok: false, reason: 'modo sin conexión (RSC_EXTERNAL_OFFLINE está activo)' };
+  if (/^(1|true|yes)$/i.test((process.env.AGENT_HARNESS_EXTERNAL_OFFLINE ?? process.env.RSC_EXTERNAL_OFFLINE) || '')) return { ok: false, reason: 'modo sin conexión (AGENT_HARNESS_EXTERNAL_OFFLINE está activo)' };
   return fetchExternalSkill(args);
 }
 
@@ -30,7 +30,7 @@ export function pendingExternalDownloads({ skillIds, catalog, cwd, baseVersions,
     .map((e) => ({ id: e.id, repo: e.repo, commit: e.commit, license: e.license }));
 }
 
-// Deja `.rsc/skills/<id>` al commit fijado. Muta `baseVersions` y `lock` solo cuando lo consigue.
+// Deja `.agent-harness/skills/<id>` al commit fijado. Muta `baseVersions` y `lock` solo cuando lo consigue.
 export async function ensureExternalBase({ entry, cwd, baseVersions, lock, download = defaultDownload, notify = () => {} }) {
   const dest = baseDir(entry.id, cwd);
   const mark = externalMarkFor(entry);

@@ -9,7 +9,7 @@ import { handleLifecycle } from '../targets/session-memory-adapter.mjs';
 // The memory answers two different questions and used to answer both from the same directory:
 //
 //   WHERE to keep the journal — the nearest harness. Right, and deliberate: a child without its own
-//   `.rsc.json` must not scatter journals across the tree.
+//   `.agent-harness.json` must not scatter journals across the tree.
 //   WHO the session is — which worktree, which branch. That was asked of git from the SAME
 //   directory, so two worktrees nested under one harness were both recorded as the harness itself,
 //   and the second one "matched exactly" the first one's record.
@@ -23,7 +23,7 @@ import { handleLifecycle } from '../targets/session-memory-adapter.mjs';
 const git = (cwd, ...args) => execFileSync('git', args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
 
 function harnessWithTwoWorktrees() {
-  const root = realpathSync(mkdtempSync(join(tmpdir(), 'rsc-wt-')));
+  const root = realpathSync(mkdtempSync(join(tmpdir(), 'agent-harness-wt-')));
   git(root, 'init', '-q', '-b', 'main');
   git(root, 'config', 'user.email', 't@t');
   git(root, 'config', 'user.name', 't');
@@ -31,10 +31,10 @@ function harnessWithTwoWorktrees() {
   git(root, 'add', '.');
   git(root, 'commit', '-q', '-m', 'init');
   // The manifest is written AFTER the commit, so the worktrees do not check it out. That is the
-  // shape that shares a store: a nested checkout with no `.rsc.json` of its own anchors to the
+  // shape that shares a store: a nested checkout with no `.agent-harness.json` of its own anchors to the
   // harness above it. (If each worktree carried its own manifest, each would get a private store
   // and there would be nothing to cross — the reporter's passing control, and my first fixture.)
-  writeFileSync(join(root, '.rsc.json'), JSON.stringify({ version: 1, targets: ['claude'], skills: [], agents: [], ownSkills: [] }));
+  writeFileSync(join(root, '.agent-harness.json'), JSON.stringify({ version: 1, targets: ['claude'], skills: [], agents: [], ownSkills: [] }));
   const alice = join(root, 'wt-alice');
   const bob = join(root, 'wt-bob');
   git(root, 'worktree', 'add', '-q', '-b', 'alice-feature', alice);

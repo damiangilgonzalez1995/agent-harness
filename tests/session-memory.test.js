@@ -20,7 +20,7 @@ test('session-memory-adapter: el guardia de entrypoint compara rutas reales, no 
 
 const git = (cwd, args) => execFileSync('git', args, { cwd, encoding: 'utf8' }).trim();
 function repo() {
-  const cwd = mkdtempSync(join(tmpdir(), 'rsc-memory-'));
+  const cwd = mkdtempSync(join(tmpdir(), 'agent-harness-memory-'));
   git(cwd, ['init', '-q']);
   git(cwd, ['config', 'user.name', 'Test']);
   git(cwd, ['config', 'user.email', 'test@example.test']);
@@ -207,7 +207,7 @@ test('an empty metrics ledger reports unknown totals, not synthetic zero cost', 
 });
 
 test('without git the record is useful but explicitly has no branch or commits', () => {
-  const cwd = mkdtempSync(join(tmpdir(), 'rsc-memory-no-git-'));
+  const cwd = mkdtempSync(join(tmpdir(), 'agent-harness-memory-no-git-'));
   writeFileSync(join(cwd, 'file.txt'), 'x');
   const result = memory.capture({ cwd, sessionId: 'plain', target: 'opencode', event: 'save', editDelta: 1 });
   assert.equal(result.record.branch, null);
@@ -219,7 +219,7 @@ test('the local CLI exposes machine-readable status without a network dependency
   const cwd = repo();
   const stdout = execFileSync(process.execPath, [join(process.cwd(), 'targets', 'session-memory.mjs'), 'status'], {
     cwd,
-    env: { ...process.env, RSC_PROJECT_CWD: cwd },
+    env: { ...process.env, AGENT_HARNESS_PROJECT_CWD: cwd },
     input: '{}',
     encoding: 'utf8',
   });
@@ -259,13 +259,13 @@ test('PreCompact gets a longer hook timeout than the per-turn events', async () 
 
 test('worklog checkpoint tolerates a missing docs/raw/worklog and never asks to list it', () => {
   const script = join(ROOT, 'targets/worklog-checkpoint.mjs');
-  const cwd = mkdtempSync(join(tmpdir(), 'rsc-worklog-'));
+  const cwd = mkdtempSync(join(tmpdir(), 'agent-harness-worklog-'));
   mkdirSync(join(cwd, 'docs', 'wiki'), { recursive: true });
   const missing = execFileSync(process.execPath, [script, cwd], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
   assert.match(missing, /does not exist yet: create it first/);
   mkdirSync(join(cwd, 'docs', 'raw', 'worklog'), { recursive: true });
   writeFileSync(join(cwd, 'docs', 'raw', 'worklog', '2026-10-20-x.md'), '---\n');
   assert.match(execFileSync(process.execPath, [script, cwd], { encoding: 'utf8' }), /exists with 1 worklog file/);
-  const none = mkdtempSync(join(tmpdir(), 'rsc-worklog-none-'));
+  const none = mkdtempSync(join(tmpdir(), 'agent-harness-worklog-none-'));
   assert.equal(execFileSync(process.execPath, [script, none], { encoding: 'utf8' }), '', 'no wiki, no output');
 });

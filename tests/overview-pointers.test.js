@@ -45,7 +45,7 @@ test('orient: propone el primer hito due de state.json como siguiente paso, en s
   const doc = read('orient', 'SKILL.md');
   const part = section(doc, '## The roadmap as the next step', '## See Also');
   assert.ok(part.length > 200, 'orient tiene su apartado del roadmap');
-  assert.match(part, /\.rsc\/overview\/state\.json/);
+  assert.match(part, /\.agent-harness\/overview\/state\.json/);
   assert.match(part, /roadmap/);
   assert.match(part, /`due`/);
   assert.match(part, /first/i);
@@ -74,7 +74,7 @@ test('orient: evals con un state.json de ejemplo (redesign due) y sin él', () =
   assert.match(block, /redesign/);
   assert.match(block, /due/);
   assert.match(block, /➡️|next step|siguiente/i);
-  const without = capability.search(/(?:no|without|there is no) `?\.rsc\/overview\/state\.json/i);
+  const without = capability.search(/(?:no|without|there is no) `?\.agent-harness\/overview\/state\.json/i);
   assert.ok(without >= 0, 'escenario sin state.json');
   assert.match(capability.slice(without, without + 700), /(?:does not|never|no) mention[^\n]*roadmap|roadmap[^\n]*(?:not mentioned|never mentioned|absent)/i);
 });

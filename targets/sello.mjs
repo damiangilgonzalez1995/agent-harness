@@ -2,7 +2,7 @@
 //
 // A sello binds a review verdict to the EXACT bytes that were reviewed. The ship
 // gate (ship-guard.mjs) refuses to commit/push/PR anything whose bytes differ from
-// what was sealed. Opt-in per project via .rsc/sello-config.json — absent or
+// what was sealed. Opt-in per project via .agent-harness/sello-config.json — absent or
 // disabled, nothing here runs and the harness behaves exactly as before.
 //
 // TRUST MODEL — read this before believing a sello. It binds BYTES, not intent:
@@ -10,7 +10,7 @@
 // `sello approve` is an unauthenticated local command and the reviewing agent is
 // the one that calls it, so the sello is SELF-ATTESTED: it is drift protection
 // between review and delivery, not tamper-evidence against the agent or the user.
-// Anyone who can write .rsc/ can seal anything — which is why `sello off` is a
+// Anyone who can write .agent-harness/ can seal anything — which is why `sello off` is a
 // documented one-liner rather than something to defeat.
 //
 // Design rules (constitution):
@@ -20,7 +20,7 @@
 //  - P6: every deny message carries its own `Recover:` line, asserted by test.
 //  - P7: risk-0 changes (docs/copy) pass in complete silence.
 //
-// Materialized to .rsc/sello.mjs as a sibling of ship-guard.mjs (hooks are copied
+// Materialized to .agent-harness/sello.mjs as a sibling of ship-guard.mjs (hooks are copied
 // file-by-file, so imports must be sibling-relative — same pattern as hook-once.mjs).
 
 import { existsSync, lstatSync, readFileSync, readlinkSync, writeFileSync, appendFileSync, mkdirSync } from 'node:fs';
@@ -34,34 +34,34 @@ import { spawnSync } from 'node:child_process';
 // The sello's own state can never be part of the candidate it seals: writing the
 // sello would mutate the change being sealed, so `freeze` → `approve` could never
 // converge (a permanent, unrecoverable delivery lockout). Excluded whether the
-// project tracks .rsc/ or not.
-// Every tool-written journal under .rsc/ belongs here, not just the sello's own:
-// `.rsc/` is a non-lowerable tier-2 risk class, so ANY file the harness writes
+// project tracks .agent-harness/ or not.
+// Every tool-written journal under .agent-harness/ belongs here, not just the sello's own:
+// `.agent-harness/` is a non-lowerable tier-2 risk class, so ANY file the harness writes
 // automatically would escalate risk and invalidate an approved seal on every write.
 // The automation-gap log is exactly that — it is appended after every piece of work,
 // with no switch to stop it, so leaving it out made the lockout permanent.
 export const SELLO_STATE_PATHS = [
-  '.rsc/sello.json', '.rsc/sello-config.json', '.rsc/sello-findings.md', '.rsc/sello-log.jsonl',
-  '.rsc/automation-gaps.md',
+  '.agent-harness/sello.json', '.agent-harness/sello-config.json', '.agent-harness/sello-findings.md', '.agent-harness/sello-log.jsonl',
+  '.agent-harness/automation-gaps.md',
 ];
 
 export function selloPaths(root) {
   return {
-    config: join(root, '.rsc', 'sello-config.json'),
-    state: join(root, '.rsc', 'sello.json'),
-    findings: join(root, '.rsc', 'sello-findings.md'),
-    log: join(root, '.rsc', 'sello-log.jsonl'),
+    config: join(root, '.agent-harness', 'sello-config.json'),
+    state: join(root, '.agent-harness', 'sello.json'),
+    findings: join(root, '.agent-harness', 'sello-findings.md'),
+    log: join(root, '.agent-harness', 'sello-log.jsonl'),
   };
 }
 
 // The user-scope switch: turn the sello on once for every project instead of
-// per repo. RSC_SELLO_HOME exists so tests can point it somewhere disposable
+// per repo. AGENT_HARNESS_SELLO_HOME exists so tests can point it somewhere disposable
 // (same escape hatch as hook-once's marker dir).
 export function selloHome() {
-  return process.env.RSC_SELLO_HOME || homedir();
+  return (process.env.AGENT_HARNESS_SELLO_HOME ?? process.env.RSC_SELLO_HOME) || homedir();
 }
 export function globalConfigPath(home = selloHome()) {
-  return join(home, '.rsc', 'sello-config.json');
+  return join(home, '.agent-harness', 'sello-config.json');
 }
 
 function readJson(path) {
@@ -122,7 +122,7 @@ export const RISK_TABLE = [
   { class: 'ci', tier: 2, pattern: '(^|/)\\.github/workflows/|(^|/)\\.gitlab-ci\\.yml$|(^|/)Jenkinsfile$' },
   { class: 'migrations', tier: 2, pattern: '(^|/)migrations?/' },
   { class: 'billing', tier: 2, pattern: '(^|/)(billing|payments?|checkout|stripe)(/|\\.|-)' },
-  { class: 'harness', tier: 2, pattern: '(^|/)\\.rsc/|(^|/)\\.claude/|(^|/)CLAUDE\\.md$' },
+  { class: 'harness', tier: 2, pattern: '(^|/)\\.agent-harness/|(^|/)\\.claude/|(^|/)CLAUDE\\.md$' },
 ];
 export const FLOOR_CLASSES = ['secrets', 'harness'];
 export const DEFAULT_TIER = 1;
@@ -376,13 +376,13 @@ export const MESSAGES = {
     `sello: risk tier needs ${required} lens(es) but only ${given} were recorded — an incomplete panel must not seal silently. ` +
     `Recover: run the missing lenses and pass them all to --lenses, or accept the gap on purpose with --accept-partial-lenses.`,
   badRiskConfig:
-    'Recover: fix .rsc/sello-config.json — "raise" entries need a valid pattern under 200 chars; "lower" only accepts known classes and never "secrets" or "harness". `npx @damiangilgonzalez/agent-harness sello off` always works, even with a broken config.',
+    'Recover: fix .agent-harness/sello-config.json — "raise" entries need a valid pattern under 200 chars; "lower" only accepts known classes and never "secrets" or "harness". `npx @damiangilgonzalez/agent-harness sello off` always works, even with a broken config.',
   riskUnknown: () =>
     `sello: the risk of this change could not be evaluated, so it is treated as risk tier 1 (never silently as 0). ` +
-    `Recover: check that this is a git repository with a reachable trunk (origin/main, main, or "trunk" in .rsc/sello-config.json), then retry.`,
+    `Recover: check that this is a git repository with a reachable trunk (origin/main, main, or "trunk" in .agent-harness/sello-config.json), then retry.`,
   noTrunk: () =>
     `sello: no trunk branch found (looked for origin/main, origin/master, main, master), so the gate cannot compute what changed and is standing down. ` +
-    `Recover: set {"trunk": "<your branch>"} in .rsc/sello-config.json so the sello knows what to diff against.`,
+    `Recover: set {"trunk": "<your branch>"} in .agent-harness/sello-config.json so the sello knows what to diff against.`,
 };
 
 // ---------------------------------------------------------------- the check

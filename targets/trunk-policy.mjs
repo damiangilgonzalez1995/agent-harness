@@ -7,10 +7,10 @@
 // of "complejo o con producción". No signal: the floor stays open and the skill decides. A signal: the
 // floor closes, and if the project is in fact simple the way out is the person asking to unlock it.
 //
-// `.rsc/.no-trunk-guard` is that unlock: a PROJECT switch (it travels in `.rsc.json` optOuts), set
+// `.agent-harness/.no-trunk-guard` is that unlock: a PROJECT switch (it travels in `.agent-harness.json` optOuts), set
 // when somebody asks the agent «desbloquea main».
 //
-// Standalone on purpose: copied next to `branch-guard.mjs` and `knowledge-sync.mjs` under `.rsc/`.
+// Standalone on purpose: copied next to `branch-guard.mjs` and `knowledge-sync.mjs` under `.agent-harness/`.
 import { execFileSync } from 'node:child_process';
 import { existsSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
@@ -63,8 +63,8 @@ export function defaultBranchName(root) {
 
 /** `{ closed, reason, signals }` — reason: 'unlocked' | 'locked' | 'simple' | 'signals'. */
 export function trunkPolicy(root) {
-  if (existsSync(join(root, '.rsc', UNLOCK))) return { closed: false, reason: 'unlocked', signals: [] };
-  if (existsSync(join(root, '.rsc', LOCK))) return { closed: true, reason: 'locked', signals: ['ramas y PR, decidido para este proyecto'] };
+  if (existsSync(join(root, '.agent-harness', UNLOCK))) return { closed: false, reason: 'unlocked', signals: [] };
+  if (existsSync(join(root, '.agent-harness', LOCK))) return { closed: true, reason: 'locked', signals: ['ramas y PR, decidido para este proyecto'] };
   const signals = trunkSignals(root);
   return signals.length ? { closed: true, reason: 'signals', signals } : { closed: false, reason: 'simple', signals };
 }

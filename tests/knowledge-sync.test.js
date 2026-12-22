@@ -9,7 +9,7 @@ import {
   KNOWLEDGE, OPT_OUT, SKIP_CI, hook, inactiveReason, knowledgeStatus, onRequest, onTurn, work, workerRuntime,
 } from '../targets/knowledge-sync.mjs';
 
-process.env.RSC_KNOWLEDGE_SYNC_FOREGROUND = '1';
+process.env.AGENT_HARNESS_KNOWLEDGE_SYNC_FOREGROUND = '1';
 // Byte-exact reads below: Git for Windows ships `core.autocrlf=true`, which checks LF out as CRLF. The
 // line-ending policy of the host is not what these tests are about, and sync compares by blob anyway.
 process.env.GIT_CONFIG_COUNT = '1';
@@ -20,7 +20,7 @@ process.env.GIT_CONFIG_VALUE_0 = 'false';
 // default branch, push code, push the profile, push somebody's unpushed work, overwrite a file you are
 // editing, pull in code. Everything runs against a real `--bare` remote and two clones — "Eric" and
 // "Ana" — and the remote's default branch is PROTECTED the way GitHub protects it: a pre-receive hook
-// rejects every push to `main`. Knowledge travels through `rsc/knowledge` (team-safe-default D).
+// rejects every push to `main`. Knowledge travels through `agent-harness/knowledge` (team-safe-default D).
 
 const git = (cwd, ...args) => execFileSync('git', args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
 
@@ -31,14 +31,14 @@ function write(repo, rel, body) {
 const read = (repo, rel) => readFileSync(join(repo, rel), 'utf8');
 
 function team({ protectedMain = true } = {}) {
-  const tmp = realpathSync(mkdtempSync(join(tmpdir(), 'rsc-ks-')));
+  const tmp = realpathSync(mkdtempSync(join(tmpdir(), 'agent-harness-ks-')));
   const remote = join(tmp, 'remote.git');
   git(tmp, 'init', '-q', '--bare', '-b', 'main', remote);
   const seed = join(tmp, 'seed');
   git(tmp, 'clone', '-q', remote, seed);
   ident(seed, 'Seed');
-  write(seed, '.gitignore', '.rsc/\n');
-  write(seed, '.rsc.json', JSON.stringify({ version: 1, targets: ['claude'], skills: [], agents: [], ownSkills: [], optOuts: [] }));
+  write(seed, '.gitignore', '.agent-harness/\n');
+  write(seed, '.agent-harness.json', JSON.stringify({ version: 1, targets: ['claude'], skills: [], agents: [], ownSkills: [], optOuts: [] }));
   write(seed, 'docs/wiki/index.md', 'uno\ndos\ntres\n');
   write(seed, 'docs/wiki/harness/user-profile.md', 'technical_level: L2\n');
   write(seed, '01-TOOLS/README.md', 'tools\n');
@@ -83,15 +83,15 @@ function message(repo) {
   return onRequest(repo, { spawnFetch: false });
 }
 
-const K = 'rsc/knowledge';
+const K = 'agent-harness/knowledge';
 const kFiles = (remote) => git(remote, 'ls-tree', '-r', '--name-only', K).split('\n');
 const kShow = (remote, rel) => git(remote, 'show', `${K}:${rel}`);
-const state = (repo) => JSON.parse(read(repo, '.rsc/knowledge-sync.json'));
+const state = (repo) => JSON.parse(read(repo, '.agent-harness/knowledge-sync.json'));
 const quiet = (repo) => { onRequest(repo, { spawnFetch: false }); }; // consume the one-time announcement
 
 // ------------------------------------------------------------------ up
 
-test('ks01 · a knowledge change goes to rsc/knowledge, and the protected main is never touched', () => {
+test('ks01 · a knowledge change goes to agent-harness/knowledge, and the protected main is never touched', () => {
   const { remote, eric, seedTip } = team();
   write(eric, 'docs/wiki/nueva.md', 'hola\n');
   turn(eric);
@@ -130,7 +130,7 @@ test('ks03 · your unpushed code never goes up with it', () => {
   assert.equal(git(remote, 'log', '--format=%s', K).includes('wip: not ready'), false);
 });
 
-test('ks04 · from a feature branch: up to rsc/knowledge without the branch, and the branch keeps it', () => {
+test('ks04 · from a feature branch: up to agent-harness/knowledge without the branch, and the branch keeps it', () => {
   const { remote, eric, seedTip } = team();
   git(eric, 'switch', '-q', '-c', 'feat/x');
   write(eric, 'src/app.js', 'feature code\n');
@@ -173,7 +173,7 @@ test('ks07 · the same line changed on both sides: nothing is forced, and it is 
   assert.equal(kShow(remote, 'docs/wiki/index.md'), 'uno\nANA\ntres');
   assert.equal(read(eric, 'docs/wiki/index.md'), 'uno\nERIC\ntres\n');
   assert.ok(state(eric).notices.some((n) => n.includes('choca')), JSON.stringify(state(eric).notices));
-  assert.equal(existsSync(join(eric, '.rsc', 'knowledge-sync.index')), false, 'the throwaway index was left behind');
+  assert.equal(existsSync(join(eric, '.agent-harness', 'knowledge-sync.index')), false, 'the throwaway index was left behind');
 });
 
 test('ks08 · offline: committed locally, nothing said, pushed on a later turn', () => {
@@ -214,7 +214,7 @@ test('ks10 · somebody else\'s knowledge arrives on the default branch of a simp
   const said = message(eric);
   assert.equal(read(eric, 'docs/wiki/de-ana.md'), 'ana\n');
   assert.match(said, /📥 .*Ana.*de-ana\.md/);
-  assert.match(git(eric, 'log', '-1', '--format=%s'), /^📥 docs\(auto\): sync desde rsc\/knowledge/);
+  assert.match(git(eric, 'log', '-1', '--format=%s'), /^📥 docs\(auto\): sync desde agent-harness\/knowledge/);
   assert.notEqual(git(eric, 'rev-parse', 'HEAD'), git(remote, 'rev-parse', K), 'never a fast-forward onto the exchange branch');
 });
 
@@ -337,8 +337,8 @@ test('ks20 · on by default, and the first message says so — once', () => {
 
 test('ks21 · .no-knowledge-sync turns it off completely', () => {
   const { remote, eric } = team();
-  mkdirSync(join(eric, '.rsc'), { recursive: true });
-  writeFileSync(join(eric, '.rsc', OPT_OUT), '');
+  mkdirSync(join(eric, '.agent-harness'), { recursive: true });
+  writeFileSync(join(eric, '.agent-harness', OPT_OUT), '');
   write(eric, 'docs/wiki/nueva.md', 'hola\n');
   turn(eric);
   assert.equal(onRequest(eric, { spawnFetch: false }), '');
@@ -355,7 +355,7 @@ test('ks22 · it stays quiet where it has no business: no origin, no harness, no
   mkdirSync(bare);
   git(bare, 'init', '-q');
   assert.equal(inactiveReason(bare), 'no-harness');
-  writeFileSync(join(bare, '.rsc.json'), '{}');
+  writeFileSync(join(bare, '.agent-harness.json'), '{}');
   git(bare, 'remote', 'add', 'origin', join(tmp, 'remote.git'));
   assert.equal(inactiveReason(bare), 'no-knowledge-folders');
   assert.equal(onRequest(bare, { spawnFetch: false }), '');
@@ -398,8 +398,8 @@ test('ks31 · a Stop that a Stop hook caused does not commit again; a cloud agen
   write(eric, 'docs/wiki/nueva.md', 'hola\n');
   hook('claude', 'turn', { session_id: 's1', cwd: eric, stop_hook_active: true });
   assert.equal(git(eric, 'log', '-1', '--format=%s'), 'seed');
-  process.env.RSC_REMOTE_AGENT = '1';
-  try { hook('claude', 'turn', { cwd: eric }); } finally { delete process.env.RSC_REMOTE_AGENT; }
+  process.env.AGENT_HARNESS_REMOTE_AGENT = '1';
+  try { hook('claude', 'turn', { cwd: eric }); } finally { delete process.env.AGENT_HARNESS_REMOTE_AGENT; }
   assert.equal(git(eric, 'log', '-1', '--format=%s'), 'seed');
 });
 
@@ -407,7 +407,7 @@ test('ks32 · the hook runs as a process, the way an assistant calls it', () => 
   const { eric } = team();
   const script = join(import.meta.dirname, '..', 'targets', 'knowledge-sync.mjs');
   const out = execFileSync(process.execPath, [script, 'hook', 'claude', 'request'],
-    { cwd: eric, input: JSON.stringify({ cwd: eric }), encoding: 'utf8', env: { ...process.env, RSC_KNOWLEDGE_SYNC_FOREGROUND: '1' } });
+    { cwd: eric, input: JSON.stringify({ cwd: eric }), encoding: 'utf8', env: { ...process.env, AGENT_HARNESS_KNOWLEDGE_SYNC_FOREGROUND: '1' } });
   assert.match(JSON.parse(out).systemMessage, /knowledge-sync off/);
 });
 
@@ -418,17 +418,17 @@ test('ks40 · an install puts the module next to the adapter, and the CLI switch
   const { readManifest } = await import('../scripts/lib/manifest-file.js');
   const { eric } = team();
   await applyInstall({ skillIds: ['orient'], target: 'claude', home: eric, cwd: eric });
-  assert.ok(existsSync(join(eric, '.rsc', 'knowledge-sync.mjs')), 'the adapter imports it: missing, the memory breaks too');
+  assert.ok(existsSync(join(eric, '.agent-harness', 'knowledge-sync.mjs')), 'the adapter imports it: missing, the memory breaks too');
   assert.equal(inactiveReason(eric), null, 'on by default after an install');
 
-  const cli = (...args) => execFileSync(process.execPath, [join(import.meta.dirname, '..', 'scripts', 'rsc.js'), ...args],
+  const cli = (...args) => execFileSync(process.execPath, [join(import.meta.dirname, '..', 'scripts', 'agent-harness.js'), ...args],
     { cwd: eric, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
   cli('knowledge-sync', 'off');
-  assert.ok(existsSync(join(eric, '.rsc', OPT_OUT)));
-  assert.deepEqual(readManifest(eric).optOuts, ['knowledge-sync'], 'a project decision travels in .rsc.json');
+  assert.ok(existsSync(join(eric, '.agent-harness', OPT_OUT)));
+  assert.deepEqual(readManifest(eric).optOuts, ['knowledge-sync'], 'a project decision travels in .agent-harness.json');
   assert.equal(JSON.parse(cli('knowledge-sync', 'status')).reason, 'opted-out');
   cli('knowledge-sync', 'on');
-  assert.equal(existsSync(join(eric, '.rsc', OPT_OUT)), false);
+  assert.equal(existsSync(join(eric, '.agent-harness', OPT_OUT)), false);
   assert.deepEqual(readManifest(eric).optOuts, []);
   assert.equal(JSON.parse(cli('knowledge-sync', 'status')).active, true);
 });
@@ -509,10 +509,10 @@ test('ks45 · closed main: a teammate changing the same file twice is never a fa
 });
 
 test('ks46 · closed main the remote has not seen yet: still nothing committed there (review H4)', () => {
-  const tmp = realpathSync(mkdtempSync(join(tmpdir(), 'rsc-ks-')));
+  const tmp = realpathSync(mkdtempSync(join(tmpdir(), 'agent-harness-ks-')));
   const remote = join(tmp, 'remote.git'); git(tmp, 'init', '-q', '--bare', '-b', 'main', remote);
   const repo = join(tmp, 'repo'); git(tmp, 'init', '-q', '-b', 'main', repo); ident(repo, 'Eric');
-  write(repo, '.gitignore', '.rsc/\n'); write(repo, '.rsc.json', '{}'); write(repo, 'Dockerfile', 'FROM x\n');
+  write(repo, '.gitignore', '.agent-harness/\n'); write(repo, '.agent-harness.json', '{}'); write(repo, 'Dockerfile', 'FROM x\n');
   write(repo, 'docs/wiki/index.md', 'a\n');
   git(repo, 'add', '-A'); git(repo, 'commit', '-q', '-m', 'init');
   git(repo, 'remote', 'add', 'origin', remote);
@@ -541,11 +541,11 @@ test('ks48 · closed main without the snapshot chain (an upgrade): our own last 
   makeComplex(eric); git(eric, 'add', '-A'); git(eric, 'commit', '-q', '-m', 'ci');
   quiet(eric); quiet(ana);
   write(eric, 'docs/wiki/nueva.md', 'v1\n'); turn(eric);
-  const drop = () => { const s = state(eric); delete s.snap; writeFileSync(join(eric, '.rsc', 'knowledge-sync.json'), JSON.stringify(s)); };
+  const drop = () => { const s = state(eric); delete s.snap; writeFileSync(join(eric, '.agent-harness', 'knowledge-sync.json'), JSON.stringify(s)); };
   drop();
   write(eric, 'docs/wiki/nueva.md', 'v2\n'); turn(eric);
   assert.equal(kShow(remote, 'docs/wiki/nueva.md'), 'v2', 'E2E 2026-10-04: the second edit after an upgrade stayed behind');
-  // Ana changes it on rsc/knowledge; Eric, without having taken it, edits again: that is a real clash.
+  // Ana changes it on agent-harness/knowledge; Eric, without having taken it, edits again: that is a real clash.
   git(ana, 'switch', '-q', '-c', 'feat/a');
   message(ana);
   write(ana, 'docs/wiki/nueva.md', 'ana\n'); turn(ana);
@@ -566,7 +566,7 @@ test('ks49 · knowledge the agent committed with its code goes up as its knowled
   git(eric, 'add', '-A'); git(eric, 'commit', '-q', '-m', '✨ feat: x');
   turn(eric);
   assert.equal(kShow(remote, 'docs/wiki/ftd/x.md'), '# x');
-  assert.equal(kShow(remote, 'src/app.js'), 'code', 'code travelled through rsc/knowledge');
+  assert.equal(kShow(remote, 'src/app.js'), 'code', 'code travelled through agent-harness/knowledge');
   const msg = git(remote, 'log', '-1', '--format=%B', K);
   assert.match(msg, /^📝 docs\(auto\): docs\/wiki\/ftd\/x\.md \[skip ci\]/);
   assert.match(msg, /Desde: ✨ feat: x/);
@@ -594,7 +594,7 @@ test('ks51 · a commit with only code sends nothing', () => {
   git(eric, 'switch', '-q', '-c', 'feat/x');
   write(eric, 'src/app.js', 'code v2\n'); git(eric, 'commit', '-qam', '✨ feat: x');
   turn(eric);
-  assert.equal(git(remote, 'branch', '--list', K), '', 'rsc/knowledge was created for a code-only commit');
+  assert.equal(git(remote, 'branch', '--list', K), '', 'agent-harness/knowledge was created for a code-only commit');
 });
 
 // ------------------------------------------------------------------ per branch (2026-10-06)
@@ -640,8 +640,8 @@ test('ks54 · editing your own uploaded doc again on the same branch is not a cl
 
 // E2E 2026-10-07: the local docs(auto) commit carried [skip ci] onto the working branch, where it is
 // often the newest commit, so the next ordinary push of main would skip CI. And the first turn of a
-// fresh install sent rsc's own 01-TOOLS/_TEMPLATE up as if a teammate had written it.
-test('ks55 · the commit on your branch never carries [skip ci]; the copy on rsc/knowledge does', () => {
+// fresh install sent agent-harness's own 01-TOOLS/_TEMPLATE up as if a teammate had written it.
+test('ks55 · the commit on your branch never carries [skip ci]; the copy on agent-harness/knowledge does', () => {
   const { remote, eric } = team({ protectedMain: false });
   write(eric, 'docs/wiki/nota.md', 'n\n');
   turn(eric);
@@ -651,7 +651,7 @@ test('ks55 · the commit on your branch never carries [skip ci]; the copy on rsc
   assert.ok(git(remote, 'log', '-1', '--format=%s', K).endsWith(SKIP_CI), 'the exchange copy keeps CI out');
 });
 
-test('ks56 · rsc\'s own template does not travel; a real tool next to it does', () => {
+test('ks56 · agent-harness\'s own template does not travel; a real tool next to it does', () => {
   const { remote, eric } = team({ protectedMain: false });
   write(eric, '01-TOOLS/_TEMPLATE/CREDENTIALS.md', '# plantilla\n');
   write(eric, '01-TOOLS/stripe/README.md', '# stripe\n');
@@ -695,7 +695,7 @@ test('commitSummary counts files, not basenames, and names each one unambiguousl
 // itself was still uncommitted, so the next push published a document describing code not in history.
 test('ks58 · with code still uncommitted, docs go up without a commit of ours on the branch', () => {
   const { remote, eric } = team({ protectedMain: false });
-  write(eric, '.rsc/.no-trunk-guard', ''); // main explicitly open: two authors would close it as a team
+  write(eric, '.agent-harness/.no-trunk-guard', ''); // main explicitly open: two authors would close it as a team
   const before = git(eric, 'rev-parse', 'HEAD');
   write(eric, 'src/app.js', 'fixed\n');
   write(eric, 'docs/wiki/ftd/fix.md', '# fix\n- [x] probado\n');
@@ -729,7 +729,7 @@ function mergePR(t, branch) {
   git(lead, 'push', '-q', 'origin', 'main');
 }
 
-test('ks59 · D1 · a closed main never blocks `git pull`: the same docs arriving by rsc/knowledge and by a merged PR', () => {
+test('ks59 · D1 · a closed main never blocks `git pull`: the same docs arriving by agent-harness/knowledge and by a merged PR', () => {
   const t = closedTeam();
   const { eric, ana } = t;
   quiet(eric); quiet(ana);
@@ -759,7 +759,7 @@ test('ks60 · D3 · teammates\' commits brought in by merging main are not sent 
   git(ana, 'push', '-q', 'origin', 'feat/a');
   turn(ana);
   mergePR(t, 'feat/a');
-  write(ana, 'docs/wiki/plan.md', 'v2\n'); turn(ana); // rsc/knowledge moves on
+  write(ana, 'docs/wiki/plan.md', 'v2\n'); turn(ana); // agent-harness/knowledge moves on
   const anas = git(ana, 'log', '--format=%H', '-1', '--', 'docs/wiki/plan.md');
   git(eric, 'fetch', '-q', 'origin');
   git(eric, 'merge', '-q', '--no-edit', 'origin/main');
@@ -784,17 +784,17 @@ test('ks61 · D3 · a clash whose two versions have become the same is not deliv
     return eric;
   };
   const one = clashing();
-  git(one, 'checkout', 'origin/rsc/knowledge', '--', 'docs/wiki/index.md'); // took Ana's for one of them
+  git(one, 'checkout', 'origin/agent-harness/knowledge', '--', 'docs/wiki/index.md'); // took Ana's for one of them
   const said = onRequest(one, { spawnFetch: false });
   const notice = said.split('\n').find((l) => /choca/.test(l)) || '';
   assert.match(notice, /otro\.md/, 'the open clash is still said');
   assert.doesNotMatch(notice, /index\.md/, 'the resolved file is still named as a clash');
   const both = clashing();
-  git(both, 'checkout', 'origin/rsc/knowledge', '--', 'docs/wiki/index.md', 'docs/wiki/otro.md');
+  git(both, 'checkout', 'origin/agent-harness/knowledge', '--', 'docs/wiki/index.md', 'docs/wiki/otro.md');
   assert.doesNotMatch(onRequest(both, { spawnFetch: false }), /choca/, 'a clash that no longer exists was delivered');
 });
 
-test('ks62 · D3b · a doc already on the remote main as it is on rsc/knowledge is not committed into a branch: the merge brings it', () => {
+test('ks62 · D3b · a doc already on the remote main as it is on agent-harness/knowledge is not committed into a branch: the merge brings it', () => {
   const t = team({ protectedMain: false });
   const { eric, ana } = t;
   quiet(eric); quiet(ana);
@@ -815,7 +815,7 @@ test('ks63 · D4 · a stale fetch is refreshed in the foreground, so a one-messa
   quiet(eric);
   write(ana, 'docs/wiki/fresco.md', 'f\n'); turn(ana);
   assert.equal(onRequest(eric, { spawnFetch: false }), '', 'a recent fetch is trusted: no network on every message');
-  const s = state(eric); s.lastFetch = Date.now() - 11 * 60_000; writeFileSync(join(eric, '.rsc', 'knowledge-sync.json'), JSON.stringify(s));
+  const s = state(eric); s.lastFetch = Date.now() - 11 * 60_000; writeFileSync(join(eric, '.agent-harness', 'knowledge-sync.json'), JSON.stringify(s));
   assert.match(onRequest(eric, { spawnFetch: false }), /fresco\.md/);
   assert.equal(read(eric, 'docs/wiki/fresco.md'), 'f\n');
 });
@@ -823,7 +823,7 @@ test('ks63 · D4 · a stale fetch is refreshed in the foreground, so a one-messa
 // Second team simulation: «cambios … de Ana: busqueda.md, estadisticas.md» — busqueda.md was Bruno's own.
 test('ks64 · each incoming file is credited to its own author, and your own come back as yours', () => {
   const { eric, ana } = team({ protectedMain: false });
-  write(eric, '.rsc/.no-trunk-guard', ''); write(ana, '.rsc/.no-trunk-guard', '');
+  write(eric, '.agent-harness/.no-trunk-guard', ''); write(ana, '.agent-harness/.no-trunk-guard', '');
   quiet(eric); quiet(ana);
   write(ana, 'docs/wiki/de-ana.md', 'a\n'); turn(ana);
   git(eric, 'switch', '-q', '-c', 'feat/otra');

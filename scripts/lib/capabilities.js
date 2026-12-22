@@ -196,7 +196,7 @@ export const GAP_VERDICTS = [
 ];
 
 export function gapLogPath(cwd = process.cwd()) {
-  return join(cwd, '.rsc', 'automation-gaps.md');
+  return join(cwd, '.agent-harness', 'automation-gaps.md');
 }
 
 /**
@@ -206,7 +206,7 @@ export function gapLogPath(cwd = process.cwd()) {
  * date+procedure+verdict, so double-writing cannot double-count.
  */
 export function globalGapLogPath(home = homedir()) {
-  return join(home, '.rsc', 'automation-gaps.md');
+  return join(home, '.agent-harness', 'automation-gaps.md');
 }
 
 /** Repo name as it appears in a log line, so the offer can say WHERE it repeated. */

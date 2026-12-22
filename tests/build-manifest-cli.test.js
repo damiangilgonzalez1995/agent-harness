@@ -17,7 +17,7 @@ const repoRoot = join(here, '..');
 // so it never touches the real, shared manifest.json (which other tests read
 // concurrently under node --test's parallel test-file execution).
 test('running build-manifest.js as the main program actually rewrites manifest.json', () => {
-  const tmpRoot = mkdtempSync(join(tmpdir(), 'rsc-manifest-cli-'));
+  const tmpRoot = mkdtempSync(join(tmpdir(), 'agent-harness-manifest-cli-'));
   try {
     const files = execFileSync('git', ['ls-files'], { cwd: repoRoot, encoding: 'utf8' })
       .split('\n')

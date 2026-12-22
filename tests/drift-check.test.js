@@ -27,7 +27,7 @@ const CLI = join(REPO, 'scripts', 'drift-check.js');
 
 // Build a fixture repo: paths relative to the root, contents as given.
 function tree(files) {
-  const root = mkdtempSync(join(tmpdir(), 'rsc-drift-'));
+  const root = mkdtempSync(join(tmpdir(), 'agent-harness-drift-'));
   for (const [rel, content] of Object.entries(files)) {
     const p = join(root, rel);
     mkdirSync(dirname(p), { recursive: true });
@@ -94,10 +94,10 @@ test('drift-check: every noise class is skipped', () => {
       '[b](references/*.md)',             // placeholder
       '[c](docs/wiki/brand/voice.md)', // the installed user's project
       '[d](../../raw/brand/sample.md)',   // the installed user's project
-      '[e](.rsc/sello.json)',             // born at runtime
-      '[f](~/.rsc/sello-config.json)',    // runtime, home-relative
-      '[g](scripts/rsc.js:80)',           // line anchor: the file exists, the line moves
-      '[h](scripts/rsc.js#generatedHookFiles)',
+      '[e](.agent-harness/sello.json)',             // born at runtime
+      '[f](~/.agent-harness/sello-config.json)',    // runtime, home-relative
+      '[g](scripts/agent-harness.js:80)',           // line anchor: the file exists, the line moves
+      '[h](scripts/agent-harness.js#generatedHookFiles)',
     ].join('\n\n') + '\n',
   });
   assert.deepEqual(checkCatalog({ root }).findings, []);
@@ -108,7 +108,7 @@ test('drift-check: ANTI-SWALLOW — near-misses of each noise class stay real cl
   // class and is not one; every single one must survive classification and be reported.
   const root = tree({
     'skills/a/SKILL.md': [
-      '[a](./.rsc-notes.md)',   // not `.rsc/` — a file whose name merely starts with .rsc
+      '[a](./.agent-harness-notes.md)',   // not `.agent-harness/` — a file whose name merely starts with .agent-harness
       '[b](./rawdata/x.md)',    // not `raw/`
       '[c](./docsX/y.md)',   // not `docs/`
       '[d](./notes.md)',        // plain and gone
@@ -116,7 +116,7 @@ test('drift-check: ANTI-SWALLOW — near-misses of each noise class stay real cl
   });
   assert.deepEqual(
     targets(checkCatalog({ root })),
-    ['./.rsc-notes.md', './docsX/y.md', './notes.md', './rawdata/x.md'],
+    ['./.agent-harness-notes.md', './docsX/y.md', './notes.md', './rawdata/x.md'],
   );
 });
 

@@ -9,13 +9,13 @@ import { applyInstall } from '../scripts/install-apply.js';
 import { writeManifest } from '../scripts/lib/manifest-file.js';
 
 function repo() {
-  const d = mkdtempSync(join(tmpdir(), 'rsc-repair-'));
+  const d = mkdtempSync(join(tmpdir(), 'agent-harness-repair-'));
   execFileSync('git', ['init', '-q'], { cwd: d });
   return d;
 }
 const files = (d) => execFileSync('find', [d, '-type', 'f'], { encoding: 'utf8' }).split('\n').sort().join('\n');
 
-test('a folder with no rsc in it is left completely alone', async () => {
+test('a folder with no agent-harness in it is left completely alone', async () => {
   const d = repo();
   writeFileSync(join(d, 'README.md'), '# nada que ver');
   const before = files(d);
@@ -58,7 +58,7 @@ test('quadrupled hook entries are left at exactly one of each', async () => {
 test('a clone with dangling links is rebuilt from the manifest', async () => {
   const d = repo();
   await applyInstall({ skillIds: ['orient', 'suggest'], target: 'claude', home: d, cwd: d });
-  rmSync(join(d, '.rsc'), { recursive: true, force: true });
+  rmSync(join(d, '.agent-harness'), { recursive: true, force: true });
   assert.equal(diagnose({ cwd: d, target: 'claude', home: d }).find((f) => f.id === 'dangling-links')?.class, 'restore');
   await repair({ cwd: d, target: 'claude', home: d, invoked: true });
   assert.ok(readFileSync(join(d, '.claude', 'skills', 'orient', 'SKILL.md'), 'utf8').length > 0);
@@ -69,7 +69,7 @@ test('a clone with dangling links is rebuilt from the manifest', async () => {
 test('a wrong target is a change, so it is never applied on its own', async () => {
   const d = repo();
   await applyInstall({ skillIds: ['orient', 'suggest'], target: 'codex', home: d, cwd: d });
-  rmSync(join(d, '.rsc.json'));   // a 0.1 install predates the manifest — that is the case
+  rmSync(join(d, '.agent-harness.json'));   // a 0.1 install predates the manifest — that is the case
   writeFileSync(join(d, 'CLAUDE.md'), '# this is a Claude Code project');
   const found = diagnose({ cwd: d, target: 'codex', home: d });
   const wrong = found.find((f) => f.id === 'wrong-target');
@@ -81,9 +81,9 @@ test('a wrong target is a change, so it is never applied on its own', async () =
 test('with a change pending, the restorations still get done', async () => {
   const d = repo();
   await applyInstall({ skillIds: ['orient', 'suggest'], target: 'codex', home: d, cwd: d });
-  rmSync(join(d, '.rsc.json'));
+  rmSync(join(d, '.agent-harness.json'));
   writeFileSync(join(d, 'CLAUDE.md'), '# claude');
-  mkdirSync(join(d, '.codex', 'rsc', 'rsc'), { recursive: true });
+  mkdirSync(join(d, '.codex', 'agent-harness', 'rsc'), { recursive: true });
   const r = await repair({ cwd: d, target: 'codex', home: d, invoked: true });
   assert.ok(r.applied.some((f) => f.id === 'nested-layout'), 'blocking these on an unrelated decision wastes them');
   assert.ok(r.pending.length);
@@ -126,7 +126,7 @@ test('a hand-written skill and agent survive a full rebuild from scratch', async
   mkdirSync(join(d, '.claude', 'skills', 'mia'), { recursive: true });
   writeFileSync(join(d, '.claude', 'skills', 'mia', 'SKILL.md'), '# three months');
   writeFileSync(join(d, '.claude', 'agents', 'mi-agente.md'), '# mine');
-  rmSync(join(d, '.rsc'), { recursive: true, force: true });
+  rmSync(join(d, '.agent-harness'), { recursive: true, force: true });
   await repair({ cwd: d, target: 'claude', home: d, invoked: true });
   assert.equal(readFileSync(join(d, '.claude', 'skills', 'mia', 'SKILL.md'), 'utf8'), '# three months');
   assert.equal(readFileSync(join(d, '.claude', 'agents', 'mi-agente.md'), 'utf8'), '# mine');
@@ -135,7 +135,7 @@ test('a hand-written skill and agent survive a full rebuild from scratch', async
 test('a missing manifest is a restoration when the person asked, a change when we noticed', async () => {
   const d = repo();
   await applyInstall({ skillIds: ['orient'], target: 'claude', home: d, cwd: d });
-  rmSync(join(d, '.rsc.json'));
+  rmSync(join(d, '.agent-harness.json'));
   const asked = diagnose({ cwd: d, target: 'claude', home: d, invoked: true });
   const noticed = diagnose({ cwd: d, target: 'claude', home: d, invoked: false });
   assert.equal(asked.find((f) => f.id === 'no-manifest')?.class, 'restore');
@@ -143,7 +143,7 @@ test('a missing manifest is a restoration when the person asked, a change when w
 });
 
 // A manifest declaring codex means the team CHOSE codex. Reading that as a wrong target
-// would be rsc second-guessing a decision that was made on purpose.
+// would be agent-harness second-guessing a decision that was made on purpose.
 test('a target the manifest declares is never called wrong', async () => {
   const d = repo();
   await applyInstall({ skillIds: ['orient', 'suggest'], target: 'codex', home: d, cwd: d });
@@ -160,7 +160,7 @@ test('accepting the move rewires to the right assistant and gives the file back 
   writeFileSync(join(d, 'AGENTS.md'), constitution);
   writeFileSync(join(d, 'CLAUDE.md'), '# claude project');
   await applyInstall({ skillIds: ['orient', 'suggest'], target: 'codex', home: d, cwd: d });
-  rmSync(join(d, '.rsc.json'));
+  rmSync(join(d, '.agent-harness.json'));
   assert.notEqual(readFileSync(join(d, 'AGENTS.md'), 'utf8'), constitution, 'the block must be in there first');
 
   const r = await repair({ cwd: d, target: 'codex', home: d, invoked: true, accept: async () => true });
@@ -175,7 +175,7 @@ test('declining the move leaves everything exactly where it was', async () => {
   writeFileSync(join(d, 'AGENTS.md'), '# mia\n');
   writeFileSync(join(d, 'CLAUDE.md'), '# claude');
   await applyInstall({ skillIds: ['orient', 'suggest'], target: 'codex', home: d, cwd: d });
-  rmSync(join(d, '.rsc.json'));
+  rmSync(join(d, '.agent-harness.json'));
   const before = readFileSync(join(d, 'AGENTS.md'), 'utf8');
   const r = await repair({ cwd: d, target: 'codex', home: d, invoked: true, accept: async () => false });
   assert.ok(r.pending.some((f) => f.id === 'wrong-target'));
@@ -192,7 +192,7 @@ test('after a move, the abandoned assistant is gone from the manifest', async ()
   writeFileSync(join(d, 'AGENTS.md'), '# mia\n');
   writeFileSync(join(d, 'CLAUDE.md'), '# claude');
   await applyInstall({ skillIds: ['orient', 'suggest'], target: 'codex', home: d, cwd: d });
-  rmSync(join(d, '.rsc.json'));
+  rmSync(join(d, '.agent-harness.json'));
   await repair({ cwd: d, target: 'codex', home: d, invoked: true, accept: async () => true });
   const { readManifest } = await import('../scripts/lib/manifest-file.js');
   assert.deepEqual(readManifest(d).targets, ['claude']);
@@ -206,16 +206,16 @@ test('moving assistants does not take the user hand-written skills with it', asy
   writeFileSync(join(d, 'AGENTS.md'), '# mia\n');
   writeFileSync(join(d, 'CLAUDE.md'), '# claude');
   await applyInstall({ skillIds: ['orient', 'suggest'], target: 'codex', home: d, cwd: d });
-  rmSync(join(d, '.rsc.json'));
-  mkdirSync(join(d, '.codex', 'rsc', 'mia'), { recursive: true });
-  writeFileSync(join(d, '.codex', 'rsc', 'mia', 'SKILL.md'), '# three months of my work');
+  rmSync(join(d, '.agent-harness.json'));
+  mkdirSync(join(d, '.codex', 'agent-harness', 'mia'), { recursive: true });
+  writeFileSync(join(d, '.codex', 'agent-harness', 'mia', 'SKILL.md'), '# three months of my work');
 
   await repair({ cwd: d, target: 'codex', home: d, invoked: true, accept: async () => true });
 
-  assert.equal(readFileSync(join(d, '.codex', 'rsc', 'mia', 'SKILL.md'), 'utf8'), '# three months of my work');
+  assert.equal(readFileSync(join(d, '.codex', 'agent-harness', 'mia', 'SKILL.md'), 'utf8'), '# three months of my work');
 });
 
-// The case the previous test could not reach: a hand-written skill whose NAME is one rsc
+// The case the previous test could not reach: a hand-written skill whose NAME is one agent-harness
 // declares. That one IS in the id list the move walks, so only the managed-check keeps it
 // alive. This is the collision from the other direction, and it is where the guarantee
 // actually earns its keep.
@@ -224,12 +224,12 @@ test('a hand-written skill named like a declared one survives the move', async (
   writeFileSync(join(d, 'AGENTS.md'), '# mia\n');
   writeFileSync(join(d, 'CLAUDE.md'), '# claude');
   await applyInstall({ skillIds: ['suggest'], target: 'codex', home: d, cwd: d });
-  rmSync(join(d, '.rsc.json'));
+  rmSync(join(d, '.agent-harness.json'));
   writeManifest(d, { targets: ['codex'], skills: ['suggest', 'orient'], ownSkills: [], catalogVersion: '1', tier: null, optOuts: [] });
-  mkdirSync(join(d, '.codex', 'rsc', 'orient'), { recursive: true });
-  writeFileSync(join(d, '.codex', 'rsc', 'orient', 'SKILL.md'), '# MINE, not rsc orient');
+  mkdirSync(join(d, '.codex', 'agent-harness', 'orient'), { recursive: true });
+  writeFileSync(join(d, '.codex', 'agent-harness', 'orient', 'SKILL.md'), '# MINE, not agent-harness orient');
 
   await repair({ cwd: d, target: 'codex', home: d, invoked: true, accept: async () => true });
 
-  assert.equal(readFileSync(join(d, '.codex', 'rsc', 'orient', 'SKILL.md'), 'utf8'), '# MINE, not rsc orient');
+  assert.equal(readFileSync(join(d, '.codex', 'agent-harness', 'orient', 'SKILL.md'), 'utf8'), '# MINE, not agent-harness orient');
 });

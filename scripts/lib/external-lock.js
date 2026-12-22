@@ -1,12 +1,12 @@
-// external-lock.js — `.rsc/external.lock.json`: de dónde salió cada skill externa instalada.
+// external-lock.js — `.agent-harness/external.lock.json`: de dónde salió cada skill externa instalada.
 //
 // La procedencia NO va en el frontmatter: editar el SKILL.md de terceros sería modificar su código y el
-// hash dejaría de corresponder al original (ADR-001 D3). El lock es estado de máquina, igual que `.rsc/`.
+// hash dejaría de corresponder al original (ADR-001 D3). El lock es estado de máquina, igual que `.agent-harness/`.
 // Formato: { "<id>": { "repo": "owner/name", "commit": "<40 hex>", "license": "MIT" } }
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 
-export const externalLockFile = (cwd = process.cwd()) => join(cwd, '.rsc', 'external.lock.json');
+export const externalLockFile = (cwd = process.cwd()) => join(cwd, '.agent-harness', 'external.lock.json');
 
 // Un lock ilegible se trata como vacío: es un registro derivado y `agent-harness add` lo reconstruye; lanzar aquí
 // rompería `doctor` precisamente cuando hace falta.

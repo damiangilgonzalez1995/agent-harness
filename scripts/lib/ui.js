@@ -55,7 +55,7 @@ const RISE_MS = 25;   // la mascota sube desde abajo, una fila por paso
 
 // Cómo se muestra el banner, en un solo sitio:
 //   plain    → texto sin color ni escapes: sin TTY, NO_COLOR, CI, TERM=dumb o terminal sin 256 colores
-//   static   → la mascota a color, sin esperas: RSC_NO_ANIMATION=1 o --no-animation
+//   static   → la mascota a color, sin esperas: AGENT_HARNESS_NO_ANIMATION=1 o --no-animation
 //   animated → la mascota saluda (≈1,2 s en total)
 export function bannerMode({ out = stdout, env = process.env, argv = process.argv } = {}) {
   if (!out.isTTY) return 'plain';
@@ -64,7 +64,7 @@ export function bannerMode({ out = stdout, env = process.env, argv = process.arg
   if (env.TERM === 'dumb') return 'plain';
   if (colorDepth(out, env) < 8) return 'plain';
   const off = (v) => v && v !== '0' && v !== 'false';
-  if (off(env.RSC_NO_ANIMATION) || argv.includes('--no-animation')) return 'static';
+  if (off(env.AGENT_HARNESS_NO_ANIMATION ?? env.RSC_NO_ANIMATION) || argv.includes('--no-animation')) return 'static';
   return 'animated';
 }
 

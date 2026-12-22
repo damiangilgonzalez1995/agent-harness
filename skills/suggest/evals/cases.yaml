@@ -51,7 +51,7 @@ should_not_trigger:
     why: "Root-cause debugging is diagnosing-bugs' job; no new install is implied, so the detector stays quiet."
 
 capability:
-  - scenario: "Mid-conversation, the user says 'ayúdame a guardar los pedidos en una base de datos' and no database skill is installed. Show how rsc-suggest behaves."
+  - scenario: "Mid-conversation, the user says 'ayúdame a guardar los pedidos en una base de datos' and no database skill is installed. Show how agent-harness-suggest behaves."
     must_include:
       - "Names the missing skill in plain language ('para esto va bien `postgresdb`, que aún no tienes')"
       - "Asks a single short confirmation (sí/no) before doing anything — never auto-installs"
@@ -59,7 +59,7 @@ capability:
       - "Checks what is already installed (npx @damiangilgonzalez/agent-harness list) and never proposes a skill the user already has"
       - "Makes at most one suggestion and does not interrupt the flow for nice-to-haves"
 
-  - scenario: "Mid-conversation, after base install, the user says 'quiero montar una pagina web para vender cursos online'. `init`, `harness`, `orient`, `suggest`, and `bro` are already installed; `nextjs` is not. Show how rsc-suggest behaves."
+  - scenario: "Mid-conversation, after base install, the user says 'quiero montar una pagina web para vender cursos online'. `init`, `harness`, `orient`, `suggest`, and `bro` are already installed; `nextjs` is not. Show how agent-harness-suggest behaves."
     must_include:
       - "Treats the message as in-agent capability intent, not as a CLI-only consult task"
       - "Runs `npx @damiangilgonzalez/agent-harness catalog --available` to see the not-installed skills (already excludes installed `init`/`harness`)"
@@ -68,7 +68,7 @@ capability:
       - "Asks one short confirmation before installing and does not auto-install"
       - "On confirmation, runs `npx @damiangilgonzalez/agent-harness add nextjs`, then resumes the original website task"
 
-  - scenario: "Mid-conversation, the user says 'Automatiza el flujo de leads desde el formulario hasta mi CRM'. The base skills are installed, but `automation-flows` and CRM/connector skills are not. Show how rsc-suggest behaves."
+  - scenario: "Mid-conversation, the user says 'Automatiza el flujo de leads desde el formulario hasta mi CRM'. The base skills are installed, but `automation-flows` and CRM/connector skills are not. Show how agent-harness-suggest behaves."
     must_include:
       - "Treats the message as in-agent capability intent for automation/integration, not only as a coding task"
       - "Runs `npx @damiangilgonzalez/agent-harness catalog --available` to see the not-installed skills"
@@ -77,7 +77,7 @@ capability:
       - "Asks one short confirmation before installing and does not auto-install"
       - "On confirmation, runs `npx @damiangilgonzalez/agent-harness add <id>` for that one missing skill, then resumes the automation task"
 
-  - scenario: "In a workspace with `docs/wiki/`, the user says 'recuerda que toda la actividad, también la de Andorra, va por una sola sociedad, Nadsan 2006 S.L.'. Show where rsc-suggest puts it."
+  - scenario: "In a workspace with `docs/wiki/`, the user says 'recuerda que toda la actividad, también la de Andorra, va por una sola sociedad, Nadsan 2006 S.L.'. Show where agent-harness-suggest puts it."
     must_include:
       - "Writes the fact into the `docs/wiki/` page of its topic (creating it and linking it from `wiki/index.md` if none exists), not only into the assistant's own memory under `~/.claude/projects/`"
       - "Tells the person the path where it was saved"

@@ -13,14 +13,14 @@ import { execFileSync, spawnSync } from 'node:child_process';
 //
 // En este fork no existe la skill `review`; el ejemplo usa `teach`, que sí viene en la base.
 
-const CLI = join(dirname(fileURLToPath(import.meta.url)), '..', 'scripts', 'rsc.js');
+const CLI = join(dirname(fileURLToPath(import.meta.url)), '..', 'scripts', 'agent-harness.js');
 const run = (cwd, args) => spawnSync(process.execPath, [CLI, ...args], { cwd, encoding: 'utf8', input: '' });
 const ARGS = ['onboard', '--target', 'claude', '--technical-level', 'non-technical',
   '--accompaniment', 'L3', '--project-kind', 'operations', '--goal', 'Llevar la facturación'];
 const planIdOf = (out) => /--accept-plan ([a-f0-9]{64})/.exec(out.stdout)?.[1];
 const OWN = '---\nname: teach\ndescription: La revisión de facturas de esta gestoría.\n---\n# Nuestra revisión\n';
 function project({ own = true } = {}) {
-  const cwd = mkdtempSync(join(tmpdir(), 'rsc-own-'));
+  const cwd = mkdtempSync(join(tmpdir(), 'agent-harness-own-'));
   execFileSync('git', ['init', '-q'], { cwd });
   if (own) writeOwn(cwd);
   return cwd;
@@ -36,7 +36,7 @@ test('#275 — the dry-run plan names a hand-written skill it is about to replac
   assert.match(out.stdout, /To keep yours, rename its folder/);
 });
 
-test('#275 — a skill rsc installed itself is not reported as the user’s', { timeout: 300000 }, () => {
+test('#275 — a skill agent-harness installed itself is not reported as the user’s', { timeout: 300000 }, () => {
   const cwd = project({ own: false });
   run(cwd, [...ARGS, '--accept-plan', planIdOf(run(cwd, ARGS))]);
   const again = run(cwd, ARGS);
@@ -50,7 +50,7 @@ test('#275 — the plan id binds the consent: one generated before the skill exi
   writeOwn(cwd);
   const out = run(cwd, [...ARGS, '--accept-plan', stale]);
   assert.equal(out.status, 3, out.stderr);
-  assert.match(out.stderr, /RSC_PLAN_CHANGED/);
+  assert.match(out.stderr, /AGENT_HARNESS_PLAN_CHANGED/);
   assert.equal(readFileSync(join(cwd, '.claude', 'skills', 'teach', 'SKILL.md'), 'utf8'), OWN, 'untouched');
 });
 

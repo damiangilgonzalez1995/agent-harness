@@ -17,7 +17,7 @@
 // on a `git commit` that carries its message inline, where the message can actually be
 // read. Anything it cannot read with certainty (editor commit, -F file, --amend
 // --no-edit, an unparseable command) is ALLOWED: a guard that guesses is a guard that
-// gets turned off. Every deny names its recovery. Opt out with .rsc/.no-gitmoji.
+// gets turned off. Every deny names its recovery. Opt out with .agent-harness/.no-gitmoji.
 import { fileURLToPath } from 'node:url';
 import { existsSync, readFileSync, realpathSync } from 'node:fs';
 import { join } from 'node:path';
@@ -216,7 +216,7 @@ export function denyMessage(message) {
   return [
     `This commit message has no gitmoji: "${subject}".`,
     'Every commit in this project opens with a gitmoji (gitmoji.dev) before the Conventional Commits header — the intention of the change, readable in one glyph in `git log --oneline`.',
-    `Recover: re-run the commit with the emoji in front — \`${rewrite}\` — picking the gitmoji that matches the intention (✨ feature · 🐛 fix · 📝 docs · ♻️ refactor · ✅ tests · ⚡️ perf · 🔧 config · 👷 CI · 💥 breaking · 🔖 release). The full table is in the \`git-workflow\` skill (references/gitmoji.md). To turn this guard off for this project, create .rsc/.no-gitmoji.`,
+    `Recover: re-run the commit with the emoji in front — \`${rewrite}\` — picking the gitmoji that matches the intention (✨ feature · 🐛 fix · 📝 docs · ♻️ refactor · ✅ tests · ⚡️ perf · 🔧 config · 👷 CI · 💥 breaking · 🔖 release). The full table is in the \`git-workflow\` skill (references/gitmoji.md). To turn this guard off for this project, create .agent-harness/.no-gitmoji.`,
   ].join('\n');
 }
 
@@ -225,7 +225,7 @@ export function denyMessage(message) {
 /**
  * "Was this file run directly?" — the same question `clone-bootstrap.mjs` answers, and the same two
  * traps, so the same answer. Written out here rather than imported because hooks are materialized
- * file by file under `.rsc/`: an import would be a second file to copy for six lines.
+ * file by file under `.agent-harness/`: an import would be a second file to copy for six lines.
  *
  *   `process.argv[1]` MAY NOT EXIST. Under `node -e`, `--input-type=module` or the REPL there is no
  *   script path, and `pathToFileURL(undefined)` throws — at module load, so merely IMPORTING this
@@ -253,7 +253,7 @@ if (isMainModule(import.meta.url)) {
   const root = process.argv[2] || process.cwd();
   const allow = () => process.exit(0);
 
-  if (existsSync(join(root, '.rsc', '.no-gitmoji'))) allow();
+  if (existsSync(join(root, '.agent-harness', '.no-gitmoji'))) allow();
 
   let input = {};
   try { input = JSON.parse(readFileSync(0, 'utf8') || '{}'); } catch { allow(); }

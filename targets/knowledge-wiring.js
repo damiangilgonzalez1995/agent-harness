@@ -12,8 +12,11 @@ import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
-const NEEDLE = '.rsc/knowledge-sync.mjs';
-const PLUGIN_MARKER = 'rsc-knowledge:managed';
+const NEEDLE = '.agent-harness/knowledge-sync.mjs';
+const PLUGIN_MARKER = 'agent-harness-knowledge:managed';
+// 1.3.x wrote `.rsc/…` and `rsc-knowledge:managed` (ADR-003). Read as ours so a rewrite replaces them.
+const current = (text) => String(text).replaceAll('\\\\', '/').replaceAll('/.rsc/', '/.agent-harness/')
+  .replaceAll('".rsc/', '".agent-harness/').replaceAll('rsc-knowledge:managed', PLUGIN_MARKER);
 
 /** Same files as the memory: project-local, untracked, the assistant's own hook config. */
 const CONFIG = Object.freeze({
@@ -21,7 +24,7 @@ const CONFIG = Object.freeze({
   codex: '.codex/hooks.json',
   cursor: '.cursor/hooks.json',
   gemini: '.gemini/settings.json',
-  opencode: '.opencode/plugins/rsc-knowledge.js',
+  opencode: '.opencode/plugins/agent-harness-knowledge.js',
 });
 
 const EVENTS = Object.freeze({
@@ -60,21 +63,21 @@ const validHookConfig = (c) => Boolean(c) && typeof c === 'object' && !Array.isA
 
 function handler(target, event) {
   const script = target === 'claude'
-    ? '"${CLAUDE_PROJECT_DIR}/.rsc/knowledge-sync.mjs"'
+    ? '"${CLAUDE_PROJECT_DIR}/.agent-harness/knowledge-sync.mjs"'
     : target === 'codex'
-      ? '"$(git rev-parse --show-toplevel)/.rsc/knowledge-sync.mjs"'
-      : '".rsc/knowledge-sync.mjs"';
+      ? '"$(git rev-parse --show-toplevel)/.agent-harness/knowledge-sync.mjs"'
+      : '".agent-harness/knowledge-sync.mjs"';
   const value = { type: 'command', command: `node ${script} hook ${target} ${event}`, timeout: target === 'gemini' ? 10000 : 10 };
   if (target === 'claude') value.command = claudeLifecycleCommand('knowledge-sync.mjs', 'hook', target, event);
-  if (target === 'codex') value.commandWindows = `node "$((git rev-parse --show-toplevel).Trim())/.rsc/knowledge-sync.mjs" hook ${target} ${event}`;
-  if (target === 'gemini') value.name = `rsc-knowledge-${event}`;
+  if (target === 'codex') value.commandWindows = `node "$((git rev-parse --show-toplevel).Trim())/.agent-harness/knowledge-sync.mjs" hook ${target} ${event}`;
+  if (target === 'gemini') value.name = `agent-harness-knowledge-${event}`;
   return value;
 }
 
 function strip(config) {
   if (!validHookConfig(config) || !config.hooks) return config;
   for (const event of Object.keys(config.hooks)) {
-    config.hooks[event] = config.hooks[event].filter((e) => !JSON.stringify(e).replaceAll('\\\\', '/').includes(NEEDLE));
+    config.hooks[event] = config.hooks[event].filter((e) => !current(JSON.stringify(e)).includes(NEEDLE));
     if (!config.hooks[event].length) delete config.hooks[event];
   }
   if (!Object.keys(config.hooks).length) delete config.hooks;
@@ -86,16 +89,16 @@ const PLUGIN = `// ${PLUGIN_MARKER}
 // sync has to say goes to the model, to be relayed. Cheap on every call: the fetch is throttled and
 // every notice is said once. Turn it off with \`agent-harness knowledge-sync off\`.
 // One file for both plugin APIs (issue #289): V1 calls the named export or server(); V2 reads id + setup.
-import { onRequest, onTurn } from '../../.rsc/knowledge-sync.mjs';
+import { onRequest, onTurn } from '../../.agent-harness/knowledge-sync.mjs';
 
-const local = () => process.env.RSC_REMOTE_AGENT !== '1' && process.env.OPENCODE_REMOTE !== '1';
+const local = () => (process.env.AGENT_HARNESS_REMOTE_AGENT ?? process.env.RSC_REMOTE_AGENT) !== '1' && process.env.OPENCODE_REMOTE !== '1';
 const tell = (cwd) => {
   if (!local()) return '';
   try { const said = onRequest(cwd); return said ? \`Cuéntale esto al usuario en una línea:\\n\${said}\` : ''; } catch { return ''; }
 };
 const turn = (cwd) => { if (local()) { try { onTurn(cwd); } catch { /* fail open */ } } };
 
-export const RscKnowledgePlugin = async ({ directory, worktree }) => {
+export const AgentHarnessKnowledgePlugin = async ({ directory, worktree }) => {
   const cwd = worktree || directory;
   return {
     'experimental.chat.system.transform': async (_input, output) => {
@@ -108,8 +111,8 @@ export const RscKnowledgePlugin = async ({ directory, worktree }) => {
 
 // V2 has no session.idle: a turn ends with session.execution.succeeded (or .failed).
 export default {
-  id: 'rsc.knowledge',
-  server: RscKnowledgePlugin,
+  id: 'agent-harness.knowledge',
+  server: AgentHarnessKnowledgePlugin,
   async setup(ctx) {
     const cwd = ctx.location?.project?.directory || ctx.location?.directory || process.cwd();
     await ctx.session.hook('context', async (event) => {
@@ -131,7 +134,7 @@ export default {
 
 export function knowledgeManagedPaths(target, cwd = process.cwd()) {
   if (!CONFIG[target]) return [];
-  return [join(cwd, '.rsc', 'knowledge-sync.mjs'), join(cwd, '.rsc', 'trunk-policy.mjs'), join(cwd, ...CONFIG[target].split('/'))];
+  return [join(cwd, '.agent-harness', 'knowledge-sync.mjs'), join(cwd, '.agent-harness', 'trunk-policy.mjs'), join(cwd, ...CONFIG[target].split('/'))];
 }
 
 /** Wire it. Always, when the assistant supports it: being off is the runtime's `.no-knowledge-sync`. */
@@ -147,11 +150,11 @@ export function wireKnowledge(target, cwd = process.cwd()) {
 
   if (target === 'claude') ensureClaudeBootstrap(cwd);
 
-  const script = join(cwd, '.rsc', 'knowledge-sync.mjs');
+  const script = join(cwd, '.agent-harness', 'knowledge-sync.mjs');
   mkdirSync(dirname(script), { recursive: true });
   copyFileSync(join(HERE, 'knowledge-sync.mjs'), script);
   // Its sibling import: whether the default branch is closed decides if sync may commit there.
-  copyFileSync(join(HERE, 'trunk-policy.mjs'), join(cwd, '.rsc', 'trunk-policy.mjs'));
+  copyFileSync(join(HERE, 'trunk-policy.mjs'), join(cwd, '.agent-harness', 'trunk-policy.mjs'));
   mkdirSync(dirname(configPath), { recursive: true });
   if (target === 'opencode') writeFileSync(configPath, PLUGIN);
   else {
@@ -181,7 +184,7 @@ export function unwireKnowledge(target, cwd = process.cwd()) {
   const touched = [];
   if (target === 'opencode') {
     if (existsSync(path) && readFileSync(path, 'utf8').includes(PLUGIN_MARKER)) { rmSync(path, { force: true }); touched.push(path); }
-  } else if (existsSync(path) && readFileSync(path, 'utf8').replaceAll('\\\\', '/').includes(NEEDLE)) {
+  } else if (existsSync(path) && current(readFileSync(path, 'utf8')).includes(NEEDLE)) {
     const config = readConfig(path);
     if (config) { strip(config); writeFileSync(path, `${JSON.stringify(config, null, 2)}\n`); touched.push(path); }
   }
@@ -191,10 +194,10 @@ export function unwireKnowledge(target, cwd = process.cwd()) {
 
 export function knowledgeArtifactsPresent(target, cwd = process.cwd()) {
   if (!CONFIG[target]) return [];
-  const out = [join(cwd, '.rsc', 'knowledge-sync.mjs')].filter(existsSync);
+  const out = [join(cwd, '.agent-harness', 'knowledge-sync.mjs')].filter(existsSync);
   const path = join(cwd, ...CONFIG[target].split('/'));
   if (existsSync(path)) {
-    const body = readFileSync(path, 'utf8').replaceAll('\\\\', '/');
+    const body = current(readFileSync(path, 'utf8'));
     if (body.includes(NEEDLE) || body.includes(PLUGIN_MARKER)) out.push(path);
   }
   return out;

@@ -8,8 +8,11 @@ import { fileURLToPath } from 'node:url';
 export { handleLifecycle, contextFromNativeOutput } from './session-memory-adapter.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
-const NEEDLE = '.rsc/session-memory-adapter.mjs';
-const PLUGIN_MARKER = 'rsc-memory:managed';
+const NEEDLE = '.agent-harness/session-memory-adapter.mjs';
+const PLUGIN_MARKER = 'agent-harness-memory:managed';
+// 1.3.x wrote `.rsc/…` and `rsc-memory:managed` (ADR-003). Read as ours so a rewrite replaces them.
+const current = (text) => String(text).replaceAll('\\\\', '/').replaceAll('/.rsc/', '/.agent-harness/')
+  .replaceAll('".rsc/', '".agent-harness/').replaceAll('rsc-memory:managed', PLUGIN_MARKER);
 
 export const MEMORY_TARGETS = Object.freeze({
   claude: 'full',
@@ -26,13 +29,13 @@ const CONFIG = Object.freeze({
   codex: '.codex/hooks.json',
   cursor: '.cursor/hooks.json',
   gemini: '.gemini/settings.json',
-  opencode: '.opencode/plugins/rsc-memory.js',
+  opencode: '.opencode/plugins/agent-harness-memory.js',
 });
 
 export const memoryModeFor = (target) => MEMORY_TARGETS[target] || 'unsupported';
 
 export function memoryEnabledForProject(cwd = process.cwd()) {
-  try { return JSON.parse(readFileSync(join(cwd, '.rsc.json'), 'utf8')).memory !== false; } catch { return true; }
+  try { return JSON.parse(readFileSync(join(cwd, '.agent-harness.json'), 'utf8')).memory !== false; } catch { return true; }
 }
 
 function git(cwd, args) {
@@ -73,10 +76,10 @@ function validHookConfig(config) {
 
 function handler(target, event) {
   const unixScript = target === 'claude'
-    ? '"${CLAUDE_PROJECT_DIR}/.rsc/session-memory-adapter.mjs"'
+    ? '"${CLAUDE_PROJECT_DIR}/.agent-harness/session-memory-adapter.mjs"'
     : target === 'codex'
-      ? '"$(git rev-parse --show-toplevel)/.rsc/session-memory-adapter.mjs"'
-      : '".rsc/session-memory-adapter.mjs"';
+      ? '"$(git rev-parse --show-toplevel)/.agent-harness/session-memory-adapter.mjs"'
+      : '".agent-harness/session-memory-adapter.mjs"';
   // PreCompact gets more room than the per-turn events. It runs once, right before a compaction that
   // itself takes tens of seconds, so a longer ceiling costs nothing in the normal case; and a
   // cancelled PreCompact is the one that loses the budget reset. The per-turn events keep 5 s:
@@ -89,10 +92,10 @@ function handler(target, event) {
   };
   if (target === 'claude') value.command = claudeLifecycleCommand('session-memory-adapter.mjs', target, event);
   if (target === 'codex') {
-    value.commandWindows = `node \"$((git rev-parse --show-toplevel).Trim())/.rsc/session-memory-adapter.mjs\" ${target} ${event}`;
+    value.commandWindows = `node \"$((git rev-parse --show-toplevel).Trim())/.agent-harness/session-memory-adapter.mjs\" ${target} ${event}`;
     value.additionalContextLimit = 1400;
   }
-  if (target === 'gemini') value.name = `rsc-memory-${event}`;
+  if (target === 'gemini') value.name = `agent-harness-memory-${event}`;
   return value;
 }
 
@@ -121,7 +124,7 @@ const cursorEvents = [
 function stripManaged(config) {
   if (!validHookConfig(config) || !config.hooks) return config;
   for (const event of Object.keys(config.hooks)) {
-    config.hooks[event] = (config.hooks[event] || []).filter((entry) => !JSON.stringify(entry).replaceAll('\\\\', '/').includes(NEEDLE));
+    config.hooks[event] = (config.hooks[event] || []).filter((entry) => !current(JSON.stringify(entry)).includes(NEEDLE));
     if (!config.hooks[event].length) delete config.hooks[event];
   }
   if (!Object.keys(config.hooks).length) delete config.hooks;
@@ -152,16 +155,16 @@ function writeJsonWiring(target, path, config) {
 
 function commonPaths(cwd) {
   return [
-    join(cwd, '.rsc', 'session-memory-core.mjs'),
-    join(cwd, '.rsc', 'session-memory-adapter.mjs'),
-    join(cwd, '.rsc', 'session-memory.mjs'),
+    join(cwd, '.agent-harness', 'session-memory-core.mjs'),
+    join(cwd, '.agent-harness', 'session-memory-adapter.mjs'),
+    join(cwd, '.agent-harness', 'session-memory.mjs'),
   ];
 }
 
 export function memoryManagedPaths(target, cwd = process.cwd()) {
   if (!MEMORY_TARGETS[target]) return [];
   const paths = [...commonPaths(cwd), join(cwd, ...CONFIG[target].split('/'))];
-  if (target === 'cursor') paths.push(join(cwd, '.cursor', 'rules', 'rsc-memory.mdc'));
+  if (target === 'cursor') paths.push(join(cwd, '.cursor', 'rules', 'agent-harness-memory.mdc'));
   return paths;
 }
 
@@ -179,9 +182,9 @@ export function wireMemory(target, cwd = process.cwd()) {
   if (target === 'opencode' && existsSync(configPath) && !readFileSync(configPath, 'utf8').includes(PLUGIN_MARKER)) {
     return { mode: 'degraded', reason: 'plugin-collision', paths: [] };
   }
-  const assistedRule = join(cwd, '.cursor', 'rules', 'rsc-memory.mdc');
+  const assistedRule = join(cwd, '.cursor', 'rules', 'agent-harness-memory.mdc');
   if (target === 'cursor' && tracked(cwd, assistedRule)) return { mode: 'degraded', reason: 'rule-tracked', paths: [] };
-  if (target === 'cursor' && existsSync(assistedRule) && !readFileSync(assistedRule, 'utf8').includes('rsc-memory:managed')) {
+  if (target === 'cursor' && existsSync(assistedRule) && !readFileSync(assistedRule, 'utf8').includes('agent-harness-memory:managed')) {
     return { mode: 'degraded', reason: 'rule-collision', paths: [] };
   }
 
@@ -200,7 +203,7 @@ export function wireMemory(target, cwd = process.cwd()) {
   }
   if (target === 'cursor') {
     mkdirSync(dirname(assistedRule), { recursive: true });
-    writeFileSync(assistedRule, `---\ndescription: Read agent-harness local continuation before the first action in a new desktop session.\nalwaysApply: true\n---\n<!-- rsc-memory:managed -->\nOn the first turn of a local desktop session, run \`node .rsc/session-memory.mjs resume\` and read its \`context\` field before acting. Skip this rule for background or cloud agents.\n`);
+    writeFileSync(assistedRule, `---\ndescription: Read agent-harness local continuation before the first action in a new desktop session.\nalwaysApply: true\n---\n<!-- agent-harness-memory:managed -->\nOn the first turn of a local desktop session, run \`node .agent-harness/session-memory.mjs resume\` and read its \`context\` field before acting. Skip this rule for background or cloud agents.\n`);
   }
   const paths = memoryManagedPaths(target, cwd);
   for (const path of paths) exclude(cwd, path);
@@ -225,7 +228,7 @@ export function inspectMemoryWiring(target, cwd = process.cwd(), recorded = null
   }
   const paths = recorded?.paths?.length ? recorded.paths : memoryManagedPaths(target, cwd);
   const configPath = join(cwd, ...CONFIG[target].split('/'));
-  const cursorRule = join(cwd, '.cursor', 'rules', 'rsc-memory.mdc');
+  const cursorRule = join(cwd, '.cursor', 'rules', 'agent-harness-memory.mdc');
   const missing = paths.filter((path) => {
     if (!existsSync(path)) return true;
     if (path === configPath) {
@@ -260,12 +263,12 @@ export function unwireMemory(target, cwd = process.cwd()) {
     if (existsSync(path) && readFileSync(path, 'utf8').includes(PLUGIN_MARKER)) { rmSync(path, { force: true }); touched.push(path); }
   } else {
     const raw = existsSync(path) ? readFileSync(path, 'utf8') : '';
-    const config = raw.replaceAll('\\\\', '/').includes(NEEDLE) ? readConfig(path) : null;
+    const config = current(raw).includes(NEEDLE) ? readConfig(path) : null;
     if (config) { stripManaged(config); writeFileSync(path, `${JSON.stringify(config, null, 2)}\n`); touched.push(path); }
   }
   if (target === 'cursor') {
-    const rule = join(cwd, '.cursor', 'rules', 'rsc-memory.mdc');
-    if (existsSync(rule) && readFileSync(rule, 'utf8').includes('rsc-memory:managed')) { rmSync(rule, { force: true }); touched.push(rule); }
+    const rule = join(cwd, '.cursor', 'rules', 'agent-harness-memory.mdc');
+    if (existsSync(rule) && readFileSync(rule, 'utf8').includes('agent-harness-memory:managed')) { rmSync(rule, { force: true }); touched.push(rule); }
   }
   if (target === 'claude') pruneClaudeBootstrap(cwd);
   return touched;
@@ -276,12 +279,12 @@ export function memoryArtifactsPresent(target, cwd = process.cwd()) {
   const out = commonPaths(cwd).filter(existsSync);
   const config = join(cwd, ...CONFIG[target].split('/'));
   if (existsSync(config)) {
-    const body = readFileSync(config, 'utf8').replaceAll('\\\\', '/');
+    const body = current(readFileSync(config, 'utf8'));
     if (body.includes(NEEDLE) || body.includes(PLUGIN_MARKER)) out.push(config);
   }
   if (target === 'cursor') {
-    const rule = join(cwd, '.cursor', 'rules', 'rsc-memory.mdc');
-    if (existsSync(rule) && readFileSync(rule, 'utf8').includes('rsc-memory:managed')) out.push(rule);
+    const rule = join(cwd, '.cursor', 'rules', 'agent-harness-memory.mdc');
+    if (existsSync(rule) && readFileSync(rule, 'utf8').includes('agent-harness-memory:managed')) out.push(rule);
   }
   return out;
 }

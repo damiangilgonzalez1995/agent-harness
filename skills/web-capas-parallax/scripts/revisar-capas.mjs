@@ -24,7 +24,7 @@ import { dirname, extname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const EXTENSIONES = new Set(['.css', '.html', '.htm', '.js', '.mjs', '.jsx', '.ts', '.tsx', '.vue', '.svelte', '.astro']);
-const IGNORAR = new Set(['node_modules', '.git', 'dist', 'dist-single', 'build', '.next', '.rsc']);
+const IGNORAR = new Set(['node_modules', '.git', 'dist', 'dist-single', 'build', '.next', '.agent-harness']);
 const MAX_KB = 300;
 const MAX_BYTES = 2 * 1024 * 1024;
 

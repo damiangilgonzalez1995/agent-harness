@@ -19,7 +19,7 @@ const LINT = join(REPO, 'scripts', 'eval-lint.sh');
 // A fixture catalog: scripts/eval-lint.sh next to a skills/ tree, so the script's
 // own repo-root resolution (parent of scripts/) points at the fixture.
 function fixture(skills) {
-  const root = mkdtempSync(join(tmpdir(), 'rsc-lint-'));
+  const root = mkdtempSync(join(tmpdir(), 'agent-harness-lint-'));
   mkdirSync(join(root, 'scripts'), { recursive: true });
   copyFileSync(LINT, join(root, 'scripts', 'eval-lint.sh'));
   for (const [id, cases] of Object.entries(skills)) {

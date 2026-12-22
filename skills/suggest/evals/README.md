@@ -1,4 +1,4 @@
-# Evals — rsc-suggest
+# Evals — agent-harness-suggest
 
 The always-on detector. These cases check that it proposes the right missing
 skill (and stays quiet when the task needs nothing new).

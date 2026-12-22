@@ -76,11 +76,11 @@ default — Sonnet on Anthropic tools, the provider's mid model elsewhere — an
 > *"La implementación la hará un sub-agente `developer`. ¿Qué modelo? **balanced / Sonnet** (rápido y
 > económico — recomendado) o **heavy / Opus** (máxima calidad, más caro)."*
 
-Record to `.rsc/developer.json` and re-run install/sync so the agent files adopt it. Skipped (e.g.
+Record to `.agent-harness/developer.json` and re-run install/sync so the agent files adopt it. Skipped (e.g.
 at L0) → `balanced`, which install also writes by default.
 
 **Opt-out.** A fresh session auto-starts `init` while `user-profile.md` is absent. If the user does
-not want a harness in this repo, write an empty `.rsc/.no-harness` — that silences the auto-start
+not want a harness in this repo, write an empty `.agent-harness/.no-harness` — that silences the auto-start
 permanently, even before a profile exists. Completing first contact silences it too. Commit the
 marker so the decision is shared by the team.
 
@@ -157,10 +157,10 @@ Four checks once the skills are in. The SessionStart hook nudges each of these t
 means the user starts clean.
 
 1. **Version control.** No `.git/` → offer `git init`; the ship guard and `pr` assume it.
-   Declined → write `.rsc/.no-git` so neither you nor the hook asks again, and log the decision.
+   Declined → write `.agent-harness/.no-git` so neither you nor the hook asks again, and log the decision.
 2. **Context7 (live library docs).** For software, offer to wire it once:
    `claude mcp add --transport http context7 https://mcp.context7.com/mcp`. It gives version-correct
-   docs instead of guessing from memory. Declined → `.rsc/.no-context7`.
+   docs instead of guessing from memory. Declined → `.agent-harness/.no-context7`.
 3. **Skill audit.** Run `npx @damiangilgonzalez/agent-harness audit`. It inventories what is installed here and on the
    machine and flags overlap or skills with no footprint, so the project starts with the right set
    rather than a pile. Summarize at their level.
@@ -170,7 +170,7 @@ means the user starts clean.
    `DELETE`/`UPDATE` with no `WHERE`, `dd` to a device, `curl | bash`. For `non-technical` (or no
    profile) Claude Code asks the user to confirm each one, saying what the command destroys; their
    yes is the order that runs it. For `mixed` it only warns. A fully `technical` user is never
-   guarded. It turns off only if the user explicitly asks: `.rsc/.no-danger-guard`.
+   guarded. It turns off only if the user explicitly asks: `.agent-harness/.no-danger-guard`.
    Mention it when you set a non-technical level, so a later confirmation is not a surprise.
 
 ### Phase 5 — HANDOFF
@@ -192,7 +192,7 @@ hand-roll directories here.
 
 **And if it does not happen, say so.** If `harness` cannot run, or stops half-way, **do not tell the
 user agent-harness is ready**: name what is missing and what will create it. The installer holds the same rule
-— it prints `RSC_ONBOARDING_INCOMPLETE` instead of `RSC_ONBOARDING_READY` when the harness floor is
+— it prints `AGENT_HARNESS_ONBOARDING_INCOMPLETE` instead of `AGENT_HARNESS_ONBOARDING_READY` when the harness floor is
 absent — and an agent that contradicts its own installer is worse than either alone. Claiming a
 harness that is not there is the one failure the user cannot diagnose, because everything looks
 installed and nothing behaves as if it were.

@@ -105,7 +105,7 @@ test('el manifest las trae como externas, con su procedencia, y en los perfiles 
   }
 });
 
-test('rsc install --profile: ui y full las descargan; minimal no; core solo humanizer', () => {
+test('agent-harness install --profile: ui y full las descargan; minimal no; core solo humanizer', () => {
   const manifest = loadManifest();
   const ids = Object.keys(EXPECTED);
   for (const profile of ['ui', 'full']) {

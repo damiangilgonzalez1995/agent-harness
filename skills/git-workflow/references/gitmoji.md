@@ -154,4 +154,4 @@ hand-picked, which `../SKILL.md` forbids for a reason.
 - On Claude Code, agent-harness wires a `gitmoji-guard` PreToolUse hook that denies a `git commit` whose
   message has no gitmoji, with the corrected message in the refusal. It only judges messages it can
   actually read (`-m`, heredoc) and never blocks an editor commit, a `-F` file, or `--amend
-  --no-edit`. Opt out per project with `.rsc/.no-gitmoji`.
+  --no-edit`. Opt out per project with `.agent-harness/.no-gitmoji`.

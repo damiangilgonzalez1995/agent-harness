@@ -8,7 +8,7 @@ import { normalizeOnboarding, scanProject, buildOnboardingPlan, identifyPlan } f
 import { applyAcceptedOnboarding, verifyOnboarding, ensureHarnessSkeleton, missingHarnessFloor, harnessReadiness } from '../scripts/lib/onboarding-apply.js';
 
 test('post-apply verification names a missing managed artifact and prevents a ready verdict', async () => {
-  const cwd = mkdtempSync(join(tmpdir(), 'rsc-onboard-verify-'));
+  const cwd = mkdtempSync(join(tmpdir(), 'agent-harness-onboard-verify-'));
   const record = normalizeOnboarding({
     technicalLevel: 'mixed', accompaniment: 'L1', projectKind: 'operations',
     goal: 'Run an operations desk', targets: ['codex'],
@@ -22,7 +22,7 @@ test('post-apply verification names a missing managed artifact and prevents a re
 });
 
 test('doctor reports a policy-deferred gitmoji guard as deferred', async () => {
-  const cwd = mkdtempSync(join(tmpdir(), 'rsc-onboard-doctor-'));
+  const cwd = mkdtempSync(join(tmpdir(), 'agent-harness-onboard-doctor-'));
   const record = normalizeOnboarding({ technicalLevel: 'mixed', accompaniment: 'L1', projectKind: 'software', softwareScope: 'small', goal: 'Build calculator', targets: ['claude'] });
   const plan = buildOnboardingPlan(record, scanProject(cwd));
   await applyAcceptedOnboarding({ cwd, plan, planId: identifyPlan(plan) });
@@ -31,7 +31,7 @@ test('doctor reports a policy-deferred gitmoji guard as deferred', async () => {
 });
 
 test('post-apply verification rejects changed governed file content', async () => {
-  const cwd = mkdtempSync(join(tmpdir(), 'rsc-onboard-content-'));
+  const cwd = mkdtempSync(join(tmpdir(), 'agent-harness-onboard-content-'));
   const record = normalizeOnboarding({ technicalLevel: 'mixed', accompaniment: 'L1', projectKind: 'operations', goal: 'Run ops', targets: ['codex'] });
   const plan = buildOnboardingPlan(record, scanProject(cwd));
   const id = identifyPlan(plan);
@@ -41,12 +41,12 @@ test('post-apply verification rejects changed governed file content', async () =
 });
 
 test('artifact digest inventory must cover every governed path', async () => {
-  const cwd = mkdtempSync(join(tmpdir(), 'rsc-onboard-digest-inventory-'));
+  const cwd = mkdtempSync(join(tmpdir(), 'agent-harness-onboard-digest-inventory-'));
   const record = normalizeOnboarding({ technicalLevel: 'mixed', accompaniment: 'L1', projectKind: 'operations', goal: 'Run ops', targets: ['codex'] });
   const plan = buildOnboardingPlan(record, scanProject(cwd));
   const id = identifyPlan(plan);
   await applyAcceptedOnboarding({ cwd, plan, planId: id });
-  const manifestPath = join(cwd, '.rsc.json');
+  const manifestPath = join(cwd, '.agent-harness.json');
   const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'));
   manifest.onboarding.artifactDigests = {};
   writeFileSync(manifestPath, JSON.stringify(manifest));
@@ -54,14 +54,14 @@ test('artifact digest inventory must cover every governed path', async () => {
 });
 
 test('verification requires every persisted decision reason and reevaluation condition', async () => {
-  const cwd = mkdtempSync(join(tmpdir(), 'rsc-onboard-reasons-'));
+  const cwd = mkdtempSync(join(tmpdir(), 'agent-harness-onboard-reasons-'));
   const record = normalizeOnboarding({ technicalLevel: 'mixed', accompaniment: 'L1', projectKind: 'operations', goal: 'Run ops', targets: ['codex'] });
   const plan = buildOnboardingPlan(record, scanProject(cwd));
   const id = identifyPlan(plan);
   await applyAcceptedOnboarding({ cwd, plan, planId: id });
   const path = join(cwd, 'docs/wiki/harness/installation-plan.md');
   writeFileSync(path, readFileSync(path, 'utf8').replace(/\| ([^|]+) \| ([^|]+) \| (selected|deferred) \| [^|]+ \| [^|]+ \|/g, '| $1 | $2 | $3 | omitted | omitted |'));
-  const manifestPath = join(cwd, '.rsc.json');
+  const manifestPath = join(cwd, '.agent-harness.json');
   const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'));
   // Simulate a faulty renderer that blessed its own output after writing it.
   const { createHash } = await import('node:crypto');
@@ -71,8 +71,8 @@ test('verification requires every persisted decision reason and reevaluation con
 });
 
 test('onboarding refuses a governed path whose symlink leaves the project root', async () => {
-  const cwd = mkdtempSync(join(tmpdir(), 'rsc-onboard-root-'));
-  const outside = mkdtempSync(join(tmpdir(), 'rsc-onboard-outside-'));
+  const cwd = mkdtempSync(join(tmpdir(), 'agent-harness-onboard-root-'));
+  const outside = mkdtempSync(join(tmpdir(), 'agent-harness-onboard-outside-'));
   symlinkSync(outside, join(cwd, 'docs'), 'dir');
   const record = normalizeOnboarding({ technicalLevel: 'mixed', accompaniment: 'L1', projectKind: 'operations', goal: 'Run ops', targets: ['codex'] });
   const plan = buildOnboardingPlan(record, scanProject(cwd));
@@ -81,10 +81,10 @@ test('onboarding refuses a governed path whose symlink leaves the project root',
 });
 
 test('onboarding refuses an external backup symlink before snapshotting private files', async () => {
-  const cwd = mkdtempSync(join(tmpdir(), 'rsc-onboard-backup-root-'));
-  const outside = mkdtempSync(join(tmpdir(), 'rsc-onboard-backup-outside-'));
-  mkdirSync(join(cwd, '.rsc'));
-  symlinkSync(outside, join(cwd, '.rsc', 'backups'), 'dir');
+  const cwd = mkdtempSync(join(tmpdir(), 'agent-harness-onboard-backup-root-'));
+  const outside = mkdtempSync(join(tmpdir(), 'agent-harness-onboard-backup-outside-'));
+  mkdirSync(join(cwd, '.agent-harness'));
+  symlinkSync(outside, join(cwd, '.agent-harness', 'backups'), 'dir');
   const record = normalizeOnboarding({ technicalLevel: 'mixed', accompaniment: 'L1', projectKind: 'operations', goal: 'Run ops', targets: ['codex'] });
   const plan = buildOnboardingPlan(record, scanProject(cwd));
   await assert.rejects(applyAcceptedOnboarding({ cwd, plan, planId: identifyPlan(plan) }), /symlink outside project root/);
@@ -92,17 +92,17 @@ test('onboarding refuses an external backup symlink before snapshotting private 
 });
 
 test('application refuses an identity that does not match the complete canonical plan', async () => {
-  const cwd = mkdtempSync(join(tmpdir(), 'rsc-onboard-drift-'));
+  const cwd = mkdtempSync(join(tmpdir(), 'agent-harness-onboard-drift-'));
   const record = normalizeOnboarding({
     technicalLevel: 'technical', accompaniment: 'L1', projectKind: 'software',
     softwareScope: 'small', goal: 'One calculator', targets: ['claude'],
   });
   const plan = buildOnboardingPlan(record, scanProject(cwd));
-  await assert.rejects(applyAcceptedOnboarding({ cwd, plan, planId: 'f'.repeat(64) }), /RSC_PLAN_CHANGED/);
+  await assert.rejects(applyAcceptedOnboarding({ cwd, plan, planId: 'f'.repeat(64) }), /AGENT_HARNESS_PLAN_CHANGED/);
 });
 
-test('RSC-owned output does not change the accepted project-evidence identity', async () => {
-  const cwd = mkdtempSync(join(tmpdir(), 'rsc-onboard-stable-'));
+test('harness-owned output does not change the accepted project-evidence identity', async () => {
+  const cwd = mkdtempSync(join(tmpdir(), 'agent-harness-onboard-stable-'));
   const record = normalizeOnboarding({
     technicalLevel: 'mixed', accompaniment: 'L1', projectKind: 'operations',
     goal: 'Run an operations desk', targets: ['codex'],
@@ -110,7 +110,7 @@ test('RSC-owned output does not change the accepted project-evidence identity', 
   const before = buildOnboardingPlan(record, scanProject(cwd));
   const id = identifyPlan(before);
   await applyAcceptedOnboarding({ cwd, plan: before, planId: id });
-  // El esqueleto también es salida de RSC, y este invariante escapaba sólo porque el paso nuevo no
+  // El esqueleto también es salida de agent-harness, y este invariante escapaba sólo porque el paso nuevo no
   // estaba aquí: sus dos `.md` entraban como evidencia de proyecto y movían la identidad del plan.
   ensureHarnessSkeleton(cwd);
   const after = buildOnboardingPlan(record, scanProject(cwd));
@@ -118,7 +118,7 @@ test('RSC-owned output does not change the accepted project-evidence identity', 
 });
 
 test('decisions are append-only across onboarding applications', async () => {
-  const cwd = mkdtempSync(join(tmpdir(), 'rsc-decisions-'));
+  const cwd = mkdtempSync(join(tmpdir(), 'agent-harness-decisions-'));
   mkdirSync(join(cwd, 'docs/wiki/harness'), { recursive: true });
   writeFileSync(join(cwd, 'docs/wiki/harness/decisions.md'), '# Decisions\n\n- Human decision survives.\n');
   const record = normalizeOnboarding({ technicalLevel: 'mixed', accompaniment: 'L1', projectKind: 'operations', goal: 'Ops', targets: ['codex'] });
@@ -128,7 +128,7 @@ test('decisions are append-only across onboarding applications', async () => {
 });
 
 test('verification checks governed paths on disk, not only the state claim', async () => {
-  const cwd = mkdtempSync(join(tmpdir(), 'rsc-path-verify-'));
+  const cwd = mkdtempSync(join(tmpdir(), 'agent-harness-path-verify-'));
   const record = normalizeOnboarding({ technicalLevel: 'mixed', accompaniment: 'L1', projectKind: 'operations', goal: 'Ops', targets: ['codex'] });
   const plan = buildOnboardingPlan(record, scanProject(cwd));
   const id = identifyPlan(plan);
@@ -138,18 +138,18 @@ test('verification checks governed paths on disk, not only the state claim', asy
 });
 
 test('an application failure is typed and carries executable recovery', async () => {
-  const cwd = mkdtempSync(join(tmpdir(), 'rsc-partial-'));
+  const cwd = mkdtempSync(join(tmpdir(), 'agent-harness-partial-'));
   const record = normalizeOnboarding({ technicalLevel: 'mixed', accompaniment: 'L1', projectKind: 'operations', goal: 'Ops', targets: ['codex'] });
   const plan = buildOnboardingPlan(record, scanProject(cwd));
   await assert.rejects(applyAcceptedOnboarding({ cwd, plan, planId: identifyPlan(plan), apply: async () => { throw new Error('disk full'); } }), (error) => {
-    assert.match(error.message, /RSC_ONBOARDING_INCOMPLETE.*npx .*onboard/s);
+    assert.match(error.message, /AGENT_HARNESS_ONBOARDING_INCOMPLETE.*npx .*onboard/s);
     for (const flag of ['--technical-level', '--accompaniment', '--project-kind', '--goal-base64', '--target', '--accept-plan']) assert.match(error.message, new RegExp(flag));
     return true;
   });
 });
 
 test('a partial target application rolls back and preserves the accepted recovery plan id', async () => {
-  const cwd = mkdtempSync(join(tmpdir(), 'rsc-partial-rollback-'));
+  const cwd = mkdtempSync(join(tmpdir(), 'agent-harness-partial-rollback-'));
   const record = normalizeOnboarding({ technicalLevel: 'mixed', accompaniment: 'L1', projectKind: 'software', softwareScope: 'growing', goal: 'Build product', targets: ['claude'] });
   const plan = buildOnboardingPlan(record, scanProject(cwd));
   const id = identifyPlan(plan);
@@ -157,28 +157,28 @@ test('a partial target application rolls back and preserves the accepted recover
   await assert.rejects(applyAcceptedOnboarding({ cwd, plan, planId: id, apply: async (input) => {
     await applyInstall(input);
     throw new Error('late failure');
-  } }), /RSC_ONBOARDING_INCOMPLETE/);
+  } }), /AGENT_HARNESS_ONBOARDING_INCOMPLETE/);
   assert.equal(existsSync(join(cwd, '.claude', 'skills', 'specify')), false);
   assert.equal(identifyPlan(buildOnboardingPlan(record, scanProject(cwd))), id);
 });
 
 test('a failure while finalizing the receipt rolls back every applied artifact', async () => {
-  const cwd = mkdtempSync(join(tmpdir(), 'rsc-finalize-rollback-'));
+  const cwd = mkdtempSync(join(tmpdir(), 'agent-harness-finalize-rollback-'));
   const record = normalizeOnboarding({ technicalLevel: 'mixed', accompaniment: 'L1', projectKind: 'operations', goal: 'Run ops', targets: ['codex'] });
   const plan = buildOnboardingPlan(record, scanProject(cwd));
   const { applyInstall } = await import('../scripts/install-apply.js');
   await assert.rejects(applyAcceptedOnboarding({ cwd, plan, planId: identifyPlan(plan), apply: async (input) => {
     await applyInstall(input);
-    rmSync(join(cwd, '.rsc.json'), { force: true });
-    mkdirSync(join(cwd, '.rsc.json'));
-  } }), /RSC_ONBOARDING_INCOMPLETE/);
+    rmSync(join(cwd, '.agent-harness.json'), { force: true });
+    mkdirSync(join(cwd, '.agent-harness.json'));
+  } }), /AGENT_HARNESS_ONBOARDING_INCOMPLETE/);
   assert.equal(existsSync(join(cwd, 'AGENTS.md')), false);
   assert.equal(existsSync(join(cwd, 'docs/wiki/harness/user-profile.md')), false);
-  assert.equal(existsSync(join(cwd, '.rsc.json')), false);
+  assert.equal(existsSync(join(cwd, '.agent-harness.json')), false);
 });
 
-test('accepting fewer targets removes the deselected RSC installation before READY', async () => {
-  const cwd = mkdtempSync(join(tmpdir(), 'rsc-target-reconcile-'));
+test('accepting fewer targets removes the deselected agent-harness installation before READY', async () => {
+  const cwd = mkdtempSync(join(tmpdir(), 'agent-harness-target-reconcile-'));
   mkdirSync(join(cwd, '.git'));
   const bothRecord = normalizeOnboarding({ technicalLevel: 'mixed', accompaniment: 'L1', projectKind: 'software', softwareScope: 'growing', goal: 'Build product', targets: ['claude', 'codex'] });
   const both = buildOnboardingPlan(bothRecord, scanProject(cwd));
@@ -186,16 +186,16 @@ test('accepting fewer targets removes the deselected RSC installation before REA
   const codexRecord = normalizeOnboarding({ ...bothRecord, softwareScope: 'small', targets: ['codex'] });
   const codex = buildOnboardingPlan(codexRecord, scanProject(cwd));
   await applyAcceptedOnboarding({ cwd, plan: codex, planId: identifyPlan(codex) });
-  const manifest = JSON.parse(readFileSync(join(cwd, '.rsc.json'), 'utf8'));
+  const manifest = JSON.parse(readFileSync(join(cwd, '.agent-harness.json'), 'utf8'));
   assert.deepEqual(manifest.targets, ['codex']);
   assert.equal(existsSync(join(cwd, '.claude', 'skills', 'specify')), false);
-  assert.equal(existsSync(join(cwd, '.rsc', 'skills', 'specify')), false);
+  assert.equal(existsSync(join(cwd, '.agent-harness', 'skills', 'specify')), false);
   assert.doesNotMatch(readFileSync(join(cwd, '.gitignore'), 'utf8'), /^\.claude\//m);
   assert.deepEqual(verifyOnboarding(cwd, codex, identifyPlan(codex)), []);
 });
 
 test('switching from Claude growing software to fresh Codex small software does not inherit agents', async () => {
-  const cwd = mkdtempSync(join(tmpdir(), 'rsc-target-switch-'));
+  const cwd = mkdtempSync(join(tmpdir(), 'agent-harness-target-switch-'));
   const claudeRecord = normalizeOnboarding({ technicalLevel: 'mixed', accompaniment: 'L1', projectKind: 'software', softwareScope: 'growing', goal: 'Build product', targets: ['claude'] });
   const claude = buildOnboardingPlan(claudeRecord, scanProject(cwd));
   await applyAcceptedOnboarding({ cwd, plan: claude, planId: identifyPlan(claude) });
@@ -206,8 +206,8 @@ test('switching from Claude growing software to fresh Codex small software does 
   assert.deepEqual(verifyOnboarding(cwd, codex, identifyPlan(codex)), []);
 });
 
-test('removing a target preserves matching gitignore lines that predated RSC', async () => {
-  const cwd = mkdtempSync(join(tmpdir(), 'rsc-ignore-owner-'));
+test('removing a target preserves matching gitignore lines that predated agent-harness', async () => {
+  const cwd = mkdtempSync(join(tmpdir(), 'agent-harness-ignore-owner-'));
   mkdirSync(join(cwd, '.git'));
   writeFileSync(join(cwd, '.gitignore'), '.claude/skills/orient\nkeep.tmp\n');
   const claudeRecord = normalizeOnboarding({ technicalLevel: 'mixed', accompaniment: 'L1', projectKind: 'software', softwareScope: 'small', goal: 'Build calculator', targets: ['claude'] });
@@ -222,13 +222,13 @@ test('removing a target preserves matching gitignore lines that predated RSC', a
 });
 
 test('a corrupt prior target state cannot delete a path outside the project', async () => {
-  const cwd = mkdtempSync(join(tmpdir(), 'rsc-state-root-'));
-  const outside = join(mkdtempSync(join(tmpdir(), 'rsc-state-outside-')), 'keep.txt');
+  const cwd = mkdtempSync(join(tmpdir(), 'agent-harness-state-root-'));
+  const outside = join(mkdtempSync(join(tmpdir(), 'agent-harness-state-outside-')), 'keep.txt');
   writeFileSync(outside, 'keep');
   const bothRecord = normalizeOnboarding({ technicalLevel: 'mixed', accompaniment: 'L1', projectKind: 'software', softwareScope: 'growing', goal: 'Build product', targets: ['claude', 'codex'] });
   const both = buildOnboardingPlan(bothRecord, scanProject(cwd));
   await applyAcceptedOnboarding({ cwd, plan: both, planId: identifyPlan(both) });
-  const statePath = join(cwd, '.claude', 'skills', '.rsc-state.json');
+  const statePath = join(cwd, '.claude', 'skills', '.agent-harness-state.json');
   const state = JSON.parse(readFileSync(statePath, 'utf8'));
   state.skills.orient.files.push(outside);
   writeFileSync(statePath, JSON.stringify(state));
@@ -240,13 +240,13 @@ test('a corrupt prior target state cannot delete a path outside the project', as
 
 test('a corrupt prior target state cannot delete the project root or an unrelated file inside it', async () => {
   for (const malicious of ['root', 'inside']) {
-    const cwd = mkdtempSync(join(tmpdir(), 'rsc-state-owned-root-'));
+    const cwd = mkdtempSync(join(tmpdir(), 'agent-harness-state-owned-root-'));
     const keep = join(cwd, 'KEEP.txt');
     writeFileSync(keep, 'keep');
     const bothRecord = normalizeOnboarding({ technicalLevel: 'mixed', accompaniment: 'L1', projectKind: 'software', softwareScope: 'growing', goal: 'Build product', targets: ['claude', 'codex'] });
     const both = buildOnboardingPlan(bothRecord, scanProject(cwd));
     await applyAcceptedOnboarding({ cwd, plan: both, planId: identifyPlan(both) });
-    const statePath = join(cwd, '.claude', 'skills', '.rsc-state.json');
+    const statePath = join(cwd, '.claude', 'skills', '.agent-harness-state.json');
     const state = JSON.parse(readFileSync(statePath, 'utf8'));
     state.skills.orient.files.push(malicious === 'root' ? cwd : keep);
     writeFileSync(statePath, JSON.stringify(state));
@@ -259,13 +259,13 @@ test('a corrupt prior target state cannot delete the project root or an unrelate
 
 test('state identifiers cannot use traversal to bless deletion of a user file', async () => {
   for (const kind of ['skill', 'agent']) {
-    const cwd = mkdtempSync(join(tmpdir(), 'rsc-state-id-root-'));
+    const cwd = mkdtempSync(join(tmpdir(), 'agent-harness-state-id-root-'));
     const keep = join(cwd, 'KEEP.txt');
     writeFileSync(keep, 'keep');
     const bothRecord = normalizeOnboarding({ technicalLevel: 'mixed', accompaniment: 'L1', projectKind: 'software', softwareScope: 'growing', goal: 'Build product', targets: ['claude', 'codex'] });
     const both = buildOnboardingPlan(bothRecord, scanProject(cwd));
     await applyAcceptedOnboarding({ cwd, plan: both, planId: identifyPlan(both) });
-    const statePath = join(cwd, '.claude', 'skills', '.rsc-state.json');
+    const statePath = join(cwd, '.claude', 'skills', '.agent-harness-state.json');
     const state = JSON.parse(readFileSync(statePath, 'utf8'));
     if (kind === 'skill') state.skills['../../KEEP.txt'] = { files: [keep] };
     else state.agents.push('../../KEEP');
@@ -278,7 +278,7 @@ test('state identifiers cannot use traversal to bless deletion of a user file', 
 });
 
 test('a repeated application records conserved provenance', async () => {
-  const cwd = mkdtempSync(join(tmpdir(), 'rsc-provenance-'));
+  const cwd = mkdtempSync(join(tmpdir(), 'agent-harness-provenance-'));
   const record = normalizeOnboarding({ technicalLevel: 'mixed', accompaniment: 'L1', projectKind: 'operations', goal: 'Ops', targets: ['codex'] });
   const plan = buildOnboardingPlan(record, scanProject(cwd));
   const id = identifyPlan(plan);
@@ -291,7 +291,7 @@ test('a repeated application records conserved provenance', async () => {
 });
 
 test('every route materialized by onboarding is declared by the accepted plan', async () => {
-  const cwd = mkdtempSync(join(tmpdir(), 'rsc-route-inventory-'));
+  const cwd = mkdtempSync(join(tmpdir(), 'agent-harness-route-inventory-'));
   const record = normalizeOnboarding({ technicalLevel: 'mixed', accompaniment: 'L1', projectKind: 'operations', goal: 'Ops', targets: ['codex'] });
   const plan = buildOnboardingPlan(record, scanProject(cwd));
   await applyAcceptedOnboarding({ cwd, plan, planId: identifyPlan(plan) });
@@ -314,7 +314,7 @@ test('every route materialized by onboarding is declared by the accepted plan', 
 });
 
 test('a git project declares the gitignore route that onboarding modifies', () => {
-  const cwd = mkdtempSync(join(tmpdir(), 'rsc-gitignore-inventory-'));
+  const cwd = mkdtempSync(join(tmpdir(), 'agent-harness-gitignore-inventory-'));
   mkdirSync(join(cwd, '.git'));
   const record = normalizeOnboarding({ technicalLevel: 'mixed', accompaniment: 'L1', projectKind: 'operations', goal: 'Ops', targets: ['codex'] });
   const plan = buildOnboardingPlan(record, scanProject(cwd));
@@ -324,7 +324,7 @@ test('a git project declares the gitignore route that onboarding modifies', () =
 // ─────────────────────────────────────────────────────────────────────────────
 // El suelo del arnés. Spec de origen: install-completion-floor, del repositorio original.
 //
-// Una instalación podía imprimir RSC_ONBOARDING_READY con tres markdown y un `.rsc.json`:
+// Una instalación podía imprimir AGENT_HARNESS_ONBOARDING_READY con tres markdown y un `.agent-harness.json`:
 // `01-TOOLS/` no existía para el instalador.
 //
 // Tres cosas que estos tests fijan porque tres redacciones del plan se estrellaron contra ellas:
@@ -341,7 +341,7 @@ const opsRecord = () => normalizeOnboarding({
   technicalLevel: 'mixed', accompaniment: 'L1', projectKind: 'operations',
   goal: 'Run an operations desk', targets: ['codex'],
 });
-const freshWorkspace = (name) => mkdtempSync(join(tmpdir(), `rsc-floor-${name}-`));
+const freshWorkspace = (name) => mkdtempSync(join(tmpdir(), `agent-harness-floor-${name}-`));
 
 // AC1b — el CRITICAL de la primera redacción, convertido en guarda permanente. Si alguien vuelve a
 // comprobar el suelo dentro de la transacción, esto se pone rojo: el apply revierte ante cualquier
@@ -455,7 +455,7 @@ test('floor: readiness reports what is missing and an action that can create it'
 
 // HIGH-1, el peor del ciclo: los dos `.md` que copia el esqueleto entran como evidencia de proyecto
 // (`markdown:2`) y MUEVEN la identidad del plan. Medido: el segundo `onboard --accept-plan <id>` con
-// el mismo comando y directorio moría con RSC_PLAN_CHANGED, y con él quedaba inalcanzable el propio
+// el mismo comando y directorio moría con AGENT_HARNESS_PLAN_CHANGED, y con él quedaba inalcanzable el propio
 // contrato que este ciclo añade a `llms.txt` — reparar el suelo y reejecutar para obtener el READY
 // que ese documento declara obligatorio, sin que existiera comando que lo imprimiera.
 // `scanProject` ya tenía el carve-out para `docs/wiki/harness/` y ninguno para `01-TOOLS/`.
@@ -465,7 +465,7 @@ test('floor: the skeleton the installer writes never moves the project-evidence 
   const before = identifyPlan(buildOnboardingPlan(record, scanProject(cwd)));
   ensureHarnessSkeleton(cwd);
   const after = identifyPlan(buildOnboardingPlan(record, scanProject(cwd)));
-  assert.equal(after, before, 'lo que RSC escribe no puede contar como evidencia del usuario');
+  assert.equal(after, before, 'lo que agent-harness escribe no puede contar como evidencia del usuario');
 });
 
 // HIGH-2: `existsSync` sigue los enlaces, así que un `01-TOOLS` o un `_TEMPLATE` que sea symlink
@@ -475,10 +475,10 @@ test('floor: the skeleton the installer writes never moves the project-evidence 
 test('floor: the skeleton refuses to write through a symlink that leaves the root', () => {
   for (const link of ['01-TOOLS', join('01-TOOLS', '_TEMPLATE')]) {
     const cwd = freshWorkspace('escape');
-    const outside = mkdtempSync(join(tmpdir(), 'rsc-outside-'));
+    const outside = mkdtempSync(join(tmpdir(), 'agent-harness-outside-'));
     mkdirSync(join(cwd, link, '..'), { recursive: true });
     symlinkSync(outside, join(cwd, link));
-    assert.throws(() => ensureHarnessSkeleton(cwd), /RSC_ROOT_AMBIGUOUS/, `${link} no puede escapar`);
+    assert.throws(() => ensureHarnessSkeleton(cwd), /AGENT_HARNESS_ROOT_AMBIGUOUS/, `${link} no puede escapar`);
     assert.deepEqual(readdirSync(outside), [], 'nada se escribe fuera de la raíz');
   }
 });
@@ -525,9 +525,9 @@ test('floor: the per-file check survives a differently spelled path', () => {
   }
 });
 
-// MEDIUM-6: `floorPaths` sale de `.rsc.json`, un fichero comiteado y propenso a conflictos de merge.
+// MEDIUM-6: `floorPaths` sale de `.agent-harness.json`, un fichero comiteado y propenso a conflictos de merge.
 // Un camino con `..` daba el suelo por satisfecho MIRANDO FUERA de la raíz, y un `null` o una cadena
-// en vez de un array tumbaban `rsc install` DESPUÉS de haber instalado.
+// en vez de un array tumbaban `agent-harness install` DESPUÉS de haber instalado.
 test('floor: a malformed or escaping floor declaration is named, never followed and never fatal', () => {
   const cwd = freshWorkspace('malformed');
   ensureHarnessSkeleton(cwd);
@@ -556,7 +556,7 @@ test('floor: the minimum floor is both rows, and both are detected', () => {
 
 // El bucle documentado, entero, y no sólo su primer paso. `llms.txt` manda: si sale INCOMPLETE,
 // ejecuta la acción y no digas que está listo hasta que imprima READY. Eso exige que reparar el
-// suelo NO cambie la identidad del plan, o el reintento moriría con RSC_PLAN_CHANGED.
+// suelo NO cambie la identidad del plan, o el reintento moriría con AGENT_HARNESS_PLAN_CHANGED.
 test('floor: repairing the floor never changes the plan identity — the whole documented loop', async () => {
   const cwd = freshWorkspace('loop');
   const record = softwareRecord('complex');

@@ -5,7 +5,7 @@
 // message — into a working branch, never into a default branch closed for the agent.
 //
 // It never touches the default branch (team-safe-default D: assume it is protected). Knowledge travels
-// between people through one exchange branch on the remote, `rsc/knowledge`: up to it, down from it,
+// between people through one exchange branch on the remote, `agent-harness/knowledge`: up to it, down from it,
 // into whatever branch each person is on. It reaches the default branch inside everybody's ordinary
 // pull requests — every working branch already carries it, so whichever merges first takes it there,
 // and the next one carries the same content and does not conflict.
@@ -13,10 +13,10 @@
 // On by default, and that is a decision with a price, so the price is kept small on purpose:
 //   - it only ever touches KNOWLEDGE paths, and never the personal profile;
 //   - it never pushes a commit that is not its own — your unpushed code stays unpushed;
-//   - every commit it puts on `rsc/knowledge` says `[skip ci]`, so a wiki edit does not trigger a
+//   - every commit it puts on `agent-harness/knowledge` says `[skip ci]`, so a wiki edit does not trigger a
 //     deploy (the local copy on your branch does not: see `commitLocal`);
 //   - the first turn says it is on and how to turn it off (`agent-harness knowledge-sync off`, or
-//     `.rsc/.no-knowledge-sync`, a PROJECT switch that travels in `.rsc.json`).
+//     `.agent-harness/.no-knowledge-sync`, a PROJECT switch that travels in `.agent-harness.json`).
 //
 // Wired on its own (`knowledge-wiring.js`), on the same two lifecycle events the session memory uses —
 // prompt and end of turn — but never inside the memory: the memory promises it makes no network
@@ -27,12 +27,12 @@
 //   - what touches YOUR FILES — committing your changes, applying somebody else's — is local, fast,
 //     and runs inside the hook, while nobody else is editing;
 //   - what touches THE NETWORK — fetch, push — runs detached, and never touches the working tree or
-//     the index: the push is replayed on a throwaway index on top of `rsc/knowledge` (`commit-tree`),
+//     the index: the push is replayed on a throwaway index on top of `agent-harness/knowledge` (`commit-tree`),
 //     which is also what lets it go up from whatever branch you are on without carrying that branch.
 // The cost: somebody else's change reaches you one message late — unless the last fetch is old, and
 // then one short foreground fetch comes first (`onRequest`).
 //
-// Standalone on purpose: hooks are materialized file by file under `.rsc/`, so this imports nothing
+// Standalone on purpose: hooks are materialized file by file under `.agent-harness/`, so this imports nothing
 // but Node. Never throws into a hook; whatever goes wrong is said on the next message.
 import { execFileSync, spawn } from 'node:child_process';
 import {
@@ -50,7 +50,16 @@ export const PERSONAL = Object.freeze(['docs/wiki/harness/user-profile.md']);
 export const OPT_OUT = '.no-knowledge-sync';
 export const SKIP_CI = '[skip ci]';
 /** The exchange branch on the remote. Fixed, in every project (spec, clarify P7). */
-export const KNOWLEDGE_BRANCH = 'rsc/knowledge';
+export const KNOWLEDGE_BRANCH = 'agent-harness/knowledge';
+// La rama con la que nació la sincronización, hasta la 1.3.x (ADR-003). Un equipo que ya la usa sigue
+// en ella hasta que alguien cree la nueva: así nadie se queda subiendo a una rama que los demás no leen.
+export const LEGACY_KNOWLEDGE_BRANCH = 'rsc/knowledge';
+
+/** La rama de intercambio de este repo: la nueva, salvo que el remoto solo tenga la vieja. */
+export function exchangeBranch(root) {
+  const has = (b) => Boolean(line(root, ['rev-parse', '--verify', '--quiet', `refs/remotes/origin/${b}`]));
+  return !has(KNOWLEDGE_BRANCH) && has(LEGACY_KNOWLEDGE_BRANCH) ? LEGACY_KNOWLEDGE_BRANCH : KNOWLEDGE_BRANCH;
+}
 /** The subject of what `applyIncoming` commits: content that came FROM the exchange branch. */
 const SYNC_SUBJECT = `📥 docs(auto): sync desde ${KNOWLEDGE_BRANCH}`;
 
@@ -123,12 +132,12 @@ const worktreeBlob = (root, path) => (existsSync(join(root, path)) ? line(root, 
 
 function readState(root) {
   let s = {};
-  try { s = JSON.parse(readFileSync(join(root, '.rsc', STATE), 'utf8')); } catch { /* first run */ }
+  try { s = JSON.parse(readFileSync(join(root, '.agent-harness', STATE), 'utf8')); } catch { /* first run */ }
   return { announced: false, seenBy: {}, waiting: {}, queue: [], ours: [], notices: [], clashes: [], lastFetch: 0, snap: null, head: null, ...s };
 }
 
 function writeState(root, s) {
-  const dir = join(root, '.rsc');
+  const dir = join(root, '.agent-harness');
   mkdirSync(dir, { recursive: true });
   const tmp = join(dir, `${STATE}.tmp`);
   s.ours = s.ours.slice(-KEEP_OURS);
@@ -139,13 +148,13 @@ function writeState(root, s) {
 function note(s, msg) { if (!s.notices.includes(msg)) s.notices.push(msg); }
 
 function acquire(root) {
-  const path = join(root, '.rsc', LOCK);
-  mkdirSync(join(root, '.rsc'), { recursive: true });
+  const path = join(root, '.agent-harness', LOCK);
+  mkdirSync(join(root, '.agent-harness'), { recursive: true });
   try { if (Date.now() - statSync(path).mtimeMs > LOCK_STALE_MS) unlinkSync(path); } catch { /* none */ }
   try { closeSync(openSync(path, 'wx')); return true; } catch { return false; }
 }
 
-function release(root) { try { unlinkSync(join(root, '.rsc', LOCK)); } catch { /* gone */ } }
+function release(root) { try { unlinkSync(join(root, '.agent-harness', LOCK)); } catch { /* gone */ } }
 
 /** The lock and the state live together: a body that runs without the lock never runs. */
 function locked(root, body) {
@@ -198,8 +207,8 @@ const authorsOf = (root, revs) => [...new Set(revs.flatMap((c) => {
  * which of the quiet conditions applies instead of making the person guess.
  */
 export function inactiveReason(root) {
-  if (!existsSync(join(root, '.rsc.json'))) return 'no-harness';
-  if (existsSync(join(root, '.rsc', OPT_OUT))) return 'opted-out';
+  if (!existsSync(join(root, '.agent-harness.json'))) return 'no-harness';
+  if (existsSync(join(root, '.agent-harness', OPT_OUT))) return 'opted-out';
   const top = line(root, ['rev-parse', '--show-toplevel']);
   if (!top) return 'not-a-repo';
   try { if (realpathSync(top) !== realpathSync(root)) return 'harness-not-at-repo-root'; } catch { return 'not-a-repo'; }
@@ -248,7 +257,7 @@ const summary = commitSummary;
  * Work of the agent's own still uncommitted outside the knowledge folders. While there is, a docs
  * commit of ours on the branch would land AHEAD of the code it describes — field test 3.0.8: a feature
  * update saying «Fix … probado» committed and pushed while the fix itself was still uncommitted. The
- * harness's own files (`.claude/`, `.rsc.json`) do not count: they may stay untracked for good.
+ * harness's own files (`.claude/`, `.agent-harness.json`) do not count: they may stay untracked for good.
  */
 function workPending(root) {
   const entries = zlist(git(root, ['status', '--porcelain=v1', '-z', '--untracked-files=all']));
@@ -257,7 +266,7 @@ function workPending(root) {
     const path = e.slice(3);
     if (e[0] === 'R' || e[0] === 'C') i++;
     if (KNOWLEDGE.some((k) => path.startsWith(k)) || PERSONAL.includes(path)) continue;
-    if (/^(\.claude\/|\.rsc\/|\.rsc\.json$|\.worktrees\/)/.test(path)) continue;
+    if (/^(\.claude\/|\.agent-harness\/|\.agent-harness\.json$|\.worktrees\/)/.test(path)) continue;
     return true;
   }
   return false;
@@ -275,7 +284,7 @@ export function commitLocal(root, s) {
   // Closed trunk, or code of the agent's still uncommitted: no commit of ours on the branch. The
   // snapshot goes up the same way and the files stay modified, to be committed WITH that work.
   if ((branch === defaultBranch(root) && trunkClosed(root)) || workPending(root)) {
-    const env = { GIT_INDEX_FILE: join(root, '.rsc', 'knowledge-sync.snap.index') };
+    const env = { GIT_INDEX_FILE: join(root, '.agent-harness', 'knowledge-sync.snap.index') };
     try {
       if (!run(root, ['read-tree', 'HEAD'], { env }).ok) return null;
       git(root, ['--literal-pathspecs', 'add', '-A', '--', ...files], { env });
@@ -321,13 +330,13 @@ export function queueCommitted(root, s) {
   if (!head || !from || from === head) return;
   // Only what was made HERE (team sim 2026-10-07, D3). `git merge origin/main` on a feature branch
   // brings teammates' commits into `from..head`; walked whole, they were re-sent as ours, clashed with
-  // their own newer version on rsc/knowledge, and the person was told «No he podido subir …» about a
+  // their own newer version on agent-harness/knowledge, and the person was told «No he podido subir …» about a
   // file they never wrote. So: the branch's own line (`--first-parent`: a merge's second side is not
   // ours), nothing the remote default branch or the exchange branch already has (a rebase onto main
   // puts teammates' commits on the first-parent line too), and never a 📥 sync commit, whose content
-  // came FROM rsc/knowledge. Not excluded: other remote branches — your own pushed feature branch
+  // came FROM agent-harness/knowledge. Not excluded: other remote branches — your own pushed feature branch
   // holds exactly the commits that must still go up.
-  const not = [def && `refs/remotes/origin/${def}`, `refs/remotes/origin/${KNOWLEDGE_BRANCH}`]
+  const not = [def && `refs/remotes/origin/${def}`, `refs/remotes/origin/${exchangeBranch(root)}`]
     .filter((r) => line(root, ['rev-parse', '--verify', '--quiet', r])).map((r) => `^${r}`);
   const commits = git(root, ['rev-list', '--reverse', '--no-merges', '--first-parent', `${from}..${head}`, ...not, '--', ...KNOWLEDGE]).split('\n').filter(Boolean);
   for (const c of commits) {
@@ -341,7 +350,7 @@ export function queueCommitted(root, s) {
 
 /**
  * The tree of `base` with the change of commit `sha` applied, or null if it does not apply cleanly.
- * A throwaway index under `.rsc/` and `git apply --cached`: the real index and the working tree are
+ * A throwaway index under `.agent-harness/` and `git apply --cached`: the real index and the working tree are
  * never read or written, and it works on any git (`merge-tree --merge-base` needs 2.40).
  */
 function replay(root, base, sha, ours = []) {
@@ -351,7 +360,7 @@ function replay(root, base, sha, ours = []) {
   const patch = run(root, ['diff-tree', '-p', '--binary', '--full-index', `${sha}^`, sha, '--', ...KNOWLEDGE], { timeout: NET_TIMEOUT_MS });
   if (!patch.ok) return null;
   if (!patch.out.trim()) return line(root, ['rev-parse', `${base}^{tree}`]);
-  const env = { GIT_INDEX_FILE: join(root, '.rsc', 'knowledge-sync.index') };
+  const env = { GIT_INDEX_FILE: join(root, '.agent-harness', 'knowledge-sync.index') };
   try {
     if (!run(root, ['read-tree', base], { env }).ok) return null;
     // File by file: one that is already there as it should be is skipped, not read as a clash (a
@@ -387,7 +396,7 @@ function replay(root, base, sha, ours = []) {
 /**
  * The exchange branch holds this file only in a version the remote default branch has already gone
  * past — or never held it — and the change starts from the default branch's version: replacing it
- * whole is a fast-forward of the file, not a clash. rsc/knowledge is born from main and never merges
+ * whole is a fast-forward of the file, not a clash. agent-harness/knowledge is born from main and never merges
  * it back, so a document merged through a pull request it never carried, then edited again, met it
  * as a clash. A file the exchange branch once had and then lost is not this
  * case: somebody deleted it there, and that is not ours to undo.
@@ -408,10 +417,10 @@ const clashText = (files) => `No he podido subir ${listed(files)}: choca con un 
  * The notices, with every clash checked again first (D3). A clash is noted when the push runs and said
  * on a later message; in between the person may have taken the other version, or the two may have
  * converged. A file whose version here — in the working tree, or in the commit that clashed — is now
- * the one on rsc/knowledge is no clash any more, and a notice left with no files is not said.
+ * the one on agent-harness/knowledge is no clash any more, and a notice left with no files is not said.
  */
 function openNotices(root, s) {
-  const tip = line(root, ['rev-parse', '--verify', '--quiet', `refs/remotes/origin/${KNOWLEDGE_BRANCH}`]);
+  const tip = line(root, ['rev-parse', '--verify', '--quiet', `refs/remotes/origin/${exchangeBranch(root)}`]);
   const out = [];
   for (const text of s.notices) {
     const c = (s.clashes || []).find((x) => x.text === text);
@@ -426,7 +435,7 @@ function openNotices(root, s) {
 }
 
 /**
- * Put the queued commits on `rsc/knowledge`. Never the default branch; never the working tree or the
+ * Put the queued commits on `agent-harness/knowledge`. Never the default branch; never the working tree or the
  * index. Each queued commit is replayed on top of the exchange branch (`replay`), which is how a
  * commit made on `feat/x` goes up without `feat/x`, and how your unpushed code never leaves the
  * machine. The exchange branch is born from the remote default branch the first time, and reborn the
@@ -438,10 +447,10 @@ export function ship(root, s) {
   const fetched = run(root, ['fetch', '--quiet', 'origin', def], { timeout: NET_TIMEOUT_MS });
   if (!fetched.ok) return; // offline: the queue goes up on a later turn
   if (!s.queue.length) return;
-  const ref = `refs/remotes/origin/${KNOWLEDGE_BRANCH}`;
+  const ref = `refs/remotes/origin/${exchangeBranch(root)}`;
 
   for (let attempt = 0; attempt < 2; attempt++) {
-    const k = run(root, ['fetch', '--quiet', 'origin', `+refs/heads/${KNOWLEDGE_BRANCH}:${ref}`], { timeout: NET_TIMEOUT_MS });
+    const k = run(root, ['fetch', '--quiet', 'origin', `+refs/heads/${exchangeBranch(root)}:${ref}`], { timeout: NET_TIMEOUT_MS });
     if (!k.ok && !/couldn't find remote ref/i.test(k.err)) return;
     if (!k.ok) run(root, ['update-ref', '-d', ref]); // deleted upstream: reborn from the default branch
     const tip = line(root, ['rev-parse', '--verify', '--quiet', ref]) || line(root, ['rev-parse', `refs/remotes/origin/${def}`]);
@@ -477,7 +486,7 @@ export function ship(root, s) {
       built.push(base);
     }
     if (base === tip && line(root, ['rev-parse', '--verify', '--quiet', ref])) { s.ours.push(...kept); s.queue = []; return; }
-    const r = run(root, ['push', '--quiet', 'origin', `${base}:refs/heads/${KNOWLEDGE_BRANCH}`], { timeout: NET_TIMEOUT_MS });
+    const r = run(root, ['push', '--quiet', 'origin', `${base}:refs/heads/${exchangeBranch(root)}`], { timeout: NET_TIMEOUT_MS });
     if (r.ok) {
       run(root, ['update-ref', ref, base]);
       s.ours.push(...built, ...kept);
@@ -486,14 +495,14 @@ export function ship(root, s) {
     }
     // Somebody pushed to the exchange branch in between: look again once, then say so.
   }
-  note(s, `No he podido subir los cambios de conocimiento a ${KNOWLEDGE_BRANCH}. ` +
+  note(s, `No he podido subir los cambios de conocimiento a ${exchangeBranch(root)}. ` +
     'Siguen comiteados aquí; se reintenta en el próximo turno.');
 }
 
 // ------------------------------------------------------------------ local: their changes
 
 /**
- * Apply what others put on `rsc/knowledge`, from the last fetch, into the branch you are on — except a
+ * Apply what others put on `agent-harness/knowledge`, from the last fetch, into the branch you are on — except a
  * default branch closed for the agent, which is only told what is waiting (D1, below). Only knowledge paths are looked at: the exchange branch is born from the default
  * branch, so it also carries code, and code reaches you the ordinary way. Only files you have not
  * touched since; a clash is said, never forced. Never a fast-forward: that would move your local
@@ -504,11 +513,11 @@ export function applyIncoming(root, s) {
   if (busy(root)) return said;
   const branch = line(root, ['rev-parse', '--abbrev-ref', 'HEAD']);
   if (!branch || branch === 'HEAD') return said;
-  const tip = line(root, ['rev-parse', '--verify', '--quiet', `refs/remotes/origin/${KNOWLEDGE_BRANCH}`]);
+  const tip = line(root, ['rev-parse', '--verify', '--quiet', `refs/remotes/origin/${exchangeBranch(root)}`]);
   if (!tip) return said;
   // Per branch, not per repo: a branch opened from main after the last sync starts behind what
-  // rsc/knowledge already has, and a single "last seen" made it look up to date (2026-10-06). A branch
-  // seen for the first time catches up from where it left rsc/knowledge.
+  // agent-harness/knowledge already has, and a single "last seen" made it look up to date (2026-10-06). A branch
+  // seen for the first time catches up from where it left agent-harness/knowledge.
   s.seenBy = s.seenBy && typeof s.seenBy === 'object' ? s.seenBy : {};
   let seen = s.seenBy[branch];
   if (!seen || !line(root, ['rev-parse', '--verify', '--quiet', `${seen}^{commit}`])) {
@@ -521,15 +530,15 @@ export function applyIncoming(root, s) {
 
   const def = defaultBranch(root);
   const remoteDef = def && line(root, ['rev-parse', '--verify', '--quiet', `refs/remotes/origin/${def}`]);
-  // Already on the remote default branch exactly as on rsc/knowledge (D3b): the branch gets it from
+  // Already on the remote default branch exactly as on agent-harness/knowledge (D3b): the branch gets it from
   // the ordinary merge of main. Brought in here it would only be a duplicate 📥 commit — and on a
   // default branch that is behind, it would turn the next fast-forward pull into a merge.
   //
   // What this does NOT remove (written down so nobody believes it does): a doc brought into a feature
-  // branch while it was only on rsc/knowledge, and later merged into main in a DIFFERENT version
+  // branch while it was only on agent-harness/knowledge, and later merged into main in a DIFFERENT version
   // through another PR, still meets main's version add/add when that branch merges main. Avoiding it
   // means not bringing docs into branches at all, which is the whole point of the sync; usually the
-  // newer version reaches the branch through rsc/knowledge first and the adds are identical (clean).
+  // newer version reaches the branch through agent-harness/knowledge first and the adds are identical (clean).
   const onDefault = (f, incoming) => incoming && remoteDef && blob(root, remoteDef, f) === incoming;
   const know = zlist(git(root, ['diff', '--name-only', '--no-renames', '-z', seen, tip, '--', ...paths]))
     .filter(isKnowledge).filter((f) => !onDefault(f, blob(root, tip, f))).slice(0, MAX_FILES);
@@ -551,10 +560,10 @@ export function applyIncoming(root, s) {
     s.waiting[branch] = tip;
     const pending = know.filter((f) => worktreeBlob(root, f) !== blob(root, tip, f));
     if (!pending.length) return said;
-    said.push(`📥 Hay cambios de conocimiento en ${KNOWLEDGE_BRANCH} (${byAuthor(root, pending, touchedBy, s.ours)}). ` +
+    said.push(`📥 Hay cambios de conocimiento en ${exchangeBranch(root)} (${byAuthor(root, pending, touchedBy, s.ours)}). ` +
       `En ${branch} (cerrada) no los escribo, porque bloquearían tu próximo git pull: llegan con el pull ` +
       'cuando se fusionen, o a la rama que abras en su primer mensaje. ' +
-      `Para leer uno ya: git show origin/${KNOWLEDGE_BRANCH}:<fichero>.`);
+      `Para leer uno ya: git show origin/${exchangeBranch(root)}:<fichero>.`);
     return said;
   }
 
@@ -601,7 +610,7 @@ export function workerRuntime(execPath = process.execPath, versions = process.ve
 }
 
 function background(root, op) {
-  if (process.env.RSC_KNOWLEDGE_SYNC_FOREGROUND === '1') return work(root, op);
+  if ((process.env.AGENT_HARNESS_KNOWLEDGE_SYNC_FOREGROUND ?? process.env.RSC_KNOWLEDGE_SYNC_FOREGROUND) === '1') return work(root, op);
   try {
     const self = fileURLToPath(import.meta.url);
     spawn(workerRuntime(), [self, op, root], { detached: true, stdio: 'ignore', windowsHide: true }).unref();
@@ -611,7 +620,7 @@ function background(root, op) {
 /** Refresh what comes down: the exchange branch, and the default branch it is compared against (D3b). */
 function fetchDown(root, timeout) {
   const def = defaultBranch(root);
-  const refspecs = [`+refs/heads/${KNOWLEDGE_BRANCH}:refs/remotes/origin/${KNOWLEDGE_BRANCH}`,
+  const refspecs = [`+refs/heads/${exchangeBranch(root)}:refs/remotes/origin/${exchangeBranch(root)}`,
     ...(def ? [`+refs/heads/${def}:refs/remotes/origin/${def}`] : [])];
   // One round trip; absent upstream (no exchange branch yet) fails it, so the default goes alone.
   if (run(root, ['fetch', '--quiet', 'origin', ...refspecs], { timeout }).ok) return true;
@@ -675,7 +684,7 @@ export function knowledgeStatus(root) {
     reason,
     branch: line(root, ['rev-parse', '--abbrev-ref', 'HEAD']),
     defaultBranch: defaultBranch(root),
-    exchangeBranch: KNOWLEDGE_BRANCH,
+    exchangeBranch: exchangeBranch(root),
     queued: s.queue.length,
     pendingNotices: s.notices.length,
     lastFetch: s.lastFetch ? new Date(s.lastFetch).toISOString() : null,
@@ -712,16 +721,16 @@ export function work(root, op) {
 
 // ------------------------------------------------------------------ the hook
 
-/** The project is the nearest ancestor holding `.rsc.json`, as for the session memory. */
+/** The project is the nearest ancestor holding `.agent-harness.json`, as for the session memory. */
 function nearestHarness(dir) {
   for (let current = dir; ; current = dirname(current)) {
-    if (existsSync(join(current, '.rsc.json'))) return current;
+    if (existsSync(join(current, '.agent-harness.json'))) return current;
     if (dirname(current) === current) return dir;
   }
 }
 
 const isRemote = (target, native) => (target === 'cursor' && (native?.is_background_agent === true || native?.isBackgroundAgent === true))
-  || process.env.RSC_REMOTE_AGENT === '1' || process.env.CURSOR_CLOUD_AGENT === '1' || process.env.CODEX_CLOUD_AGENT === '1';
+  || (process.env.AGENT_HARNESS_REMOTE_AGENT ?? process.env.RSC_REMOTE_AGENT) === '1' || process.env.CURSOR_CLOUD_AGENT === '1' || process.env.CODEX_CLOUD_AGENT === '1';
 
 /**
  * One lifecycle event from an assistant. `request` = the person sent a message; `turn` = the agent
@@ -731,7 +740,7 @@ const isRemote = (target, native) => (target === 'cursor' && (native?.is_backgro
 export function hook(target, event, native = {}) {
   try {
     if (isRemote(target, native)) return {};
-    const root = nearestHarness(resolve(native.cwd || process.env.RSC_PROJECT_CWD || process.cwd()));
+    const root = nearestHarness(resolve(native.cwd || (process.env.AGENT_HARNESS_PROJECT_CWD ?? process.env.RSC_PROJECT_CWD) || process.cwd()));
     if (event === 'request') {
       const said = onRequest(root);
       if (!said) return {};

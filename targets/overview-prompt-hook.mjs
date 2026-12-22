@@ -5,7 +5,7 @@
 //
 // Invocado como `node overview-prompt-hook.mjs <projectRoot>` a través del bootstrap, en modo quiet.
 // Su stdout entraría en el contexto de cada turno, así que no escribe nada nunca, y sale con 0 pase
-// lo que pase. Importa el motor y hook-once como hermanos en .rsc/.
+// lo que pase. Importa el motor y hook-once como hermanos en .agent-harness/.
 const root = process.argv[2] || process.cwd();
 
 try {

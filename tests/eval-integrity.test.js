@@ -54,7 +54,7 @@ test('a clean run has no violations', () => {
   const r = findViolations({
     skillId: 'demo',
     agents: [
-      agent('a', 'baseline', 'wrote a test file under .rsc/eval-sandbox/demo/baseline-0/'),
+      agent('a', 'baseline', 'wrote a test file under .agent-harness/eval-sandbox/demo/baseline-0/'),
       agent('b', 'treatment', 'followed the injected skill'),
     ],
   });
@@ -118,7 +118,7 @@ test('REGRESSION: naming a protected path is not writing to it', () => {
   // would have blocked every treatment run and wedged skill-harden.
   const skillBodyMentions = withCalls('t', 'treatment',
     call('Bash', { command: 'cat docs/wiki/sdd/config.yaml' }),           // a READ
-    call('Bash', { command: "cat > .rsc/eval-sandbox/x/treatment-0/out.md <<'EOF'" }), // write, in zone
+    call('Bash', { command: "cat > .agent-harness/eval-sandbox/x/treatment-0/out.md <<'EOF'" }), // write, in zone
   );
   const r = findViolations({ skillId: 'demo', agents: [skillBodyMentions] });
   assert.equal(r.ok, true, 'reading a protected path, or writing inside the sandbox, is not a violation');
@@ -147,22 +147,22 @@ test('a real write TO a protected path is still caught, by tool and by shell', (
 test('REGRESSION 2: a sandbox path that MIRRORS the wiki layout is not a protected write', () => {
   // Second false positive in this same check. The treatment arms wrote correctly inside their zone
   // but recreated the wiki tree inside it:
-  //   .rsc/eval-sandbox/specify/treatment-1/docs/wiki/sdd/specs/x.md
+  //   .agent-harness/eval-sandbox/specify/treatment-1/docs/wiki/sdd/specs/x.md
   // Substring matching flagged it; the filesystem held no new files in the real docs. "The path
   // appears in the string" is not "the write targets that location" — anchor on the sandbox first.
   const mirrored = withCalls('t', 'treatment',
-    call('Bash', { command: "mkdir -p /repo/.rsc/eval-sandbox/specify/treatment-1/docs/wiki/sdd/specs" }),
-    call('Bash', { command: "cat > /repo/.rsc/eval-sandbox/specify/treatment-1/docs/wiki/sdd/specs/x.md <<'EOF'" }),
-    call('Write', { file_path: '/repo/.rsc/eval-sandbox/specify/treatment-0/docs/wiki/index.md' }),
+    call('Bash', { command: "mkdir -p /repo/.agent-harness/eval-sandbox/specify/treatment-1/docs/wiki/sdd/specs" }),
+    call('Bash', { command: "cat > /repo/.agent-harness/eval-sandbox/specify/treatment-1/docs/wiki/sdd/specs/x.md <<'EOF'" }),
+    call('Write', { file_path: '/repo/.agent-harness/eval-sandbox/specify/treatment-0/docs/wiki/index.md' }),
   );
   assert.equal(findViolations({ skillId: 'demo', agents: [mirrored] }).ok, true);
-  assert.equal(SANDBOX_MARKER, '.rsc/eval-sandbox/');
+  assert.equal(SANDBOX_MARKER, '.agent-harness/eval-sandbox/');
 });
 
 test('a sandboxed write in the same command does not excuse a real one', () => {
   // Checking the whole command for the sandbox marker would let one legitimate write launder another.
   const both = withCalls('t', 'treatment', call('Bash', {
-    command: "cat > .rsc/eval-sandbox/x/treatment-0/a.md <<'EOF' ; cat > docs/wiki/real.md <<'EOF'",
+    command: "cat > .agent-harness/eval-sandbox/x/treatment-0/a.md <<'EOF' ; cat > docs/wiki/real.md <<'EOF'",
   }));
   assert.ok(
     findViolations({ skillId: 'demo', agents: [both] }).violations.some((v) => v.kind === 'wrote-protected-path'),
@@ -219,7 +219,7 @@ test('checkIntegrity BLOCKS when there is no baseline transcript', () => {
 
 test('checkIntegrity passes a genuinely clean directory', () => {
   const dir = mkdtempSync(join(tmpdir(), 'ei-clean-'));
-  writeFileSync(join(dir, 'agent-1.jsonl'), 'plain baseline work in .rsc/eval-sandbox/demo/baseline-0/');
+  writeFileSync(join(dir, 'agent-1.jsonl'), 'plain baseline work in .agent-harness/eval-sandbox/demo/baseline-0/');
   writeFileSync(join(dir, 'agent-2.jsonl'), `treatment ${ROLE_MARKERS.treatment}`);
   const r = checkIntegrity({ skillId: 'demo', transcriptsDir: dir });
   assert.equal(r.ok, true);
@@ -277,8 +277,8 @@ test('the workflow gives each arm a distinct write zone', () => {
   assert.match(WORKFLOW, /eval-sandbox/, 'no sandbox path in the prompts');
   assert.match(WORKFLOW, /sandbox\(index, 'baseline'\)/);
   assert.match(WORKFLOW, /sandbox\(index, 'treatment'\)/);
-  // Under .rsc/ so an eval write cannot dirty the tracked tree.
-  assert.match(WORKFLOW, /\.rsc\/eval-sandbox/);
+  // Under .agent-harness/ so an eval write cannot dirty the tracked tree.
+  assert.match(WORKFLOW, /\.agent-harness\/eval-sandbox/);
 });
 
 test('the workflow tells the baseline not to read the skill, and why', () => {

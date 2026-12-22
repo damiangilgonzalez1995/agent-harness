@@ -36,5 +36,5 @@ test('init does not claim the harness is ready when the scaffold did not happen'
   // Tolerante al espacio en blanco a propósito: el cuerpo va envuelto a 100 columnas y la frase
   // queda partida por un salto de línea. La afirmación aseverada es la misma.
   assert.match(handoff, /do not tell the\s+user agent-harness is ready/i, 'la regla tiene que estar escrita');
-  assert.match(handoff, /RSC_ONBOARDING_INCOMPLETE/, 'y alineada con lo que hace el instalador');
+  assert.match(handoff, /AGENT_HARNESS_ONBOARDING_INCOMPLETE/, 'y alineada con lo que hace el instalador');
 });

@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join, sep, resolve, dirname } from 'node:path';
 import { claimOnce, readHookInput, markerDir } from '../targets/hook-once.mjs';
 
-const freshDir = () => mkdtempSync(join(tmpdir(), 'rsc-once-'));
+const freshDir = () => mkdtempSync(join(tmpdir(), 'agent-harness-once-'));
 
 test('claimOnce: the first caller wins and the second is silenced', () => {
   const dir = freshDir();

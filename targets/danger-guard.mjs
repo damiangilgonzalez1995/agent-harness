@@ -19,7 +19,7 @@
 // someone it had just been told was not technical. `ask` keeps the stop and lets the person
 // decide; the message describes the COMMAND's risk and never the user.
 //
-// Disable per project with .rsc/.no-danger-guard — only when the USER explicitly asks for it.
+// Disable per project with .agent-harness/.no-danger-guard — only when the USER explicitly asks for it.
 // Fail-open on any internal error (never brick a shell).
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -38,7 +38,7 @@ function stop(why) {
   process.exit(0);
 }
 
-if (existsSync(join(root, '.rsc', '.no-danger-guard'))) allow();
+if (existsSync(join(root, '.agent-harness', '.no-danger-guard'))) allow();
 
 function technicalLevel() {
   try {

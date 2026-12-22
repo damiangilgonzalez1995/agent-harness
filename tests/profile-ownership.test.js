@@ -8,13 +8,13 @@ import { execFileSync, spawnSync } from 'node:child_process';
 
 // #278 — accepting a plan regenerated user-profile.md from nothing. That file is not the plan's: `init`
 // records there what it learns about the user, and `orient` changes the dial when they ask for more or
-// less. Re-accepting after an update erased both, and dropped from `.rsc.json` any assistant added
+// less. Re-accepting after an update erased both, and dropped from `.agent-harness.json` any assistant added
 // outside the plan.
 //
 // #276 — the dial had two names: the CLI wrote `accompaniment`, nine skill files read
 // `accompaniment_level`, so the dial chosen at onboarding was invisible to the compass.
 
-const CLI = join(dirname(fileURLToPath(import.meta.url)), '..', 'scripts', 'rsc.js');
+const CLI = join(dirname(fileURLToPath(import.meta.url)), '..', 'scripts', 'agent-harness.js');
 const run = (cwd, args) => spawnSync(process.execPath, [CLI, ...args], { cwd, encoding: 'utf8', input: '' });
 const base = (dial = 'L3', targets = 'claude') => ['onboard', '--target', targets, '--technical-level', 'non-technical',
   '--accompaniment', dial, '--project-kind', 'operations', '--goal', 'Llevar la facturación'];
@@ -22,10 +22,10 @@ function accept(cwd, args) {
   const planId = /--accept-plan ([a-f0-9]{64})/.exec(run(cwd, args).stdout)?.[1];
   assert.ok(planId, 'fixture: a plan to accept');
   const out = run(cwd, [...args, '--accept-plan', planId]);
-  assert.doesNotMatch(out.stdout + out.stderr, /differs|RSC_PLAN_CHANGED/, out.stdout.slice(-400));
+  assert.doesNotMatch(out.stdout + out.stderr, /differs|AGENT_HARNESS_PLAN_CHANGED/, out.stdout.slice(-400));
 }
 function project() {
-  const cwd = mkdtempSync(join(tmpdir(), 'rsc-prof-'));
+  const cwd = mkdtempSync(join(tmpdir(), 'agent-harness-prof-'));
   execFileSync('git', ['init', '-q'], { cwd });
   return cwd;
 }
@@ -33,7 +33,7 @@ const profilePath = (cwd) => join(cwd, 'docs', 'wiki', 'harness', 'user-profile.
 const profile = (cwd) => readFileSync(profilePath(cwd), 'utf8');
 const edit = (cwd, fn) => writeFileSync(profilePath(cwd), fn(profile(cwd)));
 const DISCOVERY = '\n## Descubrimiento\n\n- Dominio: gestoría de tres personas.\n- Intocable: la carpeta CONTABILIDAD/.\n';
-const targets = (cwd) => JSON.parse(readFileSync(join(cwd, '.rsc.json'), 'utf8')).targets.sort();
+const targets = (cwd) => JSON.parse(readFileSync(join(cwd, '.agent-harness.json'), 'utf8')).targets.sort();
 
 test('#276 — the profile carries the dial under the one name every skill reads', { timeout: 300000 }, () => {
   const cwd = project();

@@ -38,7 +38,7 @@ export function assertManagedPathsStayInsideRoot(cwd, paths) {
   for (const rel of paths || []) {
     const clean = rel.replace(/\/$/, '');
     const absolute = resolve(root, clean);
-    if (!inside(root, absolute)) throw new Error(`RSC_ROOT_AMBIGUOUS: managed path escapes project root: ${rel}`);
+    if (!inside(root, absolute)) throw new Error(`AGENT_HARNESS_ROOT_AMBIGUOUS: managed path escapes project root: ${rel}`);
     const segments = relative(root, absolute).split(sep).filter(Boolean);
     let cursor = root;
     for (const segment of segments) {
@@ -46,7 +46,7 @@ export function assertManagedPathsStayInsideRoot(cwd, paths) {
       if (!existsSync(cursor)) break;
       if (lstatSync(cursor).isSymbolicLink()) {
         const destination = realpathSync(cursor);
-        if (!inside(root, destination)) throw new Error(`RSC_ROOT_AMBIGUOUS: managed path follows a symlink outside project root: ${rel}`);
+        if (!inside(root, destination)) throw new Error(`AGENT_HARNESS_ROOT_AMBIGUOUS: managed path follows a symlink outside project root: ${rel}`);
       }
     }
   }
@@ -65,7 +65,7 @@ function digestPath(path) {
 
 function digestGovernedPaths(cwd, paths) {
   return Object.fromEntries((paths || [])
-    .filter((path) => path !== '.rsc.json' && path !== '.rsc/backups/')
+    .filter((path) => path !== '.agent-harness.json' && path !== '.agent-harness/backups/')
     .map((path) => [path, digestPath(join(cwd, path.replace(/\/$/, '')))]));
 }
 
@@ -167,7 +167,7 @@ export function verifyOnboarding(cwd, plan, planId, { externalCatalog = loadExte
   // gobierna el recibo: su integridad la garantiza el sha256 de cada fichero al bajarla (ADR-001), y una descarga
   // que falla o llega después no es una desviación del plan. Sin esto, un onboarding sin red se revertía entero
   // por `missing governed path .claude/skills/tdd`.
-  const isExternalPath = (path) => path === '.rsc/external.lock.json' || externalIds.has(path.replace(/\/$/, '').split('/').pop());
+  const isExternalPath = (path) => path === '.agent-harness/external.lock.json' || externalIds.has(path.replace(/\/$/, '').split('/').pop());
   if (identifyPlan(plan) !== planId) differences.push('persisted plan identity differs from its canonical content');
   for (const target of plan.policy.targets) {
     const state = readState(targetPaths(target, undefined, cwd).stateFile);
@@ -191,7 +191,7 @@ export function verifyOnboarding(cwd, plan, planId, { externalCatalog = loadExte
   const expectedDigests = manifest?.onboarding?.artifactDigests;
   if (!expectedDigests) differences.push('manifest receipt has no governed artifact digests');
   else {
-    const expectedPaths = (plan.governedPaths || []).filter((path) => path !== '.rsc.json' && path !== '.rsc/backups/' && !isExternalPath(path));
+    const expectedPaths = (plan.governedPaths || []).filter((path) => path !== '.agent-harness.json' && path !== '.agent-harness/backups/' && !isExternalPath(path));
     if (!sameSet(Object.keys(expectedDigests).filter((path) => !isExternalPath(path)), expectedPaths)) differences.push('governed artifact digest inventory differs from accepted plan');
     for (const path of expectedPaths) {
       if (digestPath(join(cwd, path.replace(/\/$/, ''))) !== expectedDigests[path]) differences.push(`governed content differs at ${path}`);
@@ -224,17 +224,17 @@ export function verifyOnboarding(cwd, plan, planId, { externalCatalog = loadExte
 }
 
 export async function applyAcceptedOnboarding({ cwd = process.cwd(), plan, planId, now = new Date(), apply = applyInstall, externalCatalog }) {
-  if (identifyPlan(plan) !== planId) throw new Error('RSC_PLAN_CHANGED: regenerate the plan and ask the user to accept the new id');
+  if (identifyPlan(plan) !== planId) throw new Error('AGENT_HARNESS_PLAN_CHANGED: regenerate the plan and ask the user to accept the new id');
   const previousManifest = readManifest(cwd);
   const previousReceipt = previousManifest?.onboarding;
   const previousPlan = previousReceipt?.plan;
   const transactionPaths = [...new Set([
     ...(plan.governedPaths || []),
     ...(previousPlan?.governedPaths || []),
-    '.rsc.json',
+    '.agent-harness.json',
   ])];
   assertManagedPathsStayInsideRoot(cwd, transactionPaths);
-  const snapshotPaths = transactionPaths.filter((path) => path !== '.rsc/backups/');
+  const snapshotPaths = transactionPaths.filter((path) => path !== '.agent-harness/backups/');
   const transaction = createBackup({
     cwd, operation: 'onboarding-transaction', target: plan.policy.targets.join('-'),
     paths: snapshotPaths.map((path) => join(cwd, path.replace(/\/$/, ''))), cliVersion: 'onboarding', now,
@@ -294,7 +294,7 @@ export async function applyAcceptedOnboarding({ cwd = process.cwd(), plan, planI
     return receipt;
   } catch (error) {
     restoreBackup({ cwd, id: transaction.id });
-    throw new Error(`RSC_ONBOARDING_INCOMPLETE: ${error.message}. Recover with: ${recoveryCommand(plan, planId)}`);
+    throw new Error(`AGENT_HARNESS_ONBOARDING_INCOMPLETE: ${error.message}. Recover with: ${recoveryCommand(plan, planId)}`);
   }
 }
 
@@ -303,7 +303,7 @@ export async function applyAcceptedOnboarding({ cwd = process.cwd(), plan, planI
 //
 // «Completado» estaba definido de forma RELATIVA — el estado real coincide con lo que el plan
 // prometió — así que un plan que promete poco se cumplía entero, y una instalación podía imprimir
-// RSC_ONBOARDING_READY con tres markdown y un `.rsc.json`. `01-TOOLS/` no existía para el
+// AGENT_HARNESS_ONBOARDING_READY con tres markdown y un `.agent-harness.json`. `01-TOOLS/` no existía para el
 // instalador.
 //
 // Spec de origen: install-completion-floor, del repositorio original.
@@ -314,7 +314,7 @@ export async function applyAcceptedOnboarding({ cwd = process.cwd(), plan, planI
 //      diferencia, y parte del suelo la produce una fase agéntica posterior: comprobarlo ahí
 //      convertía cada instalación nueva en un rollback. Medido, no razonado.
 //   2. NO cuelga de `hasDeclaredHarness`. Ese booleano enruta `add`, `install` y el wizard, así que
-//      un suelo incompleto habría devuelto RSC_ONBOARDING_REQUIRED y bloqueado la Fase 3 de `init`.
+//      un suelo incompleto habría devuelto AGENT_HARNESS_ONBOARDING_REQUIRED y bloqueado la Fase 3 de `init`.
 //      El suelo impide AFIRMAR que el arnés está listo; no impide nada más.
 //   3. NO compara contenido. `01-TOOLS/` es la capa que el usuario modifica al añadir herramientas
 //      y donde viven los `.env`: fijar su contenido convertiría el uso normal en un fallo.
@@ -413,7 +413,7 @@ function floorSatisfied(cwd, path) {
 }
 
 /** Qué falta del suelo. Puro, sólo existencia, y vacío para un recibo que no declara suelo. */
-// `floorPaths` sale del recibo persistido en `.rsc.json`: un fichero comiteado, propenso a
+// `floorPaths` sale del recibo persistido en `.agent-harness.json`: un fichero comiteado, propenso a
 // conflictos de merge, y que un repo clonado puede traer preparado. Así que se valida la forma antes
 // de mirar el disco: un `..` daba el suelo por satisfecho MIRANDO FUERA de la raíz, y un `null` o una
 // cadena en lugar de un array tumbaban `agent-harness install` después de haber instalado.

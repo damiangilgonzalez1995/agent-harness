@@ -12,7 +12,7 @@ function input() {
 }
 
 const operation = process.argv[2] || 'status';
-const payload = { ...input(), cwd: process.env.RSC_PROJECT_CWD || process.cwd() };
+const payload = { ...input(), cwd: (process.env.AGENT_HARNESS_PROJECT_CWD ?? process.env.RSC_PROJECT_CWD) || process.cwd() };
 let result;
 if (operation === 'capture') result = capture(payload);
 else if (operation === 'resume') result = resume(payload);

@@ -50,7 +50,7 @@ const FULL_SHA = /^[0-9a-f]{40}$/;
 
 // Mods que el harness activaba y ya no existen. Al reinstalar se quitan de `enabledPlugins`: si se
 // quedaran, Claude Code buscaría en el marketplace un plugin que ya no está. La lista vive en
-// plugin-check.mjs, que también la necesita y viaja solo como hermano en .rsc/.
+// plugin-check.mjs, que también la necesita y viaja solo como hermano en .agent-harness/.
 export const RETIRED_CLAUDE_CODE_MODS = RETIRED_PLUGINS;
 
 export function writeSkill(id, fromDir, toPath) {
@@ -65,8 +65,8 @@ export function writeSkill(id, fromDir, toPath) {
 // A hook entry, stringified with its path separators normalized to `/`.
 //
 // This exists because of a Windows bug that cost real users 4× the context budget. `join()` yields
-// `.rsc\session-start.mjs` on Windows, `JSON.stringify` escapes that to `.rsc\\session-start.mjs`,
-// and all seven dedup filters below searched for a forward-slash needle (`.rsc/session-start.`).
+// `.agent-harness\session-start.mjs` on Windows, `JSON.stringify` escapes that to `.agent-harness\\session-start.mjs`,
+// and all seven dedup filters below searched for a forward-slash needle (`.agent-harness/session-start.`).
 // The needle never matched, so every `install` / `add` / `sync` APPENDED a hook instead of replacing
 // it: a real Windows box reported every hook present four times, which means the `suggest` always-on
 // body was injected 4× per session start and all six guards ran 4× per command.
@@ -83,12 +83,18 @@ export function writeSkill(id, fromDir, toPath) {
 // Normalizing the HAYSTACK (never the needle) keeps every call site readable as a plain POSIX path,
 // and keeps a user's own `C:\...\my-own-hook.mjs` from ever looking like an agent-harness hook.
 // `scripts/doctor.js` already handled both forms; this is that knowledge, shared.
+//
+// The same normalization covers the 1.3.x names (ADR-003): a hook still pointing at `.rsc/…` or at
+// `.claude/rsc-bootstrap.mjs` reads as the current one, so every filter below replaces it instead of
+// stacking a second copy next to it, and `unwire` removes it.
 export function hookWiringOf(entry) {
-  return JSON.stringify(entry).replace(/\\\\/g, '/');
+  return JSON.stringify(entry).replace(/\\\\/g, '/')
+    .replace(/\/\.rsc\//g, '/.agent-harness/')
+    .replace(/\/rsc-bootstrap\.mjs/g, '/agent-harness-bootstrap.mjs');
 }
 
 // Inverse of wireHook: drop every agent-harness hook entry (any command pointing at a
-// .rsc/ script — session-start, worklog-checkpoint, ship-guard, danger-guard, … —
+// .agent-harness/ script — session-start, worklog-checkpoint, ship-guard, danger-guard, … —
 // plus the legacy cat-form) from settings.json, across all events. User hooks and
 // other settings are preserved. Empty event arrays (and an empty hooks object) are
 // pruned so we don't leave noise behind.
@@ -108,7 +114,7 @@ export function unwireHook(paths) {
   for (const event of Object.keys(settings.hooks)) {
     settings.hooks[event] = (settings.hooks[event] || []).filter((e) => {
       const s = hookWiringOf(e);
-      return !s.includes('.rsc/') && !s.includes('skills/rsc/suggest');
+      return !s.includes('.agent-harness/') && !s.includes('skills/rsc/suggest');
     });
     if (settings.hooks[event].length === 0) delete settings.hooks[event];
   }
@@ -134,7 +140,7 @@ export function unwireHook(paths) {
 const P = '${CLAUDE_PROJECT_DIR}';
 const at = (...seg) => `${P}/${seg.join('/')}`;
 
-// Everything below points at `.rsc/`, which git does not carry — so in a clone every one of these
+// Everything below points at `.agent-harness/`, which git does not carry — so in a clone every one of these
 // commands runs against a file that is not there and the client shows the module loader's stack
 // trace instead of a hook. The fix is not to make each script survive its own absence (it cannot:
 // the guards import only node builtins, so a missing entry file fails before a line of theirs runs).
@@ -142,42 +148,42 @@ const at = (...seg) => `${P}/${seg.join('/')}`;
 // harness is mounted, speak once when it is not.
 //
 // The script's own path stays in the command as an argument, so every dedup/unwire needle
-// (`.rsc/session-start.`, `.rsc/ship-guard.`, …) still matches and idempotency is untouched.
+// (`.agent-harness/session-start.`, `.agent-harness/ship-guard.`, …) still matches and idempotency is untouched.
 // Three modes, because a hook's event decides what it is allowed to say. `announce` is the one hook
 // that may open with the offer (one per session, no marker needed). `guard` is a shell guard, and in
 // an unbuilt harness it is the only place that can notice someone is about to do the thing the
 // missing guard protected. `quiet` delegates and never speaks.
-const BOOTSTRAP = '.claude/rsc-bootstrap.mjs';
+const BOOTSTRAP = '.claude/agent-harness-bootstrap.mjs';
 const viaBootstrap = (mode, target, ...args) =>
   [`node "${at(...BOOTSTRAP.split('/'))}"`, `"${mode}"`, `"${P}"`, `"${target}"`, ...args].join(' ');
 
 export function wireHook(paths, sourceMd, policy = {}) {
-  const scriptDest = join(paths.projectRoot, '.rsc', 'session-start.mjs');
+  const scriptDest = join(paths.projectRoot, '.agent-harness', 'session-start.mjs');
   mkdirSync(dirname(scriptDest), { recursive: true });
   // Shared by session-start + userprompt-gate. Hooks are materialized file by file, so a module
   // they import must be copied as their SIBLING — a subdirectory import would break once copied.
-  copyFileSync(join(HERE, 'hook-once.mjs'), join(paths.projectRoot, '.rsc', 'hook-once.mjs'));
-  copyFileSync(join(HERE, 'plugin-check.mjs'), join(paths.projectRoot, '.rsc', 'plugin-check.mjs'));
+  copyFileSync(join(HERE, 'hook-once.mjs'), join(paths.projectRoot, '.agent-harness', 'hook-once.mjs'));
+  copyFileSync(join(HERE, 'plugin-check.mjs'), join(paths.projectRoot, '.agent-harness', 'plugin-check.mjs'));
   // Shared by the shell guards: what a command really runs, `bash -c` and `eval` unwrapped. A sibling
   // for the same reason; a guard without it reads the raw command as before.
-  copyFileSync(join(HERE, 'shell-unwrap.mjs'), join(paths.projectRoot, '.rsc', 'shell-unwrap.mjs'));
+  copyFileSync(join(HERE, 'shell-unwrap.mjs'), join(paths.projectRoot, '.agent-harness', 'shell-unwrap.mjs'));
   // Same reason: session-start imports the reaper for the landed-worktree sweep, so it travels as a
   // sibling too. Missing it does not break startup — the sweep is wrapped — it just goes silent.
-  copyFileSync(join(HERE, 'worktree-reaper.mjs'), join(paths.projectRoot, '.rsc', 'worktree-reaper.mjs'));
+  copyFileSync(join(HERE, 'worktree-reaper.mjs'), join(paths.projectRoot, '.agent-harness', 'worktree-reaper.mjs'));
   copyFileSync(join(HERE, 'session-start.mjs'), scriptDest);
-  // The one harness file that belongs in the committed tree rather than in `.rsc/`: it is the only
+  // The one harness file that belongs in the committed tree rather than in `.agent-harness/`: it is the only
   // thing standing between a clone and seven stack traces, so it has to survive `git clone`.
-  const bootstrapDest = join(paths.projectRoot, '.claude', 'rsc-bootstrap.mjs');
+  const bootstrapDest = join(paths.projectRoot, '.claude', 'agent-harness-bootstrap.mjs');
   mkdirSync(dirname(bootstrapDest), { recursive: true });
   copyFileSync(join(HERE, 'clone-bootstrap.mjs'), bootstrapDest);
 
   let suggestRel = at(relative(paths.projectRoot, paths.skillDir('suggest')).split(sep).join('/'), 'SKILL.md');
-  const operationsSuggest = join(paths.projectRoot, '.rsc', 'suggest-always-on.md');
+  const operationsSuggest = join(paths.projectRoot, '.agent-harness', 'suggest-always-on.md');
   if (policy.codeHooks === false) {
-    writeFileSync(operationsSuggest, '# rsc-suggest — always-on operations layer\n\nRead `docs/wiki/harness/user-profile.md` before acting. Use `orient` to keep the user situated and `suggest` to offer a missing skill only when the current task needs it. Close with the configured orientation block.\n');
-    suggestRel = at('.rsc', 'suggest-always-on.md');
+    writeFileSync(operationsSuggest, '# agent-harness-suggest — always-on operations layer\n\nRead `docs/wiki/harness/user-profile.md` before acting. Use `orient` to keep the user situated and `suggest` to offer a missing skill only when the current task needs it. Close with the configured orientation block.\n');
+    suggestRel = at('.agent-harness', 'suggest-always-on.md');
   } else if (existsSync(operationsSuggest)) rmSync(operationsSuggest, { force: true });
-  const cmd = viaBootstrap('announce', at('.rsc', 'session-start.mjs'), `"${suggestRel}"`, `"${P}"`);
+  const cmd = viaBootstrap('announce', at('.agent-harness', 'session-start.mjs'), `"${suggestRel}"`, `"${P}"`);
 
   const file = paths.hookTarget;
   const settings = existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : {};
@@ -186,7 +192,7 @@ export function wireHook(paths, sourceMd, policy = {}) {
   settings.hooks.SessionStart = settings.hooks.SessionStart.filter((e) => {
     const s = hookWiringOf(e);
     // drop legacy cat-form and any prior session-start script (.sh from the bash era, or .mjs)
-    return !s.includes('skills/rsc/suggest') && !s.includes('.rsc/session-start.');
+    return !s.includes('skills/rsc/suggest') && !s.includes('.agent-harness/session-start.');
   });
   settings.hooks.SessionStart.push({ hooks: [{ type: 'command', command: cmd }] });
 
@@ -195,14 +201,14 @@ export function wireHook(paths, sourceMd, policy = {}) {
   // this session into docs/raw/worklog/ (the work-driven on-ramp). Silent when
   // the workspace has no harness wiki. Registered idempotently on both events, with
   // any prior agent-harness worklog-checkpoint entry (.sh or .mjs) dropped first.
-  const wlDest = join(paths.projectRoot, '.rsc', 'worklog-checkpoint.mjs');
+  const wlDest = join(paths.projectRoot, '.agent-harness', 'worklog-checkpoint.mjs');
   const written = [paths.hookTarget, scriptDest, wlDest, bootstrapDest];
   copyFileSync(join(HERE, 'worklog-checkpoint.mjs'), wlDest);
-  const wlCmd = viaBootstrap('quiet', at('.rsc', 'worklog-checkpoint.mjs'), `"${P}"`);
+  const wlCmd = viaBootstrap('quiet', at('.agent-harness', 'worklog-checkpoint.mjs'), `"${P}"`);
   for (const event of ['PreCompact', 'SessionEnd']) {
     settings.hooks[event] ||= [];
     settings.hooks[event] = settings.hooks[event].filter(
-      (e) => !hookWiringOf(e).includes('.rsc/worklog-checkpoint.'),
+      (e) => !hookWiringOf(e).includes('.agent-harness/worklog-checkpoint.'),
     );
     settings.hooks[event].push({ hooks: [{ type: 'command', command: wlCmd }] });
   }
@@ -212,17 +218,17 @@ export function wireHook(paths, sourceMd, policy = {}) {
   // while the current feature branch has unpushed commits (uncommitted changes only get a
   // worktree hint: they may be the user's own) — forcing the
   // commit → push → PR close (the `ship` skill). Materialized + node-run (Windows-safe),
-  // registered idempotently, fail-open, opt-out via .rsc/.no-ship-guard. Other
+  // registered idempotently, fail-open, opt-out via .agent-harness/.no-ship-guard. Other
   // (non-agent-harness) PreToolUse hooks are preserved.
-  const sgDest = join(paths.projectRoot, '.rsc', 'ship-guard.mjs');
+  const sgDest = join(paths.projectRoot, '.agent-harness', 'ship-guard.mjs');
   copyFileSync(join(HERE, 'ship-guard.mjs'), sgDest);
   // sello.mjs is ship-guard's sibling import (hooks are materialized file-by-file,
   // so the deterministic sello core must land next to the guard that loads it).
-  copyFileSync(join(HERE, 'sello.mjs'), join(paths.projectRoot, '.rsc', 'sello.mjs'));
-  const sgCmd = viaBootstrap('guard', at('.rsc', 'ship-guard.mjs'), `"${P}"`);
+  copyFileSync(join(HERE, 'sello.mjs'), join(paths.projectRoot, '.agent-harness', 'sello.mjs'));
+  const sgCmd = viaBootstrap('guard', at('.agent-harness', 'ship-guard.mjs'), `"${P}"`);
   settings.hooks.PreToolUse ||= [];
   settings.hooks.PreToolUse = settings.hooks.PreToolUse.filter(
-    (e) => !hookWiringOf(e).includes('.rsc/ship-guard.'),
+    (e) => !hookWiringOf(e).includes('.agent-harness/ship-guard.'),
   );
   settings.hooks.PreToolUse.push({ matcher: SHELL_TOOLS, hooks: [{ type: 'command', command: sgCmd }] });
 
@@ -232,12 +238,12 @@ export function wireHook(paths, sourceMd, policy = {}) {
   // deterministic moment the message exists. Only fires when the message is inline and
   // readable (-m / heredoc); editor commits, -F files and --amend --no-edit are allowed.
   // Materialized + node-run (Windows-safe), idempotent, fail-open, opt-out via
-  // .rsc/.no-gitmoji.
-  const gmDest = join(paths.projectRoot, '.rsc', 'gitmoji-guard.mjs');
+  // .agent-harness/.no-gitmoji.
+  const gmDest = join(paths.projectRoot, '.agent-harness', 'gitmoji-guard.mjs');
   copyFileSync(join(HERE, 'gitmoji-guard.mjs'), gmDest);
-  const gmCmd = viaBootstrap('guard', at('.rsc', 'gitmoji-guard.mjs'), `"${P}"`);
+  const gmCmd = viaBootstrap('guard', at('.agent-harness', 'gitmoji-guard.mjs'), `"${P}"`);
   settings.hooks.PreToolUse = settings.hooks.PreToolUse.filter(
-    (e) => !hookWiringOf(e).includes('.rsc/gitmoji-guard.'),
+    (e) => !hookWiringOf(e).includes('.agent-harness/gitmoji-guard.'),
   );
   settings.hooks.PreToolUse.push({ matcher: SHELL_TOOLS, hooks: [{ type: 'command', command: gmCmd }] });
 
@@ -245,12 +251,12 @@ export function wireHook(paths, sourceMd, policy = {}) {
   // pages). It sits with the code guards: sweep's evidence is git, and an operations project keeps
   // the single guard #273 promised it. Denies the file tools and the shell from looking inside;
   // putting things INTO it is allowed. Materialized + node-run, idempotent, fail-open, opt-out via
-  // .rsc/.no-archive-guard.
-  const agDest = join(paths.projectRoot, '.rsc', 'archive-guard.mjs');
+  // .agent-harness/.no-archive-guard.
+  const agDest = join(paths.projectRoot, '.agent-harness', 'archive-guard.mjs');
   copyFileSync(join(HERE, 'archive-guard.mjs'), agDest);
-  const agCmd = viaBootstrap('guard', at('.rsc', 'archive-guard.mjs'), `"${P}"`);
+  const agCmd = viaBootstrap('guard', at('.agent-harness', 'archive-guard.mjs'), `"${P}"`);
   settings.hooks.PreToolUse = settings.hooks.PreToolUse.filter(
-    (e) => !hookWiringOf(e).includes('.rsc/archive-guard.'),
+    (e) => !hookWiringOf(e).includes('.agent-harness/archive-guard.'),
   );
   settings.hooks.PreToolUse.push({ matcher: ARCHIVE_TOOLS, hooks: [{ type: 'command', command: agCmd }] });
 
@@ -260,29 +266,29 @@ export function wireHook(paths, sourceMd, policy = {}) {
   // skills are installed or how long the session runs (otherwise a strongly-matched stack
   // skill can pull the model to code despite the gate being in context). UserPromptSubmit
   // stdout is added to context, so a plain print suffices. Materialized + node-run
-  // (Windows-safe), idempotent, fail-open, opt-out via .rsc/.no-feature-gate. Other
+  // (Windows-safe), idempotent, fail-open, opt-out via .agent-harness/.no-feature-gate. Other
   // (non-agent-harness) UserPromptSubmit hooks are preserved.
-  const fgDest = join(paths.projectRoot, '.rsc', 'userprompt-gate.mjs');
+  const fgDest = join(paths.projectRoot, '.agent-harness', 'userprompt-gate.mjs');
   copyFileSync(join(HERE, 'userprompt-gate.mjs'), fgDest);
-  const fgCmd = viaBootstrap('quiet', at('.rsc', 'userprompt-gate.mjs'), `"${P}"`);
+  const fgCmd = viaBootstrap('quiet', at('.agent-harness', 'userprompt-gate.mjs'), `"${P}"`);
   settings.hooks.UserPromptSubmit ||= [];
   settings.hooks.UserPromptSubmit = settings.hooks.UserPromptSubmit.filter(
-    (e) => !hookWiringOf(e).includes('.rsc/userprompt-gate.'),
+    (e) => !hookWiringOf(e).includes('.agent-harness/userprompt-gate.'),
   );
   settings.hooks.UserPromptSubmit.push({ hooks: [{ type: 'command', command: fgCmd }] });
-  written.push(sgDest, gmDest, agDest, fgDest, join(paths.projectRoot, '.rsc', 'sello.mjs'));
+  written.push(sgDest, gmDest, agDest, fgDest, join(paths.projectRoot, '.agent-harness', 'sello.mjs'));
   } else {
     for (const event of ['PreToolUse', 'UserPromptSubmit']) {
       if (!settings.hooks[event]) continue;
       settings.hooks[event] = settings.hooks[event].filter((entry) => {
         const body = hookWiringOf(entry);
-        return !body.includes('.rsc/ship-guard.') && !body.includes('.rsc/archive-guard.') &&
-          !body.includes('.rsc/gitmoji-guard.') && !body.includes('.rsc/userprompt-gate.');
+        return !body.includes('.agent-harness/ship-guard.') && !body.includes('.agent-harness/archive-guard.') &&
+          !body.includes('.agent-harness/gitmoji-guard.') && !body.includes('.agent-harness/userprompt-gate.');
       });
       if (!settings.hooks[event].length) delete settings.hooks[event];
     }
     for (const name of ['ship-guard.mjs', 'archive-guard.mjs', 'gitmoji-guard.mjs', 'userprompt-gate.mjs', 'sello.mjs']) {
-      rmSync(join(paths.projectRoot, '.rsc', name), { force: true });
+      rmSync(join(paths.projectRoot, '.agent-harness', name), { force: true });
     }
     written.push(operationsSuggest);
   }
@@ -305,6 +311,9 @@ export function wireHook(paths, sourceMd, policy = {}) {
   settings.enabledPlugins ||= {};
   for (const { id, marketplace, repo } of CLAUDE_CODE_MODS) {
     settings.extraKnownMarketplaces[marketplace] ||= { source: { source: 'github', repo } };
+    // Hasta la 1.3.x este repo se llamaba rsc-harness (ADR-003). GitHub redirige, pero el nombre se pone al día.
+    const source = settings.extraKnownMarketplaces[marketplace].source;
+    if (source?.source === 'github' && source.repo === 'damiangilgonzalez1995/rsc-harness') source.repo = repo;
     if (settings.enabledPlugins[id] !== false) settings.enabledPlugins[id] = true;
   }
   for (const id of RETIRED_CLAUDE_CODE_MODS) delete settings.enabledPlugins[id];
@@ -323,28 +332,28 @@ export function wireHook(paths, sourceMd, policy = {}) {
   // Overview: registra sola cada skill de revisión que se lanza, por la herramienta Skill
   // (PostToolUse) o escribiendo `/<skill>` (UserPromptSubmit). Fuera del bloque de hooks de código
   // porque `overview` es de suelo: va en todos los proyectos, y sin docs/overview/overview.json los
-  // hooks no hacen nada. El motor viaja como hermano en `.rsc/overview.mjs` (nombre estable: el aviso
+  // hooks no hacen nada. El motor viaja como hermano en `.agent-harness/overview.mjs` (nombre estable: el aviso
   // de session-start también lo importa) desde la carpeta de la skill, la única copia de su código.
-  const ovEngine = join(paths.projectRoot, '.rsc', 'overview.mjs');
+  const ovEngine = join(paths.projectRoot, '.agent-harness', 'overview.mjs');
   copyFileSync(join(HERE, '..', 'skills', 'overview', 'scripts', 'overview.mjs'), ovEngine);
-  const ovSkill = join(paths.projectRoot, '.rsc', 'overview-skill-hook.mjs');
-  const ovPrompt = join(paths.projectRoot, '.rsc', 'overview-prompt-hook.mjs');
+  const ovSkill = join(paths.projectRoot, '.agent-harness', 'overview-skill-hook.mjs');
+  const ovPrompt = join(paths.projectRoot, '.agent-harness', 'overview-prompt-hook.mjs');
   copyFileSync(join(HERE, 'overview-skill-hook.mjs'), ovSkill);
   copyFileSync(join(HERE, 'overview-prompt-hook.mjs'), ovPrompt);
   settings.hooks.PostToolUse ||= [];
   settings.hooks.PostToolUse = settings.hooks.PostToolUse.filter(
-    (e) => !hookWiringOf(e).includes('.rsc/overview-skill-hook.'),
+    (e) => !hookWiringOf(e).includes('.agent-harness/overview-skill-hook.'),
   );
   settings.hooks.PostToolUse.push({
     matcher: 'Skill',
-    hooks: [{ type: 'command', command: viaBootstrap('quiet', at('.rsc', 'overview-skill-hook.mjs'), `"${P}"`), timeout: 10 }],
+    hooks: [{ type: 'command', command: viaBootstrap('quiet', at('.agent-harness', 'overview-skill-hook.mjs'), `"${P}"`), timeout: 10 }],
   });
   settings.hooks.UserPromptSubmit ||= [];
   settings.hooks.UserPromptSubmit = settings.hooks.UserPromptSubmit.filter(
-    (e) => !hookWiringOf(e).includes('.rsc/overview-prompt-hook.'),
+    (e) => !hookWiringOf(e).includes('.agent-harness/overview-prompt-hook.'),
   );
   settings.hooks.UserPromptSubmit.push({
-    hooks: [{ type: 'command', command: viaBootstrap('quiet', at('.rsc', 'overview-prompt-hook.mjs'), `"${P}"`), timeout: 10 }],
+    hooks: [{ type: 'command', command: viaBootstrap('quiet', at('.agent-harness', 'overview-prompt-hook.mjs'), `"${P}"`), timeout: 10 }],
   });
   written.push(ovEngine, ovSkill, ovPrompt);
 
@@ -353,20 +362,20 @@ export function wireHook(paths, sourceMd, policy = {}) {
   // read as "yes": a non-technical operations install gets the guard it was missing on its next sync,
   // and a technical user gets a guard that stands down at runtime.
   settings.hooks.PreToolUse ||= [];
-  settings.hooks.PreToolUse = settings.hooks.PreToolUse.filter((e) => !hookWiringOf(e).includes('.rsc/danger-guard.'));
+  settings.hooks.PreToolUse = settings.hooks.PreToolUse.filter((e) => !hookWiringOf(e).includes('.agent-harness/danger-guard.'));
   if (policy.dangerGuard !== false) {
     // Danger guard: a PreToolUse(Bash) hook that DENIES irreversible foot-gun commands
     // (rm -rf, git push --force, DROP/TRUNCATE, DELETE/UPDATE without WHERE, dd to /dev,
     // curl|bash, …) when the user-profile says the user is NON-technical (default-safe
     // when no profile exists yet; never guards a fully `technical` user). Materialized +
-    // node-run (Windows-safe), idempotent, fail-open, opt-out via .rsc/.no-danger-guard.
-    const dgDest = join(paths.projectRoot, '.rsc', 'danger-guard.mjs');
+    // node-run (Windows-safe), idempotent, fail-open, opt-out via .agent-harness/.no-danger-guard.
+    const dgDest = join(paths.projectRoot, '.agent-harness', 'danger-guard.mjs');
     copyFileSync(join(HERE, 'danger-guard.mjs'), dgDest);
-    const dgCmd = viaBootstrap('guard', at('.rsc', 'danger-guard.mjs'), `"${P}"`);
+    const dgCmd = viaBootstrap('guard', at('.agent-harness', 'danger-guard.mjs'), `"${P}"`);
     settings.hooks.PreToolUse.push({ matcher: SHELL_TOOLS, hooks: [{ type: 'command', command: dgCmd }] });
     written.push(dgDest);
   } else {
-    rmSync(join(paths.projectRoot, '.rsc', 'danger-guard.mjs'), { force: true });
+    rmSync(join(paths.projectRoot, '.agent-harness', 'danger-guard.mjs'), { force: true });
   }
   if (!settings.hooks.PreToolUse.length) delete settings.hooks.PreToolUse;
 

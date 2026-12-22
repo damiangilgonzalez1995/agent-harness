@@ -21,9 +21,9 @@ function git(root, ...args) {
 
 // Repo con main y una rama de feature con upstream al día (un remoto bare local).
 function repo() {
-  const remote = mkdtempSync(join(tmpdir(), 'rsc-ship-remote-'));
+  const remote = mkdtempSync(join(tmpdir(), 'agent-harness-ship-remote-'));
   git(remote, 'init', '--bare', '-b', 'main');
-  const root = mkdtempSync(join(tmpdir(), 'rsc-ship-'));
+  const root = mkdtempSync(join(tmpdir(), 'agent-harness-ship-'));
   git(root, 'init', '-b', 'main');
   git(root, 'config', 'user.email', 'test@example.com');
   git(root, 'config', 'user.name', 'Test');

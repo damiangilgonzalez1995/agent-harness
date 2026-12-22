@@ -140,7 +140,7 @@ test('el catálogo externo que viaja en el paquete es válido contra las skills 
 });
 
 test('si el fichero no existe, el catálogo externo es una lista vacía', () => {
-  assert.deepEqual(loadExternalCatalog(join(tmpdir(), 'no-existe-rsc', 'skills.json')), []);
+  assert.deepEqual(loadExternalCatalog(join(tmpdir(), 'no-existe-agent-harness', 'skills.json')), []);
 });
 
 test('el paquete npm lleva external/', () => {
@@ -152,7 +152,7 @@ test('el paquete npm lleva external/', () => {
 // llega a npm. Se prueba como programa principal sobre una copia, igual que build-manifest-cli.test.js,
 // para no tocar el external/skills.json real que leen otros tests en paralelo.
 test('npm run validate falla con una entrada mala y pasa con una buena', () => {
-  const tmpRoot = copyRepo('rsc-external-validate-');
+  const tmpRoot = copyRepo('agent-harness-external-validate-');
   try {
     const script = join(tmpRoot, 'scripts', 'build-manifest.js');
     const run = () => spawnSync(process.execPath, [script, '--validate'], { cwd: tmpRoot, encoding: 'utf8' });

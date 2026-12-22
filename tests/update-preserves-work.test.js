@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { buildOnboardingPlan, scanProject } from '../scripts/lib/onboarding.js';
 
 // Two field reports from the same user, on the same day, both about updating a harness that was
-// already working. Neither is exotic: one is what happens to anyone who ever ran `rsc add`, the
+// already working. Neither is exotic: one is what happens to anyone who ever ran `agent-harness add`, the
 // other is what happens to anyone on Windows.
 
 const RECORD = {
@@ -24,10 +24,10 @@ const plannedSkills = (plan) => plan.decisions
   .map((d) => d.id);
 
 function project({ declared = [], extraDirs = [] } = {}) {
-  const root = mkdtempSync(join(tmpdir(), 'rsc-update-'));
+  const root = mkdtempSync(join(tmpdir(), 'agent-harness-update-'));
   writeFileSync(join(root, 'package.json'), '{"name":"web"}\n');
   if (declared.length) {
-    writeFileSync(join(root, '.rsc.json'), JSON.stringify({
+    writeFileSync(join(root, '.agent-harness.json'), JSON.stringify({
       version: 1, targets: ['claude'], skills: declared, ownSkills: [], catalogVersion: '1.3.6',
     }, null, 2));
   }
@@ -38,11 +38,11 @@ function project({ declared = [], extraDirs = [] } = {}) {
 // ── 1. Updating deletes the skills the user added ────────────────────────────────────────────────
 //
 // Reported as "la actualización volvió a borrar seis skills" — SEO/GEO, Astro, landing copy, brand
-// identity, press kit, articles. Those are catalog skills the user had added with `rsc add`, and
+// identity, press kit, articles. Those are catalog skills the user had added with `agent-harness add`, and
 // "volvió a" is the tell: it is not a one-off, it happens on every update.
 //
 // The set of skills is recomputed from the profile and the detected stacks alone, and never united
-// with what `.rsc.json` already declares — then everything in the state that is not in that fresh set
+// with what `.agent-harness.json` already declares — then everything in the state that is not in that fresh set
 // is deleted from disk. So an update means: recompute from scratch, delete what the user chose.
 //
 // The manifest is where the team's decision lives. Ignoring it is how a tool deletes someone's work
@@ -50,7 +50,7 @@ function project({ declared = [], extraDirs = [] } = {}) {
 
 const ADDED = ['seo-geo', 'astro', 'landing-copy', 'brand-identity', 'press-kit', 'article-writing'];
 
-test('an update keeps the skills the user added with `rsc add`', () => {
+test('an update keeps the skills the user added with `agent-harness add`', () => {
   const root = project({ declared: ['orient', 'suggest', ...ADDED] });
   const plan = buildOnboardingPlan({ ...RECORD }, scanProject(root));
   const skills = plannedSkills(plan);
@@ -58,7 +58,7 @@ test('an update keeps the skills the user added with `rsc add`', () => {
   assert.deepEqual(
     kept.sort(),
     [...ADDED].sort(),
-    `an update dropped ${ADDED.filter((id) => !skills.includes(id)).join(', ')} — these are on disk and declared in .rsc.json, and the next step deletes whatever the plan leaves out`,
+    `an update dropped ${ADDED.filter((id) => !skills.includes(id)).join(', ')} — these are on disk and declared in .agent-harness.json, and the next step deletes whatever the plan leaves out`,
   );
 });
 

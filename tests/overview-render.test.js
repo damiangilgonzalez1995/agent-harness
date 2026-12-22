@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { record, render, scan } from '../skills/overview/scripts/overview.mjs';
 import { ENGINE, repo, put, commit, dashboardRepo } from './fixtures/overview-fixture.js';
 
-// Dashboard (ticket 05): `render` escribe .rsc/overview/overview.html, un HTML único con el estado
+// Dashboard (ticket 05): `render` escribe .agent-harness/overview/overview.html, un HTML único con el estado
 // incrustado en <script type="application/json">. Se prueba por fuera: el HTML y el estado que lleva.
 const embedded = (html) => {
   const m = /<script type="application\/json" id="overview-state">([\s\S]*?)<\/script>/.exec(html);
@@ -23,7 +23,7 @@ test('con el fixture, el HTML lleva las zonas con su color y los KPIs correctos'
   const root = dashboardRepo();
   scan({ root, gh: false });
   const out = render({ root });
-  assert.equal(out.path, join(root, '.rsc', 'overview', 'overview.html'));
+  assert.equal(out.path, join(root, '.agent-harness', 'overview', 'overview.html'));
   const html = readFileSync(out.path, 'utf8');
 
   const state = embedded(html).state;
@@ -121,14 +121,14 @@ test('un path con <script> sale escapado en el HTML y en el JSON incrustado', ()
 test('sin overview.json no genera nada', () => {
   const root = repo({ config: null });
   assert.equal(render({ root }), null);
-  assert.equal(existsSync(join(root, '.rsc', 'overview', 'overview.html')), false);
+  assert.equal(existsSync(join(root, '.agent-harness', 'overview', 'overview.html')), false);
 });
 
 test('por CLI, render calcula el estado si falta y escribe el HTML; show no abre nada con --no-open', () => {
   const root = dashboardRepo();
   const r = spawnSync(process.execPath, [ENGINE, 'render', '--no-gh', '--root', root], { encoding: 'utf8' });
   assert.equal(r.status, 0, r.stderr);
-  const file = join(root, '.rsc', 'overview', 'overview.html');
+  const file = join(root, '.agent-harness', 'overview', 'overview.html');
   assert.equal(r.stdout.trim(), file);
   assert.equal(embedded(readFileSync(file, 'utf8')).state.zones.length, 4);
   const s = spawnSync(process.execPath, [ENGINE, 'show', '--no-gh', '--no-open', '--root', root], { encoding: 'utf8' });

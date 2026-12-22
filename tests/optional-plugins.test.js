@@ -22,7 +22,7 @@ const OPENAEO = 'openaeo@jam';
 const TESTERS = 'web-agent-testers@web-agent-testers';
 
 function project(settings = {}) {
-  const root = mkdtempSync(join(tmpdir(), 'rsc-optplug-'));
+  const root = mkdtempSync(join(tmpdir(), 'agent-harness-optplug-'));
   mkdirSync(join(root, '.claude'), { recursive: true });
   const hookTarget = join(root, '.claude', 'settings.json');
   writeFileSync(hookTarget, JSON.stringify(settings));
@@ -117,12 +117,12 @@ test('al reinstalar, un pin nuestro se sube al commit actual; una rama o un repo
 });
 
 test('install: sin la skill no hay plugin; con ella sí, y el instalador no copia nada de él', async () => {
-  const bare = mkdtempSync(join(tmpdir(), 'rsc-optplug-install-'));
+  const bare = mkdtempSync(join(tmpdir(), 'agent-harness-optplug-install-'));
   await applyInstall({ skillIds: ['orient', 'suggest'], target: 'claude', cwd: bare });
   const none = JSON.parse(readFileSync(join(bare, '.claude', 'settings.json'), 'utf8'));
   assert.equal(TESTERS in (none.enabledPlugins || {}), false);
 
-  const ui = mkdtempSync(join(tmpdir(), 'rsc-optplug-install-'));
+  const ui = mkdtempSync(join(tmpdir(), 'agent-harness-optplug-install-'));
   await applyInstall({ skillIds: ['orient', 'suggest', 'revision-interfaz'], target: 'claude', cwd: ui });
   const got = JSON.parse(readFileSync(join(ui, '.claude', 'settings.json'), 'utf8'));
   assert.equal(got.enabledPlugins[TESTERS], true);
@@ -132,10 +132,10 @@ test('install: sin la skill no hay plugin; con ella sí, y el instalador no copi
 // ---- plugin-check: el aviso da el comando exacto, con el commit fijado ----
 
 function checkProject(enabled, markets) {
-  const root = mkdtempSync(join(tmpdir(), 'rsc-optplug-check-'));
+  const root = mkdtempSync(join(tmpdir(), 'agent-harness-optplug-check-'));
   mkdirSync(join(root, '.claude'), { recursive: true });
   writeFileSync(join(root, '.claude', 'settings.json'), JSON.stringify({ enabledPlugins: enabled, extraKnownMarketplaces: markets }));
-  const dir = mkdtempSync(join(tmpdir(), 'rsc-optplug-home-'));
+  const dir = mkdtempSync(join(tmpdir(), 'agent-harness-optplug-home-'));
   mkdirSync(join(dir, 'plugins'), { recursive: true });
   writeFileSync(join(dir, 'plugins', 'installed_plugins.json'), JSON.stringify({ version: 2, plugins: {} }));
   writeFileSync(join(dir, 'plugins', 'known_marketplaces.json'), JSON.stringify({}));

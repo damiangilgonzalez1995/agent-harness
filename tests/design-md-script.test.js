@@ -100,16 +100,16 @@ test('list --json devuelve commit, entradas visibles y las ocultas', async () =>
 
 // ── get: el camino feliz ────────────────────────────────────────────────────
 
-test('get baja del commit fijado, verifica el hash y escribe .rsc/design-md/<slug>.md con la procedencia', async () => {
+test('get baja del commit fijado, verifica el hash y escribe .agent-harness/design-md/<slug>.md con la procedencia', async () => {
   const t = setup();
   assert.equal(await t.run('get', 'alfa'), 0, t.errText());
 
   assert.deepEqual(t.calls, [`https://raw.githubusercontent.com/VoltAgent/awesome-design-md/${COMMIT}/design-md/alfa/DESIGN.md`]);
-  assert.match(t.text(), /^ok → \.rsc\/design-md\/alfa\.md$/m);
+  assert.match(t.text(), /^ok → \.agent-harness\/design-md\/alfa\.md$/m);
 
-  const written = readFileSync(join(t.cwd, '.rsc', 'design-md', 'alfa.md'));
+  const written = readFileSync(join(t.cwd, '.agent-harness', 'design-md', 'alfa.md'));
   const text = written.toString('utf8');
-  assert.ok(text.startsWith('<!-- rsc:design-md'), 'la cabecera va primero');
+  assert.ok(text.startsWith('<!-- agent-harness:design-md'), 'la cabecera va primero');
   assert.match(text, /VoltAgent\/awesome-design-md/);
   assert.match(text, new RegExp(COMMIT.slice(0, 7)));
   assert.match(text, /MIT/);
@@ -117,7 +117,7 @@ test('get baja del commit fijado, verifica el hash y escribe .rsc/design-md/<slu
   assert.match(text, /no copies el nombre, el logo ni los textos/i);
   // El contenido original viaja entero y byte a byte detrás de la cabecera.
   assert.ok(written.includes(CONTENT.alfa), 'el contenido original no se toca');
-  assert.deepEqual(files(join(t.cwd, '.rsc', 'design-md')), ['alfa.md'], 'ni un temporal de sobra');
+  assert.deepEqual(files(join(t.cwd, '.agent-harness', 'design-md')), ['alfa.md'], 'ni un temporal de sobra');
 });
 
 test('get --dest escribe en otra carpeta', async () => {
@@ -139,7 +139,7 @@ test('una segunda llamada con el mismo hash no vuelve a bajar nada', async () =>
 test('si el fichero local se ha tocado, se vuelve a bajar y se restaura', async () => {
   const t = setup();
   await t.run('get', 'alfa');
-  const file = join(t.cwd, '.rsc', 'design-md', 'alfa.md');
+  const file = join(t.cwd, '.agent-harness', 'design-md', 'alfa.md');
   writeFileSync(file, `${readFileSync(file, 'utf8')}\nmanipulado`);
   assert.equal(await t.run('get', 'alfa'), 0, t.errText());
   assert.equal(t.calls.length, 2);
@@ -161,7 +161,7 @@ test('un slug que no está en el índice es un error y no escribe ni pide nada',
   assert.equal(await t.run('get', 'no-existe'), 2);
   assert.match(t.errText(), /no está en el índice/i);
   assert.equal(t.calls.length, 0);
-  assert.deepEqual(files(join(t.cwd, '.rsc')), []);
+  assert.deepEqual(files(join(t.cwd, '.agent-harness')), []);
 });
 
 test('un slug con ../ o separadores nunca llega a una ruta ni a una URL', async () => {
@@ -170,7 +170,7 @@ test('un slug con ../ o separadores nunca llega a una ruta ni a una URL', async 
     const code = await t.run('get', evil);
     assert.notEqual(code, 0, `aceptó ${JSON.stringify(evil)}`);
     assert.equal(t.calls.length, 0, `${JSON.stringify(evil)} llegó a la red`);
-    assert.deepEqual(files(join(t.cwd, '.rsc')), [], `${JSON.stringify(evil)} escribió algo`);
+    assert.deepEqual(files(join(t.cwd, '.agent-harness')), [], `${JSON.stringify(evil)} escribió algo`);
   }
 });
 
@@ -180,19 +180,19 @@ test('un hash que no cuadra no escribe nada, ni siquiera un fichero a medias', a
   });
   assert.equal(await t.run('get', 'alfa'), 4);
   assert.match(t.errText(), /hash|sha256/i);
-  assert.deepEqual(files(join(t.cwd, '.rsc', 'design-md')), [], 'ni destino ni temporal');
+  assert.deepEqual(files(join(t.cwd, '.agent-harness', 'design-md')), [], 'ni destino ni temporal');
 });
 
 test('un hash erróneo no pisa una copia buena que ya estaba', async () => {
   const t = setup();
   await t.run('get', 'alfa');
-  const file = join(t.cwd, '.rsc', 'design-md', 'alfa.md');
+  const file = join(t.cwd, '.agent-harness', 'design-md', 'alfa.md');
   const before = readFileSync(file);
   writeFileSync(file, Buffer.concat([before, Buffer.from('x')])); // fuerza una nueva descarga
   const bad = { ...t.io, fetchImpl: async () => ({ ok: true, status: 200, arrayBuffer: async () => Uint8Array.from(Buffer.from('basura')).buffer }) };
   assert.equal(await main(['get', 'alfa'], bad), 4);
   assert.ok(readFileSync(file).equals(Buffer.concat([before, Buffer.from('x')])), 'el fichero que había sigue igual');
-  assert.deepEqual(files(join(t.cwd, '.rsc', 'design-md')), ['alfa.md']);
+  assert.deepEqual(files(join(t.cwd, '.agent-harness', 'design-md')), ['alfa.md']);
 });
 
 test('sin red: mensaje claro, salida distinta de 0 y nunca un fichero vacío', async () => {
@@ -200,7 +200,7 @@ test('sin red: mensaje claro, salida distinta de 0 y nunca un fichero vacío', a
   assert.equal(await t.run('get', 'alfa'), 3);
   assert.match(t.errText(), /sin red|no se pudo/i);
   assert.match(t.errText(), /otras fuentes|sigue/i, 'dice que el flujo sigue sin esta fuente');
-  assert.deepEqual(files(join(t.cwd, '.rsc', 'design-md')), []);
+  assert.deepEqual(files(join(t.cwd, '.agent-harness', 'design-md')), []);
 });
 
 test('GitHub responde 404 o 500: mismo trato que sin red', async () => {
@@ -208,14 +208,14 @@ test('GitHub responde 404 o 500: mismo trato que sin red', async () => {
     const t = setup({ respond: async () => ({ ok: false, status, arrayBuffer: async () => new ArrayBuffer(0) }) });
     assert.equal(await t.run('get', 'alfa'), 3);
     assert.match(t.errText(), new RegExp(String(status)));
-    assert.deepEqual(files(join(t.cwd, '.rsc', 'design-md')), []);
+    assert.deepEqual(files(join(t.cwd, '.agent-harness', 'design-md')), []);
   }
 });
 
 test('una respuesta vacía con 200 se rechaza por hash, no se guarda como fichero vacío', async () => {
   const t = setup({ respond: async () => ({ ok: true, status: 200, arrayBuffer: async () => new ArrayBuffer(0) }) });
   assert.notEqual(await t.run('get', 'alfa'), 0);
-  assert.deepEqual(files(join(t.cwd, '.rsc', 'design-md')), []);
+  assert.deepEqual(files(join(t.cwd, '.agent-harness', 'design-md')), []);
 });
 
 // ── el índice mismo ─────────────────────────────────────────────────────────
@@ -255,7 +255,7 @@ test('el script real arranca desde la línea de comandos y lee el índice empaqu
 
   const evil = spawnSync(process.execPath, [SCRIPT, 'get', '../../x'], { cwd, encoding: 'utf8' });
   assert.equal(evil.status, 2, evil.stderr);
-  assert.equal(existsSync(join(cwd, '.rsc')), false, 'un slug inválido no crea ni la carpeta');
+  assert.equal(existsSync(join(cwd, '.agent-harness')), false, 'un slug inválido no crea ni la carpeta');
 });
 
 test('el índice empaquetado y el script casan: toda marca ofrecida es descargable por get (URL fijada al commit del índice)', async () => {
