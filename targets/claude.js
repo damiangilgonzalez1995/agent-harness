@@ -13,15 +13,14 @@ const SHELL_TOOLS = 'Bash|PowerShell';
 const ARCHIVE_TOOLS = 'Read|Grep|Glob|Edit|MultiEdit|Write|NotebookEdit|Bash|PowerShell';
 
 // Mods de la terminal de Claude Code que el harness deja activados en cada proyecto.
-// Los tres `@harness-mods` viven en este mismo repo (`mods/plugins/`, catálogo de los mods en
-// la raíz del repo): context-bar, prompt-enhancer y where-am-i.
+// Los dos `@harness-mods` viven en este mismo repo (`mods/plugins/`, catálogo de los mods en
+// la raíz del repo): context-bar y where-am-i.
 // `cache-tax` mantiene caliente la caché del prompt en las pausas, y eso gasta tokens.
 export const CLAUDE_CODE_MODS = Object.freeze([
   { id: 'skins@hellosverre-mods', marketplace: 'hellosverre-mods', repo: 'hellosverre/claude-skins' },
   { id: 'savvy-progress@claude-kit', marketplace: 'claude-kit', repo: 'johnnyvizz/claude-kit' },
   { id: 'cache-tax@claude-code-mods', marketplace: 'claude-code-mods', repo: 'karanb192/claude-code-mods' },
   { id: 'context-bar@harness-mods', marketplace: 'harness-mods', repo: 'damiangilgonzalez1995/rsc-harness' },
-  { id: 'prompt-enhancer@harness-mods', marketplace: 'harness-mods', repo: 'damiangilgonzalez1995/rsc-harness' },
   { id: 'where-am-i@harness-mods', marketplace: 'harness-mods', repo: 'damiangilgonzalez1995/rsc-harness' },
 ]);
 

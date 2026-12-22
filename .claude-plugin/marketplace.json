@@ -12,12 +12,6 @@
       "version": "0.1.5"
     },
     {
-      "name": "prompt-enhancer",
-      "source": "./mods/plugins/prompt-enhancer",
-      "description": "Botones Enhance y Send: reescribe tu borrador con skills, contexto y preguntas.",
-      "version": "0.1.0"
-    },
-    {
       "name": "where-am-i",
       "source": "./mods/plugins/where-am-i",
       "description": "Resumen vivo encima del prompt: objetivo, qué hace ahora, qué espera de ti y siguiente. /where para uno largo.",
