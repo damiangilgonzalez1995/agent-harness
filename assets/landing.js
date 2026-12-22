@@ -141,7 +141,7 @@ const installBody = $("#install-term");
 // print the exact plan (with its id), write nothing until it is accepted.
 if (installBody) loopTerminal(installBody, {
   title: "zsh · ~/mi-app", foot: "onboard", busy: "onboarding",
-  cmd: "npx @damiangilgonzalez/harness@latest onboard",
+  cmd: "npx @damiangilgonzalez/agent-harness@latest onboard",
   lines: [
     { spin: "descargando harness@latest", done: "harness listo", ms: 800, delay: 200 },
     '<span class="t-dim">cuatro preguntas:</span>',

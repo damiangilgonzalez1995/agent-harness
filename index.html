@@ -4,10 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>harness · el arnés de tu agente de IA</title>
-  <meta name="description" content="Tú decides qué construir. harness le da a tu agente de IA un método de desarrollo probado, memoria entre sesiones y reflejos. Un comando: npx @damiangilgonzalez/harness@latest onboard">
+  <meta name="description" content="Tú decides qué construir. harness le da a tu agente de IA un método de desarrollo probado, memoria entre sesiones y reflejos. Un comando: npx @damiangilgonzalez/agent-harness@latest onboard">
   <meta property="og:title" content="harness · el arnés de tu agente de IA">
   <meta property="og:description" content="Un método de desarrollo probado, memoria entre sesiones y reflejos para tu agente de IA.">
-  <meta property="og:image" content="https://damiangilgonzalez1995.github.io/rsc-harness/assets/ia/og.jpg">
+  <meta property="og:image" content="https://damiangilgonzalez1995.github.io/agent-harness/assets/ia/og.jpg">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="color-scheme" content="dark">
   <meta name="theme-color" content="#06070c">
@@ -28,7 +28,7 @@
       <a href="#memoria">Memoria</a>
       <a href="#skills">Skills</a>
       <a href="#interfaz">Interfaz</a>
-      <a href="https://github.com/damiangilgonzalez1995/rsc-harness">GitHub</a>
+      <a href="https://github.com/damiangilgonzalez1995/agent-harness">GitHub</a>
       <a class="pill" href="#instalar">Instalar</a>
     </nav>
   </header>
@@ -41,11 +41,11 @@
         <h1>Tu agente,<br><span class="glow">con arnés.</span></h1>
         <p class="lead">Tú decides qué construir. harness le da a tu agente de IA un método de desarrollo probado, memoria entre sesiones y reflejos.</p>
         <div class="cta">
-          <div class="cmd" data-copy="npx @damiangilgonzalez/harness@latest onboard">
-            <code><span class="prompt">$</span>npx @damiangilgonzalez/harness@latest onboard</code>
+          <div class="cmd" data-copy="npx @damiangilgonzalez/agent-harness@latest onboard">
+            <code><span class="prompt">$</span>npx @damiangilgonzalez/agent-harness@latest onboard</code>
             <button type="button" class="copy" aria-label="Copiar el comando">Copiar</button>
           </div>
-          <a class="ghost" href="https://github.com/damiangilgonzalez1995/rsc-harness">Ver en GitHub →</a>
+          <a class="ghost" href="https://github.com/damiangilgonzalez1995/agent-harness">Ver en GitHub →</a>
         </div>
       </div>
       <figure class="kernel glass" aria-label="Diagrama animado: tú pides algo, el agente consulta memoria, wiki, reglas, skills, hooks y método, y entrega una PR">
@@ -60,8 +60,19 @@
     <section class="block method reveal" id="metodo" aria-labelledby="s1">
       <video class="ia ia-pensando" data-ia="pensando" poster="assets/ia/ia_pensando.webp" width="720" height="652" muted loop playsinline preload="none" aria-hidden="true"></video>
       <p class="label">01 — El método</p>
-      <h2 id="s1">Una metodología de desarrollo probada para proyectos grandes.</h2>
-      <p class="body"><b>Spec primero, test primero.</b> El agente encadena los pasos solo.</p>
+      <h2 id="s1">Un método que se ajusta al tamaño de lo que pides.</h2>
+      <p class="body">Primero, las preguntas que salen caras si se dejan para luego. Después, <b>el camino que toca por tamaño</b>: el agente lo elige y encadena los pasos solo. Spec primero, test primero, y nada está hecho sin la salida que lo demuestra.</p>
+      <!-- How a project runs today (README §3 «Cómo trabajamos»): /overview start once, then one of three paths by size. -->
+      <div class="m-start glass">
+        <span class="ms-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14.106 5.553a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619v12.764a1 1 0 0 1-.553.894l-4.553 2.277a2 2 0 0 1-1.788 0l-4.212-2.106a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0z"/><path d="M15 5.764v15"/><path d="M9 3.236v15"/></svg></span>
+        <div><p><b>Antes de empezar:</b> <code>/overview start</code> <em>o di «grill to start»</em></p>
+        <small>Preguntas por rondas (pantallas, perfiles, sesiones, secretos, copias) y un roadmap de qué skill toca en cada momento. Al abrir sesión, te avisa cuando un hito se enciende.</small></div>
+      </div>
+      <ol class="m-paths" aria-label="Los tres caminos según el tamaño">
+        <li class="glass"><span class="mp-size">Una línea</span><em>errata, configuración</em><p><code>hazlo y dilo</code></p></li>
+        <li class="glass"><span class="mp-size">Pequeño</span><em>cabe en una sesión</em><p><code>grilling</code> <i>o</i> <code>grill-with-docs</code> <i>→</i> <code>implement</code></p></li>
+        <li class="glass mp-big"><span class="mp-size">Grande</span><em>varias sesiones, muchas piezas</em><p>la cadena de abajo <i>↓</i></p></li>
+      </ol>
       <!-- Fixed-height stage. method.js draws the pipe between the nodes and moves the tokens:
            idea → questions → spec → tickets → parallel agents → review → PR, in a loop. -->
       <div class="m-stage glass" id="method" role="img" aria-label="La cadena del trabajo grande: los hooks la activan; grill-with-docs pregunta, to-spec escribe la spec, to-tickets la parte en tickets, implement-spec los resuelve con varios agentes a la vez, code-review revisa y pr abre la PR">
@@ -91,9 +102,10 @@
           <div class="mi-viz mi-tdd" aria-hidden="true"><span class="mi-t mi-red">✗ test</span><span class="mi-arrow">→</span><span class="mi-c">código</span><span class="mi-arrow">→</span><span class="mi-t mi-green">✓ test</span></div>
           <p><b>Test primero</b> <code>TDD</code></p>
           <em>El test que falla va antes que el código que lo arregla.</em>
-          <small>en cada agente de <code>implement-spec</code></small>
+          <small><code>tdd</code> en <code>implement</code> y en cada agente de <code>implement-spec</code></small>
         </div>
       </div>
+      <p class="fine">Siempre: <code>write-adr</code> si la decisión cuesta deshacer · <code>flujo-interfaz</code> si hay pantalla · <code>diagnosing-bugs</code> si algo falla · <code>code-review</code> → <code>pr</code> antes de fusionar.</p>
     </section>
 
     <!-- 02 memoria -->
@@ -129,7 +141,7 @@
     <section class="block skills reveal" id="skills" aria-labelledby="s3">
       <video class="ia ia-senala_izq" data-ia="senala_izq" poster="assets/ia/ia_senala_izq.webp" width="720" height="482" muted loop playsinline preload="none" aria-hidden="true"></video>
       <p class="label">03 — Skills que se notan desde el día uno</p>
-      <h2 id="s3">316 skills. Las útiles, ya puestas.</h2>
+      <h2 id="s3">329 skills. Las útiles, ya puestas.</h2>
       <div class="skills-grid" id="skills-term">
         <div class="skill-tabs" role="tablist" aria-label="Skills">
           <button type="button" role="tab" data-tab="no-me-rayes"><code>no-me-rayes</code><span>Respuestas cortas, no muros de texto.</span></button>
@@ -216,8 +228,8 @@
         <h2 id="s6">Empiezas pequeño. Lo demás llega cuando hace falta.</h2>
         <p class="body">Si una tarea pide una skill que no tienes, el harness te la propone y te dice por qué. Con un «sí», la instala.</p>
         <div class="stats">
-          <div><b data-count="316">0</b><span>skills</span></div>
-          <div><b data-count="34">0</b><span>agentes</span></div>
+          <div><b data-count="329">0</b><span>skills</span></div>
+          <div><b data-count="36">0</b><span>agentes</span></div>
           <div><b data-count="17">0</b><span>asistentes</span></div>
         </div>
       </div>
@@ -245,16 +257,16 @@
           <div class="term-body" id="install-term"></div>
         </div>
         <div class="install-side">
-          <div class="cmd" data-copy="npx @damiangilgonzalez/harness@latest onboard">
-            <code><span class="prompt">$</span>npx @damiangilgonzalez/harness@latest onboard</code>
+          <div class="cmd" data-copy="npx @damiangilgonzalez/agent-harness@latest onboard">
+            <code><span class="prompt">$</span>npx @damiangilgonzalez/agent-harness@latest onboard</code>
             <button type="button" class="copy" aria-label="Copiar el comando">Copiar</button>
           </div>
           <p class="or">¿Usas un agente? Pégale esto en el chat:</p>
-          <div class="cmd prompt-box" data-copy="Lee https://github.com/damiangilgonzalez1995/rsc-harness y prepara rsc para este proyecto. Hazme las preguntas del onboarding, enséñame el plan exacto y espera a que lo acepte antes de escribir.">
-            <code>Lee github.com/damiangilgonzalez1995/rsc-harness y prepara rsc para este proyecto. Hazme las preguntas del onboarding, enséñame el plan exacto y espera a que lo acepte antes de escribir.</code>
+          <div class="cmd prompt-box" data-copy="Lee https://github.com/damiangilgonzalez1995/agent-harness y prepara agent-harness para este proyecto. Hazme las preguntas del onboarding, enséñame el plan exacto y espera a que lo acepte antes de escribir.">
+            <code>Lee github.com/damiangilgonzalez1995/agent-harness y prepara agent-harness para este proyecto. Hazme las preguntas del onboarding, enséñame el plan exacto y espera a que lo acepte antes de escribir.</code>
             <button type="button" class="copy" aria-label="Copiar el mensaje">Copiar</button>
           </div>
-          <a class="ghost" href="https://github.com/damiangilgonzalez1995/rsc-harness#readme">Leer el README completo →</a>
+          <a class="ghost" href="https://github.com/damiangilgonzalez1995/agent-harness#readme">Leer el README completo →</a>
         </div>
       </div>
     </section>
