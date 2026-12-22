@@ -85,7 +85,9 @@
 
   .slide{--W:1920px;--H:1112px}
 
-  .stage{display:grid;grid-template-columns:repeat(3,1fr);gap:32px;margin-top:56px;align-content:start}
+  .stage{display:grid;grid-template-columns:repeat(6,1fr);gap:32px;margin-top:56px;align-content:start}
+  .stage > .p{grid-column:span 2}
+  .stage > .p:nth-of-type(n+4){grid-column:span 3}
   .p{display:grid;grid-template-columns:56px 1fr;column-gap:24px;row-gap:12px;align-items:start}
   .p .ico{grid-row:1 / span 3}
   .p h2{font-family:var(--font-mono);font-size:32px;font-weight:700;line-height:56px}
@@ -94,13 +96,18 @@
   .p p .warn{color:var(--bad)}
   .now{grid-column:1 / -1;margin-top:24px;display:flex;align-items:center;gap:24px;padding:24px 32px;border-style:dashed;box-shadow:none;background:transparent}
   .now p{font-size:26px;color:var(--ink-2)}
+
+  /* mascota: la IA naranja de la web (site/assets/ia), firma de cada diagrama */
+  .mascota{position:absolute;z-index:3;width:auto;pointer-events:none;user-select:none;
+           filter:drop-shadow(0 12px 16px rgba(60,40,10,.16)) drop-shadow(0 2px 3px rgba(60,40,10,.10))}
 </style>
 </head>
 <body>
 <div class="viewport">
   <section class="slide" id="slide">
+    <img class="mascota" src="../../../site/assets/ia/ia_contenta.webp" alt="" aria-hidden="true" style="top:56px;right:96px;height:200px">
     <div class="kicker">Plugins</div>
-    <h1>Seis plugins que vienen de serie</h1>
+    <h1>Cinco plugins que vienen de serie</h1>
     <p class="lede">Se activan al instalar. Cada uno, con su origen.</p>
     <div class="stage" id="stage">
       <svg class="links" id="links" aria-hidden="true"><defs><marker id="arrow-link" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="16" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M2 1.5 L10 6 L2 10.5" fill="none" stroke="var(--link)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></marker><marker id="arrow-acc" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="16" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M2 1.5 L10 6 L2 10.5" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></marker><marker id="arrow-teal" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="16" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M2 1.5 L10 6 L2 10.5" fill="none" stroke="var(--accent-2)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></marker><marker id="arrow-bad" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="16" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M2 1.5 L10 6 L2 10.5" fill="none" stroke="var(--bad)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></marker></defs></svg>
@@ -114,10 +121,9 @@
 
       <div class="card p in" style="--i:3"><span class="ico ink"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 14 4-4" /><path d="M3.34 19a10 10 0 1 1 17.32 0" /></svg></span><h2>context-bar</h2><code class="chip sm">harness-mods</code><p>una barra con cuánto contexto llevas</p></div>
 
-      <div class="card p in" style="--i:4"><span class="ico ink"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z" /><path d="M20 3v4" /><path d="M22 5h-4" /><path d="M4 17v2" /><path d="M5 18H3" /></svg></span><h2>prompt-enhancer</h2><code class="chip sm">harness-mods</code><p>Enhance reescribe tu borrador antes de enviarlo</p></div>
 
-      <div class="card p in" style="--i:5"><span class="ico ink"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0" /><circle cx="12" cy="10" r="3" /></svg></span><h2>where-am-i</h2><code class="chip sm">harness-mods</code><p>resumen vivo encima del prompt; <code>/where</code> da uno largo</p></div>
-      <div class="card now in" style="--i:6"><span class="ico ink"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2v7.527a2 2 0 0 1-.211.896L4.72 20.55a1 1 0 0 0 .9 1.45h12.76a1 1 0 0 0 .9-1.45l-5.069-10.127A2 2 0 0 1 14 9.527V2" /><path d="M8.5 2h7" /><path d="M7 16h10" /></svg></span><p>TDD y depuración ya no son un plugin: son skills del catálogo <code class="chip sm">tdd</code> <code class="chip sm">diagnosing-bugs</code> <code class="chip sm">codebase-design</code></p></div>
+      <div class="card p in" style="--i:4"><span class="ico ink"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0" /><circle cx="12" cy="10" r="3" /></svg></span><h2>where-am-i</h2><code class="chip sm">harness-mods</code><p>resumen vivo encima del prompt; <code>/where</code> da uno largo</p></div>
+      <div class="card now in" style="--i:5"><span class="ico ink"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2v7.527a2 2 0 0 1-.211.896L4.72 20.55a1 1 0 0 0 .9 1.45h12.76a1 1 0 0 0 .9-1.45l-5.069-10.127A2 2 0 0 1 14 9.527V2" /><path d="M8.5 2h7" /><path d="M7 16h10" /></svg></span><p>TDD y depuración ya no son un plugin: son skills del catálogo <code class="chip sm">tdd</code> <code class="chip sm">diagnosing-bugs</code> <code class="chip sm">codebase-design</code></p></div>
     </div>
 
   </section>

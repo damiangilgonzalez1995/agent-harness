@@ -111,11 +111,16 @@
   .tl{display:flex;align-items:center;gap:12px} .tl svg{width:24px;height:24px;flex:none}
   .tl.ok svg{color:#7FC79A} .tl.ko svg{color:#F0A08F}
 
+
+  /* mascota: la IA naranja de la web (site/assets/ia), firma de cada diagrama */
+  .mascota{position:absolute;z-index:3;width:auto;pointer-events:none;user-select:none;
+           filter:drop-shadow(0 12px 16px rgba(60,40,10,.16)) drop-shadow(0 2px 3px rgba(60,40,10,.10))}
 </style>
 </head>
 <body>
 <div class="viewport">
   <section class="slide" id="slide">
+    <img class="mascota" src="../../../site/assets/ia/ia_pensando.webp" alt="" aria-hidden="true" style="top:48px;right:96px;height:200px">
     <div class="kicker">Antes de empezar un proyecto · /overview start</div>
     <h1>Lo que no se decide al principio sale caro después</h1>
     <p class="lede">Lanza <code class="chip">/overview start</code> o di «grill to start» antes de la primera línea de código.</p>

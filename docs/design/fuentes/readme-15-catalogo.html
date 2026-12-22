@@ -95,11 +95,16 @@
   .tile .code{font-weight:700;color:var(--accent);font-size:24px}
   .legend{display:flex;flex-wrap:wrap;gap:8px 32px;margin-top:24px;font-size:24px;color:var(--ink-2)}
   .legend b{color:var(--accent)}
+
+  /* mascota: la IA naranja de la web (site/assets/ia), firma de cada diagrama */
+  .mascota{position:absolute;z-index:3;width:auto;pointer-events:none;user-select:none;
+           filter:drop-shadow(0 12px 16px rgba(60,40,10,.16)) drop-shadow(0 2px 3px rgba(60,40,10,.10))}
 </style>
 </head>
 <body>
 <div class="viewport">
   <section class="slide" id="slide">
+    <img class="mascota" src="../../../site/assets/ia/ia_asustada.webp" alt="" aria-hidden="true" style="top:48px;right:96px;height:216px">
     <div class="kicker">Catálogo</div>
     <h1>327 skills, por dominio</h1>
     <p class="lede">El tamaño de cada baldosa es su número de skills. Cada una se activa sola cuando la tarea encaja.</p>

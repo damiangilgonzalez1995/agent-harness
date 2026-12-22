@@ -102,11 +102,16 @@
   #fix,#ho{flex-direction:column;align-items:flex-start;padding:24px}
   .s.bad{border-color:color-mix(in srgb,var(--bad) 40%,transparent)}
 
+
+  /* mascota: la IA naranja de la web (site/assets/ia), firma de cada diagrama */
+  .mascota{position:absolute;z-index:3;width:auto;pointer-events:none;user-select:none;
+           filter:drop-shadow(0 12px 16px rgba(60,40,10,.16)) drop-shadow(0 2px 3px rgba(60,40,10,.10))}
 </style>
 </head>
 <body>
 <div class="viewport">
   <section class="slide" id="slide">
+    <img class="mascota" src="../../../site/assets/ia/ia_contenta.webp" alt="" aria-hidden="true" style="top:48px;right:96px;height:200px">
     <div class="kicker">Fase 4 · Revisar y cerrar</div>
     <h1>Nada se fusiona sin revisión ni PR</h1>
     <div class="stage" id="stage">

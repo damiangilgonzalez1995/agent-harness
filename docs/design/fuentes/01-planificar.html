@@ -118,11 +118,16 @@
   .hole .it{display:flex;gap:16px;align-items:center}
   .hole .it p{font-size:24px;color:var(--ink-2);margin-top:8px}
 
+
+  /* mascota: la IA naranja de la web (site/assets/ia), firma de cada diagrama */
+  .mascota{position:absolute;z-index:3;width:auto;pointer-events:none;user-select:none;
+           filter:drop-shadow(0 12px 16px rgba(60,40,10,.16)) drop-shadow(0 2px 3px rgba(60,40,10,.10))}
 </style>
 </head>
 <body>
 <div class="viewport">
   <section class="slide" id="slide">
+    <img class="mascota" src="../../../site/assets/ia/ia_pensando.webp" alt="" aria-hidden="true" style="top:40px;right:96px;height:200px">
     <div class="kicker">Fase 1 · Planificar</div>
     <h1>Nadie programa hasta que el qué está claro</h1>
     <div class="stage" id="stage">

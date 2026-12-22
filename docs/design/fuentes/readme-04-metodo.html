@@ -129,11 +129,16 @@
   .always .ico{width:48px;height:48px;border-radius:14px}
   .always .ico svg{width:24px;height:24px}
 
+
+  /* mascota: la IA naranja de la web (site/assets/ia), firma de cada diagrama */
+  .mascota{position:absolute;z-index:3;width:auto;pointer-events:none;user-select:none;
+           filter:drop-shadow(0 12px 16px rgba(60,40,10,.16)) drop-shadow(0 2px 3px rgba(60,40,10,.10))}
 </style>
 </head>
 <body>
 <div class="viewport">
   <section class="slide" id="slide">
+    <img class="mascota" src="../../../site/assets/ia/ia_libreta.webp" alt="" aria-hidden="true" style="top:48px;right:96px;height:200px">
     <div class="kicker">El método</div>
     <h1>La cadena depende del tamaño de la tarea</h1>
     <div class="stage" id="stage">
