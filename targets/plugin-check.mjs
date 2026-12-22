@@ -15,7 +15,8 @@ import { homedir } from 'node:os';
 // `modelo-justo` (selección dinámica de Haiku/Sonnet/Opus) se retiró del harness.
 // `superpowers` también (ADR-002): la cadena de construir la dan `tdd`, `diagnosing-bugs` y las skills del
 // catálogo. El harness ya no lo activa ni pide instalarlo; no toca el plugin que cada persona tenga a nivel usuario.
-export const RETIRED_PLUGINS = Object.freeze(['modelo-justo@harness-mods', 'superpowers@claude-plugins-official']);
+// `prompt-enhancer` (botones Enhance / Send encima del prompt) se retiró del harness.
+export const RETIRED_PLUGINS = Object.freeze(['modelo-justo@harness-mods', 'superpowers@claude-plugins-official', 'prompt-enhancer@harness-mods']);
 
 // Los retirados que este proyecto todavía tiene activados en .claude/settings.json: lo que el próximo
 // install/update va a quitar. Sirve para decírselo a la persona, una vez, en el resumen del update.

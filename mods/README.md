@@ -4,8 +4,7 @@ Mods de Claude Code para probar de uno en uno. No se publican con el paquete npm
 
 | Mod | Origen | Qué hace |
 | --- | --- | --- |
-| `context-bar` | ídem | barra de contexto; `/context-bar` la enciende o apaga |
-| `prompt-enhancer` | propio | botones Enhance / Send; Enhance reescribe el borrador en la caja |
+| `context-bar` | propio | barra de contexto; `/context-bar` la enciende o apaga |
 | `where-am-i` | catálogo (MIT, copiado y revisado) | resumen vivo encima del prompt; `/where` da uno largo |
 
 ## Probar uno (sin instalarlo)
@@ -26,7 +25,7 @@ Dentro de Claude Code, en la terminal:
 
 ```
 /plugin marketplace add damiangilgonzalez1995/rsc-harness
-/plugin install prompt-enhancer@harness-mods
+/plugin install where-am-i@harness-mods
 ```
 
 Elige alcance **User** para tenerlo también en la pestaña Code de la app de escritorio.

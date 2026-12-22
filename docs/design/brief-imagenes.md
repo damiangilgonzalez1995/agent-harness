@@ -428,7 +428,7 @@ La baldosa del catálogo propio va destacada. Cifras contadas en `docs/catalogo.
 
 ### `readme-16-plugins.png` · 1600 × 700
 
-**Plugins que vienen de serie.** Seis tarjetas: nombre, de dónde sale y una línea.
+**Plugins que vienen de serie.** Cinco tarjetas: nombre, de dónde sale y una línea.
 
 | Plugin | Origen | Para qué |
 |---|---|---|
@@ -436,7 +436,6 @@ La baldosa del catálogo propio va destacada. Cifras contadas en `docs/catalogo.
 | `skins` | hellosverre | temas y tarjetas en la terminal, `/skin` |
 | `savvy-progress` | claude-kit | barra de progreso y panel de subagentes |
 | `cache-tax` | karanb192 | mantiene caliente la caché del prompt (gasta tokens) |
-| `prompt-enhancer` | harness-mods | Enhance reescribe el borrador antes de enviarlo |
 | `where-am-i` | harness-mods | resumen vivo encima del prompt; `/where` da uno largo |
 
 ---

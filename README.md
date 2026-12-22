@@ -833,10 +833,10 @@ Hooks que vigilan por ti: recuerdan la cadena, piden confirmación antes de un `
 `git push --force`, paran antes de volver a `main` sin abrir la PR e impiden que el agente lea lo
 que `sweep` archivó en `docs/archive/`.
 
-![Plugins de serie: skins, savvy-progress, cache-tax, context-bar, prompt-enhancer y where-am-i](docs/img/readme/readme-16-plugins.png)
+![Plugins de serie: skins, savvy-progress, cache-tax, context-bar y where-am-i](docs/img/readme/readme-16-plugins.png)
 
-En Claude Code quedan activados `skins`, `savvy-progress`, `context-bar`, `prompt-enhancer`,
-`where-am-i` y `cache-tax` (este mantiene caliente la caché, y eso gasta tokens). Lo que antes daba un plugin para construir (TDD,
+En Claude Code quedan activados `skins`, `savvy-progress`, `context-bar`, `where-am-i` y
+`cache-tax` (este mantiene caliente la caché, y eso gasta tokens). Lo que antes daba un plugin para construir (TDD,
 depuración) son ahora skills del catálogo: `tdd`, `diagnosing-bugs` y `codebase-design`.
 
 > [!IMPORTANT]
@@ -856,7 +856,6 @@ depuración) son ahora skills del catálogo: `tdd`, `diagnosing-bugs` y `codebas
 > claude plugin install savvy-progress@claude-kit --scope user
 > claude plugin install cache-tax@claude-code-mods --scope user
 > claude plugin install context-bar@harness-mods --scope user
-> claude plugin install prompt-enhancer@harness-mods --scope user
 > claude plugin install where-am-i@harness-mods --scope user
 > ```
 >
