@@ -3,7 +3,7 @@ name: presentaciones-web
 description: "Use when building an interactive web presentation: one self-contained HTML deck (Bolt Slides engine, React) that opens with a double click or a shared link, with click-by-click builds, animated diagrams, an animated background and presenter mode, to sell a proposal or to teach a class. NOT an editable .pptx or a PDF (that is `presentations`), NOT the investor fundraising story (that is `pitch-deck`), NOT a written commercial proposal (that is `proposals`), NOT a landing page (that is `diseno-landing`)."
 tags: [presentations, slides, web-deck, bolt-slides, animation]
 recommends: [presentations, pitch-deck, proposals, course-builder, course-storytelling, design, nano-banana, replicate-images]
-profiles: [ui, full]
+profiles: [minimal, core, ui, full]
 origin: damiangil
 ---
 
@@ -57,7 +57,7 @@ En componentes nuevos, solo `var(--…)`, nunca hex directos. Titulares cortos, 
 
 Cada diapositiva de contenido lleva un visual (diagrama, imagen o maqueta); una con solo texto o una rejilla de tarjetas quietas se percibe pobre. Los procesos se cuentan con `<Build>`: cada clic enciende el siguiente paso. Si algo técnico importa (una llamada, un comando), se enseña real: petición, respuesta y resultado, paso a paso. Si se menciona una web o un archivo, un botón `<a href target="_blank">` que lo abra.
 
-Elige un fondo y los diagramas de [references/fondos-y-diagramas.md](references/fondos-y-diagramas.md) (código compilado contra el motor). Hecho cuando el deck monta un componente con `data-fondo` antes de `<Deck>`.
+Elige un fondo y los diagramas de [references/fondos-y-diagramas.md](references/fondos-y-diagramas.md) (código compilado contra el motor). En una clase, cada idea lleva una animación distinta del catálogo de [references/animaciones.md](references/animaciones.md). Hecho cuando el deck monta un componente con `data-fondo` antes de `<Deck>`.
 
 ## Paso 2b. Ilustraciones (opcional)
 
@@ -137,7 +137,7 @@ Corrige y recompila hasta que todo esté en verde.
 
 ## Paso 5. Entregar
 
-Da al usuario la **ruta absoluta completa** de `dist-single/index.html` y cómo se usa: flechas o espacio para avanzar; `G` cuadrícula; `S` miniaturas; `A` anotar; `F` pantalla completa; `P` modo presentador; `H` oculta la interfaz. Para cambios posteriores: editar `src/App.tsx`, recompilar y volver a revisar.
+Da al usuario la **ruta absoluta completa** de `dist-single/index.html` y cómo se usa: flechas o espacio para avanzar; `G` cuadrícula; `S` miniaturas; `A` anotar; `F` pantalla completa; `P` modo presentador; `H` oculta la interfaz. Si el asistente puede publicar artifacts, publícalo además como enlace (es un deck para compartir); si la publicación falla, entrega solo el archivo y dilo. Para cambios posteriores: editar `src/App.tsx`, recompilar y volver a revisar.
 
 ## Limitaciones a comentar si salen
 

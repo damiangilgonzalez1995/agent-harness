@@ -1,7 +1,7 @@
 {
   "version": "1.3.6",
   "counts": {
-    "skills": 327,
+    "skills": 329,
     "agents": 36,
     "commands": 43,
     "fixedCommands": 10
@@ -561,6 +561,30 @@
         "brand-voice",
         "technical-writing",
         "translation-l10n"
+      ],
+      "profiles": [
+        "minimal",
+        "core",
+        "ui",
+        "full"
+      ]
+    },
+    {
+      "id": "buenas-noches",
+      "description": "Use when the user says buenas noches (good night) or wants Claude to build alone, unattended overnight, an already closed plan and spec: checks first, with the user present, that nothing will need asking, then one subagent per task, one-line reports, a log file and nothing irreversible. NOT writing the spec (that is `to-spec`), NOT running tickets with the user around (that is `implement-spec`), NOT a handoff document (that is `handoff`).",
+      "tags": [
+        "unattended",
+        "overnight",
+        "autonomy",
+        "subagents",
+        "orchestration"
+      ],
+      "recommends": [
+        "to-spec",
+        "to-tickets",
+        "implement-spec",
+        "tdd",
+        "handoff"
       ],
       "profiles": [
         "minimal",
@@ -1880,6 +1904,29 @@
         "nextjs"
       ],
       "profiles": []
+    },
+    {
+      "id": "eval-agentes",
+      "description": "Use only when creating or editing an AI agent, its prompts or a multi-agent graph: dataset and DeepEval metrics per node and end to end first, then the prompts, then an overfitting audit by an independent subagent. NOT measuring or gating an unchanged system (that is `agent-eval`), NOT the agent loop or tools (that is `building-agents`), NOT a standalone prompt (that is `prompt-engineering`), NOT skills or CLAUDE.md (that is `writing-for-agents`).",
+      "tags": [
+        "agents",
+        "evals",
+        "deepeval",
+        "prompts",
+        "overfitting",
+        "ai"
+      ],
+      "recommends": [
+        "agent-eval",
+        "building-agents",
+        "prompt-engineering"
+      ],
+      "profiles": [
+        "minimal",
+        "core",
+        "ui",
+        "full"
+      ]
     },
     {
       "id": "expo",
@@ -4254,6 +4301,8 @@
         "replicate-images"
       ],
       "profiles": [
+        "minimal",
+        "core",
         "ui",
         "full"
       ]

@@ -78,7 +78,7 @@ test('a harness whose declaration predates a mandatory skill is reported, not ca
     catalogVersion: '1.2.2', tier: null, optOuts: [],
   });
   const v = divergence({ cwd: d, target: 'claude' });
-  assert.deepEqual(v.floorMissing, ['bro', 'tunel-ngrok', 'hardening', 'no-me-rayes', 'overview', 'sweep', 'redesign', 'pr', 'retro', 'copypasta']);
+  assert.deepEqual(v.floorMissing, ['bro', 'tunel-ngrok', 'hardening', 'no-me-rayes', 'overview', 'sweep', 'redesign', 'pr', 'retro', 'copypasta', 'buenas-noches', 'eval-agentes', 'presentaciones-web']);
 });
 
 test('a harness that already declares the whole floor reports nothing', async () => {
