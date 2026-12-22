@@ -23,12 +23,12 @@ function* ficheros(dir) {
   }
 }
 
-test('la skill existe, es propia y entra en los perfiles de interfaz', () => {
+test('la skill existe, es propia y va en la base (y por tanto en todos los perfiles)', () => {
   assert.ok(existsSync(join(DIR, 'SKILL.md')), 'falta skills/presentaciones-web/SKILL.md');
   const fm = parseFrontmatter(read('skills', 'presentaciones-web', 'SKILL.md'));
   assert.equal(fm.name, 'presentaciones-web');
   assert.equal(fm.origin, 'damiangil');
-  assert.deepEqual([...fm.profiles].sort(), ['full', 'ui']);
+  assert.deepEqual([...fm.profiles].sort(), ['core', 'full', 'minimal', 'ui']);
   assert.ok((fm.tags || []).length >= 1, 'sin tags');
 });
 

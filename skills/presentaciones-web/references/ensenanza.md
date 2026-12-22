@@ -64,6 +64,53 @@ pregunta (6) → bloque 2: ejemplo resuelto, con hueco y ejercicio (2) → pregu
 tarea (7). Con `Chat` o `CodeWindow` se enseña el prompt o la llamada reales y su respuesta, paso a
 paso. `Pricing` y `Team` no aparecen en clase.
 
+Una clase corta (12 a 16 diapositivas) va: portada con la misión → el problema, tal como se nota en
+algo real → mapa de lo que viene → una diapositiva por herramienta o concepto, con una
+diapositiva-pregunta cada 3 o 4 → repaso mezclado → la victoria (qué hacer mañana) → cierre con
+recursos y chuleta.
+
+## Clases para gente que no programa
+
+Cuando la audiencia no es técnica, cada diapositiva tiene que entenderse sola, en lenguaje de todos
+los días, y recordarse al salir. Esto se suma a los siete principios; no los sustituye.
+
+- **Misión en la portada.** Una frase que dice qué podrá hacer el alumno al terminar («Al acabar
+  sabrás pedirle a la IA una web que no parezca de plantilla»). Cada diapositiva sirve a esa frase;
+  la que no sirve, sobra.
+- **En pantalla, poco.** Como mucho un titular y una frase; el resto va en `notes`.
+- **Titular-conclusión en palabras de la calle**: «Chrome mide lo que tarda tu web en un móvil», no
+  el nombre de la herramienta. Cada término técnico que tenga que aparecer se traduce la primera vez
+  («LCP: lo que tarda en verse lo principal») y entra en el glosario de la chuleta; los demás se
+  sustituyen por su traducción.
+- **Comparación cotidiana** cuando la idea es abstracta («una skill es una receta que la IA lee
+  antes de cocinar»).
+- **Datos solo de la fuente o de las pruebas hechas en clase**; si no hay cifra, se enseña el
+  mecanismo.
+- **Diapositiva-pregunta con opciones.** Si el público no se atreve a contestar en voz alta, la
+  pregunta puede llevar tres opciones de la misma longitud (que el formato no delate la buena).
+  Primero se pide la respuesta de memoria y después se enseñan las opciones con `Build`, para que
+  siga siendo recordar y no reconocer (principio 6).
+- **Repaso mezclado** antes del cierre: tres preguntas que mezclan herramientas de bloques
+  distintos (espaciado e intercalado).
+- **Una victoria tangible**: la última diapositiva de contenido da algo para hacer ya, por ejemplo
+  el prompt exacto que copiar. Es la tarea del principio 7.
+- **Chuleta.** Junto al deck va una página imprimible (`chuleta.html`): cada herramienta, para qué
+  sirve y la frase con la que se pide, más el glosario. Las diapositivas enlazan a ella.
+- **Fuente primaria.** Cada herramienta enlaza su repositorio o su documentación oficial con un
+  `<a href target="_blank">`. El vídeo, canal o artículo del que salió la clase no se cita salvo que
+  el usuario lo pida: el deck se sostiene solo.
+- **Preguntar.** El cierre recuerda que cualquier duda se le puede preguntar a la IA, con un ejemplo
+  de pregunta.
+- **Una animación distinta por idea**, elegida del catálogo de
+  [animaciones.md](animaciones.md), con tipo y estilo apuntados en las `notes`.
+- **Bonito antes que completo**: mucho aire, una tipografía de titular con carácter, 2 o 3 colores
+  y contraste alto.
+
+Terminado cuando, además de la revisión del `SKILL.md`: hay una diapositiva-pregunta cada 3 o 4, un
+repaso mezclado antes del cierre, la victoria tangible y la chuleta enlazada; ningún titular lleva
+jerga sin traducir; el deck usa 5 tipos de animación o más, anotados en las notas; y no queda ningún
+nombre de marca, empresa o persona que el usuario no haya pedido.
+
 ## Fuentes
 
 - Sweller, J. (1988). [Cognitive load during problem solving](https://doi.org/10.1207/s15516709cog1202_4). *Cognitive Science*, 12(2).

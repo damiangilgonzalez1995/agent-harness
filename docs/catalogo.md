@@ -1,6 +1,6 @@
 # Catálogo de skills
 
-327 skills, agrupadas por lo que quieres hacer. Cada enlace abre la carpeta de la skill y su
+329 skills, agrupadas por lo que quieres hacer. Cada enlace abre la carpeta de la skill y su
 `SKILL.md`. Ninguna hace falta llamarla a mano: se activa sola cuando la tarea encaja.
 
 Para instalar una: `rsc add <id>`. Para que te recomiende: `rsc consult "lo que quieres hacer"`.
@@ -291,4 +291,6 @@ encargo.
 | [no-me-rayes](../skills/no-me-rayes/) | Obliga a responder en viñetas con emojis: hecho, ahora, bloqueos y resumen. Va en la base. |
 | [overview](../skills/overview/) | Arranca un proyecto con preguntas y comprobaciones senior por rondas (también con «grill to start»), deja un roadmap de qué skill toca en cada momento y luego dice qué zonas piden revisión y qué está revisado con el contenido de hoy. Va en la base. |
 | [copypasta](../skills/copypasta/) | Lista las plantillas del recetario CopyPasta-Kitchen (API, agente, RAG, auth, frontend…) y copia solo la que hace falta, en vez de inventar la estructura. Va en la base. |
+| [buenas-noches](../skills/buenas-noches/) | Dejar a la IA desarrollando sola, de noche, un plan y un spec ya cerrados: comprueba antes que no le faltará nada, delega cada tarea en un subagente y deja el resumen para la mañana. Va en la base. |
+| [eval-agentes](../skills/eval-agentes/) | Al crear o editar un agente de IA: primero el dataset y las métricas (DeepEval) por nodo y de extremo a extremo, luego los prompts y una auditoría contra el sobreajuste. Va en la base. |
 | [ai-act](../skills/ai-act/) | Qué exige el Reglamento europeo de IA a tu producto: rol, nivel de riesgo, obligaciones con fecha, revisión del código por zonas y esqueletos de anexo IV, instrucciones de uso y FRIA. No es asesoría jurídica; tú decides qué se arregla. |

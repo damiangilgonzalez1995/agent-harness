@@ -98,10 +98,10 @@ Empiezas pequeño. El resto se carga bajo demanda: el harness te propone una ski
 la pide, con la evidencia que lo justifica.
 
 ```bash
-rsc install --profile minimal   # la base: orient + suggest + bro + unslop + show-me + eli5 + harness + init + teach + tunel-ngrok + hardening + no-me-rayes + overview + sweep + redesign + pr + retro + copypasta
+rsc install --profile minimal   # la base: orient + suggest + bro + unslop + show-me + eli5 + harness + init + teach + tunel-ngrok + hardening + no-me-rayes + overview + sweep + redesign + pr + retro + copypasta + buenas-noches + eval-agentes + presentaciones-web
 rsc install --profile core      # la base + el método completo + seguridad (security-scan, secure-coding, agent-safety)
 rsc install --profile ui        # core + todo lo de interfaz
-rsc install --profile full      # ui + el resto de dominios (108 de las 327); lo demás, con `rsc add <id>`
+rsc install --profile full      # ui + el resto de dominios (110 de las 329); lo demás, con `rsc add <id>`
 ```
 
 ---
@@ -654,6 +654,9 @@ Si alguna zona está en rojo, sale una sola línea: `overview: 2 zonas en rojo (
 | `eli5` | Explica un tema desde cero, con analogías y sin jerga. |
 | `teach` | Te enseña un concepto a lo largo de varias sesiones. |
 | `hardening` | Auditoría de seguridad antes de publicar. |
+| `buenas-noches` | Te vas a dormir y la IA sigue sola con un plan ya cerrado: antes comprueba contigo que no le falta nada y por la mañana te deja un resumen. |
+| `eval-agentes` | Al crear o cambiar un agente de IA, primero prepara con qué medir si funciona y después toca los prompts. |
+| `presentaciones-web` | Hace una presentación web en un solo HTML, con animaciones por clic, para vender una propuesta o dar una clase. |
 
 **`lector-masivo`**, un agente que va en todos los proyectos: lee ficheros grandes, logs largos o
 carpetas enteras con un modelo barato (Haiku en Claude) y contesta solo a lo que se le pregunta, con
@@ -884,16 +887,16 @@ si el proyecto tiene la skill de su dominio (`codebase-onboarding`, `seo-geo`, `
 fijado a un commit revisado (hace falta Claude Code 2.1.324 o posterior). Un `false` tuyo en `enabledPlugins` se respeta, y
 el aviso de arriba te da el comando para instalarlos.
 
-En cifras: 327 skills, 36 agentes y 43 entradas de comando, para 17 asistentes
+En cifras: 329 skills, 36 agentes y 43 entradas de comando, para 17 asistentes
 (Claude Code, Codex, Cursor, Copilot, Gemini…). Detalle en la [referencia técnica](docs/referencia-tecnica.md).
 
 ---
 
 ## Catálogo
 
-![327 skills por dominio](docs/img/readme/readme-15-catalogo.png)
+![329 skills por dominio](docs/img/readme/readme-15-catalogo.png)
 
-327 skills en 25 dominios: software, negocio, contenido, datos e IA.
+329 skills en 25 dominios: software, negocio, contenido, datos e IA.
 Cada una se activa sola cuando la tarea encaja.
 
 **[Ver el catálogo completo →](docs/catalogo.md)** · [Referencia técnica](docs/referencia-tecnica.md) ·

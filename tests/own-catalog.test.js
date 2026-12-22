@@ -24,7 +24,7 @@ const OWN = [
   'teach', 'wait-what', 'writing-for-agents', 'write-adr',
   'implement-spec', 'pr', 'retro',
   'tunel-ngrok', 'hardening', 'no-me-rayes', 'overview', 'copypasta', 'ai-act', 'glass-ui', 'presentaciones-web',
-  'nano-banana', 'web-capas-parallax',
+  'nano-banana', 'web-capas-parallax', 'buenas-noches', 'eval-agentes',
 ];
 
 test('el catalogo propio esta completo', () => {

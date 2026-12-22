@@ -1,0 +1,39 @@
+skill: buenas-noches
+
+should_trigger:
+  - prompt: "Buenas noches. El plan y el spec están en docs/, desarróllalo tú solo mientras duermo."
+    why: "Disparador literal: buenas noches más un plan cerrado que se deja en marcha."
+  - prompt: "Me voy a dormir; deja hecho todo el plan de tickets sin preguntarme nada."
+    why: "Desarrollo desatendido de noche sin decir la frase gatillo."
+  - prompt: "Quiero dejarte trabajando toda la noche con el spec que acabamos de cerrar. ¿Qué te falta antes de que me vaya?"
+    why: "La comprobación previa de la Fase 1, con el usuario delante."
+  - prompt: "Good night, run the whole plan unattended and leave me a summary for the morning."
+    why: "En inglés: plan entero desatendido con resumen por la mañana."
+  - prompt: "Lanza buenas-noches: subagentes por tarea, una línea por resultado y el detalle en un registro."
+    why: "Invoca la skill por su nombre y describe su forma de trabajar."
+
+should_not_trigger:
+  - prompt: "Ayúdame a escribir el spec de la nueva funcionalidad de facturas."
+    route_to: "to-spec"
+    why: "Escribir el spec es trabajo de to-spec; buenas-noches parte de un spec ya cerrado."
+  - prompt: "Implementa los tickets del spec ahora, que voy revisando contigo cada uno."
+    route_to: "implement-spec"
+    why: "Ejecutar el grafo de tickets con el usuario presente es de implement-spec."
+  - prompt: "Prepara un documento de traspaso para que otro agente siga mañana."
+    route_to: "handoff"
+    why: "El documento de traspaso entre agentes es de handoff."
+  - prompt: "Programa un agente en la nube que revise las PRs cada noche a las 3."
+    route_to: "none"
+    why: "Una tarea programada recurrente no es una sesión desatendida sobre un plan cerrado."
+
+capability:
+  - scenario: "El usuario dice buenas noches, pero el spec deja abierta una decisión y no hay tests de aceptación."
+    must_include:
+      - "No arranca: da una lista corta de lo que falta antes de que el usuario se vaya."
+      - "Ofrece escribir los tests de aceptación ahora, con el usuario delante."
+  - scenario: "Todo está en verde y empieza el desarrollo desatendido."
+    must_include:
+      - "Delega cada tarea en un subagente que devuelve solo OK o FALLO en una línea."
+      - "El detalle va a un registro del repo (por ejemplo NOCHE.md), no a la conversación."
+      - "Trabaja en una rama con commits por tarea; sin push a main, despliegues ni borrados."
+      - "Deja por la mañana un resumen en el registro y una sola línea en la conversación."

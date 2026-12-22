@@ -1,0 +1,39 @@
+skill: eval-agentes
+
+should_trigger:
+  - prompt: "Vamos a crear un agente de soporte con LangGraph: un nodo clasifica, otro busca en la base de conocimiento y otro responde."
+    why: "Crear un grafo de agentes: la evaluación por nodo va antes que los prompts."
+  - prompt: "Cambia el system prompt del agente de ventas para que deje de inventar precios."
+    why: "Editar el prompt de un agente existente: primero dataset y métricas, luego el cambio."
+  - prompt: "Añade un nodo de verificación al grafo de agentes que ya tenemos."
+    why: "Editar un grafo de agentes cambia su comportamiento y debe pasar por la evaluación."
+  - prompt: "Build me a research agent that plans, searches and writes a report."
+    why: "En inglés: crear un agente de IA desde cero."
+  - prompt: "Reescribe los prompts de los nodos del agente; los resultados en producción han empeorado."
+    why: "Editar los prompts de nodo de un agente, con riesgo de sobreajuste."
+
+should_not_trigger:
+  - prompt: "Nuestro juez LLM le pone un 9 a todo; arréglame la rúbrica y monta el gate de CI."
+    route_to: "agent-eval"
+    why: "Calibrar el juez y el gate de regresión de un sistema que no se está cambiando es de agent-eval."
+  - prompt: "Implementa el registro de herramientas y el bucle de llamadas del asistente."
+    route_to: "building-agents"
+    why: "La fontanería del agente (bucle, herramientas) es de building-agents."
+  - prompt: "Edita la skill de code-review para que revise también los tests."
+    route_to: "writing-for-agents"
+    why: "Editar una skill o un CLAUDE.md no es construir un agente de IA."
+  - prompt: "Haz que este prompt de extracción devuelva siempre el mismo JSON."
+    route_to: "prompt-engineering"
+    why: "Un prompt suelto, fuera de un agente, es de prompt-engineering."
+  - prompt: "Añade un endpoint para exportar facturas a CSV."
+    route_to: "none"
+    why: "Código normal sin agentes de IA: esta skill no debe saltar."
+
+capability:
+  - scenario: "El usuario pide crear un grafo de agentes de tres nodos."
+    must_include:
+      - "Antes de escribir prompts, deja escrito el mapa de nodos y crea un dataset por nodo y de extremo a extremo que el usuario valida."
+      - "Separa un conjunto de desarrollo y uno de test reservado."
+      - "Define métricas DeepEval por nodo y del grafo, con umbrales acordados con el usuario."
+      - "No mete ejemplos one-shot ni few-shot en los prompts salvo que el usuario lo pida."
+      - "Antes de evaluar, un subagente independiente audita los prompts contra el dataset buscando sobreajuste."
