@@ -59,7 +59,7 @@ Portada. Título grande y una frase.
 
 - Título: **harness**
 - Frase: *Tú decides qué construir. El harness le da a tu agente el método, la memoria y los reflejos.*
-- Pie pequeño: `npx @damiangilgonzalez/harness@latest` · Claude Code · 327 skills · 36 agentes
+- Pie pequeño: `npx @damiangilgonzalez/harness@latest` · Claude Code · 329 skills · 36 agentes
 - Visual: un agente (un cursor o un pequeño robot de línea) dentro de un arnés de escalada hecho de
   cinco cintas de colores, una por pieza: memoria, herramientas, conocimiento, reglas y método.
 
@@ -75,7 +75,7 @@ ejemplo en mono.
 | Pieza | Línea | Ejemplo |
 |---|---|---|
 | Memoria | Recuerda el proyecto entre sesiones | `docs/wiki/` · diario de sesión |
-| Conocimiento | Sabe el oficio de cada tarea | 327 skills · 36 agentes |
+| Conocimiento | Sabe el oficio de cada tarea | 329 skills · 36 agentes |
 | Método | Una cadena fija para construir | `grill-with-docs` → `implement` |
 | Reglas | Reflejos que evitan desastres | hooks: gate, `danger-guard` |
 | Herramientas | Brazos para tocar tu mundo | plugins y MCP |
@@ -252,11 +252,11 @@ tu-proyecto/
 
 **Cuatro perfiles, uno dentro de otro.** Círculos concéntricos con la cifra grande en cada anillo:
 
-- `minimal` · **18** skills: la base (`orient`, `suggest`, `overview`, `pr`, `sweep`, `init`…)
-- `core` · **49**: más el método completo y seguridad
-- `ui` · **89**: más todo lo de interfaz
-- `full` · **108**: más juegos, automatización y extras
-- fuera de los perfiles, el resto del catálogo (**327** en total) llega bajo demanda
+- `minimal` · **21** skills: la base (`orient`, `suggest`, `overview`, `pr`, `sweep`, `init`…)
+- `core` · **52**: más el método completo y seguridad
+- `ui` · **91**: más todo lo de interfaz
+- `full` · **110**: más juegos, automatización y extras
+- fuera de los perfiles, el resto del catálogo (**329** en total) llega bajo demanda
 
 Nota: *Empiezas pequeño. El harness te propone una skill cuando la tarea la pide.*
 
@@ -394,7 +394,7 @@ Al lado, tres síntomas que lo justifican: *el hook se ejecuta dos veces*, *una 
 
 ### `readme-15-catalogo.png` · 1600 × 1100
 
-**327 skills, por dominio.** Treemap o mosaico de baldosas, con el tamaño proporcional a la cifra.
+**329 skills, por dominio.** Treemap o mosaico de baldosas, con el tamaño proporcional a la cifra.
 La baldosa del catálogo propio va destacada. Cifras contadas en `docs/catalogo.md`.
 
 | Dominio | Skills |
