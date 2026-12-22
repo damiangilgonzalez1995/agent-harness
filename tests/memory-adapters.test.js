@@ -10,7 +10,7 @@ try { adapters = await import('../targets/memory.js'); } catch { /* RED: adapter
 
 const git = (cwd, args) => execFileSync('git', args, { cwd, encoding: 'utf8' }).trim();
 function repo() {
-  const cwd = mkdtempSync(join(tmpdir(), 'rsc-memory-adapter-'));
+  const cwd = mkdtempSync(join(tmpdir(), 'agent-harness-memory-adapter-'));
   git(cwd, ['init', '-q']);
   git(cwd, ['config', 'user.name', 'Test']);
   git(cwd, ['config', 'user.email', 'test@example.test']);
@@ -94,12 +94,12 @@ test('the command adapter consumes native stdin and emits only target-native JSO
   }
 });
 
-// A container harness (the directory holding `.rsc.json`) governs child repos that have no harness of
+// A container harness (the directory holding `.agent-harness.json`) governs child repos that have no harness of
 // their own. The hook payload's `cwd` is wherever the tool call happened to run — inside a child, often —
 // and that is not the project's identity. Anchoring the journal there scatters memory across children.
 function containerWithChild({ childHarness = false } = {}) {
   const container = repo();
-  writeFileSync(join(container, '.rsc.json'), JSON.stringify({ version: 1, targets: ['claude'], skills: [] }));
+  writeFileSync(join(container, '.agent-harness.json'), JSON.stringify({ version: 1, targets: ['claude'], skills: [] }));
   const child = join(container, 'child');
   execFileSync('git', ['init', '-q', child]);
   git(child, ['config', 'user.name', 'Test']);
@@ -107,10 +107,10 @@ function containerWithChild({ childHarness = false } = {}) {
   writeFileSync(join(child, 'file.txt'), 'child\n');
   git(child, ['add', 'file.txt']);
   git(child, ['commit', '-qm', 'child initial']);
-  if (childHarness) writeFileSync(join(child, '.rsc.json'), JSON.stringify({ version: 1, targets: ['claude'], skills: [] }));
+  if (childHarness) writeFileSync(join(child, '.agent-harness.json'), JSON.stringify({ version: 1, targets: ['claude'], skills: [] }));
   return { container, child };
 }
-const anchorAt = (root, id) => join(root, '.rsc', 'memory', 'anchors', `claude--${id}.json`);
+const anchorAt = (root, id) => join(root, '.agent-harness', 'memory', 'anchors', `claude--${id}.json`);
 
 test('a tool call inside a child repo anchors memory in the nearest harness, not in the child', () => {
   const { container, child } = containerWithChild();
@@ -118,10 +118,10 @@ test('a tool call inside a child repo anchors memory in the nearest harness, not
   const result = adapters.handleLifecycle({ target: 'claude', event: 'start', native: { session_id: id, cwd: child } });
   assert.equal(result.degraded, false, result.error);
   assert.ok(existsSync(anchorAt(container, id)), 'anchor belongs to the harness that owns the session');
-  assert.ok(!existsSync(join(child, '.rsc')), 'nothing is written into a child that has no harness');
+  assert.ok(!existsSync(join(child, '.agent-harness')), 'nothing is written into a child that has no harness');
 });
 
-test('a child with its own .rsc.json is its own project — the nearest harness wins', () => {
+test('a child with its own .agent-harness.json is its own project — the nearest harness wins', () => {
   const { container, child } = containerWithChild({ childHarness: true });
   const id = 'child-has-own-harness';
   adapters.handleLifecycle({ target: 'claude', event: 'start', native: { session_id: id, cwd: child } });
@@ -129,7 +129,7 @@ test('a child with its own .rsc.json is its own project — the nearest harness 
   assert.ok(!existsSync(anchorAt(container, id)), 'the container is not consulted past a nearer harness');
 });
 
-test('with no .rsc.json anywhere above, the payload cwd is still the project (unchanged behaviour)', () => {
+test('with no .agent-harness.json anywhere above, the payload cwd is still the project (unchanged behaviour)', () => {
   const cwd = repo();
   const id = 'no-harness-anywhere';
   adapters.handleLifecycle({ target: 'claude', event: 'start', native: { session_id: id, cwd } });

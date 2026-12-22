@@ -48,13 +48,13 @@ function fakeFetch(routes) {
 const okRoutes = (files = FILES, entry = entryFor(files)) => Object.fromEntries(Object.entries(files).map(([f, body]) => [urlOf(f, entry), body]));
 
 function sandbox() {
-  const root = mkdtempSync(join(tmpdir(), 'rsc-external-fetch-'));
-  return { root, dest: join(root, '.rsc', 'skills', 'ejemplo') };
+  const root = mkdtempSync(join(tmpdir(), 'agent-harness-external-fetch-'));
+  return { root, dest: join(root, '.agent-harness', 'skills', 'ejemplo') };
 }
 
 const leftovers = (root) => {
-  // Cualquier cosa en .rsc/skills que no sea la propia skill es una carpeta temporal que se quedó.
-  const dir = join(root, '.rsc', 'skills');
+  // Cualquier cosa en .agent-harness/skills que no sea la propia skill es una carpeta temporal que se quedó.
+  const dir = join(root, '.agent-harness', 'skills');
   return existsSync(dir) ? readdirSync(dir).filter((n) => n !== 'ejemplo') : [];
 };
 
@@ -223,7 +223,7 @@ test('revalida en ejecución las rutas: nada escapa de dest ni se pide por red',
     const r = await fetchExternalSkill({ entry, dest, fetchImpl });
     assert.equal(r.ok, false, `ruta "${path}" tiene que rechazarse`);
     assert.equal(fetchImpl.calls.length, 0, `con la ruta "${path}" no se llama a fetch`);
-    assert.equal(existsSync(join(root, '.rsc', 'fuera.md')), false);
+    assert.equal(existsSync(join(root, '.agent-harness', 'fuera.md')), false);
     assert.equal(existsSync(dest), false);
   }
 });

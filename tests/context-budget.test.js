@@ -21,16 +21,16 @@ function snapshot(root) {
 function wireStubScope(root, version = '0.2.0') {
   mkdirSync(join(root, '.claude'), { recursive: true });
   writeFileSync(join(root, '.claude/settings.json'), JSON.stringify({
-    hooks: { SessionStart: [{ hooks: [{ type: 'command', command: `node "${root}/.rsc/session-start.mjs"` }] }] },
+    hooks: { SessionStart: [{ hooks: [{ type: 'command', command: `node "${root}/.agent-harness/session-start.mjs"` }] }] },
   }));
-  mkdirSync(join(root, '.rsc/skills/suggest'), { recursive: true });
-  writeFileSync(join(root, '.rsc/.version'), `${version}\n`);
-  writeFileSync(join(root, '.rsc/skills/suggest/SKILL.md'), 'x'.repeat(5000));
+  mkdirSync(join(root, '.agent-harness/skills/suggest'), { recursive: true });
+  writeFileSync(join(root, '.agent-harness/.version'), `${version}\n`);
+  writeFileSync(join(root, '.agent-harness/skills/suggest/SKILL.md'), 'x'.repeat(5000));
 }
 
 test('contextBudget reports the four figures for an installed project', async () => {
-  const cwd = mkdtempSync(join(tmpdir(), 'rsc-cb-'));
-  const home = mkdtempSync(join(tmpdir(), 'rsc-cb-home-'));
+  const cwd = mkdtempSync(join(tmpdir(), 'agent-harness-cb-'));
+  const home = mkdtempSync(join(tmpdir(), 'agent-harness-cb-home-'));
   await applyInstall({ skillIds: ['suggest', 'fastapi'], target: 'claude', cwd });
 
   const budget = contextBudget({ target: 'claude', home, cwd });
@@ -44,8 +44,8 @@ test('contextBudget reports the four figures for an installed project', async ()
 });
 
 test('contextBudget flags duplicate wiring across scopes, with the action', async () => {
-  const cwd = mkdtempSync(join(tmpdir(), 'rsc-cb-dup-'));
-  const home = mkdtempSync(join(tmpdir(), 'rsc-cb-home-'));
+  const cwd = mkdtempSync(join(tmpdir(), 'agent-harness-cb-dup-'));
+  const home = mkdtempSync(join(tmpdir(), 'agent-harness-cb-home-'));
   await applyInstall({ skillIds: ['suggest'], target: 'claude', cwd });
   wireStubScope(home);
 
@@ -58,8 +58,8 @@ test('contextBudget flags duplicate wiring across scopes, with the action', asyn
 });
 
 test('contextBudget reports no duplication finding for a single scope', async () => {
-  const cwd = mkdtempSync(join(tmpdir(), 'rsc-cb-single-'));
-  const home = mkdtempSync(join(tmpdir(), 'rsc-cb-home-'));
+  const cwd = mkdtempSync(join(tmpdir(), 'agent-harness-cb-single-'));
+  const home = mkdtempSync(join(tmpdir(), 'agent-harness-cb-home-'));
   await applyInstall({ skillIds: ['suggest'], target: 'claude', cwd });
 
   const budget = contextBudget({ target: 'claude', home, cwd });
@@ -69,8 +69,8 @@ test('contextBudget reports no duplication finding for a single scope', async ()
 });
 
 test('contextBudget marks an unreadable scope unknown and still delivers the rest', async () => {
-  const cwd = mkdtempSync(join(tmpdir(), 'rsc-cb-bad-'));
-  const home = mkdtempSync(join(tmpdir(), 'rsc-cb-home-'));
+  const cwd = mkdtempSync(join(tmpdir(), 'agent-harness-cb-bad-'));
+  const home = mkdtempSync(join(tmpdir(), 'agent-harness-cb-home-'));
   await applyInstall({ skillIds: ['suggest'], target: 'claude', cwd });
   mkdirSync(join(home, '.claude'), { recursive: true });
   writeFileSync(join(home, '.claude/settings.json'), '{ this is not json');
@@ -82,8 +82,8 @@ test('contextBudget marks an unreadable scope unknown and still delivers the res
 });
 
 test('contextBudget never mutates the project', async () => {
-  const cwd = mkdtempSync(join(tmpdir(), 'rsc-cb-ro-'));
-  const home = mkdtempSync(join(tmpdir(), 'rsc-cb-home-'));
+  const cwd = mkdtempSync(join(tmpdir(), 'agent-harness-cb-ro-'));
+  const home = mkdtempSync(join(tmpdir(), 'agent-harness-cb-home-'));
   await applyInstall({ skillIds: ['suggest'], target: 'claude', cwd });
 
   const before = snapshot(cwd);
@@ -93,8 +93,8 @@ test('contextBudget never mutates the project', async () => {
 });
 
 test('contextBudget says what does not apply on a hookless target', async () => {
-  const cwd = mkdtempSync(join(tmpdir(), 'rsc-cb-md-'));
-  const home = mkdtempSync(join(tmpdir(), 'rsc-cb-home-'));
+  const cwd = mkdtempSync(join(tmpdir(), 'agent-harness-cb-md-'));
+  const home = mkdtempSync(join(tmpdir(), 'agent-harness-cb-home-'));
   await applyInstall({ skillIds: ['suggest'], target: 'codex', cwd });
 
   const budget = contextBudget({ target: 'codex', home, cwd });

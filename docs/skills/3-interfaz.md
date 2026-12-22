@@ -35,7 +35,7 @@ critica y audita a ciegas.
 
 **El harness te lo recuerda solo:** al iniciar sesión en un proyecto de front sin `PRODUCT.md`, el
 agente te ofrece `/impeccable init` una vez (si dices que no, no insiste). Se apaga con
-`.rsc/.no-stack-hints`.
+`.agent-harness/.no-stack-hints`.
 
 **Instalarla:** `npx impeccable install` (te pregunta si por proyecto o global; luego recarga y
 ejecuta `/impeccable init`). No viene dentro del catálogo a propósito: trae su propio motor y sus
@@ -91,8 +91,8 @@ tú. Hasta que lo hagas, el harness te lo ofrece al iniciar sesión en un proyec
 | «Enséñame heros, pricings o footers buenos» | Busca por sección |
 | `/redesign` | La galería basa sus tres direcciones en webs de Inspo |
 
-**Cómo apagar el aviso:** si dices que no cuando te lo ofrece, el agente crea `.rsc/.no-inspo` y
-no vuelve a preguntar en ese proyecto. `.rsc/.no-stack-hints` apaga todos los avisos de stack.
+**Cómo apagar el aviso:** si dices que no cuando te lo ofrece, el agente crea `.agent-harness/.no-inspo` y
+no vuelve a preguntar en ese proyecto. `.agent-harness/.no-stack-hints` apaga todos los avisos de stack.
 
 ### Sin diseño propio: la colección DESIGN.md de marcas reales
 
@@ -103,7 +103,7 @@ comprobando su hash.
 
 ```bash
 npx @damiangilgonzalez/agent-harness design-md list --filtro "dev tool"   # qué hay, sin red
-npx @damiangilgonzalez/agent-harness design-md get linear.app             # lo baja a .rsc/design-md/
+npx @damiangilgonzalez/agent-harness design-md get linear.app             # lo baja a .agent-harness/design-md/
 npx @damiangilgonzalez/agent-harness design-md check linear.app           # mide el contraste: ok, falla o ilegible
 ```
 

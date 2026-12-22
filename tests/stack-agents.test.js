@@ -91,7 +91,7 @@ test('Go, C++ and Python source receipts are dated and primary', () => {
 test('a requested stack agent renders natively with its declared tools on all 8 targets', () => {
   assert.equal(typeof agents.writeAgents, 'function');
   for (const target of agents.AGENT_TARGET_IDS) {
-    const cwd = mkdtempSync(join(tmpdir(), `rsc-stack-${target}-`));
+    const cwd = mkdtempSync(join(tmpdir(), `agent-harness-stack-${target}-`));
     const written = agents.writeAgents(target, cwd, 'balanced', ['go-reviewer']);
     assert.equal(written.length, 1, target);
     const path = agents.agentPath(target, cwd, 'go-reviewer');
@@ -174,7 +174,7 @@ test('el cuerpo apunta a las skills y no copia ninguna regla de las mejor-*', ()
 
 test('frontend-reviewer se escribe en los 8 destinos con read, search y shell, sin edit', () => {
   for (const target of agents.AGENT_TARGET_IDS) {
-    const cwd = mkdtempSync(join(tmpdir(), `rsc-ui-${target}-`));
+    const cwd = mkdtempSync(join(tmpdir(), `agent-harness-ui-${target}-`));
     agents.writeAgents(target, cwd, 'balanced', ['frontend-reviewer']);
     const path = agents.agentPath(target, cwd, 'frontend-reviewer');
     assert.ok(existsSync(path), `${target}: frontend-reviewer`);

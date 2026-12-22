@@ -124,11 +124,11 @@ footer{margin-top:120px;padding-top:32px;border-top:1px solid var(--line);color:
           <div class="col" style="gap:24px">
             <div class="node" id="l1" data-to="l4" style="--i:0;width:760px;height:176px">
               <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><line x1="6" x2="6" y1="3" y2="15"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/></svg></span>
-              <div class="tx"><h4>Diario de sesión</h4><p>Qué ficheros y commits. Lo escriben los hooks solos.</p><span class="ev">.rsc/memory/sessions/</span></div>
+              <div class="tx"><h4>Diario de sesión</h4><p>Qué ficheros y commits. Lo escriben los hooks solos.</p><span class="ev">.agent-harness/memory/sessions/</span></div>
             </div>
             <div class="node hero" id="l2" data-to="l4" style="--i:1;width:760px;height:176px">
               <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg></span>
-              <div class="tx"><h4>Lecciones aprobadas</h4><p>Qué aprendiste. Solo entra lo que tú apruebas.</p><span class="ev">.rsc/memory/lessons/</span></div>
+              <div class="tx"><h4>Lecciones aprobadas</h4><p>Qué aprendiste. Solo entra lo que tú apruebas.</p><span class="ev">.agent-harness/memory/lessons/</span></div>
             </div>
             <div class="node" id="l3" data-to="l4" style="--i:2;width:760px;height:176px">
               <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></svg></span>
@@ -162,7 +162,7 @@ footer{margin-top:120px;padding-top:32px;border-top:1px solid var(--line);color:
   <ol class="rail">
     <li class="pt k-you"><span class="dot"></span><button><span class="t">Abres Claude Code en <code>feat/busqueda</code><span class="s">Primera sesión en esta rama: no hay nada que recordar.</span></span><span class="tag">tú</span><span class="chev">▶</span></button>
       <div class="body"><p><code>session-start.mjs</code> mete el método (el gate y la brújula). El hook de memoria no encuentra notas de esta rama, así que solo hace una foto de git: rama, último commit y ficheros sucios. Con ella sabrá después qué cambió en esta sesión.</p>
-      <h5>Se escribe</h5><pre>.rsc/memory/anchors/claude--a1b2.json</pre></div></li>
+      <h5>Se escribe</h5><pre>.agent-harness/memory/anchors/claude--a1b2.json</pre></div></li>
 
     <li class="pt k-you"><span class="dot"></span><button><span class="t">«Quiero búsqueda semántica sobre los vídeos»<span class="s">Una feature nueva, y grande.</span></span><span class="tag">tú</span><span class="chev">▶</span></button>
       <div class="body"><p>Antes de que el agente lea tu mensaje, <code>userprompt-gate.mjs</code> le pone delante la cadena por tamaño. Esto es un trozo del texto real:</p>
@@ -189,7 +189,7 @@ En ambas: cada decision dificil de revertir va a `write-adr`, en docs/adr/.</pre
 
     <li class="pt k-disk"><span class="dot"></span><button><span class="t">La nota de sesión se escribe<span class="s">Hubo edición y commit: ahora sí hay algo que apuntar.</span></span><span class="tag">disco</span><span class="chev">▶</span></button>
       <div class="body"><p>Tras cada edición o comando (<code>PostToolUse</code>) y al final de cada turno (<code>Stop</code>), el hook compara con la foto inicial.</p>
-      <h5>Se escribe</h5><pre>.rsc/memory/sessions/claude--a1b2.json
+      <h5>Se escribe</h5><pre>.agent-harness/memory/sessions/claude--a1b2.json
 { "branch": "feat/busqueda",
   "files": ["docs/adr/ADR-003-busqueda-con-pgvector.md"],
   "commits": ["c71e09a"], "editCount": 1 }</pre></div></li>
@@ -223,7 +223,7 @@ files: docs/adr/ADR-003-busqueda-con-pgvector.md</pre></div></li>
 
     <li class="pt big k-mem"><span class="dot"></span><button><span class="t"><code>/learn</code>: guardas la lección<span class="s">Una frase que ahorra veinte minutos la próxima vez.</span></span><span class="tag">memoria</span><span class="chev">▶</span></button>
       <div class="body"><p>El agente propone la lección y te pide aprobarla. Solo con tu sí se guarda. Al abrir cualquier sesión del proyecto, en cualquier rama, entran hasta cinco lecciones aprobadas con confianza de 0,7 o más.</p>
-      <h5>Se escribe</h5><pre>.rsc/memory/lessons/2d65.json
+      <h5>Se escribe</h5><pre>.agent-harness/memory/lessons/2d65.json
 { "text": "Los tests de aurora necesitan AURORA_MODE=mock; sin la variable fallan por falta de API key",
   "evidence": "sesión del martes, pytest falló sin ella",
   "confidence": 0.9, "scope": "project" }</pre></div></li>
@@ -271,12 +271,12 @@ approved lesson (0.9): Los tests de aurora necesitan AURORA_MODE=mock; sin la va
   <div class="wrap"><table class="tbl">
     <thead><tr><th>Fichero</th><th>Quién lo escribe</th><th>Qué guarda</th><th>Cuándo se lee</th></tr></thead>
     <tbody>
-      <tr><td><code>.rsc/memory/anchors/*.json</code></td><td>Hook, al abrir</td><td>La foto inicial de git</td><td>Durante la sesión, para saber qué cambió</td></tr>
-      <tr><td><code>.rsc/memory/sessions/*.json</code></td><td>Hook, si hubo trabajo</td><td>Rama, commit, ficheros y commits de la sesión</td><td>Al abrir la siguiente en la misma rama; en otra, como «cercana»</td></tr>
-      <tr><td><code>.rsc/memory/lessons/*.json</code></td><td>Tú, con <code>/learn</code>, al aprobar</td><td>Una frase con evidencia y confianza</td><td>Al abrir cualquier sesión del proyecto (hasta 5, confianza ≥ 0,7)</td></tr>
+      <tr><td><code>.agent-harness/memory/anchors/*.json</code></td><td>Hook, al abrir</td><td>La foto inicial de git</td><td>Durante la sesión, para saber qué cambió</td></tr>
+      <tr><td><code>.agent-harness/memory/sessions/*.json</code></td><td>Hook, si hubo trabajo</td><td>Rama, commit, ficheros y commits de la sesión</td><td>Al abrir la siguiente en la misma rama; en otra, como «cercana»</td></tr>
+      <tr><td><code>.agent-harness/memory/lessons/*.json</code></td><td>Tú, con <code>/learn</code>, al aprobar</td><td>Una frase con evidencia y confianza</td><td>Al abrir cualquier sesión del proyecto (hasta 5, confianza ≥ 0,7)</td></tr>
       <tr><td><code>docs/adr/*.md</code></td><td>El agente, con <code>write-adr</code></td><td>Decisiones difíciles de revertir, con lo descartado</td><td>Cuando alguien pregunta por qué algo es así</td></tr>
       <tr><td><code>docs/raw/worklog/*.md</code></td><td>El agente, cuando el hook de cierre se lo pide</td><td>Qué se hizo, por qué y el siguiente paso</td><td>Cuando se abre; no se inyecta solo</td></tr>
-      <tr><td><code>docs/wiki/</code></td><td>El agente, cuando dices «recuerda que…»</td><td>Lo que el proyecto sabe</td><td>Cuando hace falta; viaja al equipo por <code>rsc/knowledge</code></td></tr>
+      <tr><td><code>docs/wiki/</code></td><td>El agente, cuando dices «recuerda que…»</td><td>Lo que el proyecto sabe</td><td>Cuando hace falta; viaja al equipo por <code>agent-harness/knowledge</code></td></tr>
       <tr><td><code>docs/overview/overview.json</code></td><td><code>/overview start</code> y las revisiones</td><td>Respuestas del arranque, zonas y roadmap</td><td>Al abrir, para avisar del hito que toca</td></tr>
       <tr><td><code>docs/wiki/harness/user-profile.md</code></td><td>El instalador, y el agente si pides «explícame menos»</td><td>Tu nivel técnico y cuánto acompañamiento quieres</td><td>Al abrir, para calibrar la brújula</td></tr>
     </tbody>

@@ -10,12 +10,12 @@ import { divergence } from '../scripts/lib/divergence.js';
 import { writeManifest } from '../scripts/lib/manifest-file.js';
 
 function repo() {
-  const d = mkdtempSync(join(tmpdir(), 'rsc-share-'));
+  const d = mkdtempSync(join(tmpdir(), 'agent-harness-share-'));
   execFileSync('git', ['init', '-q'], { cwd: d });
   return d;
 }
-// Ask git, never reason about the pattern: `.rsc/` does not match `.rsc.json` today,
-// but a user's own `.rsc*` would, and a rule we merely believe is not a rule.
+// Ask git, never reason about the pattern: `.agent-harness/` does not match `.agent-harness.json` today,
+// but a user's own `.agent-harness*` would, and a rule we merely believe is not a rule.
 function ignored(d, path) {
   try { execFileSync('git', ['check-ignore', '-q', path], { cwd: d }); return true; }
   catch { return false; }
@@ -25,8 +25,8 @@ test('the manifest is never excluded from git', async () => {
   const d = repo();
   await applyInstall({ skillIds: ['orient'], target: 'claude', home: d, cwd: d });
   ignoreLocalState(d);
-  assert.equal(ignored(d, '.rsc.json'), false);
-  assert.equal(ignored(d, '.rsc/'), true, 'machine state still stays out');
+  assert.equal(ignored(d, '.agent-harness.json'), false);
+  assert.equal(ignored(d, '.agent-harness/'), true, 'machine state still stays out');
 });
 
 test('a hand-written skill in the shared directory keeps its place in git', async () => {
@@ -36,7 +36,7 @@ test('a hand-written skill in the shared directory keeps its place in git', asyn
   await applyInstall({ skillIds: ['orient'], target: 'claude', home: d, cwd: d });
   ignoreLocalState(d, 'claude');
   assert.equal(ignored(d, '.claude/skills/mi-skill/SKILL.md'), false, 'their work must stay versioned');
-  assert.equal(ignored(d, '.claude/skills/orient'), true, 'what rsc manages does not');
+  assert.equal(ignored(d, '.claude/skills/orient'), true, 'what agent-harness manages does not');
 });
 
 test('the ignore file is only ever appended to — never reordered', async () => {
@@ -58,7 +58,7 @@ test('a hand-written skill sharing a catalog name is named before anything is ov
   assert.deepEqual(collisions({ cwd: d, target: 'claude', skillIds: ['orient', 'bro'] }), ['orient']);
 });
 
-test('an rsc-managed skill is not a collision — it is ours to replace', async () => {
+test('an agent-harness-managed skill is not a collision — it is ours to replace', async () => {
   const d = repo();
   await applyInstall({ skillIds: ['orient'], target: 'claude', home: d, cwd: d });
   assert.deepEqual(collisions({ cwd: d, target: 'claude', skillIds: ['orient'] }), []);
@@ -80,7 +80,7 @@ test('a declared own-skill absent from the repo is reported, and never written',
   writeManifest(d, { targets: ['claude'], skills: ['orient'], ownSkills: ['nuestra'], catalogVersion: '1', tier: null, optOuts: [] });
   const v = divergence({ cwd: d, target: 'claude' });
   assert.deepEqual(v.ownMissing, ['nuestra']);
-  assert.deepEqual(v.missing, [], 'an own-skill is not something rsc can install');
+  assert.deepEqual(v.missing, [], 'an own-skill is not something agent-harness can install');
 });
 
 test('an undeclared hand-written skill is not a divergence at all', async () => {
@@ -120,7 +120,7 @@ test('sync still prefers what is installed when there is no manifest', async () 
   const { syncInstalled } = await import('../scripts/install-apply.js');
   const d = repo();
   await applyInstall({ skillIds: ['orient'], target: 'claude', home: d, cwd: d });
-  rmSync(join(d, '.rsc.json'));
+  rmSync(join(d, '.agent-harness.json'));
   const r = await syncInstalled({ target: 'claude', home: d, cwd: d });
   assert.ok(r.synced.includes('orient'));
 });

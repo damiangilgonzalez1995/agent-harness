@@ -78,7 +78,7 @@ test('el modo rápido sigue sin detectar endpoints ni escribir historia', () => 
   const state = scan({ root, fast: true });
   assert.deepEqual(zone(state, 'api-endpoints').uncoveredEndpoints, []);
   assert.equal(state.kpis.uncoveredEndpoints, 0);
-  assert.throws(() => readFileSync(join(root, '.rsc', 'overview', 'history.json')));
+  assert.throws(() => readFileSync(join(root, '.agent-harness', 'overview', 'history.json')));
 });
 
 test('la historia guarda una entrada por semana ISO y no la duplica al volver a ejecutar', () => {
@@ -86,7 +86,7 @@ test('la historia guarda una entrada por semana ISO y no la duplica al volver a 
   const now = new Date();
   scan({ root, ...OPTS, now });
   scan({ root, ...OPTS, now });
-  const file = join(root, '.rsc', 'overview', 'history.json');
+  const file = join(root, '.agent-harness', 'overview', 'history.json');
   let h = JSON.parse(readFileSync(file, 'utf8'));
   assert.equal(h.length, 1);
   assert.match(h[0].week, /^\d{4}-W\d{2}$/);
@@ -101,7 +101,7 @@ test('la historia guarda una entrada por semana ISO y no la duplica al volver a 
 test('semana ISO: el 1 de enero de 2027 cae en 2026-W53', () => {
   const root = reviewedRepo();
   scan({ root, ...OPTS, now: new Date('2027-01-01T12:00:00Z') });
-  const h = JSON.parse(readFileSync(join(root, '.rsc', 'overview', 'history.json'), 'utf8'));
+  const h = JSON.parse(readFileSync(join(root, '.agent-harness', 'overview', 'history.json'), 'utf8'));
   assert.equal(h[0].week, '2026-W53');
 });
 
@@ -169,7 +169,7 @@ test('estado para el dashboard: KPIs, historial por zona y skill recomendada', (
   assert.deepEqual(Object.keys(api.reviewHistory[0]).sort(), ['at', 'branch', 'coveredNow', 'file', 'pr', 'scope', 'skill']);
   assert.equal(api.reviewHistory[0].coveredNow, 1);
   assert.equal(zone(state, 'docs').recommendedSkill, 'docs-review');
-  const disk = JSON.parse(readFileSync(join(root, '.rsc', 'overview', 'state.json'), 'utf8'));
+  const disk = JSON.parse(readFileSync(join(root, '.agent-harness', 'overview', 'state.json'), 'utf8'));
   assert.deepEqual(disk.kpis, state.kpis);
 });
 

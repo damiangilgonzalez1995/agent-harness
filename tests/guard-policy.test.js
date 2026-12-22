@@ -16,11 +16,11 @@ import { execFileSync, spawnSync } from 'node:child_process';
 // #274 — `repair` reinstalled with no policy, so the hooks the plan had declined were wired, and the
 // next `sync`, which does pass the policy, took them away again.
 
-const CLI = join(dirname(fileURLToPath(import.meta.url)), '..', 'scripts', 'rsc.js');
+const CLI = join(dirname(fileURLToPath(import.meta.url)), '..', 'scripts', 'agent-harness.js');
 const run = (cwd, args) => spawnSync(process.execPath, [CLI, ...args], { cwd, encoding: 'utf8', input: '' });
 
 function onboarded({ level, kind }) {
-  const cwd = mkdtempSync(join(tmpdir(), 'rsc-guard-'));
+  const cwd = mkdtempSync(join(tmpdir(), 'agent-harness-guard-'));
   execFileSync('git', ['init', '-q'], { cwd });
   writeFileSync(join(cwd, 'app.py'), 'x = 1\n');
   const args = ['onboard', '--target', 'claude', '--technical-level', level, '--accompaniment', 'L3',
@@ -33,13 +33,13 @@ function onboarded({ level, kind }) {
 function guards(cwd) {
   const settings = JSON.parse(readFileSync(join(cwd, '.claude', 'settings.json'), 'utf8'));
   return (settings.hooks?.PreToolUse || [])
-    .flatMap((e) => e.hooks.map((h) => /\.rsc\/([a-z-]+)\.mjs/.exec(h.command)?.[1]).filter(Boolean)).sort();
+    .flatMap((e) => e.hooks.map((h) => /\.agent-harness\/([a-z-]+)\.mjs/.exec(h.command)?.[1]).filter(Boolean)).sort();
 }
 
 test('#273 — a non-technical operations project gets the danger guard, and only that', { timeout: 300000 }, () => {
   const cwd = onboarded({ level: 'non-technical', kind: 'operations' });
   assert.deepEqual(guards(cwd), ['danger-guard'], 'the code guards still need a code project');
-  assert.ok(existsSync(join(cwd, '.rsc', 'danger-guard.mjs')));
+  assert.ok(existsSync(join(cwd, '.agent-harness', 'danger-guard.mjs')));
 });
 
 test('#273 — mixed is guarded too, as init promises', { timeout: 300000 }, () => {
@@ -49,7 +49,7 @@ test('#273 — mixed is guarded too, as init promises', { timeout: 300000 }, () 
 test('#273 — a technical operations project is not given a guard it would never use', { timeout: 300000 }, () => {
   const cwd = onboarded({ level: 'technical', kind: 'operations' });
   assert.deepEqual(guards(cwd), []);
-  assert.equal(existsSync(join(cwd, '.rsc', 'danger-guard.mjs')), false);
+  assert.equal(existsSync(join(cwd, '.agent-harness', 'danger-guard.mjs')), false);
 });
 
 test('control — a non-technical software project keeps all four guards', { timeout: 300000 }, () => {
@@ -59,11 +59,11 @@ test('control — a non-technical software project keeps all four guards', { tim
 test('#274 — repair and sync agree with the accepted plan, and with each other', { timeout: 300000 }, () => {
   const cwd = onboarded({ level: 'non-technical', kind: 'operations' });
   const planned = guards(cwd);
-  const victim = readdirSync(join(cwd, '.rsc', 'skills'))[0];
-  rmSync(join(cwd, '.rsc', 'skills', victim), { recursive: true, force: true });
+  const victim = readdirSync(join(cwd, '.agent-harness', 'skills'))[0];
+  rmSync(join(cwd, '.agent-harness', 'skills', victim), { recursive: true, force: true });
   run(cwd, ['repair', '--yes']);
   assert.deepEqual(guards(cwd), planned, 'repair must not wire what the plan declined');
-  assert.ok(existsSync(join(cwd, '.rsc', 'skills', victim)), 'and it still repairs what it came for');
+  assert.ok(existsSync(join(cwd, '.agent-harness', 'skills', victim)), 'and it still repairs what it came for');
   run(cwd, ['sync']);
   assert.deepEqual(guards(cwd), planned, 'sync after repair changes nothing');
 });

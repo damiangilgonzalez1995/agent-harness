@@ -74,29 +74,29 @@ function ensureExcluded(cwd, root) {
     const prefix = current && !current.endsWith('\n') ? '\n' : '';
     appendFileSync(exclude, `${prefix}${pattern}\n`);
   }
-  return git(cwd, ['check-ignore', '-q', '--no-index', `${rel}/.rsc-probe`]).ok;
+  return git(cwd, ['check-ignore', '-q', '--no-index', `${rel}/.agent-harness-probe`]).ok;
 }
 
 export function chooseMemoryRoot(cwd = process.cwd()) {
   const project = resolve(cwd);
   const inGit = git(project, ['rev-parse', '--is-inside-work-tree']).out === 'true';
   if (!inGit) {
-    return { root: join(project, '.rsc', 'memory'), kind: 'local-state', reason: 'without-git', git: false };
+    return { root: join(project, '.agent-harness', 'memory'), kind: 'local-state', reason: 'without-git', git: false };
   }
 
   // The harness itself commits `worklog/.gitkeep` so the folder exists in every clone. A placeholder
   // is not the team committing its worklog, and reading it as one warned every teammate in every clone
   // about a tracked worklog that was an empty file (team simulation D13).
   const worklog = join(project, 'docs', 'raw', 'worklog');
-  const local = join(project, '.rsc', 'memory');
+  const local = join(project, '.agent-harness', 'memory');
   const trackedFiles = existsSync(worklog)
     ? git(project, ['ls-files', '--', 'docs/raw/worklog']).out.split('\n').filter(Boolean) : [];
   const trackedNotes = trackedFiles.filter((file) => !/(^|\/)\.(gitkeep|keep)$/u.test(file));
-  // A clone whose journal already lives in .rsc/memory keeps it there: moving would orphan its history.
+  // A clone whose journal already lives in .agent-harness/memory keeps it there: moving would orphan its history.
   const placeholderOnly = trackedFiles.length > 0 && trackedNotes.length === 0;
   const settled = placeholderOnly && existsSync(join(local, 'sessions'));
   if (existsSync(worklog) && !trackedNotes.length && !settled) {
-    const candidate = join(worklog, '.rsc-memory');
+    const candidate = join(worklog, '.agent-harness-memory');
     if (ensureExcluded(project, candidate)) {
       return { root: candidate, kind: 'wiki-worklog', reason: 'untracked-worklog', git: true };
     }
@@ -107,9 +107,9 @@ export function chooseMemoryRoot(cwd = process.cwd()) {
     return { root: local, kind: 'local-state', reason, git: true };
   }
 
-  const gitRoot = git(project, ['rev-parse', '--git-path', 'rsc-memory']).out;
+  const gitRoot = git(project, ['rev-parse', '--git-path', 'agent-harness-memory']).out;
   return {
-    root: isAbsolute(gitRoot) ? gitRoot : resolve(project, gitRoot || '.git/rsc-memory'),
+    root: isAbsolute(gitRoot) ? gitRoot : resolve(project, gitRoot || '.git/agent-harness-memory'),
     kind: 'git-private-state', reason: 'local-state-tracked', git: true,
   };
 }
@@ -192,7 +192,7 @@ function fingerprintFiles(worktree, files) {
   return fingerprints;
 }
 
-// `📥 docs(auto): sync desde rsc/knowledge` — written by knowledge-sync.mjs when it imports the team's
+// `📥 docs(auto): sync desde agent-harness/knowledge` — written by knowledge-sync.mjs when it imports the team's
 // documents. Authored locally, but its content is other people's.
 const KNOWLEDGE_IMPORT = /^\S*\s*docs\(auto\): sync desde /u;
 
@@ -345,7 +345,7 @@ function noticeText(info) {
   if (info.reason === 'tracked-worklog') return 'agent-harness memory: tracked worklog detected; using ignored local state instead.';
   if (info.reason === 'untracked-worklog') return 'agent-harness memory: using the ignored wiki worklog store.';
   if (info.reason === 'without-git') return 'agent-harness memory: running without git; branch and commit metadata are unavailable.';
-  if (info.reason === 'local-state-tracked') return 'agent-harness memory: .rsc memory was tracked; using git-private local state.';
+  if (info.reason === 'local-state-tracked') return 'agent-harness memory: .agent-harness memory was tracked; using git-private local state.';
   // The ordinary case (no wiki worklog, local state) is not news: said to every new clone it was noise
   // (second team simulation), like the placeholder case above.
   return null;
@@ -586,7 +586,7 @@ export function capture(input = {}) {
     head: cleanString(repo.head, 64),
     // What THIS session touched: what it committed, plus what is dirty now and was not dirty — or not
     // this content — when it started. The plain union listed whatever an install had left untracked,
-    // so a session that never opened `.rsc.json` reported it as its work (E2E 2026-10-07).
+    // so a session that never opened `.agent-harness.json` reported it as its work (E2E 2026-10-07).
     files: [...new Set([...repo.committed, ...repo.dirty.filter((path) => !baselineFiles.has(path)
       || baselineFingerprints[path] !== repo.fingerprints[path])])].sort().filter((item) => !secretShaped(item)),
     commits: repo.commits.filter((item) => !secretShaped(item)),
@@ -657,7 +657,7 @@ function subjects(cwd, commits) {
 }
 
 // A document whose frontmatter says `status: done` is finished work, not a next step. On a closed
-// default branch the close travels by rsc/knowledge and is not in the checkout yet (knowledge-sync
+// default branch the close travels by agent-harness/knowledge and is not in the checkout yet (knowledge-sync
 // `closeLanded`), so the exchange branch's copy is asked too — a local ref, no network.
 const isDone = (text) => /^status:[ \t]*done[ \t]*$/mu.test(String(text || '').replace(/\r\n/gu, '\n').match(/^---\n([\s\S]*?)\n---(?:\n|$)/u)?.[1] || '');
 
@@ -667,7 +667,7 @@ function nextSteps(cwd, files) {
     let body = '';
     try { body = readFileSync(join(cwd, rel), 'utf8'); } catch { continue; }
     if (isDone(body)) continue;
-    const exchange = git(cwd, ['show', `refs/remotes/origin/rsc/knowledge:${rel}`]);
+    const exchange = git(cwd, ['show', `refs/remotes/origin/agent-harness/knowledge:${rel}`]);
     if (exchange.ok && isDone(exchange.out)) continue;
     const section = body.match(/^##\s*(Next|Siguiente|Próximo)[^\n]*\n+([\s\S]*?)(?=\n##\s|$)/imu)?.[2];
     const first = section?.split('\n').map((l) => l.replace(/^[-*]\s*/u, '').trim()).find(Boolean);

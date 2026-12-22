@@ -36,7 +36,7 @@ const ALLOWED = new Map([
   ['tests/profile-nesting.test.js', 'prueba que `superpowers:x` es un id muerto'],
 ]);
 
-const SKIP_DIRS = new Set(['node_modules', '.git', '.worktrees', '.scratch', '.rsc']);
+const SKIP_DIRS = new Set(['node_modules', '.git', '.worktrees', '.scratch', '.agent-harness']);
 const MAX_BYTES = 2 * 1024 * 1024;
 
 function trackedFiles() {

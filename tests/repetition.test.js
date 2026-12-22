@@ -187,7 +187,7 @@ test('repetitionReport is silent with no registry, and BLOCKS on an unreadable o
 
   // A directory where a file is expected: reading it throws → blocked, never an invented count.
   const bad = mkdtempSync(join(tmpdir(), 'rd-bad-'));
-  mkdirSync(join(bad, '.rsc', 'automation-gaps.md'), { recursive: true });
+  mkdirSync(join(bad, '.agent-harness', 'automation-gaps.md'), { recursive: true });
   const r2 = repetitionReport({ cwd: bad, home: bad });
   assert.equal(r2.blocked, true);
   assert.match(r2.reason, /no se pudo leer/);
@@ -197,8 +197,8 @@ test('repetitionReport is silent with no registry, and BLOCKS on an unreadable o
 test('repetitionReport end to end: the real case offers a capability, across repos', () => {
   const cwd = mkdtempSync(join(tmpdir(), 'rd-e2e-'));
   const home = mkdtempSync(join(tmpdir(), 'rd-e2e-home-'));
-  mkdirSync(join(cwd, '.rsc'), { recursive: true });
-  mkdirSync(join(home, '.rsc'), { recursive: true });
+  mkdirSync(join(cwd, '.agent-harness'), { recursive: true });
+  mkdirSync(join(home, '.agent-harness'), { recursive: true });
   writeFileSync(gapLogPath(cwd), [line('2026-08-17', MUTATION_RUNS[0]), line('2026-08-17', MUTATION_RUNS[1])].join('\n') + '\n');
   writeFileSync(globalGapLogPath(home), line('2026-08-18', MUTATION_RUNS[2], 'proposed-accepted', 'otro-repo') + '\n');
   const r = repetitionReport({ cwd, home });

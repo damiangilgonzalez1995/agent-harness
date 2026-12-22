@@ -5,7 +5,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 // #319 upstream — a document the agent reads into the wiki can carry text aimed at the assistant.
-// The fork has no `rsc ingest`, so the rule lives only in the prose the agent reads before it ingests.
+// The fork has no `agent-harness ingest`, so the rule lives only in the prose the agent reads before it ingests.
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(ROOT, p), 'utf8');
 

@@ -28,7 +28,7 @@ import { readExternalLock } from './lib/external-lock.js';
 function optOutsNotApplied(root) {
   let manifest = null;
   try { manifest = readProjectManifest(root); } catch { return []; }
-  return projectOptOuts(manifest?.optOuts).filter((n) => !existsSync(join(root, '.rsc', `.no-${n}`)));
+  return projectOptOuts(manifest?.optOuts).filter((n) => !existsSync(join(root, '.agent-harness', `.no-${n}`)));
 }
 
 // The sello's health, surfaced where the user already looks (spec: non-blocking
@@ -49,8 +49,8 @@ function selloStatus(root) {
     };
     if (verdict.warning) out.warning = verdict.warning;
     if (verdict.code === 'no-trunk') out.inert = 'no-trunk';
-    if (existsSync(join(root, '.rsc', '.no-ship-guard'))) {
-      out.note = 'ship-guard branch-hygiene rules are opted out (.rsc/.no-ship-guard); the sello itself still enforces.';
+    if (existsSync(join(root, '.agent-harness', '.no-ship-guard'))) {
+      out.note = 'ship-guard branch-hygiene rules are opted out (.agent-harness/.no-ship-guard); the sello itself still enforces.';
     }
     try {
       const { lowered } = validateRiskConfig(readEffectiveConfig(root) || {});
@@ -61,7 +61,7 @@ function selloStatus(root) {
 }
 
 // A wired hook is a promise to run a file. `settings.json` existing only proves the
-// promise was made — and a fresh clone brings that file (committed) without .rsc/
+// promise was made — and a fresh clone brings that file (committed) without .agent-harness/
 // (ignored), so every session start fails while the report says all-clear. Read the
 // commands we wired and check the files they name actually exist.
 //
@@ -70,7 +70,7 @@ function selloStatus(root) {
 // A quoted span counts as a path only if it starts like one and holds no shell operator: a whole
 // `sh -c '…'` snippet is not a path, and reading it as one reports a present script missing.
 const SCRIPT_RE =
-  /"((?:[A-Za-z]:)?[\\/~][^"&;|]*[\\/]\.rsc[\\/][^"\s]+?\.mjs)"|'((?:[A-Za-z]:)?[\\/~][^'&;|]*[\\/]\.rsc[\\/][^'\s]+?\.mjs)'|([^"'\s]*[\\/]\.rsc[\\/][^"'\s]+\.mjs)/g;
+  /"((?:[A-Za-z]:)?[\\/~][^"&;|]*[\\/]\.agent-harness[\\/][^"\s]+?\.mjs)"|'((?:[A-Za-z]:)?[\\/~][^'&;|]*[\\/]\.agent-harness[\\/][^'\s]+?\.mjs)'|([^"'\s]*[\\/]\.agent-harness[\\/][^"'\s]+\.mjs)/g;
 export function missingHookScripts({ target, home = homedir(), cwd = process.cwd() } = {}) {
   if (HOOKLESS_TARGETS.has(target)) return [];
   const file = targetPaths(target, home, cwd).hookTarget;
@@ -91,7 +91,7 @@ export function missingHookScripts({ target, home = homedir(), cwd = process.cwd
   for (const raw of commands) {
     const cmd = expand(raw);
     // Quoted forms first: a project path may hold a space, and stopping at whitespace kept only
-    // the tail (`entreno/.rsc/x.mjs`), which then resolved against the cwd and read as missing (#283).
+    // the tail (`entreno/.agent-harness/x.mjs`), which then resolved against the cwd and read as missing (#283).
     for (const m of cmd.matchAll(SCRIPT_RE)) {
       const script = m[1] ?? m[2] ?? m[3];
       if (!existsSync(script)) seen.add(script);
@@ -105,7 +105,7 @@ export function missingHookScripts({ target, home = homedir(), cwd = process.cwd
 // at install time, and overwriting a husky hook to fix a convenience would be indefensible).
 function worktreeCleanupStatus(root) {
   if (!existsSync(join(root, '.git'))) return { state: 'not-a-repo' };
-  if (existsSync(join(root, '.rsc', '.no-worktree-cleanup'))) return { state: 'off-by-choice' };
+  if (existsSync(join(root, '.agent-harness', '.no-worktree-cleanup'))) return { state: 'off-by-choice' };
   // Ask git where hooks live instead of assuming `.git/hooks`. Until 2.0.1 this read the assumed
   // path, so on a repo with its own `core.hooksPath` it found our inert file there and answered
   // `armed` about a hook git would never run — the check confirming the exact failure it exists to
@@ -115,7 +115,7 @@ function worktreeCleanupStatus(root) {
   if (!hooksDirIsOurs(root, dir)) {
     return {
       state: 'unreachable',
-      action: `git reads hooks from ${dir}, which belongs to this repo or to another tool (husky, lefthook, a committed dispatcher). agent-harness will not write there. To arm the cleanup, add \`node "$(git rev-parse --show-toplevel)/.rsc/worktree-reaper.mjs" "$(git rev-parse --show-toplevel)" auto\` to your own post-merge hook.`,
+      action: `git reads hooks from ${dir}, which belongs to this repo or to another tool (husky, lefthook, a committed dispatcher). agent-harness will not write there. To arm the cleanup, add \`node "$(git rev-parse --show-toplevel)/.agent-harness/worktree-reaper.mjs" "$(git rev-parse --show-toplevel)" auto\` to your own post-merge hook.`,
     };
   }
   const hook = join(dir, 'post-merge');
@@ -123,7 +123,9 @@ function worktreeCleanupStatus(root) {
     return { state: 'absent', action: 'Run `npx @damiangilgonzalez/agent-harness repair` to arm the post-merge cleanup in this clone.' };
   }
   try {
-    const armed = readFileSync(hook, 'utf8').includes('rsc-managed worktree cleanup');
+    const body = readFileSync(hook, 'utf8');
+    // `rsc-managed` is the same hook as written by 1.3.x (ADR-003); the next repair rewrites it.
+    const armed = body.includes('agent-harness-managed worktree cleanup') || body.includes('rsc-managed worktree cleanup');
     return armed
       ? { state: 'armed' }
       : { state: 'foreign', action: 'A post-merge hook from another tool is in place; `npx @damiangilgonzalez/agent-harness repair` chains ours behind it.' };
@@ -133,7 +135,7 @@ function worktreeCleanupStatus(root) {
 // Every skill this catalog ships declares its origin in its own frontmatter: `risco` for the skills
 // inherited from the original catalog, `damiangil` for the ones this fork added. So "is this ours?"
 // is answerable from the file itself, and does not need the list in
-// `.rsc.json` that nobody ever filled: that list is parallel accounting (P3), it has been empty in
+// `.agent-harness.json` that nobody ever filled: that list is parallel accounting (P3), it has been empty in
 // every project since it was introduced, and `doctor` has been faithfully reporting on the emptiness.
 //
 // Failing towards "the user's" is deliberate. Reading a catalog skill as the user's leaves a file
@@ -142,7 +144,7 @@ function worktreeCleanupStatus(root) {
 const CATALOG_ORIGINS = new Set(['risco', 'damiangil']);
 
 // Una skill EXTERNA (ADR-001) es del catálogo aunque su SKILL.md no diga `origin:`: es texto de terceros y no
-// se toca. Su procedencia la da `.rsc/external.lock.json`, que escribe el instalador al descargarla; una
+// se toca. Su procedencia la da `.agent-harness/external.lock.json`, que escribe el instalador al descargarla; una
 // carpeta sin `origin:` y fuera del lock sigue siendo del usuario, como siempre.
 function ownSkillsIn(paths, declared = [], lock = {}) {
   const present = [];
@@ -151,7 +153,7 @@ function ownSkillsIn(paths, declared = [], lock = {}) {
   let entries = [];
   try { entries = readdirSync(dir, { withFileTypes: true }); } catch { /* nothing installed here yet */ }
   for (const entry of entries) {
-    // Symlinks included, deliberately. agent-harness installs a catalog skill AS a symlink into `.rsc/skills/`
+    // Symlinks included, deliberately. agent-harness installs a catalog skill AS a symlink into `.agent-harness/skills/`
     // and a hand-written one is a real directory, so the entry type is itself a provenance signal —
     // and skipping symlinks would have made the frontmatter check below dead code that still looked
     // like it worked. It did: a mutant that removed the check passed every test until this line was
@@ -182,7 +184,7 @@ function externalReport({ root, paths, state, catalog }) {
     const { repo, commit, license } = lock[id] || {};
     out.installed.push({ id, repo, commit, license });
     // La base es de todos los asistentes; el enlace solo cuenta si este asistente la tiene instalada.
-    const expected = [join(root, '.rsc', 'skills', id), ...(state.skills?.[id] ? [paths.skillDir(id)] : [])];
+    const expected = [join(root, '.agent-harness', 'skills', id), ...(state.skills?.[id] ? [paths.skillDir(id)] : [])];
     const absent = expected.find((p) => !existsSync(p));
     if (absent) out.missing.push({ id, path: absent, action: `Run \`agent-harness add ${id}\` to download it again.` });
     const entry = pinned.get(id);
@@ -207,8 +209,8 @@ export function doctor({ target, home, cwd, externalCatalog }) {
     Boolean(Object.keys(state.skills || {}).length || state.agents?.length || state.commands?.length),
   );
   if (state.memory && !['unsupported', 'disabled'].includes(memory.mode)) {
-    const hasStore = existsSync(join(root, '.rsc', 'memory', 'sessions'))
-      || existsSync(join(root, 'docs', 'raw', 'worklog', '.rsc-memory', 'sessions'));
+    const hasStore = existsSync(join(root, '.agent-harness', 'memory', 'sessions'))
+      || existsSync(join(root, 'docs', 'raw', 'worklog', '.agent-harness-memory', 'sessions'));
     try {
       memory.metrics = hasStore
         ? metricsSummary({ cwd: root })
@@ -244,7 +246,7 @@ export function doctor({ target, home, cwd, externalCatalog }) {
     hookWired: existsSync(paths.hookTarget) && missingHookScripts({ target, home, cwd }).length === 0,
     manifestSkills: manifest.counts.skills,
     backups: {
-      exists: existsSync(join(root, '.rsc', 'backups')),
+      exists: existsSync(join(root, '.agent-harness', 'backups')),
       count: backups.length,
       latest: backups[0]?.id || null,
     },
@@ -268,14 +270,14 @@ export function doctor({ target, home, cwd, externalCatalog }) {
     // the gitmoji guard has a per-project kill switch, so say which state it is in.
     gitmojiGuard: state.policy?.gitmojiGuard === false
       ? 'deferred'
-      : existsSync(join(root, '.rsc', '.no-gitmoji')) ? 'opted-out' : 'armed',
+      : existsSync(join(root, '.agent-harness', '.no-gitmoji')) ? 'opted-out' : 'armed',
     // The reverse of the same honesty, one level up: a gate the TEAM disarmed in the committed
     // manifest and that is still armed on this machine. Nothing is applied from here — a pull
     // never rewrites somebody's machine — so the only thing owed is saying it out loud, and
     // saying it every run, because a notice offered once per session is a notice missed.
     optOutsNotApplied: optOutsNotApplied(root),
     // First thing to read on any bug report: a project behind its CLI runs old hooks, and "it is
-    // already fixed" only helps once the fix is in `.rsc/`.
+    // already fixed" only helps once the fix is in `.agent-harness/`.
     versions: versionReport(root),
     // Counted, never interpreted — by spec, the gap log's reader is the user.
     automationGaps: countGaps(root),
@@ -316,27 +318,27 @@ const bytesOf = (p) => { try { return statSync(p).size; } catch { return 0; } };
 function alwaysOnBytesFor(scopeRoot, settingsRaw) {
   const fromCommand = /"([^"]*suggest[^"]*SKILL\.md)"/.exec(settingsRaw || '');
   if (fromCommand && bytesOf(fromCommand[1])) return bytesOf(fromCommand[1]);
-  return bytesOf(join(scopeRoot, '.rsc', 'skills', 'suggest', 'SKILL.md'));
+  return bytesOf(join(scopeRoot, '.agent-harness', 'skills', 'suggest', 'SKILL.md'));
 }
 
 // Every hook agent-harness wires, as a table rather than a chain of `if`s: adding one is a row, and
 // tests/doctor-hook-counts.test.js iterates it, so a hook added without a row fails the suite instead
-// of shipping uncounted. `needle` is the SCRIPT PATH, never the bare `.rsc` — a user's own hook that
+// of shipping uncounted. `needle` is the SCRIPT PATH, never the bare `.agent-harness` — a user's own hook that
 // merely mentions the directory must not be counted as ours.
 //
 // `injects` marks the two hooks that put text into the conversation. It matters because a duplicated
 // guard costs processes, not bytes, and conflating the two is how this report lied in the first place.
-export const RSC_HOOKS = [
-  { id: 'session-start', label: 'session-start', needle: '.rsc/session-start.', injects: 'sessionStart' },
-  { id: 'userprompt-gate', label: 'userprompt-gate', needle: '.rsc/userprompt-gate.', injects: 'perTurn' },
-  { id: 'worklog-checkpoint', label: 'worklog-checkpoint', needle: '.rsc/worklog-checkpoint.', injects: null },
-  { id: 'ship-guard', label: 'ship-guard', needle: '.rsc/ship-guard.', injects: null },
-  { id: 'danger-guard', label: 'danger-guard', needle: '.rsc/danger-guard.', injects: null },
-  { id: 'archive-guard', label: 'archive-guard', needle: '.rsc/archive-guard.', injects: null },
-  { id: 'gitmoji-guard', label: 'gitmoji-guard', needle: '.rsc/gitmoji-guard.', injects: null },
+export const AGENT_HARNESS_HOOKS = [
+  { id: 'session-start', label: 'session-start', needle: '.agent-harness/session-start.', injects: 'sessionStart' },
+  { id: 'userprompt-gate', label: 'userprompt-gate', needle: '.agent-harness/userprompt-gate.', injects: 'perTurn' },
+  { id: 'worklog-checkpoint', label: 'worklog-checkpoint', needle: '.agent-harness/worklog-checkpoint.', injects: null },
+  { id: 'ship-guard', label: 'ship-guard', needle: '.agent-harness/ship-guard.', injects: null },
+  { id: 'danger-guard', label: 'danger-guard', needle: '.agent-harness/danger-guard.', injects: null },
+  { id: 'archive-guard', label: 'archive-guard', needle: '.agent-harness/archive-guard.', injects: null },
+  { id: 'gitmoji-guard', label: 'gitmoji-guard', needle: '.agent-harness/gitmoji-guard.', injects: null },
   // Los dos de overview registran revisiones en silencio: no inyectan nada.
-  { id: 'overview-skill-hook', label: 'overview (Skill)', needle: '.rsc/overview-skill-hook.', injects: null },
-  { id: 'overview-prompt-hook', label: 'overview (/skill)', needle: '.rsc/overview-prompt-hook.', injects: null },
+  { id: 'overview-skill-hook', label: 'overview (Skill)', needle: '.agent-harness/overview-skill-hook.', injects: null },
+  { id: 'overview-prompt-hook', label: 'overview (/skill)', needle: '.agent-harness/overview-prompt-hook.', injects: null },
   // The bash-era form, still retired by unwireHook. If uninstall knows how to remove it, the report
   // has to know how to count it.
   { id: 'legacy-cat-form', label: 'legacy suggest hook', needle: 'skills/rsc/suggest', injects: 'sessionStart' },
@@ -362,7 +364,7 @@ export function countHookEntries(settings) {
     if (!Array.isArray(entries)) { indeterminate.push(event); continue; }
     for (const entry of entries) {
       const wiring = entryWiring(entry);
-      for (const hook of RSC_HOOKS) {
+      for (const hook of AGENT_HARNESS_HOOKS) {
         if (!wiring.includes(hook.needle)) continue;
         perEvent[event] ||= {};
         perEvent[event][hook.id] = (perEvent[event][hook.id] || 0) + 1;
@@ -377,7 +379,7 @@ function maxCopies(perEvent, channel) {
   let most = 1;
   for (const byHook of Object.values(perEvent)) {
     for (const [id, n] of Object.entries(byHook)) {
-      const hook = RSC_HOOKS.find((h) => h.id === id);
+      const hook = AGENT_HARNESS_HOOKS.find((h) => h.id === id);
       if (hook && hook.injects === channel && n > most) most = n;
     }
   }
@@ -397,9 +399,9 @@ function readScope(scopeRoot, label) {
   } catch {
     return { label, root: scopeRoot, wired: true, status: 'unknown', alwaysOnBytes: 0, perTurnBytes: 0, version: null };
   }
-  const wired = raw.includes('.rsc/') || raw.includes('.rsc\\\\');
+  const wired = raw.includes('.agent-harness/') || raw.includes('.agent-harness\\\\');
   let version = null;
-  try { version = readFileSync(join(scopeRoot, '.rsc', '.version'), 'utf8').trim() || null; } catch { /* unknown */ }
+  try { version = readFileSync(join(scopeRoot, '.agent-harness', '.version'), 'utf8').trim() || null; } catch { /* unknown */ }
 
   const { perEvent, indeterminate } = countHookEntries(settings);
   // The context regime is a STATIC fact, not a caveat: the repeated body is suppressed because the
@@ -408,7 +410,7 @@ function readScope(scopeRoot, label) {
   //
   // Measured during clarify: four entries sharing a session_id cost ~1.27× context, not 4×. A figure
   // that multiplied unconditionally would be the same lie that started this spec, aimed the other way.
-  const dedupeGuard = existsSync(join(scopeRoot, '.rsc', 'hook-once.mjs'));
+  const dedupeGuard = existsSync(join(scopeRoot, '.agent-harness', 'hook-once.mjs'));
   const bodyCopies = dedupeGuard ? 1 : maxCopies(perEvent, 'sessionStart');
   const gateCopies = dedupeGuard ? 1 : maxCopies(perEvent, 'perTurn');
 
@@ -435,7 +437,7 @@ function duplicateEntryFindings(scopes) {
     const repeated = [];
     for (const [event, byHook] of Object.entries(scope.hookCounts)) {
       for (const [id, n] of Object.entries(byHook)) {
-        if (n > 1) repeated.push({ event, id, n, label: RSC_HOOKS.find((h) => h.id === id)?.label || id });
+        if (n > 1) repeated.push({ event, id, n, label: AGENT_HARNESS_HOOKS.find((h) => h.id === id)?.label || id });
       }
     }
     if (!repeated.length) continue;
@@ -527,7 +529,7 @@ export function contextBudget({ target, home = homedir(), cwd = process.cwd() } 
     findings.push({
       id: 'floor-missing',
       severity: 'high',
-      summary: `.rsc.json predates a skill the catalog now requires: ${drift.floorMissing.join(', ')}. The always-on body routes work to it, so that route currently answers nowhere.`,
+      summary: `.agent-harness.json predates a skill the catalog now requires: ${drift.floorMissing.join(', ')}. The always-on body routes work to it, so that route currently answers nowhere.`,
       action: 'Run `npx @damiangilgonzalez/agent-harness sync` — it adds what the catalog requires and touches nothing else.',
     });
   }
@@ -542,7 +544,7 @@ export function contextBudget({ target, home = homedir(), cwd = process.cwd() } 
     findings.push({
       id: 'manifest-divergence',
       severity: 'medium',
-      summary: `This checkout does not match what .rsc.json declares: ${parts.join('; ')}.`,
+      summary: `This checkout does not match what .agent-harness.json declares: ${parts.join('; ')}.`,
       action: drift.ownMissing.length && !drift.missing.length && !drift.extra.length
         ? 'Those come from the repo, not from agent-harness — pull, or ask whoever wrote them.'
         : 'Align with `npx @damiangilgonzalez/agent-harness sync`. Nothing is written until you run it.',

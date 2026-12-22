@@ -30,17 +30,20 @@ function kitchenCopy() {
   return null;
 }
 
-const normalize = (text) => text.replace(/\r\n/g, '\n');
+// El paquete del harness cambió de nombre en la 1.4.0 (ADR-003): `@damiangilgonzalez/harness` pasó a ser
+// `@damiangilgonzalez/agent-harness`. La copia de CopyPasta-Kitchen se pone al día en su propio repo y a su
+// ritmo; mientras tanto, el nombre del paquete es la única diferencia que se tolera. Todo lo demás, byte a byte.
+const normalize = (text) => text.replace(/\r\n/g, '\n').replace(/@damiangilgonzalez\/(?:agent-)?harness\b/g, '@damiangilgonzalez/<harness>');
 
 test('the copypasta skill sends the agent to the recipe book this harness ships', () => {
   const text = readFileSync(OURS, 'utf8');
-  assert.ok(text.includes('npx @damiangilgonzalez/harness recipes'), 'the skill names the harness command');
+  assert.ok(text.includes('npx @damiangilgonzalez/agent-harness recipes'), 'the skill names the harness command');
   // Fetching the recipe book from a git branch or through another runtime would bypass the version
   // this release depends on (tests/recipes-command.test.js holds that pin).
   assert.doesNotMatch(text, /git\+https|uvx/,'the skill must not fetch the recipe book around the dependency');
 });
 
-test('the two copies of the copypasta skill are byte-identical', (t) => {
+test('the two copies of the copypasta skill are byte-identical but for the harness package name', (t) => {
   const theirs = kitchenCopy();
   if (!theirs) {
     t.skip('CopyPasta-Kitchen is not on disk (set COPYPASTA_KITCHEN_DIR to compare)');

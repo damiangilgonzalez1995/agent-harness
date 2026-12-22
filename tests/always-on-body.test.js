@@ -5,7 +5,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { WORKFLOW_GATE_TEXT } from '../targets/hook-once.mjs';
 
-// The always-on body is the single most expensive piece of context rsc owns: it is injected at
+// The always-on body is the single most expensive piece of context agent-harness owns: it is injected at
 // every session start and again after every compaction. These are the invariants that let it stay
 // small without quietly losing what only it can do. See docs/wiki/sdd/specs/always-on-diet.md.
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -47,7 +47,7 @@ test('always-on body: keeps the jobs only it can do', () => {
   assert.match(body, /catalog --available/, 'the not-installed skill detector');
   assert.match(body, /consult/, 'the caveat that the lexical ranker is not the decider');
   assert.match(body, /user-profile\.md/, 'the first-contact onboarding gate');
-  assert.match(body, /\.rsc\/\.no-harness/, 'the opt-out that makes onboarding inert');
+  assert.match(body, /\.agent-harness\/\.no-harness/, 'the opt-out that makes onboarding inert');
   assert.match(body, /bloque-brújula/, 'the orientation close');
 });
 

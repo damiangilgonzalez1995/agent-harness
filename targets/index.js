@@ -9,7 +9,7 @@ import { readManifest } from '../scripts/lib/manifest-file.js';
 // Project-local single source of truth. Real skill files live here exactly once;
 // every assistant gets a lightweight pointer (symlink) back to it — no duplication.
 export function baseDir(id, cwd = process.cwd()) {
-  return join(cwd, '.rsc', 'skills', id);
+  return join(cwd, '.agent-harness', 'skills', id);
 }
 
 // Point an assistant's skill folder at the shared base. On macOS/Linux a relative
@@ -40,24 +40,24 @@ const SPEC = {
   // JSON-hook + linked skill dirs
   claude: { root: '.claude/skills', hook: '.claude/settings.json', adapter: 'claude' },
   // Converted .mdc rules
-  cursor: { root: '.cursor/rules', hook: '.cursor/rules/rsc-suggest.mdc', adapter: 'cursor', skillExt: '.mdc' },
+  cursor: { root: '.cursor/rules', hook: '.cursor/rules/agent-harness-suggest.mdc', adapter: 'cursor', skillExt: '.mdc' },
   // AGENTS.md family — all read the same root AGENTS.md
-  codex: { root: '.codex/rsc', hook: 'AGENTS.md', adapter: 'md' },
-  opencode: { root: '.opencode/rsc', hook: 'AGENTS.md', adapter: 'md' },
-  amp: { root: '.amp/rsc', hook: 'AGENTS.md', adapter: 'md' },
-  jules: { root: '.jules/rsc', hook: 'AGENTS.md', adapter: 'md' },
-  zed: { root: '.zed/rsc', hook: 'AGENTS.md', adapter: 'md' },
+  codex: { root: '.codex/agent-harness', hook: 'AGENTS.md', adapter: 'md' },
+  opencode: { root: '.opencode/agent-harness', hook: 'AGENTS.md', adapter: 'md' },
+  amp: { root: '.amp/agent-harness', hook: 'AGENTS.md', adapter: 'md' },
+  jules: { root: '.jules/agent-harness', hook: 'AGENTS.md', adapter: 'md' },
+  zed: { root: '.zed/agent-harness', hook: 'AGENTS.md', adapter: 'md' },
   // Own markdown instructions/rules file
-  gemini: { root: '.gemini/rsc', hook: 'GEMINI.md', adapter: 'md' },
-  antigravity: { root: '.antigravity/rsc', hook: '.antigravity/AGENTS.md', adapter: 'md' },
-  copilot: { root: '.github/rsc', hook: '.github/copilot-instructions.md', adapter: 'md' },
-  windsurf: { root: '.windsurf/rsc', hook: '.windsurf/rules/rsc-suggest.md', adapter: 'md' },
-  cline: { root: '.clinerules/rsc', hook: '.clinerules/rsc-suggest.md', adapter: 'md' },
-  roo: { root: '.roo/rsc', hook: '.roo/rules/rsc-suggest.md', adapter: 'md' },
-  continue: { root: '.continue/rsc', hook: '.continue/rules/rsc-suggest.md', adapter: 'md' },
-  junie: { root: '.junie/rsc', hook: '.junie/guidelines.md', adapter: 'md' },
-  kiro: { root: '.kiro/rsc', hook: '.kiro/steering/rsc-suggest.md', adapter: 'md' },
-  aider: { root: '.aider/rsc', hook: 'CONVENTIONS.md', adapter: 'md' },
+  gemini: { root: '.gemini/agent-harness', hook: 'GEMINI.md', adapter: 'md' },
+  antigravity: { root: '.antigravity/agent-harness', hook: '.antigravity/AGENTS.md', adapter: 'md' },
+  copilot: { root: '.github/agent-harness', hook: '.github/copilot-instructions.md', adapter: 'md' },
+  windsurf: { root: '.windsurf/agent-harness', hook: '.windsurf/rules/agent-harness-suggest.md', adapter: 'md' },
+  cline: { root: '.clinerules/agent-harness', hook: '.clinerules/agent-harness-suggest.md', adapter: 'md' },
+  roo: { root: '.roo/agent-harness', hook: '.roo/rules/agent-harness-suggest.md', adapter: 'md' },
+  continue: { root: '.continue/agent-harness', hook: '.continue/rules/agent-harness-suggest.md', adapter: 'md' },
+  junie: { root: '.junie/agent-harness', hook: '.junie/guidelines.md', adapter: 'md' },
+  kiro: { root: '.kiro/agent-harness', hook: '.kiro/steering/agent-harness-suggest.md', adapter: 'md' },
+  aider: { root: '.aider/agent-harness', hook: 'CONVENTIONS.md', adapter: 'md' },
 };
 
 const ADAPTER = { claude: claudeAdapter, cursor: cursorAdapter, md: mdAdapter };
@@ -160,7 +160,7 @@ export function targetPaths(target, home = homedir(), cwd = process.cwd()) {
     root: rootAbs,
     projectRoot: cwd,
     skillDir: (id) => (s.skillExt ? join(rootAbs, `${id}${s.skillExt}`) : join(rootAbs, id)),
-    stateFile: join(rootAbs, '.rsc-state.json'),
+    stateFile: join(rootAbs, '.agent-harness-state.json'),
     hookTarget: join(cwd, ...s.hook.split('/')),
   };
 }

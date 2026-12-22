@@ -16,12 +16,12 @@ const adapter = fileURLToPath(new URL('../targets/session-memory-adapter.mjs', i
 const git = (cwd, args) => execFileSync('git', args, { cwd, encoding: 'utf8', stdio: 'pipe' }).trim();
 
 function repo() {
-  const cwd = mkdtempSync(join(tmpdir(), 'rsc-hook-cost-'));
+  const cwd = mkdtempSync(join(tmpdir(), 'agent-harness-hook-cost-'));
   git(cwd, ['init', '-q']);
   git(cwd, ['config', 'user.name', 'Test']);
   git(cwd, ['config', 'user.email', 'test@example.test']);
   git(cwd, ['config', 'core.autocrlf', 'false']);
-  writeFileSync(join(cwd, '.rsc.json'), '{"version":1,"targets":["claude"],"skills":[],"agents":[],"ownSkills":[],"optOuts":[]}\n');
+  writeFileSync(join(cwd, '.agent-harness.json'), '{"version":1,"targets":["claude"],"skills":[],"agents":[],"ownSkills":[],"optOuts":[]}\n');
   writeFileSync(join(cwd, 'base.txt'), 'base\n');
   git(cwd, ['add', '-A']);
   git(cwd, ['commit', '-qm', 'base']);
@@ -30,7 +30,7 @@ function repo() {
 
 // The git processes one `request` hook spawns, counted by git itself.
 function gitProcesses(cwd) {
-  const trace = join(mkdtempSync(join(tmpdir(), 'rsc-trace-')), 'trace');
+  const trace = join(mkdtempSync(join(tmpdir(), 'agent-harness-trace-')), 'trace');
   execFileSync(process.execPath, [adapter, 'claude', 'request'], {
     cwd, input: '{"session_id":"s1"}', env: { ...process.env, GIT_TRACE: trace },
   });

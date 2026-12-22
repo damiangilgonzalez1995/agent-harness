@@ -10,12 +10,12 @@ import { fileURLToPath } from 'node:url';
 // depends on. These tests run the real CLI as a user would: the point is that the dependency is
 // wired, not that a mock of it answers.
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-const RSC = join(ROOT, 'scripts', 'rsc.js');
+const CLI = join(ROOT, 'scripts', 'agent-harness.js');
 const pkg = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8'));
 
 // An empty folder with no harness in it: `recipes` must not need one, nor an assistant.
-const elsewhere = () => mkdtempSync(join(tmpdir(), 'rsc-recipes-'));
-const harness = (cwd, ...args) => spawnSync(process.execPath, [RSC, ...args], { cwd, encoding: 'utf8' });
+const elsewhere = () => mkdtempSync(join(tmpdir(), 'agent-harness-recipes-'));
+const harness = (cwd, ...args) => spawnSync(process.execPath, [CLI, ...args], { cwd, encoding: 'utf8' });
 
 test('the recipe book is an exact-version dependency, not a moving range', () => {
   const version = pkg.dependencies['@damiangilgonzalez/copypasta'];

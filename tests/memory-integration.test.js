@@ -13,10 +13,10 @@ import { capabilities } from '../scripts/lib/capabilities.js';
 import { doctor } from '../scripts/doctor.js';
 import { capture } from '../targets/session-memory-core.mjs';
 
-const CLI = join(process.cwd(), 'scripts', 'rsc.js');
+const CLI = join(process.cwd(), 'scripts', 'agent-harness.js');
 const git = (cwd, args) => execFileSync('git', args, { cwd, encoding: 'utf8' }).trim();
 function repo() {
-  const cwd = mkdtempSync(join(tmpdir(), 'rsc-memory-integration-'));
+  const cwd = mkdtempSync(join(tmpdir(), 'agent-harness-memory-integration-'));
   git(cwd, ['init', '-q']);
   git(cwd, ['config', 'user.name', 'Test']);
   git(cwd, ['config', 'user.email', 'test@example.test']);
@@ -84,7 +84,7 @@ test('doctor summarizes nullable cost without turning unknown into zero', async 
 test('doctor degrades a wired adapter whose local script disappears', async () => {
   const cwd = repo();
   await applyInstall({ skillIds: ['security-scan'], target: 'claude', home: cwd, cwd });
-  rmSync(join(cwd, '.rsc', 'session-memory-adapter.mjs'));
+  rmSync(join(cwd, '.agent-harness', 'session-memory-adapter.mjs'));
   const memory = doctor({ target: 'claude', home: cwd, cwd }).memory;
   assert.equal(memory.status, 'degraded');
   assert.ok(memory.missing.some((path) => path.endsWith('session-memory-adapter.mjs')));
@@ -107,7 +107,7 @@ test('one project option disables and re-enables every memory surface through th
   const env = { ...process.env, HOME: cwd };
   const off = spawnSync(process.execPath, [CLI, 'memory', 'off', '--target', 'claude'], { cwd, env, encoding: 'utf8' });
   assert.equal(off.status, 0, off.stdout + off.stderr);
-  let manifest = JSON.parse(readFileSync(join(cwd, '.rsc.json'), 'utf8'));
+  let manifest = JSON.parse(readFileSync(join(cwd, '.agent-harness.json'), 'utf8'));
   let state = JSON.parse(readFileSync(targetPaths('claude', cwd, cwd).stateFile, 'utf8'));
   assert.equal(manifest.memory, false);
   assert.equal(state.memory.mode, 'disabled');
@@ -115,7 +115,7 @@ test('one project option disables and re-enables every memory surface through th
 
   const on = spawnSync(process.execPath, [CLI, 'memory', 'on', '--target', 'claude'], { cwd, env, encoding: 'utf8' });
   assert.equal(on.status, 0, on.stdout + on.stderr);
-  manifest = JSON.parse(readFileSync(join(cwd, '.rsc.json'), 'utf8'));
+  manifest = JSON.parse(readFileSync(join(cwd, '.agent-harness.json'), 'utf8'));
   state = JSON.parse(readFileSync(targetPaths('claude', cwd, cwd).stateFile, 'utf8'));
   assert.deepEqual(manifest.memory, { enabled: true });
   assert.equal(state.memory.mode, 'full');
@@ -125,11 +125,11 @@ test('dry-run and backup inventory include memory files created by a real instal
   const cwd = repo();
   const preview = await applyInstall({ skillIds: ['security-scan'], target: 'codex', home: cwd, cwd, dryRun: true });
   assert.ok(preview.paths.some((path) => path.endsWith('.codex/hooks.json')));
-  assert.ok(preview.paths.some((path) => path.endsWith('.rsc/session-memory-adapter.mjs')));
+  assert.ok(preview.paths.some((path) => path.endsWith('.agent-harness/session-memory-adapter.mjs')));
   const state = await applyInstall({ skillIds: ['security-scan'], target: 'codex', home: cwd, cwd });
-  const backup = JSON.parse(readFileSync(join(cwd, '.rsc', 'backups', state.backup.id, 'manifest.json'), 'utf8'));
+  const backup = JSON.parse(readFileSync(join(cwd, '.agent-harness', 'backups', state.backup.id, 'manifest.json'), 'utf8'));
   assert.ok(backup.entries.some((entry) => entry.path === '.codex/hooks.json'));
-  assert.ok(backup.entries.some((entry) => entry.path === '.rsc/session-memory-adapter.mjs'));
+  assert.ok(backup.entries.some((entry) => entry.path === '.agent-harness/session-memory-adapter.mjs'));
 });
 
 test('memory CLI save/resume works and learn needs an explicit approval flag', async () => {

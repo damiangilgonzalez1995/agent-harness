@@ -59,7 +59,7 @@ import { join } from 'node:path';
 import { validateBodies } from '../scripts/build-manifest.js';
 
 function catalog(bodies) {
-  const base = mkdtempSync(join(tmpdir(), 'rsc-lint-'));
+  const base = mkdtempSync(join(tmpdir(), 'agent-harness-lint-'));
   for (const [id, body] of Object.entries(bodies)) {
     mkdirSync(join(base, id), { recursive: true });
     writeFileSync(join(base, id, 'SKILL.md'), body);

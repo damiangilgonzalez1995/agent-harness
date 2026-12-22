@@ -30,18 +30,18 @@ import { wireKnowledge, unwireKnowledge, knowledgeManagedPaths, knowledgeArtifac
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const CLI_VERSION = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8')).version;
 
-// `.rsc/.version` records the CLI version the shared bases (.rsc/skills/) were
+// `.agent-harness/.version` records the CLI version the shared bases (.agent-harness/skills/) were
 // materialized at — the single, target-agnostic source of truth for "installed
 // skills version" (read by the SessionStart update check too).
-const versionFile = (cwd) => join(cwd, '.rsc', '.version');
+const versionFile = (cwd) => join(cwd, '.agent-harness', '.version');
 
-// Per-skill base version. A single global `.rsc/.version` cannot represent a
+// Per-skill base version. A single global `.agent-harness/.version` cannot represent a
 // partially-refreshed base set, which broke multi-target sync: the first target's pass
-// bumped `.rsc/.version`, so later targets saw "current" and skipped refreshing their
+// bumped `.agent-harness/.version`, so later targets saw "current" and skipped refreshing their
 // exclusive skills' bases. Tracking the version each base was materialized at makes the
 // refresh decision per skill, independent of target ordering. (Absent file → every base
 // is treated as stale and refreshed once, which self-heals installs from before this.)
-const baseVersionsFile = (cwd) => join(cwd, '.rsc', '.base-versions.json');
+const baseVersionsFile = (cwd) => join(cwd, '.agent-harness', '.base-versions.json');
 function readBaseVersions(cwd) {
   try { return JSON.parse(readFileSync(baseVersionsFile(cwd), 'utf8')); } catch { return {}; }
 }
@@ -104,27 +104,27 @@ export function generatedHookFiles({ target, cwd, policy }) {
   const lifecycle = [
     // Committed, not machine state — and therefore the one entry here that, if omitted, leaves an
     // executable behind in a tree the user pushes.
-    join(cwd, '.claude', 'rsc-bootstrap.mjs'),
-    join(cwd, '.rsc', 'session-start.mjs'),
-    join(cwd, '.rsc', 'worklog-checkpoint.mjs'),
-    join(cwd, '.rsc', 'hook-once.mjs'),
-    join(cwd, '.rsc', 'plugin-check.mjs'),
-    join(cwd, '.rsc', 'shell-unwrap.mjs'),
-    join(cwd, '.rsc', 'worktree-reaper.mjs'),
+    join(cwd, '.claude', 'agent-harness-bootstrap.mjs'),
+    join(cwd, '.agent-harness', 'session-start.mjs'),
+    join(cwd, '.agent-harness', 'worklog-checkpoint.mjs'),
+    join(cwd, '.agent-harness', 'hook-once.mjs'),
+    join(cwd, '.agent-harness', 'plugin-check.mjs'),
+    join(cwd, '.agent-harness', 'shell-unwrap.mjs'),
+    join(cwd, '.agent-harness', 'worktree-reaper.mjs'),
     // overview es de suelo: su motor y sus dos hooks van con o sin hooks de código.
-    join(cwd, '.rsc', 'overview.mjs'),
-    join(cwd, '.rsc', 'overview-skill-hook.mjs'),
-    join(cwd, '.rsc', 'overview-prompt-hook.mjs'),
+    join(cwd, '.agent-harness', 'overview.mjs'),
+    join(cwd, '.agent-harness', 'overview-skill-hook.mjs'),
+    join(cwd, '.agent-harness', 'overview-prompt-hook.mjs'),
   ];
   // The danger guard is declared on its own terms (#273): present unless the plan says otherwise,
   // whether or not the code guards are.
-  const danger = policy?.dangerGuard === false ? [] : [join(cwd, '.rsc', 'danger-guard.mjs')];
-  if (policy?.codeHooks === false) return [...lifecycle, ...danger, join(cwd, '.rsc', 'suggest-always-on.md')];
+  const danger = policy?.dangerGuard === false ? [] : [join(cwd, '.agent-harness', 'danger-guard.mjs')];
+  if (policy?.codeHooks === false) return [...lifecycle, ...danger, join(cwd, '.agent-harness', 'suggest-always-on.md')];
   return [...lifecycle, ...danger,
-    join(cwd, '.rsc', 'ship-guard.mjs'),
-    join(cwd, '.rsc', 'gitmoji-guard.mjs'), join(cwd, '.rsc', 'userprompt-gate.mjs'),
-    join(cwd, '.rsc', 'archive-guard.mjs'),
-    join(cwd, '.rsc', 'sello.mjs')];
+    join(cwd, '.agent-harness', 'ship-guard.mjs'),
+    join(cwd, '.agent-harness', 'gitmoji-guard.mjs'), join(cwd, '.agent-harness', 'userprompt-gate.mjs'),
+    join(cwd, '.agent-harness', 'archive-guard.mjs'),
+    join(cwd, '.agent-harness', 'sello.mjs')];
 }
 
 export function managedPathsForInstall({ skillIds, agentIds = [], target, home, cwd, policy, catalog }) {
@@ -135,7 +135,7 @@ export function managedPathsForInstall({ skillIds, agentIds = [], target, home, 
   if (target === 'claude') out.push(claudeBootstrapPath(cwd));
   // El lock de procedencia de las externas entra en la copia de seguridad solo si hay alguna en juego.
   if (externalIdsIn(skillIds, catalog).length) out.push(externalLockFile(cwd));
-  if (policy?.context7 === false) out.push(join(cwd, '.rsc', '.no-context7'));
+  if (policy?.context7 === false) out.push(join(cwd, '.agent-harness', '.no-context7'));
   if (policy?.memory !== false) out.push(...memoryManagedPaths(target, cwd));
   out.push(...knowledgeManagedPaths(target, cwd));
   if (targetHasAgents(target)) {
@@ -172,14 +172,14 @@ export function managedPathsForInstall({ skillIds, agentIds = [], target, home, 
   return [...new Set(out)];
 }
 
-// The opt-outs a team disarmed and the developer tier live as marker files under .rsc/,
+// The opt-outs a team disarmed and the developer tier live as marker files under .agent-harness/,
 // which is machine-local and therefore lost on every clone: a team that disarmed the
 // gitmoji guard found it armed again on the next checkout, with nobody having decided
 // that. They are decisions, so they belong in the committed declaration.
 //
 // Two distinctions this function exists to keep, both of which used to be collapsed:
 //
-//   ABSENT is not EMPTY. In a clone `.rsc/` does not exist, and reading "no markers here" as
+//   ABSENT is not EMPTY. In a clone `.agent-harness/` does not exist, and reading "no markers here" as
 //   "the team re-armed everything" would have sync quietly delete the decision it came to
 //   rebuild. Unreadable returns null — "I know nothing" — and the caller keeps what was
 //   declared. A readable directory with no markers returns [], which IS a statement: somebody
@@ -189,35 +189,35 @@ export function managedPathsForInstall({ skillIds, agentIds = [], target, home, 
 //   machine (see targets/opt-outs.js), and committing them would impose one laptop's answer on
 //   every future clone. They stay local, and never reach the declaration.
 function localDecisions(cwd) {
-  const dir = join(cwd, '.rsc');
+  const dir = join(cwd, '.agent-harness');
   let optOuts = null;
   try {
     optOuts = projectOptOuts(readdirSync(dir).filter((f) => f.startsWith('.no-')).map((f) => f.slice(4)));
-  } catch { /* no .rsc yet → null, meaning "unknown", never "none" */ }
+  } catch { /* no .agent-harness yet → null, meaning "unknown", never "none" */ }
   let tier = null;
   try { tier = JSON.parse(readFileSync(join(dir, 'developer.json'), 'utf8')).tier ?? null; } catch { /* unset */ }
   return { optOuts, tier };
 }
 
 // The other half of the same promise: what the declaration says is rebuilt as the real local
-// state a hook can see. Hooks are materialized standalone under `.rsc/` and decide with one
+// state a hook can see. Hooks are materialized standalone under `.agent-harness/` and decide with one
 // `existsSync` — they cannot read the manifest, and making them read it would let a `git pull`
 // change how somebody's session behaves in silence, which `project-manifest` ruled out on
 // purpose. So the manifest is applied HERE, inside the install the person chose to run.
 //
-// Only ever on a machine where `.rsc/` did not exist: there, "no marker" carries no information
-// and the declaration is all there is. Where `.rsc/` is already built, the local state is the
+// Only ever on a machine where `.agent-harness/` did not exist: there, "no marker" carries no information
+// and the declaration is all there is. Where `.agent-harness/` is already built, the local state is the
 // authority — otherwise the next sync would silently undo a re-arm, and the gate coming back
 // would look like a bug in the guard rather than a decision nobody made.
 export function hydrateLocalDecisions(cwd, manifest) {
   const applied = { optOuts: [], tier: null };
   if (!manifest) return applied;
-  const dir = join(cwd, '.rsc');
+  const dir = join(cwd, '.agent-harness');
   for (const name of projectOptOuts(manifest.optOuts)) {
     const file = join(dir, `.no-${name}`);
     if (existsSync(file)) continue;
     mkdirSync(dir, { recursive: true });
-    writeFileSync(file, `Declared in .rsc.json by this project; rebuilt here by agent-harness ${CLI_VERSION}.\n`);
+    writeFileSync(file, `Declared in .agent-harness.json by this project; rebuilt here by agent-harness ${CLI_VERSION}.\n`);
     applied.optOuts.push(name);
   }
   if (manifest.tier && !existsSync(join(dir, 'developer.json'))) {
@@ -258,11 +258,11 @@ export async function applyInstall({ skillIds = [], agentIds = [], target, home,
   const download = external.download ?? defaultDownload;
   const notify = external.notify ?? ((message) => process.stderr.write(`${message}\n`));
   const externalById = new Map(externalEntries(catalog).map((e) => [e.id, e]));
-  // Read BEFORE anything can create it — the backup writes under `.rsc/`, and one line later the
+  // Read BEFORE anything can create it — the backup writes under `.agent-harness/`, and one line later the
   // answer would always be "yes, it exists". This single boolean is what separates a clone (the
   // declaration is the only thing that knows what the team decided) from a built machine (the
   // local markers are the authority, and a pull must not overwrite them).
-  const fromScratch = !existsSync(join(cwd, '.rsc'));
+  const fromScratch = !existsSync(join(cwd, '.agent-harness'));
   const paths = targetPaths(target, home, cwd);
   const plan = planInstall({ skillIds, target, home, cwd, hooks: policy?.alwaysOn !== false });
   const managedPaths = managedPathsForInstall({ skillIds, agentIds, target, home, cwd, policy, catalog });
@@ -322,7 +322,7 @@ export async function applyInstall({ skillIds = [], agentIds = [], target, home,
   // Install the catalog's subagents for targets that support file-based agents (Claude
   // Code, Cursor, OpenCode, Gemini, Copilot, Junie, Kiro, Codex): `developer` plus the three
   // adversarial refuter lenses `review` dispatches at tier 2. They run at the balanced tier
-  // by default (never light/Haiku); the tier lives in .rsc/developer.json, set by `init` at
+  // by default (never light/Haiku); the tier lives in .agent-harness/developer.json, set by `init` at
   // onboarding and honored on every (re)install/sync.
   //
   // The recorded names come from what was WRITTEN, not from a hardcoded list: a state entry
@@ -352,7 +352,7 @@ export async function applyInstall({ skillIds = [], agentIds = [], target, home,
   // the memory, so the memory's policy does not decide it: wired wherever the assistant can run it.
   const knowledgeResult = wireKnowledge(target, cwd);
   state.knowledge = { mode: knowledgeResult.mode, reason: knowledgeResult.reason || null, paths: knowledgeResult.paths };
-  const context7OptOut = join(cwd, '.rsc', '.no-context7');
+  const context7OptOut = join(cwd, '.agent-harness', '.no-context7');
   if (policy?.context7 === false) {
     mkdirSync(dirname(context7OptOut), { recursive: true });
     writeFileSync(context7OptOut, 'Managed by the accepted onboarding plan: external MCP connections require separate consent.\n');
@@ -399,8 +399,8 @@ export async function applyInstall({ skillIds = [], agentIds = [], target, home,
   let mergeHook = { installed: false, state: 'skipped' };
   try {
     if (policy?.codeHooks === false) throw new Error('code hooks not governed by the accepted plan');
-    mkdirSync(join(cwd, '.rsc'), { recursive: true });
-    cpSync(join(ROOT, 'targets', 'worktree-reaper.mjs'), join(cwd, '.rsc', 'worktree-reaper.mjs'));
+    mkdirSync(join(cwd, '.agent-harness'), { recursive: true });
+    cpSync(join(ROOT, 'targets', 'worktree-reaper.mjs'), join(cwd, '.agent-harness', 'worktree-reaper.mjs'));
     const { installMergeHook } = await import('../targets/worktree-reaper.mjs');
     if (existsSync(join(cwd, '.git'))) mergeHook = installMergeHook(cwd);
   } catch (err) { mergeHook = { installed: false, state: 'skipped', reason: err.message }; }
@@ -408,7 +408,7 @@ export async function applyInstall({ skillIds = [], agentIds = [], target, home,
   return { ...state, backup, mergeHook, externalFailures };
 }
 
-// `.rsc/` holds local machine state — hook scripts, install markers, the sello's
+// `.agent-harness/` holds local machine state — hook scripts, install markers, the sello's
 // seals, the automation-gap log. None of it belongs in a user's repository, and the
 // gap log in particular is prose about what happened in their project: a routine
 // `git add -A` would publish it. Nothing used to keep that out, so add the entry.
@@ -422,7 +422,7 @@ export function ignoreLocalState(cwd = process.cwd(), target) {
   let text = '';
   try { text = existsSync(gi) ? readFileSync(gi, 'utf8') : ''; } catch { return null; }
 
-  // `.rsc/` is machine state. The per-target skill entries are derived: symlinks here,
+  // `.agent-harness/` is machine state. The per-target skill entries are derived: symlinks here,
   // real copies on Windows, so committing either shape puts two incompatible forms of the
   // same thing into one repo.
   //
@@ -431,7 +431,7 @@ export function ignoreLocalState(cwd = process.cwd(), target) {
   // whole directory would quietly stop versioning their work, which is the same sin this
   // release exists to fix: treating what is theirs as if it were ours. So shared
   // directories are excluded entry by entry, and only the entries agent-harness manages.
-  const wanted = ['.rsc/'];
+  const wanted = ['.agent-harness/'];
   if (target) {
     const paths = targetPaths(target, undefined, cwd);
     const rel = (abs) => relative(cwd, abs).split(sep).join('/');
@@ -443,7 +443,7 @@ export function ignoreLocalState(cwd = process.cwd(), target) {
     for (const id of Object.keys(readState(paths.stateFile).skills || {})) wanted.push(rel(paths.skillDir(id)));
     // The per-file ledger is derived AND platform-shaped (symlink here, real copy on
     // Windows), so committing it puts two incompatible inventories of one thing in one
-    // repo. The declaration that does travel is .rsc.json, in the root.
+    // repo. The declaration that does travel is .agent-harness.json, in the root.
     wanted.push(rel(paths.stateFile));
     // Subagents are catalog content, re-materialised by every install and sync.
     for (const name of readState(paths.stateFile).agents || []) {
@@ -455,21 +455,21 @@ export function ignoreLocalState(cwd = process.cwd(), target) {
       if (file) wanted.push(rel(file));
     }
   }
-  // `.rsc`, `/.rsc` and `.rsc/` are the same rule to git. Normalising both ends is what
+  // `.agent-harness`, `/.agent-harness` and `.agent-harness/` are the same rule to git. Normalising both ends is what
   // keeps this idempotent against a .gitignore a human wrote in their own spelling.
   const norm = (l) => l.trim().replace(/^\//, '').replace(/\/$/, '');
   const present = new Set(text.split('\n').map(norm));
-  // `.rsc/` is machine state and stays ignored. The two files below are the opposite: they are the
+  // `.agent-harness/` is machine state and stays ignored. The two files below are the opposite: they are the
   // whole reason a clone can help itself, and a project that excluded the assistant's directory
   // wholesale (agent-harness's own repo does exactly that, so copying the example is likely) swallows both with
   // no symptom at all.
   //
   // Asked of GIT, not of the pattern. The first attempt at this reasoned about spellings and shipped
   // a negation that was INERT in every case it fired: git does not descend into an excluded
-  // directory, so `!.claude/rsc-bootstrap.mjs` under `.claude/` rescues nothing. Measured, not
+  // directory, so `!.claude/agent-harness-bootstrap.mjs` under `.claude/` rescues nothing. Measured, not
   // argued — and the lesson is the one this repo keeps relearning, that a rule believed and untrue is
   // worse than no rule.
-  const RESCUE = ['.claude/rsc-bootstrap.mjs', '.claude/settings.json'];
+  const RESCUE = ['.claude/agent-harness-bootstrap.mjs', '.claude/settings.json'];
   const swallowed = RESCUE.filter((f) => {
     try {
       return spawnSync('git', ['check-ignore', '-q', '--', f], { cwd }).status === 0;
@@ -500,7 +500,7 @@ export function ignoreLocalState(cwd = process.cwd(), target) {
   const base = folded === '' || folded.endsWith('\n') ? folded : `${folded}\n`;
   const next = endsWithIgnoreBlock(base)
     ? `${base}${add.join('\n')}\n`
-    : `${base}${base === '' ? '' : '\n'}${RSC_IGNORE_HEADER}\n${add.join('\n')}\n`;
+    : `${base}${base === '' ? '' : '\n'}${AGENT_HARNESS_IGNORE_HEADER}\n${add.join('\n')}\n`;
   try {
     if (folded === text && next.startsWith(text)) appendFileSync(gi, next.slice(text.length));
     else writeFileSync(gi, next);
@@ -659,7 +659,7 @@ export function removeTargetInstall({ target, home, cwd = process.cwd() }) {
     }
     return true;
   };
-  if (!declaredLocationsAreExact || owned.some((file) => !safe(file))) throw new Error(`RSC_PREVIOUS_INSTALL_INCOMPATIBLE: ${target} state contains a path outside its managed locations`);
+  if (!declaredLocationsAreExact || owned.some((file) => !safe(file))) throw new Error(`AGENT_HARNESS_PREVIOUS_INSTALL_INCOMPATIBLE: ${target} state contains a path outside its managed locations`);
   for (const entry of Object.values(state.skills || {})) {
     for (const file of entry.files || []) { ignored.push(file); rmSync(file, { recursive: true, force: true }); }
   }
@@ -756,13 +756,16 @@ export async function syncInstalled({ target, home, cwd = process.cwd(), dryRun 
 
 // Remove EVERYTHING agent-harness put in this project: installed skills across all targets,
 // the wired hooks (settings.json entries / AGENTS-blocks / cursor rules), and the
-// shared `.rsc/` (base + hook scripts + version marker). `docs/` is the user's
+// shared `.agent-harness/` (base + hook scripts + version marker). `docs/` is the user's
 // own knowledge — kept unless `withDocs` is set. Returns the paths touched.
-// Note: backups live under `.rsc/backups/`, which this removes — so purge does not
+// Note: backups live under `.agent-harness/backups/`, which this removes — so purge does not
 // snapshot (a pre-purge backup would delete itself). It is the deliberate escape hatch.
 const CLAUDE_WORKTREES = '.claude/worktrees/';
-// Se queda con «rsc»: es la marca con la que se reconoce el bloque en los .gitignore que ya existen (fase 2, ADR-003).
-const RSC_IGNORE_HEADER = '# rsc local state (hooks, seals, logs) and managed skill links — machine-local';
+const AGENT_HARNESS_IGNORE_HEADER = '# agent-harness local state (hooks, seals, logs) and managed skill links — machine-local';
+// La cabecera de la 1.3.x (ADR-003): un bloque que empieza con ella sigue siendo nuestro, y al plegar
+// los bloques se escribe con la cabecera nueva.
+const LEGACY_IGNORE_HEADER = '# rsc local state (hooks, seals, logs) and managed skill links — machine-local';
+const isIgnoreHeader = (line) => line === AGENT_HARNESS_IGNORE_HEADER || line === LEGACY_IGNORE_HEADER;
 
 // Merge consecutive agent-harness blocks into the first: drop a repeated header and the blank seam before it
 // when the block above was ours too. A block of the user's in between ends ours, so nothing of
@@ -771,8 +774,9 @@ export function foldIgnoreBlocks(text) {
   const out = [];
   let ours = false;
   let afterBlank = false;
-  for (const line of text.split('\n')) {
-    if (line === RSC_IGNORE_HEADER) {
+  for (let line of text.split('\n')) {
+    if (isIgnoreHeader(line)) {
+      line = AGENT_HARNESS_IGNORE_HEADER;
       if (ours && afterBlank) {
         while (out.length && out[out.length - 1].trim() === '') out.pop();
         afterBlank = false;
@@ -796,7 +800,7 @@ function endsWithIgnoreBlock(text) {
   const lines = text.replace(/\n+$/, '').split('\n');
   let i = lines.length - 1;
   while (i > 0 && lines[i - 1].trim() !== '') i -= 1;
-  return lines[i] === RSC_IGNORE_HEADER;
+  return isIgnoreHeader(lines[i]);
 }
 
 export async function purge({ home, cwd = process.cwd(), withDocs = false, dryRun = false } = {}) {
@@ -836,7 +840,7 @@ export async function purge({ home, cwd = process.cwd(), withDocs = false, dryRu
     // A lost state file also loses proof of ownership. Leave same-named user files
     // behind rather than guessing from a catalog id and deleting their work.
   }
-  drop(join(cwd, '.rsc'), true);
+  drop(join(cwd, '.agent-harness'), true);
   if (withDocs) drop(join(cwd, 'docs'), true);
   return [...new Set(removed)];
 }

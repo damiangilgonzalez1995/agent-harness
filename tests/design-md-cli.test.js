@@ -10,9 +10,9 @@ import { fileURLToPath } from 'node:url';
 // desde `npx @damiangilgonzalez/harness`: una copia instalada del skill no tiene a su lado el módulo de
 // contraste del harness, y por esta puerta sí. Sin red, sin asistente y sin harness en la carpeta.
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-const RSC = join(ROOT, 'scripts', 'rsc.js');
-const elsewhere = () => mkdtempSync(join(tmpdir(), 'rsc-design-md-'));
-const harness = (cwd, ...args) => spawnSync(process.execPath, [RSC, ...args], { cwd, encoding: 'utf8' });
+const CLI = join(ROOT, 'scripts', 'agent-harness.js');
+const elsewhere = () => mkdtempSync(join(tmpdir(), 'agent-harness-design-md-'));
+const harness = (cwd, ...args) => spawnSync(process.execPath, [CLI, ...args], { cwd, encoding: 'utf8' });
 
 test('design-md list responde desde el índice empaquetado, en una carpeta cualquiera', () => {
   const r = harness(elsewhere(), 'design-md', 'list', '--filtro', 'stripe');
@@ -30,7 +30,7 @@ test('design-md get con un slug que no existe falla con 2 y no crea nada', () =>
   const cwd = elsewhere();
   const r = harness(cwd, 'design-md', 'get', '../../etc/passwd');
   assert.equal(r.status, 2, r.stderr);
-  assert.equal(existsSync(join(cwd, '.rsc')), false);
+  assert.equal(existsSync(join(cwd, '.agent-harness')), false);
 });
 
 test('design-md sin subcomando enseña el uso y falla', () => {

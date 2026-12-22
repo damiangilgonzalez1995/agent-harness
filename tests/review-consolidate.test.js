@@ -14,7 +14,7 @@ import { agentByName, agentNames } from '../targets/agents.js';
 // rule below is pinned in both directions.
 // FTD: 02-DOCS/wiki/ftd/review-verifier.md
 const REPO = join(dirname(fileURLToPath(import.meta.url)), '..');
-const RSC = join(REPO, 'scripts', 'rsc.js');
+const CLI = join(REPO, 'scripts', 'agent-harness.js');
 const tmp = () => mkdtempSync(join(tmpdir(), 'rc-'));
 const f = (o) => ({ lens: 'correctness', severity: 'blocker', file: 'src/a.js', line: 10, claim: 'null user dereference crashes the handler', failure_scenario: 'request without session -> TypeError 500', evidence: '', ...o });
 const report = (lens, findings) => `# ${lens} lens\n\nAttacked: everything.\n\n\`\`\`json findings\n${JSON.stringify(findings)}\n\`\`\`\n`;
@@ -122,32 +122,32 @@ test('parses fenced blocks from a lens report, plain JSON, and reports what it c
 
 // ------------------------------------------------------------------ the CLI
 
-test('rsc review consolidate: files in, ranked report out, --json for machines', () => {
+test('agent-harness review consolidate: files in, ranked report out, --json for machines', () => {
   const d = tmp();
   writeFileSync(join(d, 'c.md'), report('correctness', [f({ lens: 'correctness', line: 10 })]));
   writeFileSync(join(d, 's.md'), report('security', [f({ lens: 'security', line: 11 })]));
   writeFileSync(join(d, 't.md'), report('tests', []));
-  const human = spawnSync('node', [RSC, 'review', 'consolidate', 'c.md', 's.md', 't.md'], { cwd: d, encoding: 'utf8' });
+  const human = spawnSync('node', [CLI, 'review', 'consolidate', 'c.md', 's.md', 't.md'], { cwd: d, encoding: 'utf8' });
   assert.equal(human.status, 0, human.stderr);
   assert.match(human.stdout, /2 finding\(s\) reported → 1 unique · 1 go to finding-verifier/);
   assert.match(human.stdout, /F1 \[blocker\] src\/a\.js:10-11/);
-  const json = spawnSync('node', [RSC, 'review', 'consolidate', 'c.md', 's.md', '--json', '--window', '0'], { cwd: d, encoding: 'utf8' });
+  const json = spawnSync('node', [CLI, 'review', 'consolidate', 'c.md', 's.md', '--json', '--window', '0'], { cwd: d, encoding: 'utf8' });
   assert.equal(json.status, 0, json.stderr);
   assert.equal(JSON.parse(json.stdout).unique, 2, '--window 0 is honoured and not read as a file');
 });
 
-test('rsc review consolidate: stdin works, an unreadable block fails loudly, bad usage exits non-zero', () => {
+test('agent-harness review consolidate: stdin works, an unreadable block fails loudly, bad usage exits non-zero', () => {
   const d = tmp();
-  const viaStdin = spawnSync('node', [RSC, 'review', 'consolidate'], { cwd: d, encoding: 'utf8', input: JSON.stringify([f({})]) });
+  const viaStdin = spawnSync('node', [CLI, 'review', 'consolidate'], { cwd: d, encoding: 'utf8', input: JSON.stringify([f({})]) });
   assert.equal(viaStdin.status, 0, viaStdin.stderr);
   assert.match(viaStdin.stdout, /1 finding\(s\) reported/);
   writeFileSync(join(d, 'bad.md'), '```json findings\n[{\n```\n');
-  const bad = spawnSync('node', [RSC, 'review', 'consolidate', 'bad.md'], { cwd: d, encoding: 'utf8' });
+  const bad = spawnSync('node', [CLI, 'review', 'consolidate', 'bad.md'], { cwd: d, encoding: 'utf8' });
   assert.equal(bad.status, 1);
   assert.match(bad.stdout, /not valid JSON/);
-  assert.equal(spawnSync('node', [RSC, 'review', 'tally'], { cwd: d, encoding: 'utf8' }).status, 1);
-  assert.equal(spawnSync('node', [RSC, 'review', 'consolidate', 'missing.md'], { cwd: d, encoding: 'utf8' }).status, 1);
-  assert.equal(spawnSync('node', [RSC, 'review', 'consolidate', '--window', '-2'], { cwd: d, encoding: 'utf8', input: '[]' }).status, 1);
+  assert.equal(spawnSync('node', [CLI, 'review', 'tally'], { cwd: d, encoding: 'utf8' }).status, 1);
+  assert.equal(spawnSync('node', [CLI, 'review', 'consolidate', 'missing.md'], { cwd: d, encoding: 'utf8' }).status, 1);
+  assert.equal(spawnSync('node', [CLI, 'review', 'consolidate', '--window', '-2'], { cwd: d, encoding: 'utf8', input: '[]' }).status, 1);
 });
 
 // ------------------------------------------------------------------ the agents and the skill agree

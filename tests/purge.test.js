@@ -7,32 +7,32 @@ import { applyInstall, purge } from '../scripts/install-apply.js';
 import { agentPath } from '../targets/agents.js';
 import { commandPath } from '../targets/commands.js';
 
-test('purge removes installed skills, unwires rsc hooks, and deletes .rsc/', async () => {
-  const cwd = mkdtempSync(join(tmpdir(), 'rsc-purge-'));
+test('purge removes installed skills, unwires agent-harness hooks, and deletes .agent-harness/', async () => {
+  const cwd = mkdtempSync(join(tmpdir(), 'agent-harness-purge-'));
   await applyInstall({ skillIds: ['suggest', 'fastapi'], target: 'claude', cwd });
   assert.ok(existsSync(join(cwd, '.claude/skills/fastapi/SKILL.md')), 'precondition: skill installed');
-  assert.ok(existsSync(join(cwd, '.rsc/skills/fastapi/SKILL.md')), 'precondition: base present');
-  assert.ok(JSON.stringify(JSON.parse(readFileSync(join(cwd, '.claude/settings.json'), 'utf8')).hooks).includes('.rsc/'),
-    'precondition: rsc hooks wired');
+  assert.ok(existsSync(join(cwd, '.agent-harness/skills/fastapi/SKILL.md')), 'precondition: base present');
+  assert.ok(JSON.stringify(JSON.parse(readFileSync(join(cwd, '.claude/settings.json'), 'utf8')).hooks).includes('.agent-harness/'),
+    'precondition: agent-harness hooks wired');
   assert.ok(readFileSync(join(cwd, '.claude/settings.local.json'), 'utf8').includes('session-memory-adapter'),
     'precondition: local memory hooks wired');
 
   await purge({ cwd });
 
   assert.ok(!existsSync(join(cwd, '.claude/skills/fastapi')), 'installed skill removed');
-  assert.ok(!existsSync(join(cwd, '.rsc')), '.rsc/ removed (base + hook scripts + version)');
+  assert.ok(!existsSync(join(cwd, '.agent-harness')), '.agent-harness/ removed (base + hook scripts + version)');
   const after = existsSync(join(cwd, '.claude/settings.json'))
     ? JSON.parse(readFileSync(join(cwd, '.claude/settings.json'), 'utf8'))
     : {};
-  assert.ok(!JSON.stringify(after.hooks || {}).includes('.rsc/'), 'all rsc hooks unwired');
+  assert.ok(!JSON.stringify(after.hooks || {}).includes('.agent-harness/'), 'all agent-harness hooks unwired');
   const local = existsSync(join(cwd, '.claude/settings.local.json'))
     ? readFileSync(join(cwd, '.claude/settings.local.json'), 'utf8')
     : '';
   assert.ok(!local.includes('session-memory-adapter'), 'local memory hooks unwired');
 });
 
-test('purge preserves the user own settings and non-rsc hooks', async () => {
-  const cwd = mkdtempSync(join(tmpdir(), 'rsc-purge-'));
+test('purge preserves the user own settings and non-agent-harness hooks', async () => {
+  const cwd = mkdtempSync(join(tmpdir(), 'agent-harness-purge-'));
   mkdirSync(join(cwd, '.claude'), { recursive: true });
   writeFileSync(join(cwd, '.claude/settings.json'), JSON.stringify({
     model: 'opus',
@@ -46,15 +46,15 @@ test('purge preserves the user own settings and non-rsc hooks', async () => {
   assert.equal(s.model, 'opus', 'unrelated user settings preserved');
   const cmds = (s.hooks?.SessionStart || []).map((e) => e.hooks[0].command);
   assert.ok(cmds.includes('echo mine'), 'user hook preserved');
-  assert.ok(!JSON.stringify(s.hooks || {}).includes('.rsc/'), 'rsc hooks removed');
+  assert.ok(!JSON.stringify(s.hooks || {}).includes('.agent-harness/'), 'agent-harness hooks removed');
 });
 
 test('purge leaves colliding user-owned local memory files byte-identical', async () => {
-  const cwd = mkdtempSync(join(tmpdir(), 'rsc-purge-'));
+  const cwd = mkdtempSync(join(tmpdir(), 'agent-harness-purge-'));
   mkdirSync(join(cwd, '.claude'), { recursive: true });
   mkdirSync(join(cwd, '.cursor/rules'), { recursive: true });
   const localPath = join(cwd, '.claude/settings.local.json');
-  const rulePath = join(cwd, '.cursor/rules/rsc-memory.mdc');
+  const rulePath = join(cwd, '.cursor/rules/agent-harness-memory.mdc');
   const local = `${JSON.stringify({ hooks: { SessionStart: [{ hooks: [{ command: 'echo mine' }] }] } }, null, 2)}\n`;
   const rule = '---\nalwaysApply: true\n---\nMy own rule.\n';
   writeFileSync(localPath, local);
@@ -67,7 +67,7 @@ test('purge leaves colliding user-owned local memory files byte-identical', asyn
 });
 
 test('install and purge preserve user-owned files whose names collide with catalog entries', async () => {
-  const cwd = mkdtempSync(join(tmpdir(), 'rsc-purge-'));
+  const cwd = mkdtempSync(join(tmpdir(), 'agent-harness-purge-'));
   const agent = agentPath('cursor', cwd, 'go-reviewer');
   const command = commandPath('cursor', cwd, 'go-review');
   mkdirSync(join(cwd, '.cursor', 'agents'), { recursive: true });
@@ -84,21 +84,21 @@ test('install and purge preserve user-owned files whose names collide with catal
   assert.equal(readFileSync(command, 'utf8'), 'my command\n');
 });
 
-test('purge strips the rsc block from AGENTS.md but keeps the rest (codex)', async () => {
-  const cwd = mkdtempSync(join(tmpdir(), 'rsc-purge-'));
+test('purge strips the agent-harness block from AGENTS.md but keeps the rest (codex)', async () => {
+  const cwd = mkdtempSync(join(tmpdir(), 'agent-harness-purge-'));
   writeFileSync(join(cwd, 'AGENTS.md'), '# My project\n\nMy own notes.\n');
   await applyInstall({ skillIds: ['suggest'], target: 'codex', cwd });
-  assert.ok(readFileSync(join(cwd, 'AGENTS.md'), 'utf8').includes('rsc-suggest:start'), 'precondition: block added');
+  assert.ok(readFileSync(join(cwd, 'AGENTS.md'), 'utf8').includes('agent-harness-suggest:start'), 'precondition: block added');
 
   await purge({ cwd });
 
   const doc = readFileSync(join(cwd, 'AGENTS.md'), 'utf8');
-  assert.ok(!doc.includes('rsc-suggest'), 'rsc block stripped from AGENTS.md');
+  assert.ok(!doc.includes('agent-harness-suggest'), 'agent-harness block stripped from AGENTS.md');
   assert.ok(doc.includes('My own notes.'), 'user content kept');
 });
 
 test('purge keeps docs by default, removes it with withDocs', async () => {
-  const cwd = mkdtempSync(join(tmpdir(), 'rsc-purge-'));
+  const cwd = mkdtempSync(join(tmpdir(), 'agent-harness-purge-'));
   await applyInstall({ skillIds: ['suggest'], target: 'claude', cwd });
   mkdirSync(join(cwd, 'docs/wiki'), { recursive: true });
   writeFileSync(join(cwd, 'docs/wiki/note.md'), 'keep me');
@@ -111,10 +111,10 @@ test('purge keeps docs by default, removes it with withDocs', async () => {
 });
 
 test('purge --dry-run reports without deleting', async () => {
-  const cwd = mkdtempSync(join(tmpdir(), 'rsc-purge-'));
+  const cwd = mkdtempSync(join(tmpdir(), 'agent-harness-purge-'));
   await applyInstall({ skillIds: ['suggest'], target: 'claude', cwd });
   const planned = await purge({ cwd, dryRun: true });
   assert.ok(planned.length > 0, 'reports paths it would remove');
-  assert.ok(existsSync(join(cwd, '.rsc')), '.rsc/ still present after dry run');
+  assert.ok(existsSync(join(cwd, '.agent-harness')), '.agent-harness/ still present after dry run');
   assert.ok(existsSync(join(cwd, '.claude/skills/suggest/SKILL.md')), 'skill still present after dry run');
 });

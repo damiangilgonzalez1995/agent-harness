@@ -10,7 +10,7 @@
 //
 // Invoked as `node userprompt-gate.mjs <projectRoot>` (not bash) so it runs on Windows too.
 //   argv[2] = absolute project root
-// Fail-open (never blocks a turn). Opt out per project with .rsc/.no-feature-gate.
+// Fail-open (never blocks a turn). Opt out per project with .agent-harness/.no-feature-gate.
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { homedir } from 'node:os';
@@ -19,7 +19,7 @@ import { applyPlainRules, claimOnce, readHookInput, renderGate, WORKFLOW_GATE_TE
 const root = process.argv[2] || process.cwd();
 
 // Opt-out: a project that does not want the always-on gate drops this marker file.
-if (existsSync(join(root, '.rsc', '.no-feature-gate'))) process.exit(0);
+if (existsSync(join(root, '.agent-harness', '.no-feature-gate'))) process.exit(0);
 
 // agent-harness wired in both user and project scope runs this once per scope, so the gate lands twice on
 // every turn. `prompt_id` is unique per turn and identical across scopes, which makes the dedup

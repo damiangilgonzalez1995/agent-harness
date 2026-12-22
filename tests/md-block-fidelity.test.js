@@ -5,9 +5,9 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { wireHook, unwireHook } from '../targets/_md-block.js';
 
-function tmp() { return mkdtempSync(join(tmpdir(), 'rsc-md-')); }
+function tmp() { return mkdtempSync(join(tmpdir(), 'agent-harness-md-')); }
 
-// The file rsc stamps its block into is usually the user's — in issue #249 it was the
+// The file agent-harness stamps its block into is usually the user's — in issue #249 it was the
 // project's hand-written constitution, 204 lines of it, and it got 95 lines of template.
 // Removing the block must undo exactly that and nothing else. Tidying someone's document
 // while you are in there is the second half of the same damage.
@@ -35,7 +35,7 @@ test('re-stamping replaces the block instead of duplicating it', () => {
   wireHook({ hookTarget: file }, src);
   wireHook({ hookTarget: file }, src);
   const doc = readFileSync(file, 'utf8');
-  assert.equal(doc.split('rsc-suggest:start').length - 1, 1);
+  assert.equal(doc.split('agent-harness-suggest:start').length - 1, 1);
 });
 
 test('removing a block that is not there touches nothing', () => {

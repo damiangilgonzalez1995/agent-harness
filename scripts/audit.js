@@ -5,7 +5,7 @@
 //
 // Signals it leans on, all already in the repo:
 //   - manifest.json    → the catalog (id, description, tags) — what a skill is
-//   - .rsc/skills/<id>  → the project's single source of truth for installed skills
+//   - .agent-harness/skills/<id>  → the project's single source of truth for installed skills
 //   - ~/.claude/skills  → machine/user-scope skills
 //   - detectRepo()      → coarse stack signals, to judge "no footprint here"
 //   - DOMAINS           → the catalog grouped by intent, to judge overlap/heaviness
@@ -60,12 +60,12 @@ function subdirs(dir) {
   } catch { return []; }
 }
 
-// Installed in THIS project = whatever has a real base under .rsc/skills/<id>,
+// Installed in THIS project = whatever has a real base under .agent-harness/skills/<id>,
 // intersected with the catalog (ignore stray dirs). This is target-agnostic: the
 // shared base is the single source of truth regardless of which assistants link it.
 export function installedProject(cwd, catalogIds) {
   const set = new Set(catalogIds);
-  return subdirs(join(cwd, '.rsc', 'skills')).filter((id) => set.has(id)).sort();
+  return subdirs(join(cwd, '.agent-harness', 'skills')).filter((id) => set.has(id)).sort();
 }
 
 // Installed on the MACHINE = user-scope Claude skills (~/.claude/skills/<id>),
@@ -202,12 +202,12 @@ export function renderAuditMarkdown(report) {
 
 // Persist a stamp the SessionStart hook reads to decide if a periodic audit is due.
 export function stampAudit(cwd, date = new Date().toISOString()) {
-  const dir = join(cwd, '.rsc');
+  const dir = join(cwd, '.agent-harness');
   mkdirSync(dir, { recursive: true });
   writeFileSync(join(dir, 'audit.json'), JSON.stringify({ lastRun: date }, null, 2) + '\n');
 }
 
-// Write the report into the harness wiki when one exists; always stamp .rsc/audit.json.
+// Write the report into the harness wiki when one exists; always stamp .agent-harness/audit.json.
 export function writeAuditReport(report, cwd = process.cwd()) {
   const written = [];
   const wikiHarness = join(cwd, 'docs', 'wiki', 'harness');

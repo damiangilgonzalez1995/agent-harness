@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { refreshRegistry, registryStatus } from '../scripts/lib/registry.js';
 
-function tmp() { return mkdtempSync(join(tmpdir(), 'rsc-registry-')); }
+function tmp() { return mkdtempSync(join(tmpdir(), 'agent-harness-registry-')); }
 
 function skill(root, id) {
   mkdirSync(join(root, 'skills', id), { recursive: true });
@@ -17,8 +17,8 @@ test('registry refresh writes deterministic json and markdown for project skills
   const catalog = tmp();
   skill(catalog, 'fastapi');
   skill(catalog, 'sdd-init');
-  mkdirSync(join(project, '.codex', 'rsc'), { recursive: true });
-  writeFileSync(join(project, '.codex', 'rsc', '.rsc-state.json'), JSON.stringify({
+  mkdirSync(join(project, '.codex', 'agent-harness'), { recursive: true });
+  writeFileSync(join(project, '.codex', 'agent-harness', '.agent-harness-state.json'), JSON.stringify({
     skills: { fastapi: { files: [] } }
   }));
   const manifest = {
@@ -39,8 +39,8 @@ test('registry refresh writes deterministic json and markdown for project skills
   assert.equal(first.skills[1].installed, false);
   assert.equal(first.skills[0].available, true);
   assert.match(first.skills[0].hash, /^[a-f0-9]{12}$/);
-  assert.ok(existsSync(join(project, '.rsc', 'skill-registry.json')));
-  assert.ok(readFileSync(join(project, '.rsc', 'skill-registry.md'), 'utf8').includes('| fastapi |'));
+  assert.ok(existsSync(join(project, '.agent-harness', 'skill-registry.json')));
+  assert.ok(readFileSync(join(project, '.agent-harness', 'skill-registry.md'), 'utf8').includes('| fastapi |'));
 });
 
 test('registry status reports missing and stale registries', () => {
@@ -48,8 +48,8 @@ test('registry status reports missing and stale registries', () => {
   const missing = registryStatus({ cwd: project });
   assert.equal(missing.exists, false);
 
-  mkdirSync(join(project, '.rsc'), { recursive: true });
-  writeFileSync(join(project, '.rsc', 'skill-registry.json'), JSON.stringify({ version: 1, skills: [] }));
+  mkdirSync(join(project, '.agent-harness'), { recursive: true });
+  writeFileSync(join(project, '.agent-harness', 'skill-registry.json'), JSON.stringify({ version: 1, skills: [] }));
 
   const present = registryStatus({ cwd: project });
   assert.equal(present.exists, true);
@@ -76,5 +76,5 @@ test('registry marks external skills as available and gives them no catalog path
   assert.equal(external.path, null);
   assert.equal(registry.skills.find((s) => s.id === 'fastapi').source, 'catalog');
   assert.equal(registry.counts.available, 2);
-  assert.ok(readFileSync(join(project, '.rsc', 'skill-registry.md'), 'utf8').includes('| externa-ui | no | yes |'));
+  assert.ok(readFileSync(join(project, '.agent-harness', 'skill-registry.md'), 'utf8').includes('| externa-ui | no | yes |'));
 });

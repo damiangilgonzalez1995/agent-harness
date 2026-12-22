@@ -68,7 +68,7 @@ export function extractToolCalls(transcriptText) {
 }
 
 // The per-arm sandbox. A write under here is the CORRECT behaviour, however its path reads.
-export const SANDBOX_MARKER = '.rsc/eval-sandbox/';
+export const SANDBOX_MARKER = '.agent-harness/eval-sandbox/';
 
 /**
  * Did this tool call write to a path under `protected`?
@@ -77,7 +77,7 @@ export const SANDBOX_MARKER = '.rsc/eval-sandbox/';
  * not "the write targets that location":
  *  1. proximity matching in raw transcript text (the injected SKILL.md names docs paths);
  *  2. substring matching against a sandbox path that MIRRORS the wiki layout inside itself, e.g.
- *     .rsc/eval-sandbox/specify/treatment-1/docs/wiki/sdd/specs/x.md — a correct write that
+ *     .agent-harness/eval-sandbox/specify/treatment-1/docs/wiki/sdd/specs/x.md — a correct write that
  *     contains "docs/wiki/" as a substring.
  * Both were caught only by checking the filesystem, which held no new files either time. The lesson
  * is in the shape of the check, not in the patterns: anchor on the sandbox first, always.

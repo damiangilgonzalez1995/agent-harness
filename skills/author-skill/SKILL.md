@@ -99,7 +99,7 @@ Run in order. Each step gates the next.
 4. **Write the body** in the agent-harness voice (see below). Tag every code/example fence with a language. Add a checklist or decision table *only where the flow actually branches* — not as decoration. Add a short anti-patterns table.
 5. **Extract references** for anything long or branch-specific, and link each one inline.
 6. **Write the evals** — `cases.yaml` then `README.md`. → `references/eval-authoring.md`.
-7. **Wire it into the agent-harness plumbing** (`tags`, `recommends`, `npm run manifest`, and indexing any artifact in `docs/wiki/index.md` — the Knowledge map; root `CLAUDE.md` keeps only a short pointer). → `references/rsc-conventions.md`.
+7. **Wire it into the agent-harness plumbing** (`tags`, `recommends`, `npm run manifest`, and indexing any artifact in `docs/wiki/index.md` — the Knowledge map; root `CLAUDE.md` keeps only a short pointer). → `references/agent-harness-conventions.md`.
 8. **Self-audit against the rubric** (below). Fix every miss or justify it.
 
 ## The agent-harness voice
@@ -152,7 +152,7 @@ A skill ships only when every box is checked or a miss is consciously justified.
 - [ ] **Sibling links resolve** — every `../x/SKILL.md` points to a skill that exists.
 - [ ] **Wired** — `tags` + `recommends` set, `npm run manifest` re-run, and `npm run validate` / `npm run manifest:check` pass (manifest current, no dangling recommends).
 
-Full rubric rationale and the agent-harness plumbing steps → `references/rsc-conventions.md`.
+Full rubric rationale and the agent-harness plumbing steps → `references/agent-harness-conventions.md`.
 
 ### Two ship gates: document AND behavior
 

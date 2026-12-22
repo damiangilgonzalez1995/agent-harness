@@ -6,14 +6,14 @@ import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
-// `rsc worktrees new` and `rsc worktrees reap --merged`, from the evidence of nine real sessions in
+// `agent-harness worktrees new` and `agent-harness worktrees reap --merged`, from the evidence of nine real sessions in
 // one project: worktrees piled up (the person asked four times to delete them; up to fourteen were
 // open), each one was born without `.env` or dependencies, and the local `main` they were cut from
 // was 400 commits behind origin. Same rule as the reaper's own suite: REAL repositories, here with a
 // bare `origin`, because a stubbed remote is exactly where "starts from origin" would lie.
 const HERE = dirname(fileURLToPath(import.meta.url));
 const MOD = join(HERE, '..', 'targets', 'worktree-reaper.mjs');
-const CLI = join(HERE, '..', 'scripts', 'rsc.js');
+const CLI = join(HERE, '..', 'scripts', 'agent-harness.js');
 
 const { classifyWorktrees, provenanceOf, listWorktrees, resolveTrunk, invalidWorktreeName } = await import(pathToFileURL(MOD).href);
 
@@ -36,16 +36,16 @@ function identity(dir) {
   git(dir, 'config', 'user.email', 'eric@example.com');
   git(dir, 'config', 'user.name', 'Eric');
 }
-function rsc(cwd, ...args) {
+function cli(cwd, ...args) {
   return spawnSync('node', [CLI, 'worktrees', ...args], { cwd, encoding: 'utf8', windowsHide: true });
 }
 
 // A checkout with a bare `origin` and a SECOND clone standing in for everybody else: what that clone
 // pushes is on origin and not in the local `main` until something fetches it.
 function project() {
-  const remote = tmp('rsc-origin-');
+  const remote = tmp('agent-harness-origin-');
   git(remote, 'init', '--bare', '-q', '-b', 'main');
-  const root = tmp('rsc-wtn-');
+  const root = tmp('agent-harness-wtn-');
   git(root, 'init', '-b', 'main', '-q');
   identity(root);
   write(root, 'README.md', '# repo\n');
@@ -54,7 +54,7 @@ function project() {
   git(root, 'commit', '-qm', 'init');
   git(root, 'remote', 'add', 'origin', remote);
   git(root, 'push', '-q', 'origin', 'main');
-  const other = join(tmp('rsc-other-'), 'clone');
+  const other = join(tmp('agent-harness-other-'), 'clone');
   git(dirname(other), 'clone', '-q', remote, other);
   identity(other);
   return { root: realpathSync.native(root), remote, other };
@@ -78,7 +78,7 @@ test('N1 · new starts from origin/main after a fetch, not from a local main lef
   pushFromOther(other, 'ahead.txt');
   const before = git(root, 'rev-parse', 'main');
 
-  const r = rsc(root, 'new', 'login');
+  const r = cli(root, 'new', 'login');
   assert.equal(r.status, 0, r.stdout + r.stderr);
   const path = join(root, '.claude', 'worktrees', 'login');
   assert.ok(existsSync(join(path, 'ahead.txt')), 'the worktree must contain what only origin had');
@@ -92,7 +92,7 @@ test('N1 · new starts from origin/main after a fetch, not from a local main lef
 
 test('N2 · --branch names the branch; the directory keeps the name', () => {
   const { root } = project();
-  const r = rsc(root, 'new', 'pagos', '--branch', 'feat/pagos');
+  const r = cli(root, 'new', 'pagos', '--branch', 'feat/pagos');
   assert.equal(r.status, 0, r.stdout + r.stderr);
   assert.equal(git(join(root, '.claude', 'worktrees', 'pagos'), 'rev-parse', '--abbrev-ref', 'HEAD'), 'feat/pagos');
 });
@@ -101,7 +101,7 @@ test('N3 · a name that would leave .claude/worktrees is refused and nothing is 
   const { root } = project();
   for (const bad of ['../../fuera', 'a/b', '..', '-x', 'C:\\x']) {
     assert.ok(invalidWorktreeName(bad), `${bad} must be rejected`);
-    const r = rsc(root, 'new', bad);
+    const r = cli(root, 'new', bad);
     assert.notEqual(r.status, 0, `${bad} must fail`);
   }
   assert.equal(listWorktrees(root).length, 1, 'no worktree was added');
@@ -111,7 +111,7 @@ test('N3 · a name that would leave .claude/worktrees is refused and nothing is 
 test('N4 · without a preparation hook it says .env is not copied, and how to fix that', () => {
   const { root } = project();
   write(root, '.env', 'SECRET=1\n');
-  const r = rsc(root, 'new', 'sinhook');
+  const r = cli(root, 'new', 'sinhook');
   assert.equal(r.status, 0, r.stdout + r.stderr);
   assert.match(r.stdout, /preparar-worktree\.sh/);
   assert.match(r.stdout, /\.env/);
@@ -124,13 +124,13 @@ test('N5 · the project hook runs inside the new worktree and knows where the ma
   write(root, 'scripts/dev/preparar-worktree.mjs', [
     "import { copyFileSync, writeFileSync } from 'node:fs';",
     "import { join } from 'node:path';",
-    "copyFileSync(join(process.env.RSC_MAIN_WORKTREE, '.env'), '.env');",
+    "copyFileSync(join(process.env.AGENT_HARNESS_MAIN_WORKTREE, '.env'), '.env');",
     "writeFileSync('cwd.txt', process.cwd());",
   ].join('\n'));
   // Committed and pushed, the way a project ships its hook: the new worktree's copy is the one run.
   git(root, 'add', '-A'); git(root, 'commit', '-qm', 'hook'); git(root, 'push', '-q', 'origin', 'main');
 
-  const r = rsc(root, 'new', 'conhook');
+  const r = cli(root, 'new', 'conhook');
   assert.equal(r.status, 0, r.stdout + r.stderr);
   const path = join(root, '.claude', 'worktrees', 'conhook');
   assert.equal(readFileSync(join(path, '.env'), 'utf8'), 'SECRET=1\n', 'the hook copied the .env');
@@ -140,7 +140,7 @@ test('N5 · the project hook runs inside the new worktree and knows where the ma
 test('N6 · a failing hook is reported, and the worktree it ran in is kept', () => {
   const { root } = project();
   write(root, 'scripts/dev/preparar-worktree.mjs', 'process.exit(3);\n');
-  const r = rsc(root, 'new', 'falla');
+  const r = cli(root, 'new', 'falla');
   assert.equal(r.status, 1);
   assert.match(r.stdout, /code 3/);
   assert.ok(existsSync(join(root, '.claude', 'worktrees', 'falla')));
@@ -152,7 +152,7 @@ test('N7 · origin/HEAD decides the default branch, whatever it is called', () =
   git(remote, 'symbolic-ref', 'HEAD', 'refs/heads/develop');
   git(root, 'remote', 'set-head', 'origin', '--auto');
   assert.equal(resolveTrunk(root), 'origin/develop');
-  const r = rsc(root, 'new', 'dev');
+  const r = cli(root, 'new', 'dev');
   assert.equal(r.status, 0, r.stdout + r.stderr);
   assert.match(r.stdout, /from origin\/develop/);
 });
@@ -187,7 +187,7 @@ test('M2 · reap --merged lists first and removes nothing without --confirm', ()
   const { root, other } = project();
   const a = claudeWorktree(root, 'agent-a');
   mergeOnOrigin(root, other, a.branch);
-  const r = rsc(root, 'reap', '--merged');
+  const r = cli(root, 'reap', '--merged');
   assert.equal(r.status, 0, r.stdout + r.stderr);
   assert.ok(r.stdout.includes(a.branch), `the merged one is listed: ${r.stdout}`);
   assert.match(r.stdout, /--merged --confirm/);
@@ -204,7 +204,7 @@ test('M3 · reap --merged --confirm removes every merged one in one go and keeps
   write(dirty.path, 'agent-dirty.txt', 'edited, never committed\n');
 
   // The merges happened on origin; only the fetch inside the command can know about them.
-  const r = rsc(root, 'reap', '--merged', '--confirm');
+  const r = cli(root, 'reap', '--merged', '--confirm');
   assert.equal(r.status, 0, r.stdout + r.stderr);
   assert.equal(existsSync(a.path), false);
   assert.equal(existsSync(b.path), false);
@@ -220,7 +220,7 @@ test('M3b · with the local main up to date, the merged branch goes too, with -d
   const a = claudeWorktree(root, 'agent-a');
   mergeOnOrigin(root, other, a.branch);
   git(root, 'pull', '-q', '--ff-only', 'origin', 'main');
-  const r = rsc(root, 'reap', '--merged', '--confirm');
+  const r = cli(root, 'reap', '--merged', '--confirm');
   assert.equal(r.status, 0, r.stdout + r.stderr);
   assert.equal(existsSync(a.path), false);
   assert.ok(!git(root, 'branch', '--list', a.branch), 'a merged branch goes with -d');

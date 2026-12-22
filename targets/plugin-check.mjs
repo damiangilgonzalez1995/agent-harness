@@ -4,7 +4,7 @@
 // solo declara: Claude Code carga un plugin cuando figura en ~/.claude/plugins/installed_plugins.json.
 // Sin este aviso la persona cree que tiene skins, context-bar… y no tiene ninguno, sin pista de por qué.
 //
-// Viaja como hermano en .rsc/plugin-check.mjs (lo importa session-start.mjs) y lo usa también el
+// Viaja como hermano en .agent-harness/plugin-check.mjs (lo importa session-start.mjs) y lo usa también el
 // instalador. Sin dependencias y fail-open: cualquier error devuelve "nada pendiente".
 import { readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
@@ -95,7 +95,7 @@ machine, so they are not running: ${pending.plugins.join(', ')}.
 Enabling a plugin in .claude/settings.json does not install it.
 ACTION: tell the user in one line, in their language, and offer to run (one per line):
 ${pluginCommands(pending).map((c) => `  ${c}`).join('\n')}
-Then they must restart Claude Code. Opt out: create .rsc/.no-plugin-check.
+Then they must restart Claude Code. Opt out: create .agent-harness/.no-plugin-check.
 ====================================
 `;
 }

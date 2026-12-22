@@ -17,11 +17,11 @@ El motor es `scripts/overview.mjs`: Node sin dependencias, por CLI o como módul
 
 - `docs/overview/overview.json`, en git: `zones[]` (`id`, `label`, `paths` con globs, `reviewSkills`, `cadenceDays`, `checks`), que es lo que lee el motor, y lo que escribe `start` (`questions[]`, `sources[]`, `verifications[]`, `hiddenZones[]`, `roadmap[]`, `pendingMessage`). Esquema completo en [`zones.md`](zones.md).
 - `docs/overview/reviews/<fecha>-<skill>-<commit>.json`, en git: una revisión por archivo, con `skill`, `at`, `branch`, `commit`, `scope`, `pr` opcional, `zones` y `files` (`{path: blob sha}`). Un archivo por revisión evita conflictos al mergear ramas.
-- `.rsc/overview/state.json`, fuera de git: el estado calculado (`kpis`, `zones[]` y `roadmap[]`; la forma exacta está en la cabecera de `overview.mjs`).
-- `.rsc/overview/roadmap-seen.json`, fuera de git: los hitos del roadmap que ya están `due` y de los que ya se avisó al abrir sesión, para no repetir el aviso.
-- `.rsc/overview/history.json`, fuera de git: una foto `{week, health, commits}` por semana ISO.
-- `.rsc/overview/overview.html`, fuera de git: el dashboard que genera `show`.
-- `.rsc/overview/informe.html`, fuera de git: el informe que escribe el modo `informe`.
+- `.agent-harness/overview/state.json`, fuera de git: el estado calculado (`kpis`, `zones[]` y `roadmap[]`; la forma exacta está en la cabecera de `overview.mjs`).
+- `.agent-harness/overview/roadmap-seen.json`, fuera de git: los hitos del roadmap que ya están `due` y de los que ya se avisó al abrir sesión, para no repetir el aviso.
+- `.agent-harness/overview/history.json`, fuera de git: una foto `{week, health, commits}` por semana ISO.
+- `.agent-harness/overview/overview.html`, fuera de git: el dashboard que genera `show`.
+- `.agent-harness/overview/informe.html`, fuera de git: el informe que escribe el modo `informe`.
 
 ## Modos
 
@@ -100,7 +100,7 @@ node scripts/overview.mjs show [--no-gh] [--no-open] [--root .]
 node scripts/overview.mjs render [--no-gh] [--root .]
 ```
 
-- `show` hace un scan completo, genera `.rsc/overview/overview.html` y lo abre con el navegador por defecto. Con `--no-open` (o la variable `OVERVIEW_NO_OPEN`) solo lo genera. En los dos casos imprime la ruta.
+- `show` hace un scan completo, genera `.agent-harness/overview/overview.html` y lo abre con el navegador por defecto. Con `--no-open` (o la variable `OVERVIEW_NO_OPEN`) solo lo genera. En los dos casos imprime la ruta.
 - `render` solo genera el HTML a partir del `state.json` que haya; si no hay, hace antes el scan.
 - Es un único HTML estático: se abre con doble clic (`file://`), sin servidor ni librerías, y lleva el estado incrustado en `<script type="application/json" id="overview-state">`.
 - Arriba van los KPIs (salud global, fallos abiertos, zonas que piden revisión, archivos sin cubrir, preguntas abiertas y última PR cubierta). Debajo, un cuadrado de color por zona: las de más peso (urgencia × archivos) ocupan 2×2, como mucho 3. Al final, dos gráficas: salud y commits por semana, y revisiones de este mes por skill.

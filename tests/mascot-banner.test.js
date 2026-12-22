@@ -23,10 +23,10 @@ test('bannerMode: sin TTY, NO_COLOR, CI o TERM=dumb cae a texto plano', () => {
   assert.equal(bannerMode({ out: tty(4), env: {}, argv: [] }), 'plain', '16 colores no bastan para la mascota');
 });
 
-test('bannerMode: RSC_NO_ANIMATION o --no-animation la dejan quieta; si no, saluda', () => {
-  assert.equal(bannerMode({ out: tty(), env: { RSC_NO_ANIMATION: '1' }, argv: [] }), 'static');
-  assert.equal(bannerMode({ out: tty(), env: {}, argv: ['node', 'rsc', '--no-animation'] }), 'static');
-  assert.equal(bannerMode({ out: tty(), env: { RSC_NO_ANIMATION: '0', CI: 'false' }, argv: [] }), 'animated');
+test('bannerMode: AGENT_HARNESS_NO_ANIMATION o --no-animation la dejan quieta; si no, saluda', () => {
+  assert.equal(bannerMode({ out: tty(), env: { AGENT_HARNESS_NO_ANIMATION: '1' }, argv: [] }), 'static');
+  assert.equal(bannerMode({ out: tty(), env: {}, argv: ['node', 'harness', '--no-animation'] }), 'static');
+  assert.equal(bannerMode({ out: tty(), env: { AGENT_HARNESS_NO_ANIMATION: '0', CI: 'false' }, argv: [] }), 'animated');
   assert.equal(bannerMode({ out: tty(8), env: {}, argv: [] }), 'animated');
 });
 
@@ -64,7 +64,7 @@ test('banner animado: dura menos de 1,5 s y cabe en 80 columnas', async () => {
 test('banner estático: la mascota a color, sin esperas ni cursor que sube', async () => {
   const out = tty();
   let waited = 0;
-  await banner(110, { out, env: { RSC_NO_ANIMATION: '1' }, argv: [], wait: async (ms) => { waited += ms; } });
+  await banner(110, { out, env: { AGENT_HARNESS_NO_ANIMATION: '1' }, argv: [], wait: async (ms) => { waited += ms; } });
   assert.equal(waited, 0);
   assert.ok(out.text.includes('▀'));
   assert.ok(!/\x1b\[\d+A/.test(out.text));

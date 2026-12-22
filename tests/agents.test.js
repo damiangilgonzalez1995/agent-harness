@@ -9,7 +9,7 @@ import {
 } from '../targets/agents.js';
 
 test('the 8 agent-capable targets each render a developer agent with a model (valid per format)', () => {
-  const cwd = mkdtempSync(join(tmpdir(), 'rsc-ag-'));
+  const cwd = mkdtempSync(join(tmpdir(), 'agent-harness-ag-'));
   assert.deepEqual([...AGENT_TARGET_IDS].sort(),
     ['claude', 'codex', 'copilot', 'cursor', 'gemini', 'junie', 'kiro', 'opencode']);
   for (const t of AGENT_TARGET_IDS) {
@@ -23,7 +23,7 @@ test('the 8 agent-capable targets each render a developer agent with a model (va
 });
 
 test('developer tier: balanced by default, heavy honored, light coerced to balanced (never light)', () => {
-  const cwd = mkdtempSync(join(tmpdir(), 'rsc-ag-'));
+  const cwd = mkdtempSync(join(tmpdir(), 'agent-harness-ag-'));
   assert.equal(readDeveloperTier(cwd), 'balanced');
   writeDeveloperTier(cwd, 'heavy');
   assert.equal(readDeveloperTier(cwd), 'heavy');
@@ -32,7 +32,7 @@ test('developer tier: balanced by default, heavy honored, light coerced to balan
 });
 
 test('balanced→Sonnet / heavy→Opus on Claude; the agent is never Haiku', () => {
-  const cwd = mkdtempSync(join(tmpdir(), 'rsc-ag-'));
+  const cwd = mkdtempSync(join(tmpdir(), 'agent-harness-ag-'));
   writeDeveloperAgent('claude', cwd, 'balanced');
   let c = readFileSync(developerAgentPath('claude', cwd), 'utf8');
   assert.match(c, /model: sonnet/);

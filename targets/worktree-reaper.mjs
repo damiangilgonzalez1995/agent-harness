@@ -14,7 +14,7 @@
 //   integration — does the branch still carry anything the trunk does not have?
 //   contents    — is there anything inside that was never in git and cannot be regenerated?
 //
-// Imported by `.rsc/session-start.mjs` (the sweep) and by `scripts/rsc.js` (`agent-harness worktrees`), so the
+// Imported by `.agent-harness/session-start.mjs` (the sweep) and by `scripts/agent-harness.js` (`agent-harness worktrees`), so the
 // rule exists once and both entry points cannot drift apart. Same shape as `sello.mjs`.
 import { existsSync, realpathSync, mkdirSync, readFileSync, writeFileSync, renameSync, chmodSync } from 'node:fs';
 import { join, resolve, dirname, basename, relative, sep } from 'node:path';
@@ -67,7 +67,7 @@ const TRUNKS = ['origin/main', 'main', 'origin/master', 'master'];
 //
 // Widening one signal, never the conjunction: a branch outside this vocabulary is still `ambiguous`
 // wherever it sits, and one of these in a directory agent-harness does not own is still `ambiguous` too.
-const RSC_BRANCH = /^(?:feat|feature|fix|docs|chore|refactor|test|perf|ci|build|style)\//;
+const AGENT_HARNESS_BRANCH = /^(?:feat|feature|fix|docs|chore|refactor|test|perf|ci|build|style)\//;
 
 function git(cwd, args) {
   // 64 MiB, because node's 1 MiB default kills git mid-write on any worktree with a few thousand
@@ -110,7 +110,7 @@ export function isTrunkName(branch) {
 
 /** The cleanup is on unless this project turned it off. Same shape as the other guards' switches. */
 export function isCleanupEnabled(root) {
-  return !existsSync(join(root, '.rsc', OPT_OUT));
+  return !existsSync(join(root, '.agent-harness', OPT_OUT));
 }
 
 /** The first trunk ref that actually exists, or null when there is nothing to compare against. */
@@ -219,7 +219,11 @@ export function runPrepareHook(hook, worktreePath, mainRoot) {
     cwd: worktreePath,
     stdio: 'inherit',
     windowsHide: true,
-    env: { ...process.env, RSC_MAIN_WORKTREE: real(mainRoot), RSC_WORKTREE: worktreePath },
+    env: {
+      ...process.env, AGENT_HARNESS_MAIN_WORKTREE: real(mainRoot), AGENT_HARNESS_WORKTREE: worktreePath,
+      // Los nombres de la 1.3.x, para los ganchos de preparación escritos entonces (ADR-003).
+      RSC_MAIN_WORKTREE: real(mainRoot), RSC_WORKTREE: worktreePath,
+    },
   });
   if (r.error) return { ok: false, reason: `could not start ${runner}: ${r.error.message}` };
   return { ok: r.status === 0, reason: r.status === 0 ? null : `exited with code ${r.status}` };
@@ -278,7 +282,7 @@ export function listWorktrees(root) {
  * Two independent signals, and the conjunction is what counts as certainty. Deriving gets it wrong in
  * both directions and only one of them is benign: ours, renamed by hand, is never cleaned (it
  * accumulates, nothing is lost), while one the user made by hand that happens to match the
- * convention would be indistinguishable from ours. So one signal alone is `ambiguous`, not `rsc`.
+ * convention would be indistinguishable from ours. So one signal alone is `ambiguous`, not `harness`.
  */
 export function provenanceOf(root, wt) {
   const p = wt.path;
@@ -291,8 +295,8 @@ export function provenanceOf(root, wt) {
     || inside(join(home, 'worktrees'))
     || inside(join(home, '.claude', 'worktrees'))
     || (dirname(p) === dirname(home) && basename(p).startsWith(`${basename(home)}-`));
-  const branch = Boolean(wt.branch && RSC_BRANCH.test(wt.branch));
-  if (location && branch) return 'rsc';
+  const branch = Boolean(wt.branch && AGENT_HARNESS_BRANCH.test(wt.branch));
+  if (location && branch) return 'harness';
   if (location || branch) return 'ambiguous';
   return 'foreign';
 }
@@ -476,7 +480,7 @@ export function classifyWorktrees(root) {
 export function reapWorktree(root, targetPath, { confirmed = false } = {}) {
   const target = real(targetPath);
   if (!isCleanupEnabled(root)) {
-    return { removed: false, reason: `cleanup is off for this project (.rsc/${OPT_OUT}); remove it by hand with \`git worktree remove\`` };
+    return { removed: false, reason: `cleanup is off for this project (.agent-harness/${OPT_OUT}); remove it by hand with \`git worktree remove\`` };
   }
   if (target === real(root)) {
     return { removed: false, reason: 'that is the main working tree, not a worktree to remove' };
@@ -577,24 +581,27 @@ export function autoReap(root) {
   return result;
 }
 
-export const HOOK_MARKER = '# rsc-managed worktree cleanup (post-merge) v1';
+export const HOOK_MARKER = '# agent-harness-managed worktree cleanup (post-merge) v1';
+// The same hook as written by 1.3.x (ADR-003): still ours, rewritten in place, never chained.
+const LEGACY_HOOK_MARKER = '# rsc-managed worktree cleanup (post-merge) v1';
+const LEGACY_CHAIN = 'post-merge.rsc-local';
 
 // Every branch exits 0. That is the whole contract with git: this hook runs in the middle of
 // somebody's merge, and a cleanup that can turn a good merge into a failed one is a worse bug than
 // the accumulation it exists to fix. Missing node, missing reaper, broken reaper, unreadable repo —
 // all of them are "do nothing", never "fail".
 const HOOK_BODY = `#!/bin/sh
-${'# rsc-managed worktree cleanup (post-merge) v1'}
+${'# agent-harness-managed worktree cleanup (post-merge) v1'}
 # Retires worktrees whose work has just landed. Installed by agent-harness; safe to delete.
-# Turn it off for this project with: .rsc/.no-worktree-cleanup
+# Turn it off for this project with: .agent-harness/.no-worktree-cleanup
 hook_dir=$(dirname "$0")
-if [ -x "$hook_dir/post-merge.rsc-local" ]; then
-  "$hook_dir/post-merge.rsc-local" "$@" || true
+if [ -x "$hook_dir/post-merge.agent-harness-local" ]; then
+  "$hook_dir/post-merge.agent-harness-local" "$@" || true
 fi
 root=$(git rev-parse --show-toplevel 2>/dev/null) || exit 0
-[ -f "$root/.rsc/worktree-reaper.mjs" ] || exit 0
+[ -f "$root/.agent-harness/worktree-reaper.mjs" ] || exit 0
 command -v node >/dev/null 2>&1 || exit 0
-node "$root/.rsc/worktree-reaper.mjs" "$root" auto 2>/dev/null || true
+node "$root/.agent-harness/worktree-reaper.mjs" "$root" auto 2>/dev/null || true
 exit 0
 `;
 
@@ -653,21 +660,25 @@ export function installMergeHook(root) {
     }
     const hook = join(dir, 'post-merge');
     mkdirSync(dir, { recursive: true });
+    // Somebody's own hook that 1.3.x had moved aside keeps running under its new name.
+    if (existsSync(join(dir, LEGACY_CHAIN)) && !existsSync(join(dir, 'post-merge.agent-harness-local'))) {
+      renameSync(join(dir, LEGACY_CHAIN), join(dir, 'post-merge.agent-harness-local'));
+    }
     if (existsSync(hook)) {
       const current = readFileSync(hook, 'utf8');
-      if (current.includes(HOOK_MARKER)) {
+      if (current.includes(HOOK_MARKER) || current.includes(LEGACY_HOOK_MARKER)) {
         // Already ours. Rewrite so an older body converges, but never chain ourselves behind
         // ourselves — repair runs this repeatedly and stacking would run the cleanup N times.
         writeFileSync(hook, HOOK_BODY);
         chmodSync(hook, 0o755);
-        return { installed: true, chained: existsSync(join(dir, 'post-merge.rsc-local')) };
+        return { installed: true, chained: existsSync(join(dir, 'post-merge.agent-harness-local')) };
       }
-      renameSync(hook, join(dir, 'post-merge.rsc-local'));
-      chmodSync(join(dir, 'post-merge.rsc-local'), 0o755);
+      renameSync(hook, join(dir, 'post-merge.agent-harness-local'));
+      chmodSync(join(dir, 'post-merge.agent-harness-local'), 0o755);
     }
     writeFileSync(hook, HOOK_BODY);
     chmodSync(hook, 0o755);
-    return { installed: true, chained: existsSync(join(dir, 'post-merge.rsc-local')) };
+    return { installed: true, chained: existsSync(join(dir, 'post-merge.agent-harness-local')) };
   } catch (err) {
     return { installed: false, state: 'failed', reason: err.message };
   }
@@ -744,8 +755,8 @@ export function summarize(candidate, root) {
   return `  ask   ${who} — ${why}; ask before removing`;
 }
 
-// CLI: `node worktree-reaper.mjs <root> [reap [path]]`. `scripts/rsc.js` is the public entry point;
-// this exists so the materialized copy in .rsc/ is runnable on its own.
+// CLI: `node worktree-reaper.mjs <root> [reap [path]]`. `scripts/agent-harness.js` is the public entry point;
+// this exists so the materialized copy in .agent-harness/ is runnable on its own.
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const root = resolve(process.argv[2] || process.cwd());
   const candidates = classifyWorktrees(root).filter((c) => c.verdict !== 'skip');

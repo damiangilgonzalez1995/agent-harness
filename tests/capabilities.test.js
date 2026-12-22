@@ -21,10 +21,10 @@ import { TARGET_IDS } from '../targets/index.js';
 import { SELLO_STATE_PATHS } from '../targets/sello.mjs';
 
 const REPO = join(dirname(fileURLToPath(import.meta.url)), '..');
-const RSC = join(REPO, 'scripts', 'rsc.js');
+const CLI = join(REPO, 'scripts', 'agent-harness.js');
 const SUGGEST = join(REPO, 'skills', 'suggest', 'SKILL.md');
 
-const tmp = (p = 'rsc-caps-') => mkdtempSync(join(tmpdir(), p));
+const tmp = (p = 'agent-harness-caps-') => mkdtempSync(join(tmpdir(), p));
 // Install a skill the way the target actually stores it: a directory with SKILL.md.
 function installSkill(root, id) {
   mkdirSync(join(root, '.claude', 'skills', id), { recursive: true });
@@ -60,7 +60,7 @@ test('capabilities: an installed skill is never advertised as available', () => 
 test('capabilities: installed comes from DISK, so a stale state file cannot claim coverage', () => {
   const cwd = tmp(); const home = tmp();
   mkdirSync(join(cwd, '.claude', 'skills'), { recursive: true });
-  writeFileSync(join(cwd, '.claude', 'skills', '.rsc-state.json'),
+  writeFileSync(join(cwd, '.claude', 'skills', '.agent-harness-state.json'),
     JSON.stringify({ skills: { 'error-handling': { files: ['/definitely/not/here/SKILL.md'] } } }));
   const caps = capabilities({ target: 'claude', home, cwd });
   assert.ok(!caps.installed.some((s) => s.id === 'error-handling'), 'a skill whose files are gone is not coverage');
@@ -184,15 +184,15 @@ test('capabilities CLI: prints all kinds, honors --full, and says when agents do
   mkdirSync(join(cwd, '.claude', 'agents'), { recursive: true });
   writeFileSync(join(cwd, '.claude', 'agents', 'migrator.md'), '# migrator\n');
   installSkill(cwd, 'error-handling');
-  const env = { ...process.env, HOME: tmp('rsc-caps-home-') };
-  const r = spawnSync('node', [RSC, 'capabilities', '--target', 'claude'], { cwd, encoding: 'utf8', env });
+  const env = { ...process.env, HOME: tmp('agent-harness-caps-home-') };
+  const r = spawnSync('node', [CLI, 'capabilities', '--target', 'claude'], { cwd, encoding: 'utf8', env });
   assert.equal(r.status, 0, r.stderr);
   assert.match(r.stdout, /^skill\terror-handling\tinstalled-project\t/m);
   assert.match(r.stdout, /^skill\t\S+\tavailable$/m, 'ids only without --full');
   assert.match(r.stdout, /^agent\tmigrator\tproject\t/m);
-  const full = spawnSync('node', [RSC, 'capabilities', '--target', 'claude', '--full'], { cwd, encoding: 'utf8', env });
+  const full = spawnSync('node', [CLI, 'capabilities', '--target', 'claude', '--full'], { cwd, encoding: 'utf8', env });
   assert.match(full.stdout, /^skill\t\S+\tavailable\t\S/m, '--full adds descriptions');
-  const aider = spawnSync('node', [RSC, 'capabilities', '--target', 'aider'], { cwd, encoding: 'utf8' });
+  const aider = spawnSync('node', [CLI, 'capabilities', '--target', 'aider'], { cwd, encoding: 'utf8' });
   assert.match(aider.stdout, /no file-based agents/, 'an unsupported target says so');
 });
 
@@ -202,8 +202,8 @@ test('capabilities CLI: --target a,b enumerates every target, not just the first
   mkdirSync(join(cwd, '.codex', 'agents'), { recursive: true });
   writeFileSync(join(cwd, '.claude', 'agents', 'claude-side.md'), '# a\n');
   writeFileSync(join(cwd, '.codex', 'agents', 'codex-side.toml'), 'x=1\n');
-  const env = { ...process.env, HOME: tmp('rsc-caps-home-') };
-  const r = spawnSync('node', [RSC, 'capabilities', '--target', 'claude,codex', '--json'], { cwd, encoding: 'utf8', env });
+  const env = { ...process.env, HOME: tmp('agent-harness-caps-home-') };
+  const r = spawnSync('node', [CLI, 'capabilities', '--target', 'claude,codex', '--json'], { cwd, encoding: 'utf8', env });
   const reports = JSON.parse(r.stdout);
   assert.equal(reports.length, 2);
   assert.deepEqual(reports.map((x) => x.target), ['claude', 'codex']);
@@ -212,7 +212,7 @@ test('capabilities CLI: --target a,b enumerates every target, not just the first
 });
 
 test('capabilities CLI: is listed in the usage line, so the mechanism is discoverable', () => {
-  const r = spawnSync('node', [RSC, 'no-such-command'], { encoding: 'utf8', cwd: tmp() });
+  const r = spawnSync('node', [CLI, 'no-such-command'], { encoding: 'utf8', cwd: tmp() });
   assert.match(r.stdout, /capabilities/);
 });
 
@@ -246,7 +246,7 @@ test('automation gap: the detail lives in skill-scout, not in the always-on body
 // --- the gap log -------------------------------------------------------------------
 
 test('gap log: records procedure and verdict, rejecting a missing or invalid one', () => {
-  const cwd = tmp('rsc-gap-');
+  const cwd = tmp('agent-harness-gap-');
   assert.equal(countGaps(cwd), 0);
   appendGap({ procedure: 'audit branches by content before deleting them', verdict: 'proposed-accepted', cwd });
   appendGap({ procedure: 'verify a release is in sync across git/npm/tag/release', verdict: 'covered-installed', cwd });
@@ -263,7 +263,7 @@ test('gap log: records procedure and verdict, rejecting a missing or invalid one
 });
 
 test('gap log: no whitespace can forge a second counted entry', () => {
-  const cwd = tmp('rsc-gap-');
+  const cwd = tmp('agent-harness-gap-');
   // A lone \r is a CommonMark line ending: `cat` hid it while the renderer and the
   // count disagreed about the contents of a user-facing record.
   for (const sep of ['\n', '\r', '\r\n', '\u2028', '\u2029']) {
@@ -276,54 +276,54 @@ test('gap log: no whitespace can forge a second counted entry', () => {
 });
 
 test('gap log: an existing but empty file still gets its header', () => {
-  const cwd = tmp('rsc-gap-');
-  mkdirSync(join(cwd, '.rsc'), { recursive: true });
+  const cwd = tmp('agent-harness-gap-');
+  mkdirSync(join(cwd, '.agent-harness'), { recursive: true });
   writeFileSync(gapLogPath(cwd), '');
   appendGap({ procedure: 'p', verdict: 'covered-agent', cwd });
   assert.match(readFileSync(gapLogPath(cwd), 'utf8'), /^# Huecos/);
 });
 
 test('gap log: the date is local, not UTC', () => {
-  const cwd = tmp('rsc-gap-');
+  const cwd = tmp('agent-harness-gap-');
   const d = new Date(2026, 7, 4, 0, 30); // local midnight-ish; UTC would be the 3rd
   appendGap({ procedure: 'p', verdict: 'covered-agent', cwd, now: d });
   assert.match(readFileSync(gapLogPath(cwd), 'utf8'), /- 2026-08-04 ·/);
 });
 
 test('gap log: countGaps survives a malformed log instead of taking doctor down', () => {
-  const cwd = tmp('rsc-gap-');
-  mkdirSync(join(cwd, '.rsc', 'automation-gaps.md'), { recursive: true }); // a directory
+  const cwd = tmp('agent-harness-gap-');
+  mkdirSync(join(cwd, '.agent-harness', 'automation-gaps.md'), { recursive: true }); // a directory
   assert.equal(countGaps(cwd), 0, 'must degrade, not throw');
 });
 
 test('gap log CLI: writes at the repo root even from a subdirectory', () => {
-  const cwd = tmp('rsc-gap-');
+  const cwd = tmp('agent-harness-gap-');
   spawnSync('git', ['init', '-q', '-b', 'main'], { cwd });
   const deep = join(cwd, 'src', 'deep');
   mkdirSync(deep, { recursive: true });
-  const r = spawnSync('node', [RSC, 'capabilities', 'gap-log', '--procedure', 'sync four release surfaces', '--verdict', 'covered-agent'], { cwd: deep, encoding: 'utf8' });
+  const r = spawnSync('node', [CLI, 'capabilities', 'gap-log', '--procedure', 'sync four release surfaces', '--verdict', 'covered-agent'], { cwd: deep, encoding: 'utf8' });
   assert.equal(r.status, 0, r.stdout + r.stderr);
   assert.equal(countGaps(cwd), 1, 'the log belongs at the repo root, where doctor counts it');
-  assert.throws(() => statSync(join(deep, '.rsc')), 'no stray log in the subdirectory');
+  assert.throws(() => statSync(join(deep, '.agent-harness')), 'no stray log in the subdirectory');
 });
 
 test('gap log CLI: rejects a bad verdict and never crashes on a valueless flag', () => {
-  const cwd = tmp('rsc-gap-');
-  const bad = spawnSync('node', [RSC, 'capabilities', 'gap-log', '--procedure', 'x', '--verdict', 'nope'], { cwd, encoding: 'utf8' });
+  const cwd = tmp('agent-harness-gap-');
+  const bad = spawnSync('node', [CLI, 'capabilities', 'gap-log', '--procedure', 'x', '--verdict', 'nope'], { cwd, encoding: 'utf8' });
   assert.equal(bad.status, 1);
   assert.match(bad.stdout, /Recover:/);
   // A flag must never be swallowed as the previous flag's value.
-  const swallowed = spawnSync('node', [RSC, 'capabilities', 'gap-log', '--procedure', '--verdict', 'covered-agent'], { cwd, encoding: 'utf8' });
+  const swallowed = spawnSync('node', [CLI, 'capabilities', 'gap-log', '--procedure', '--verdict', 'covered-agent'], { cwd, encoding: 'utf8' });
   assert.equal(swallowed.status, 1, 'recording "--verdict" as the procedure is not acceptable');
   assert.equal(countGaps(cwd), 0);
-  const bare = spawnSync('node', [RSC, 'capabilities', 'gap-log', '--procedure'], { cwd, encoding: 'utf8' });
+  const bare = spawnSync('node', [CLI, 'capabilities', 'gap-log', '--procedure'], { cwd, encoding: 'utf8' });
   assert.equal(bare.status, 1);
   assert.doesNotMatch(bare.stdout + bare.stderr, /TypeError|is not a function/);
 });
 
 test('gap log CLI: the subcommand is found wherever it sits in the argv', () => {
-  const cwd = tmp('rsc-gap-');
-  const r = spawnSync('node', [RSC, 'capabilities', '--target', 'claude', 'gap-log', '--procedure', 'p', '--verdict', 'covered-agent'], { cwd, encoding: 'utf8' });
+  const cwd = tmp('agent-harness-gap-');
+  const r = spawnSync('node', [CLI, 'capabilities', '--target', 'claude', 'gap-log', '--procedure', 'p', '--verdict', 'covered-agent'], { cwd, encoding: 'utf8' });
   assert.equal(r.status, 0, r.stdout);
   assert.equal(countGaps(cwd), 1, 'a write command must never be a silent no-op');
 });
@@ -331,62 +331,62 @@ test('gap log CLI: the subcommand is found wherever it sits in the argv', () => 
 // --- cross-feature: the log must not fight the sello -------------------------------
 
 test('the gap log is excluded from the sello candidate', () => {
-  // .rsc/ is a non-lowerable tier-2 risk class, and the log is appended after every
+  // .agent-harness/ is a non-lowerable tier-2 risk class, and the log is appended after every
   // piece of work with no switch — so leaving it in the candidate escalated risk and
   // invalidated an approved seal on every write: a permanent delivery lockout whose
   // documented recovery looped.
-  assert.ok(SELLO_STATE_PATHS.includes('.rsc/automation-gaps.md'),
-    'every tool-written .rsc/ journal must be in SELLO_STATE_PATHS');
+  assert.ok(SELLO_STATE_PATHS.includes('.agent-harness/automation-gaps.md'),
+    'every tool-written .agent-harness/ journal must be in SELLO_STATE_PATHS');
 });
 
 // --- local state must not be publishable ------------------------------------------
 
-test('install: .rsc/ is gitignored, additively and idempotently', async () => {
+test('install: .agent-harness/ is gitignored, additively and idempotently', async () => {
   const { ignoreLocalState } = await import('../scripts/install-apply.js');
   // No repo → do nothing (never create a .gitignore where git is not in use).
-  const bare = tmp('rsc-gi-');
+  const bare = tmp('agent-harness-gi-');
   assert.equal(ignoreLocalState(bare), null);
   assert.throws(() => statSync(join(bare, '.gitignore')));
 
   // Fresh repo with an existing .gitignore: append, preserving what was there.
-  const root = tmp('rsc-gi-');
+  const root = tmp('agent-harness-gi-');
   mkdirSync(join(root, '.git'), { recursive: true });
   writeFileSync(join(root, '.gitignore'), 'node_modules/\ndist/');
   assert.ok(ignoreLocalState(root), 'should write');
   let gi = readFileSync(join(root, '.gitignore'), 'utf8');
   assert.match(gi, /^node_modules\/$/m, 'existing entries survive');
   assert.match(gi, /^dist\/$/m);
-  assert.match(gi, /^\.rsc\/$/m, '.rsc/ is ignored');
+  assert.match(gi, /^\.agent-harness\/$/m, '.agent-harness/ is ignored');
 
   // Idempotent: a second call changes nothing.
   assert.equal(ignoreLocalState(root), null, 'already present → no-op');
   assert.equal(readFileSync(join(root, '.gitignore'), 'utf8'), gi, 'byte-identical on re-run');
 
   // Recognizes the equivalent spellings a user may already have.
-  for (const spelling of ['.rsc', '/.rsc', '.rsc/']) {
-    const r = tmp('rsc-gi-');
+  for (const spelling of ['.agent-harness', '/.agent-harness', '.agent-harness/']) {
+    const r = tmp('agent-harness-gi-');
     mkdirSync(join(r, '.git'), { recursive: true });
     writeFileSync(join(r, '.gitignore'), `${spelling}\n`);
     assert.equal(ignoreLocalState(r), null, `${spelling} already covers it`);
   }
 
   // And it works when there is no .gitignore at all.
-  const empty = tmp('rsc-gi-');
+  const empty = tmp('agent-harness-gi-');
   mkdirSync(join(empty, '.git'), { recursive: true });
   ignoreLocalState(empty);
-  assert.match(readFileSync(join(empty, '.gitignore'), 'utf8'), /^\.rsc\/$/m);
+  assert.match(readFileSync(join(empty, '.gitignore'), 'utf8'), /^\.agent-harness\/$/m);
 });
 
 test('install: the gap log cannot be committed after a real install', () => {
-  const root = tmp('rsc-gi-');
+  const root = tmp('agent-harness-gi-');
   spawnSync('git', ['init', '-q', '-b', 'main'], { cwd: root });
   writeFileSync(join(root, '.gitignore'), 'node_modules/\n');
-  writeFileSync(join(root, '.rsc.json'), `${JSON.stringify({ version: 1, targets: ['claude'], skills: ['orient'], agents: [], ownSkills: [], optOuts: [] }, null, 2)}\n`);
+  writeFileSync(join(root, '.agent-harness.json'), `${JSON.stringify({ version: 1, targets: ['claude'], skills: ['orient'], agents: [], ownSkills: [], optOuts: [] }, null, 2)}\n`);
   mkdirSync(join(root, '.claude', 'skills'), { recursive: true });
-  writeFileSync(join(root, '.claude', 'skills', '.rsc-state.json'), JSON.stringify({ skills: { orient: { files: [] } }, agents: [] }));
-  const env = { ...process.env, HOME: tmp('rsc-caps-home-') };
-  spawnSync('node', [RSC, 'add', 'suggest', '--target', 'claude'], { cwd: root, encoding: 'utf8', env });
-  spawnSync('node', [RSC, 'capabilities', 'gap-log', '--procedure', 'rotate a client credential', '--verdict', 'proposed-accepted'], { cwd: root, encoding: 'utf8', env });
-  const check = spawnSync('git', ['check-ignore', '.rsc/automation-gaps.md'], { cwd: root, encoding: 'utf8' });
+  writeFileSync(join(root, '.claude', 'skills', '.agent-harness-state.json'), JSON.stringify({ skills: { orient: { files: [] } }, agents: [] }));
+  const env = { ...process.env, HOME: tmp('agent-harness-caps-home-') };
+  spawnSync('node', [CLI, 'add', 'suggest', '--target', 'claude'], { cwd: root, encoding: 'utf8', env });
+  spawnSync('node', [CLI, 'capabilities', 'gap-log', '--procedure', 'rotate a client credential', '--verdict', 'proposed-accepted'], { cwd: root, encoding: 'utf8', env });
+  const check = spawnSync('git', ['check-ignore', '.agent-harness/automation-gaps.md'], { cwd: root, encoding: 'utf8' });
   assert.equal(check.status, 0, 'the gap log must be ignored, or `git add -A` publishes it');
 });

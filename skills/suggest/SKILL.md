@@ -7,7 +7,7 @@ profiles: [minimal, core, ui, full]
 origin: risco
 ---
 
-# rsc-suggest — the always-on layer
+# suggest — the always-on layer
 
 Your body is injected at the start of **every** session and again after every compaction, so you
 are the one piece guaranteed to be present before any other skill is matched. Two jobs, in order:
@@ -97,17 +97,17 @@ Not covered → one line, skill or agent. Rules: `skill-scout`.
 Its owner rarely notices: the symptoms name nothing they know. When any of these
 is true, act on it **once** in the session:
 
-- `.rsc.json` exists and what it declares is not what is installed;
+- `.agent-harness.json` declares what is not installed;
 - the same hook seems to run several times;
 - the harness is wired for an assistant that is not the one running.
 
 Run `npx @damiangilgonzalez/agent-harness doctor`, and say in one line what is wrong **as a symptom**, not as
 a cause. Then:
 
-- **Nothing built** — `.rsc.json` without `.rsc/`: a clone. Name
-  `npx @damiangilgonzalez/agent-harness@<catalogVersion in .rsc.json> sync`, that exact version, **never** `@latest`
+- **Nothing built** — `.agent-harness.json` without `.agent-harness/`: a clone. Name
+  `npx @damiangilgonzalez/agent-harness@<catalogVersion in .agent-harness.json> sync`, that exact version, **never** `@latest`
   — a release nobody here adopted is drift. Ask in one line, **keep working either way**; silence
-  is not a no, `.rsc/.no-harness` is.
+  is not a no, `.agent-harness/.no-harness` is.
 - Anything that only puts the harness back to what was already declared — dangling links, a
   repeated hook, a layout no version uses — say you are fixing it and run
   `npx @damiangilgonzalez/agent-harness repair`. Restoring is not deciding, and a recoverable copy is kept.
@@ -121,11 +121,11 @@ Offer once per session; say nothing when the harness is healthy.
 
 Before handling the first request of a session, check the workspace:
 
-- No `docs/wiki/harness/user-profile.md` **and** no `.rsc/.no-harness` → the harness has never
+- No `docs/wiki/harness/user-profile.md` **and** no `.agent-harness/.no-harness` → the harness has never
   been set up here. Invoke `init` first; it opens with the two gauging questions (technical level +
   accompaniment dial). Do not start the user's task before first contact is done.
 - The user declines a harness here ("sin harness", "solo código") → create an empty
-  `.rsc/.no-harness`, confirm in one line, and never auto-start `init` in this repo again.
+  `.agent-harness/.no-harness`, confirm in one line, and never auto-start `init` in this repo again.
 - Once the profile exists, this gate is inert. Never re-onboard.
 
 ## 5. «Recuerda esto»

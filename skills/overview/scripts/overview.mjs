@@ -2,7 +2,7 @@
 // Motor de `overview`: registra revisiones y calcula la cobertura por zona.
 //
 // Un solo módulo autocontenido que solo importa builtins de `node:`. Los hooks lo cargan con
-// import() desde `.rsc/`, así que no puede depender de nada que no esté a su lado.
+// import() desde `.agent-harness/`, así que no puede depender de nada que no esté a su lado.
 //
 //   node overview.mjs record --skill <id> [--scope pr|global] [--pr N] [--root <dir>]
 //   node overview.mjs scan [--fast] [--no-gh] [--root <dir>]
@@ -11,7 +11,7 @@
 // MISMO blob sha que tiene hoy (el de HEAD, o el del árbol de trabajo si tiene cambios). La fecha no
 // cubre nada; solo el contenido. Por eso sobrevive al squash merge y no da falsa cobertura.
 //
-// Estado calculado (contrato estable para el dashboard; todo va en .rsc/overview/, fuera de git):
+// Estado calculado (contrato estable para el dashboard; todo va en .agent-harness/overview/, fuera de git):
 //
 // state.json (solo el scan completo lo escribe) = {
 //   version: 1, generatedAt: ISO, fast: bool, branch, commit, reviews: <nº de revisiones>,
@@ -42,7 +42,7 @@
 //   verifications: [{ zone, date, agent, ok, notes: [] }],   // las de zona de overview.json
 //   roadmap: [{ id, milestone, signal, kind: 'auto'|'manual', skill, state: 'pending'|'due'|'done',
 //               since: ISO|null,            // desde cuándo toca (solo los 'auto' que se han visto 'due')
-//               installed: bool|null,       // la skill está en .rsc.json (null si no hay manifiesto)
+//               installed: bool|null,       // la skill está en .agent-harness.json (null si no hay manifiesto)
 //               source, updated }],         // los hitos de overview.json, con el estado ya calculado
 //   roadmapErrors: [string],                // avisos de formato de roadmap[]; un hito roto no se calcula
 // }
@@ -77,8 +77,8 @@ import { fileURLToPath } from 'node:url';
 export const SKILL_ID_RE = /^[a-z0-9:_-]+$/;
 const CONFIG_REL = ['docs', 'overview', 'overview.json'];
 const REVIEWS_REL = ['docs', 'overview', 'reviews'];
-const STATE_REL = ['.rsc', 'overview', 'state.json'];
-const HISTORY_REL = ['.rsc', 'overview', 'history.json'];
+const STATE_REL = ['.agent-harness', 'overview', 'state.json'];
+const HISTORY_REL = ['.agent-harness', 'overview', 'history.json'];
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 // Roadmap (`roadmap[]` de overview.json): hitos con la señal que los dispara y la skill o el agente que
@@ -515,10 +515,10 @@ function colorOf({ reviewed, total, coverage, ageDays, cadenceDays, weighty, fai
 }
 
 // ─── Roadmap ──────────────────────────────────────────────────────────────────────────────────────
-// Qué skills y agentes están instalados, según `.rsc.json` (la declaración del proyecto) y, para
+// Qué skills y agentes están instalados, según `.agent-harness.json` (la declaración del proyecto) y, para
 // Claude, los directorios de skills y agentes. Sin manifiesto y sin directorio no se puede saber: null.
 function installedSet(root) {
-  const manifest = readJson(join(root, '.rsc.json'));
+  const manifest = readJson(join(root, '.agent-harness.json'));
   if (!manifest || typeof manifest !== 'object') return null;
   const list = (v) => (Array.isArray(v) ? v.filter((x) => typeof x === 'string') : []);
   return new Set([...list(manifest.skills), ...list(manifest.ownSkills), ...list(manifest.agents)]);
@@ -570,11 +570,11 @@ function computeRoadmap({ root, cfg, zones, blobs, reviews, now }) {
   return { roadmap, roadmapErrors: errors };
 }
 
-const SEEN_REL = ['.rsc', 'overview', 'roadmap-seen.json'];
+const SEEN_REL = ['.agent-harness', 'overview', 'roadmap-seen.json'];
 
 /**
  * El aviso de sesión del roadmap: los hitos que han pasado a `due` desde la última vez que se avisó.
- * Guarda en `.rsc/overview/roadmap-seen.json` los que ya están `due`, y olvida los que dejan de
+ * Guarda en `.agent-harness/overview/roadmap-seen.json` los que ya están `due`, y olvida los que dejan de
  * estarlo (si vuelven, vuelven a avisar). Nunca lanza: si no puede escribir, avisa igual.
  */
 export function roadmapNews({ root = process.cwd(), state } = {}) {
@@ -593,7 +593,7 @@ export function roadmapNews({ root = process.cwd(), state } = {}) {
 }
 
 /**
- * Calcula el estado de cada zona y lo escribe en .rsc/overview/state.json. Devuelve el estado o
+ * Calcula el estado de cada zona y lo escribe en .agent-harness/overview/state.json. Devuelve el estado o
  * null si el proyecto no tiene overview.json. `fast` es el modo para el aviso de sesión.
  */
 export function scan({ root = process.cwd(), fast = false, gh = true, now = new Date() } = {}) {
@@ -763,13 +763,13 @@ export function scan({ root = process.cwd(), fast = false, gh = true, now = new 
 //   node overview.mjs render [--no-gh] [--root <dir>]              // usa state.json; si falta, hace scan
 //   node overview.mjs show   [--no-gh] [--no-open] [--root <dir>]  // scan completo + render + abrir
 //
-// Escribe .rsc/overview/overview.html: un único HTML estático (abre con file://), con el estado
+// Escribe .agent-harness/overview/overview.html: un único HTML estático (abre con file://), con el estado
 // incrustado en <script type="application/json" id="overview-state">, CSS y SVG en línea y sin
 // librerías. Todo texto que viene del JSON pasa por esc() en el HTML y por scriptJson() dentro del
 // <script>, así que un path con `</script>` no puede cerrar la etiqueta. El detalle de cada zona es
 // un <aside id="zone=<id>"> que se abre con :target (funciona sin JS); el JS solo añade Escape y
 // el foco.
-const HTML_REL = ['.rsc', 'overview', 'overview.html'];
+const HTML_REL = ['.agent-harness', 'overview', 'overview.html'];
 
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const scriptJson = (v) => JSON.stringify(v)
@@ -1258,8 +1258,8 @@ ${zones.map(detailHtml).join('\n')}
 }
 
 /**
- * Genera .rsc/overview/overview.html. Usa `state` y `history` si se pasan; si no, los lee de
- * .rsc/overview/ y, si falta el estado, hace un scan completo. Devuelve { path } o null si el
+ * Genera .agent-harness/overview/overview.html. Usa `state` y `history` si se pasan; si no, los lee de
+ * .agent-harness/overview/ y, si falta el estado, hace un scan completo. Devuelve { path } o null si el
  * proyecto no tiene overview.json.
  */
 export function render({ root = process.cwd(), state, history, gh = true } = {}) {

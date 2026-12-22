@@ -50,7 +50,7 @@ profiles: [core, full]           # optional: named-profile membership
 ## Invocation
 
 There are no bundles and no `/<bundle>:<id>` namespacing. Most targets install a
-skill under their own agent-harness folder (e.g. `.codex/rsc/<id>/`), reached from that
+skill under their own agent-harness folder (e.g. `.codex/agent-harness/<id>/`), reached from that
 assistant's instructions file. **Claude is the exception:** Claude Code only
 discovers project skills one level under `.claude/skills/`, so agent-harness skills install
 **flat** at `.claude/skills/<id>/SKILL.md` (a nested `.claude/skills/rsc/<id>/`

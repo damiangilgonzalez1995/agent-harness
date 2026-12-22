@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { detectRepo, detectRepoProfile } from '../scripts/detect-repo.js';
 
-function tmp() { return mkdtempSync(join(tmpdir(), 'rsc-')); }
+function tmp() { return mkdtempSync(join(tmpdir(), 'agent-harness-')); }
 
 test('detects nextjs from package.json', () => {
   const d = tmp();

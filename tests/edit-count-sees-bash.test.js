@@ -12,16 +12,16 @@ import { handleLifecycle } from '../targets/session-memory-adapter.mjs';
 // never reached the people who most need it: long sessions with a lot of change.
 
 function project() {
-  const cwd = mkdtempSync(join(tmpdir(), 'rsc-cnt-'));
+  const cwd = mkdtempSync(join(tmpdir(), 'agent-harness-cnt-'));
   execFileSync('git', ['init', '-q'], { cwd });
-  writeFileSync(join(cwd, '.rsc.json'), JSON.stringify({ version: 1, targets: ['claude'], skills: [], agents: [], ownSkills: [] }));
+  writeFileSync(join(cwd, '.agent-harness.json'), JSON.stringify({ version: 1, targets: ['claude'], skills: [], agents: [], ownSkills: [] }));
   execFileSync('git', ['add', '.'], { cwd });
   execFileSync('git', ['-c', 'user.email=t@t', '-c', 'user.name=t', 'commit', '-q', '-m', 'init'], { cwd });
   return cwd;
 }
 const fire = (cwd, id, event) => handleLifecycle({ target: 'claude', event, native: { session_id: id, cwd }, cwd });
 function count(cwd) {
-  const dir = join(cwd, '.rsc', 'memory', 'sessions');
+  const dir = join(cwd, '.agent-harness', 'memory', 'sessions');
   const f = readdirSync(dir).find((n) => n.endsWith('.json'));
   return JSON.parse(readFileSync(join(dir, f), 'utf8')).editCount;
 }

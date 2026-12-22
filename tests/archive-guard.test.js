@@ -13,7 +13,7 @@ import { spawnSync } from 'node:child_process';
 const GUARD = join(dirname(fileURLToPath(import.meta.url)), '..', 'targets', 'archive-guard.mjs');
 
 function project(files = {}) {
-  const dir = mkdtempSync(join(tmpdir(), 'rsc-archive-'));
+  const dir = mkdtempSync(join(tmpdir(), 'agent-harness-archive-'));
   for (const [name, body] of Object.entries(files)) {
     mkdirSync(join(dir, name, '..'), { recursive: true });
     writeFileSync(join(dir, name), body);
@@ -106,8 +106,8 @@ test('fails open: broken input, unknown tool, no path', () => {
   assert.equal(decide(root, { tool_name: 'Read', tool_input: {} }), 'allow');
 });
 
-test('.rsc/.no-archive-guard switches it off', () => {
-  const off = project({ '.rsc/.no-archive-guard': '' });
+test('.agent-harness/.no-archive-guard switches it off', () => {
+  const off = project({ '.agent-harness/.no-archive-guard': '' });
   assert.equal(decide(off, { tool_name: 'Read', tool_input: { file_path: 'docs/archive/a.md' } }), 'allow');
 });
 

@@ -27,7 +27,7 @@ async function run(argv, { env = {}, cwd = tmp(), scriptDir } = {}) {
   return { code, out: out.join(''), err: err.join(''), all: out.join('') + err.join('') };
 }
 
-/** Una carpeta de skills con nano-banana dentro, como queda en .rsc/skills/. */
+/** Una carpeta de skills con nano-banana dentro, como queda en .agent-harness/skills/. */
 function skillsConNanoBanana() {
   const base = tmp();
   mkdirSync(join(base, 'presentaciones-web', 'scripts'), { recursive: true });
@@ -82,9 +82,9 @@ test('buscarVariable dice si existe, del entorno o del .env del proyecto, y nunc
   assert.equal(typeof buscarVariable('GEMINI_API_KEY', { env: { GEMINI_API_KEY: KEY }, cwd: repo }), 'boolean');
 });
 
-test('nb3Cerca encuentra la skill nano-banana junto a esta, en .rsc/skills o en .claude/skills', () => {
+test('nb3Cerca encuentra la skill nano-banana junto a esta, en .agent-harness/skills o en .claude/skills', () => {
   assert.match(nb3Cerca(skillsConNanoBanana(), tmp()), /nano-banana[\\/]scripts[\\/]nb3\.mjs$/);
-  for (const dir of ['.rsc/skills', '.claude/skills']) {
+  for (const dir of ['.agent-harness/skills', '.claude/skills']) {
     const proyecto = tmp();
     mkdirSync(join(proyecto, dir, 'nano-banana', 'scripts'), { recursive: true });
     writeFileSync(join(proyecto, dir, 'nano-banana', 'scripts', 'nb3.mjs'), '//\n');

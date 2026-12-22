@@ -9,7 +9,7 @@ import { handleLifecycle, contextFromNativeOutput } from '../targets/memory.js';
 const TARGETS = ['claude', 'codex', 'cursor', 'gemini', 'opencode'];
 const git = (cwd, args) => execFileSync('git', args, { cwd, encoding: 'utf8' }).trim();
 function repo() {
-  const cwd = mkdtempSync(join(tmpdir(), 'rsc-cross-memory-'));
+  const cwd = mkdtempSync(join(tmpdir(), 'agent-harness-cross-memory-'));
   git(cwd, ['init', '-q']);
   git(cwd, ['config', 'user.name', 'Test']);
   git(cwd, ['config', 'user.email', 'test@example.test']);

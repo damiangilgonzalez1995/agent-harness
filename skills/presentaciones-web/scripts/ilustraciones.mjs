@@ -58,7 +58,7 @@ export function buscarVariable(nombre, { env = process.env, cwd = process.cwd() 
 export function nb3Cerca(dirScripts, cwd = process.cwd()) {
   const candidatos = [
     path.resolve(dirScripts, "..", "..", "nano-banana", "scripts", "nb3.mjs"),
-    path.resolve(cwd, ".rsc", "skills", "nano-banana", "scripts", "nb3.mjs"),
+    path.resolve(cwd, ".agent-harness", "skills", "nano-banana", "scripts", "nb3.mjs"),
     path.resolve(cwd, ".claude", "skills", "nano-banana", "scripts", "nb3.mjs"),
   ];
   return candidatos.find((f) => fs.existsSync(f)) ?? null;

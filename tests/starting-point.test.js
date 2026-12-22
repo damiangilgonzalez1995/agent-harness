@@ -27,7 +27,7 @@ import {
   UI_MIN,
 } from '../scripts/lib/starting-point.js';
 
-function tmp(prefix = 'rsc-startpoint-') {
+function tmp(prefix = 'agent-harness-startpoint-') {
   return mkdtempSync(join(tmpdir(), prefix));
 }
 

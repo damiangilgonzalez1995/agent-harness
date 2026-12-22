@@ -1,5 +1,5 @@
 // Un tema de deck a partir de un DESIGN.md: el del proyecto o uno de la coleccion de marcas reales
-// (`design-md.mjs get <slug>` lo deja en .rsc/design-md/<slug>.md). Puro salvo `resolverDesignMd`,
+// (`design-md.mjs get <slug>` lo deja en .agent-harness/design-md/<slug>.md). Puro salvo `resolverDesignMd`,
 // que lee ficheros. Sin dependencias y sin red.
 //
 // Reglas que no se saltan:
@@ -435,7 +435,7 @@ export function valorDesignMd(args) {
 }
 
 /**
- * El texto de un DESIGN.md: una ruta que existe, o el slug de uno ya bajado a .rsc/design-md/ (en la
+ * El texto de un DESIGN.md: una ruta que existe, o el slug de uno ya bajado a .agent-harness/design-md/ (en la
  * carpeta actual o en las de arriba). No descarga nada: eso lo hace `design-md get`, con su hash.
  */
 export function resolverDesignMd(valor, { cwd = process.cwd() } = {}) {
@@ -444,9 +444,9 @@ export function resolverDesignMd(valor, { cwd = process.cwd() } = {}) {
   if (existsSync(ruta) && statSync(ruta).isFile()) return { texto: readFileSync(ruta, 'utf8'), ruta };
   if (!SLUG.test(valor)) throw new Error(`no existe el fichero ${valor}, y tampoco es un slug de la colección`);
   for (let d = resolve(cwd); ; d = dirname(d)) {
-    const f = join(d, '.rsc', 'design-md', `${valor}.md`);
+    const f = join(d, '.agent-harness', 'design-md', `${valor}.md`);
     if (existsSync(f)) return { texto: readFileSync(f, 'utf8'), ruta: f };
     if (dirname(d) === d) break;
   }
-  throw new Error(`no existe ${valor} como fichero ni en .rsc/design-md/${valor}.md. Si es de la colección, bájalo primero (verifica su hash) y mídelo: npx @damiangilgonzalez/agent-harness design-md get ${valor}  y  design-md check ${valor}`);
+  throw new Error(`no existe ${valor} como fichero ni en .agent-harness/design-md/${valor}.md. Si es de la colección, bájalo primero (verifica su hash) y mídelo: npx @damiangilgonzalez/agent-harness design-md get ${valor}  y  design-md check ${valor}`);
 }

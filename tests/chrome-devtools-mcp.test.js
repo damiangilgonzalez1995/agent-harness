@@ -19,15 +19,15 @@ function filesUnder(dir, out = []) {
 }
 
 test('tras instalar, ni .mcp.json ni el ~/.claude.json de esta máquina llevan chrome-devtools', async () => {
-  const cwd = mkdtempSync(join(tmpdir(), 'rsc-devtools-proj-'));
-  const home = mkdtempSync(join(tmpdir(), 'rsc-devtools-home-'));
+  const cwd = mkdtempSync(join(tmpdir(), 'agent-harness-devtools-proj-'));
+  const home = mkdtempSync(join(tmpdir(), 'agent-harness-devtools-home-'));
   await applyInstall({ skillIds: ['orient', 'suggest', 'revision-interfaz'], target: 'claude', cwd, home });
   for (const file of [join(cwd, '.mcp.json'), join(home, '.claude.json')]) {
     if (existsSync(file)) assert.doesNotMatch(readFileSync(file, 'utf8'), /chrome-devtools/, file);
   }
-  // Ni en ningún JSON de configuración que el instalador haya escrito en el proyecto (settings, .rsc.json…).
-  // Los .mjs de .rsc/ sí lo nombran: es el hook que imprime el comando.
-  const configs = filesUnder(cwd).filter((f) => f.endsWith('.json') && !f.includes(`${join('.rsc', 'skills')}`) && !f.includes(`${join('.claude', 'skills')}`));
+  // Ni en ningún JSON de configuración que el instalador haya escrito en el proyecto (settings, .agent-harness.json…).
+  // Los .mjs de .agent-harness/ sí lo nombran: es el hook que imprime el comando.
+  const configs = filesUnder(cwd).filter((f) => f.endsWith('.json') && !f.includes(`${join('.agent-harness', 'skills')}`) && !f.includes(`${join('.claude', 'skills')}`));
   const hits = configs.filter((f) => /chrome-devtools/.test(readFileSync(f, 'utf8')));
   assert.deepEqual(hits.map((f) => f.slice(cwd.length)), [], 'el instalador no escribe la conexión en ningún fichero de configuración');
 });

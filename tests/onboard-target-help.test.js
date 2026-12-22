@@ -9,7 +9,7 @@ import { checklistResult } from '../scripts/lib/ui.js';
 
 // Issue #27. Two bugs from one onboarding on Windows.
 const HERE = dirname(fileURLToPath(import.meta.url));
-const CLI = join(HERE, '..', 'scripts', 'rsc.js');
+const CLI = join(HERE, '..', 'scripts', 'agent-harness.js');
 
 // Bug 1: in the assistant picker, moving the cursor to «Claude Code» and pressing Enter without
 // toggling it first returned NO choice, and selectAgents filled the gap with the detected
@@ -32,12 +32,12 @@ test('without the option, Enter with nothing toggled still means none', () => {
 // with a harness runs a sync. Help must print usage and touch nothing.
 for (const flag of ['--help', '-h', 'help']) {
   test(`${flag} prints usage, exits 0 and writes nothing`, () => {
-    const cwd = mkdtempSync(join(tmpdir(), 'rsc-help-'));
+    const cwd = mkdtempSync(join(tmpdir(), 'agent-harness-help-'));
     const r = spawnSync(process.execPath, [CLI, flag], { cwd, encoding: 'utf8', env: { ...process.env, CI: '1' } });
     assert.equal(r.status, 0, r.stderr);
     assert.match(r.stdout, /Use: npx @damiangilgonzalez\/agent-harness/);
     assert.doesNotMatch(r.stdout, /Synced/);
     assert.deepEqual(readdirSync(cwd), []);
-    assert.equal(existsSync(join(cwd, '.rsc')), false);
+    assert.equal(existsSync(join(cwd, '.agent-harness')), false);
   });
 }

@@ -21,7 +21,7 @@ const REAL_EXTERNAL = new Set(loadExternalCatalog().map((e) => e.id));
 const OWN_FLOOR = CODE_FLOW_FLOOR.filter((id) => !REAL_EXTERNAL.has(id));
 
 // Ningún test de este fichero toca la red: el descargador es un doble inyectado (`external.download`) o el
-// real con un `fetch` de mentira. Es el mismo contrato que usa `rsc add`, `install` y `update`.
+// real con un `fetch` de mentira. Es el mismo contrato que usa `agent-harness add`, `install` y `update`.
 
 const SHA_A = 'a'.repeat(40);
 const SHA_B = 'b'.repeat(40);
@@ -55,7 +55,7 @@ function fakeDownloader({ fail = null } = {}) {
 }
 
 function project() {
-  return mkdtempSync(join(tmpdir(), 'rsc-external-install-'));
+  return mkdtempSync(join(tmpdir(), 'agent-harness-external-install-'));
 }
 
 function setup(over = {}) {
@@ -74,18 +74,18 @@ test('instalar una externa deja la base, el enlace, el lock y la marca ext:<comm
   const state = await applyInstall({ skillIds: IDS, target: 'claude', cwd, external });
 
   assert.deepEqual(calls, ['ext-skill']);
-  assert.ok(existsSync(join(cwd, '.rsc', 'skills', 'ext-skill', 'SKILL.md')), 'base en .rsc/skills');
+  assert.ok(existsSync(join(cwd, '.agent-harness', 'skills', 'ext-skill', 'SKILL.md')), 'base en .agent-harness/skills');
   assert.ok(existsSync(join(cwd, '.claude', 'skills', 'ext-skill', 'SKILL.md')), 'enlace en .claude/skills');
   assert.equal(readFileSync(join(cwd, '.claude', 'skills', 'ext-skill', 'SKILL.md'), 'utf8'), body(SHA_A));
-  assert.deepEqual(readJson(join(cwd, '.rsc', 'external.lock.json')), {
+  assert.deepEqual(readJson(join(cwd, '.agent-harness', 'external.lock.json')), {
     'ext-skill': { repo: 'acme/skills', commit: SHA_A, license: 'MIT' },
   });
-  assert.equal(readJson(join(cwd, '.rsc', '.base-versions.json'))['ext-skill'], `ext:${SHA_A}`);
+  assert.equal(readJson(join(cwd, '.agent-harness', '.base-versions.json'))['ext-skill'], `ext:${SHA_A}`);
   assert.ok(state.skills['ext-skill'], 'consta como instalada en el estado');
   assert.deepEqual(state.externalFailures, []);
-  assert.ok(readManifest(cwd).skills.includes('ext-skill'), 'y declarada en .rsc.json');
+  assert.ok(readManifest(cwd).skills.includes('ext-skill'), 'y declarada en .agent-harness.json');
   // Y una skill propia sigue marcada con la versión del CLI, no con ext:
-  assert.doesNotMatch(readJson(join(cwd, '.rsc', '.base-versions.json')).orient, /^ext:/);
+  assert.doesNotMatch(readJson(join(cwd, '.agent-harness', '.base-versions.json')).orient, /^ext:/);
 });
 
 test('antes de descargar se imprime repo, commit corto y licencia', async () => {
@@ -107,7 +107,7 @@ test('con la misma marca ext:<commit> no se vuelve a descargar, aunque suba la v
   assert.equal(calls.length, 1);
 
   // Una versión nueva del CLI: las skills propias llevan otra marca y se refrescan; la externa no.
-  const marks = join(cwd, '.rsc', '.base-versions.json');
+  const marks = join(cwd, '.agent-harness', '.base-versions.json');
   const versions = readJson(marks);
   const cli = versions.orient;
   versions.orient = '0.0.1';
@@ -127,10 +127,10 @@ test('si cambia el commit fijado se descarga otra vez y se reemplaza', async () 
   await applyInstall({ skillIds: IDS, target: 'claude', cwd, external: second.external });
 
   assert.deepEqual(second.calls, ['ext-skill']);
-  assert.equal(readFileSync(join(cwd, '.rsc', 'skills', 'ext-skill', 'SKILL.md'), 'utf8'), body(SHA_B));
+  assert.equal(readFileSync(join(cwd, '.agent-harness', 'skills', 'ext-skill', 'SKILL.md'), 'utf8'), body(SHA_B));
   assert.equal(readFileSync(join(cwd, '.claude', 'skills', 'ext-skill', 'SKILL.md'), 'utf8'), body(SHA_B));
-  assert.equal(readJson(join(cwd, '.rsc', 'external.lock.json'))['ext-skill'].commit, SHA_B);
-  assert.equal(readJson(join(cwd, '.rsc', '.base-versions.json'))['ext-skill'], `ext:${SHA_B}`);
+  assert.equal(readJson(join(cwd, '.agent-harness', 'external.lock.json'))['ext-skill'].commit, SHA_B);
+  assert.equal(readJson(join(cwd, '.agent-harness', '.base-versions.json'))['ext-skill'], `ext:${SHA_B}`);
 });
 
 test('si la descarga falla: aviso claro, el resto se instala y el id no queda como instalado', async () => {
@@ -145,10 +145,10 @@ test('si la descarga falla: aviso claro, el resto se instala y el id no queda co
   assert.equal(state.skills['ext-skill'], undefined, 'no consta en el estado');
   assert.equal(readJson(targetPaths('claude', undefined, cwd).stateFile).skills['ext-skill'], undefined);
   assert.equal(existsSync(join(cwd, '.claude', 'skills', 'ext-skill')), false);
-  assert.equal(existsSync(join(cwd, '.rsc', 'skills', 'ext-skill')), false);
-  assert.equal(existsSync(join(cwd, '.rsc', 'external.lock.json')), false, 'ni lock de algo que no se instaló');
-  assert.equal(readJson(join(cwd, '.rsc', '.base-versions.json'))['ext-skill'], undefined);
-  assert.ok(!readManifest(cwd).skills.includes('ext-skill'), 'tampoco declarada: reintentarla es `rsc add`');
+  assert.equal(existsSync(join(cwd, '.agent-harness', 'skills', 'ext-skill')), false);
+  assert.equal(existsSync(join(cwd, '.agent-harness', 'external.lock.json')), false, 'ni lock de algo que no se instaló');
+  assert.equal(readJson(join(cwd, '.agent-harness', '.base-versions.json'))['ext-skill'], undefined);
+  assert.ok(!readManifest(cwd).skills.includes('ext-skill'), 'tampoco declarada: reintentarla es `agent-harness add`');
 });
 
 test('una descarga que lanza (descargador defectuoso) tampoco rompe la instalación', async () => {
@@ -170,7 +170,7 @@ test('si ya estaba instalada y la actualización falla, se queda la versión ant
   assert.equal(state.externalFailures.length, 1);
   assert.equal(readFileSync(join(cwd, '.claude', 'skills', 'ext-skill', 'SKILL.md'), 'utf8'), body(SHA_A));
   assert.ok(state.skills['ext-skill'], 'sigue instalada, en su commit anterior');
-  assert.equal(readJson(join(cwd, '.rsc', 'external.lock.json'))['ext-skill'].commit, SHA_A, 'el lock dice lo que hay de verdad');
+  assert.equal(readJson(join(cwd, '.agent-harness', 'external.lock.json'))['ext-skill'].commit, SHA_A, 'el lock dice lo que hay de verdad');
 });
 
 test('--dry-run lista las descargas y no llama al descargador ni toca el disco', async () => {
@@ -182,7 +182,7 @@ test('--dry-run lista las descargas y no llama al descargador ni toca el disco',
   assert.deepEqual(r.externals, [{ id: 'ext-skill', repo: 'acme/skills', commit: SHA_A, license: 'MIT' }]);
   assert.deepEqual(calls, []);
   assert.deepEqual(messages, []);
-  assert.equal(existsSync(join(cwd, '.rsc')), false, 'no se crea nada');
+  assert.equal(existsSync(join(cwd, '.agent-harness')), false, 'no se crea nada');
 });
 
 test('--dry-run no lista lo que ya está en el commit fijado', async () => {
@@ -200,7 +200,7 @@ test('lo que se instala sin pedir ninguna externa no toca el lock ni llama al de
   const { external, calls } = setup();
   await applyInstall({ skillIds: ['orient', 'bro'], target: 'claude', cwd, external });
   assert.deepEqual(calls, []);
-  assert.equal(existsSync(join(cwd, '.rsc', 'external.lock.json')), false);
+  assert.equal(existsSync(join(cwd, '.agent-harness', 'external.lock.json')), false);
 });
 
 test('funciona en todos los asistentes que usan writeSkill(), y baja una sola vez para varios', async () => {
@@ -230,7 +230,7 @@ test('con el descargador real y un hash alterado: aviso, nada instalado, el rest
   const state = await applyInstall({ skillIds: IDS, target: 'claude', cwd, external });
   assert.match(messages.join('\n'), /⚠️ no se pudo instalar ext-skill: SKILL\.md: el sha256 no cuadra/);
   assert.equal(state.skills['ext-skill'], undefined);
-  assert.equal(existsSync(join(cwd, '.rsc', 'skills', 'ext-skill')), false);
+  assert.equal(existsSync(join(cwd, '.agent-harness', 'skills', 'ext-skill')), false);
   assert.ok(existsSync(join(cwd, '.claude', 'skills', 'orient', 'SKILL.md')));
 });
 
@@ -244,21 +244,21 @@ test('con el descargador real y los hashes bien: se instala el contenido verific
   assert.equal(readFileSync(join(cwd, '.claude', 'skills', 'ext-skill', 'SKILL.md'), 'utf8'), body(SHA_A));
 });
 
-test('RSC_EXTERNAL_OFFLINE=1 salta las externas sin intentar la red', async () => {
+test('AGENT_HARNESS_EXTERNAL_OFFLINE=1 salta las externas sin intentar la red', async () => {
   const cwd = project();
   const messages = [];
   const realFetch = globalThis.fetch;
   let fetched = 0;
   globalThis.fetch = async () => { fetched += 1; return new Response('', { status: 500 }); };
-  process.env.RSC_EXTERNAL_OFFLINE = '1';
+  process.env.AGENT_HARNESS_EXTERNAL_OFFLINE = '1';
   try {
     const state = await applyInstall({ skillIds: IDS, target: 'claude', cwd, external: { catalog: [entry()], notify: (m) => messages.push(m) } });
     assert.equal(fetched, 0);
     assert.equal(state.externalFailures.length, 1);
-    assert.match(messages.join('\n'), /RSC_EXTERNAL_OFFLINE/);
+    assert.match(messages.join('\n'), /AGENT_HARNESS_EXTERNAL_OFFLINE/);
     assert.ok(existsSync(join(cwd, '.claude', 'skills', 'orient', 'SKILL.md')));
   } finally {
-    delete process.env.RSC_EXTERNAL_OFFLINE;
+    delete process.env.AGENT_HARNESS_EXTERNAL_OFFLINE;
     globalThis.fetch = realFetch;
   }
 });
@@ -343,21 +343,21 @@ test('update --dry-run: lista la descarga y no llama al descargador', async () =
 });
 
 // ---------------------------------------------------------------------------------------------------
-// Como programa: `rsc add <externa>` con --dry-run, y sin red (RSC_EXTERNAL_OFFLINE). Sobre una copia.
+// Como programa: `agent-harness add <externa>` con --dry-run, y sin red (AGENT_HARNESS_EXTERNAL_OFFLINE). Sobre una copia.
 // ---------------------------------------------------------------------------------------------------
 
-test('rsc add --dry-run lista la descarga; rsc add sin red avisa y sale con 0', () => {
-  const repo = copyRepo('rsc-external-add-');
+test('agent-harness add --dry-run lista la descarga; agent-harness add sin red avisa y sale con 0', () => {
+  const repo = copyRepo('agent-harness-external-add-');
   try {
     writeFileSync(join(repo, 'external', 'skills.json'), JSON.stringify([entry()], null, 2));
     assert.equal(spawnSync(process.execPath, [join(repo, 'scripts', 'build-manifest.js')], { cwd: repo }).status, 0);
 
     // Un proyecto con arnés declarado (como hace capabilities.test.js).
-    const proj = mkdtempSync(join(tmpdir(), 'rsc-external-proj-'));
-    writeFileSync(join(proj, '.rsc.json'), `${JSON.stringify({ version: 1, targets: ['claude'], skills: ['orient'], agents: [], ownSkills: [], optOuts: [] }, null, 2)}\n`);
+    const proj = mkdtempSync(join(tmpdir(), 'agent-harness-external-proj-'));
+    writeFileSync(join(proj, '.agent-harness.json'), `${JSON.stringify({ version: 1, targets: ['claude'], skills: ['orient'], agents: [], ownSkills: [], optOuts: [] }, null, 2)}\n`);
     mkdirSync(join(proj, '.claude', 'skills'), { recursive: true });
-    writeFileSync(join(proj, '.claude', 'skills', '.rsc-state.json'), JSON.stringify({ skills: { orient: { files: [] } }, agents: [] }));
-    const inProj = (args, env = {}) => spawnSync(process.execPath, [join(repo, 'scripts', 'rsc.js'), ...args], {
+    writeFileSync(join(proj, '.claude', 'skills', '.agent-harness-state.json'), JSON.stringify({ skills: { orient: { files: [] } }, agents: [] }));
+    const inProj = (args, env = {}) => spawnSync(process.execPath, [join(repo, 'scripts', 'agent-harness.js'), ...args], {
       cwd: proj, encoding: 'utf8', env: { ...process.env, HOME: proj, USERPROFILE: proj, ...env },
     });
 
@@ -366,10 +366,10 @@ test('rsc add --dry-run lista la descarga; rsc add sin red avisa y sale con 0', 
     assert.match(dry.stdout, /ext-skill/);
     assert.match(dry.stdout, /acme\/skills@aaaaaaa/);
     assert.match(dry.stdout, /MIT/);
-    assert.equal(existsSync(join(proj, '.rsc', 'skills', 'ext-skill')), false);
+    assert.equal(existsSync(join(proj, '.agent-harness', 'skills', 'ext-skill')), false);
     assert.equal(existsSync(join(proj, '.claude', 'skills', 'ext-skill')), false);
 
-    const offline = inProj(['add', 'ext-skill', '--target', 'claude'], { RSC_EXTERNAL_OFFLINE: '1' });
+    const offline = inProj(['add', 'ext-skill', '--target', 'claude'], { AGENT_HARNESS_EXTERNAL_OFFLINE: '1' });
     assert.equal(offline.status, 0, `${offline.stdout}\n${offline.stderr}`);
     assert.match(`${offline.stdout}${offline.stderr}`, /⚠️ no se pudo instalar ext-skill: .*reintenta con agent-harness add ext-skill/);
     assert.doesNotMatch(offline.stdout, /✅ Installed .*ext-skill/, 'no se anuncia como instalada una que no lo está');
@@ -380,21 +380,21 @@ test('rsc add --dry-run lista la descarga; rsc add sin red avisa y sale con 0', 
   }
 });
 
-test('RSC_EXTERNAL_OFFLINE solo vale con 1, true o yes: 0 o false no apagan la red', async () => {
+test('AGENT_HARNESS_EXTERNAL_OFFLINE solo vale con 1, true o yes: 0 o false no apagan la red', async () => {
   const { defaultDownload } = await import('../scripts/lib/external-install.js');
   for (const value of ['0', 'false', '']) {
-    process.env.RSC_EXTERNAL_OFFLINE = value;
+    process.env.AGENT_HARNESS_EXTERNAL_OFFLINE = value;
     let called = false;
     try {
       await defaultDownload({ entry: entry(), dest: join(project(), 'x'), fetchImpl: async () => { called = true; return new Response('', { status: 500 }); } });
     } catch { /* lo que importa es si intentó la red */ }
-    assert.equal(called, true, `con RSC_EXTERNAL_OFFLINE=${JSON.stringify(value)} tendría que intentar la red`);
+    assert.equal(called, true, `con AGENT_HARNESS_EXTERNAL_OFFLINE=${JSON.stringify(value)} tendría que intentar la red`);
   }
   for (const value of ['1', 'true', 'yes']) {
-    process.env.RSC_EXTERNAL_OFFLINE = value;
+    process.env.AGENT_HARNESS_EXTERNAL_OFFLINE = value;
     const r = await defaultDownload({ entry: entry(), dest: join(project(), 'x'), fetchImpl: async () => { throw new Error('no debería llamar'); } });
     assert.equal(r.ok, false);
     assert.match(r.reason, /sin conexión/);
   }
-  delete process.env.RSC_EXTERNAL_OFFLINE;
+  delete process.env.AGENT_HARNESS_EXTERNAL_OFFLINE;
 });

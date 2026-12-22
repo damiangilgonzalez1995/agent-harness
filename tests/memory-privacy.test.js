@@ -10,7 +10,7 @@ try { memory = await import('../targets/session-memory-core.mjs'); } catch { /* 
 
 const git = (cwd, args) => execFileSync('git', args, { cwd, encoding: 'utf8' }).trim();
 function repo() {
-  const cwd = mkdtempSync(join(tmpdir(), 'rsc-private-memory-'));
+  const cwd = mkdtempSync(join(tmpdir(), 'agent-harness-private-memory-'));
   git(cwd, ['init', '-q']);
   git(cwd, ['config', 'user.name', 'Test']);
   git(cwd, ['config', 'user.email', 'test@example.test']);
@@ -50,7 +50,7 @@ test('a tracked worklog falls back to local state, remains ignored and warns onc
 
   const chosen = memory.chooseMemoryRoot(cwd);
   assert.equal(chosen.kind, 'local-state');
-  assert.equal(chosen.root, join(cwd, '.rsc', 'memory'));
+  assert.equal(chosen.root, join(cwd, '.agent-harness', 'memory'));
   memory.capture({ cwd, sessionId: 'fallback', target: 'cursor', event: 'start' });
   writeFileSync(join(cwd, 'safe.txt'), 'changed\n');
   const first = memory.capture({ cwd, sessionId: 'fallback', target: 'cursor', event: 'edit', editDelta: 1 });
@@ -66,7 +66,7 @@ test('an untracked wiki worklog is preferred and protected by the local exclude'
   mkdirSync(join(cwd, 'docs', 'raw', 'worklog'), { recursive: true });
   const chosen = memory.chooseMemoryRoot(cwd);
   assert.equal(chosen.kind, 'wiki-worklog');
-  assert.ok(chosen.root.endsWith('docs/raw/worklog/.rsc-memory'));
+  assert.ok(chosen.root.endsWith('docs/raw/worklog/.agent-harness-memory'));
   const probe = join(relative(cwd, chosen.root), 'probe.json');
   assert.equal(git(cwd, ['check-ignore', probe]), probe);
 });

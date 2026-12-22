@@ -151,7 +151,7 @@ if (installBody) loopTerminal(installBody, {
     { q: "Objetivo", a: "app de reservas", delay: 200 },
     { spin: "leyendo solo la raíz del proyecto…", done: 'raíz leída <span class="t-dim">· nada escrito todavía</span>', ms: 1200 },
     ['<b>Plan exacto</b> <span class="t-dim">· id 3f9c…a71e</span>', 500],
-    { k: "skills", v: '.rsc/skills/ <span class="t-dim">· cada asistente las enlaza</span>' },
+    { k: "skills", v: '.agent-harness/skills/ <span class="t-dim">· cada asistente las enlaza</span>' },
     { k: "hooks", v: "gate · danger-guard · ship-guard…" },
     { k: "git", v: 'lo compartido <span class="t-dim">· el estado de tu máquina, no</span>' },
     { q: "¿Aceptas el plan?", a: "sí", delay: 600 },

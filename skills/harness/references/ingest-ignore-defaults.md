@@ -1,17 +1,17 @@
 # Ignore defaults — what the Auto-Ingest Sweep must never scan
 
 The Auto-Ingest Sweep discovers un-ingested documents across the whole workspace.
-`docs/.rscignore` scopes that scan so it never grabs code, build output, tooling,
+`docs/.agent-harness-ignore` scopes that scan so it never grabs code, build output, tooling,
 the wiki's own internals, or non-document files. This is the single guardrail that
 keeps "automatic, workspace-wide" from turning into "tragar lo que no toca".
 
-`docs/.rscignore` is **tracked** (not gitignored): the team shares the same scan
+`docs/.agent-harness-ignore` is **tracked** (not gitignored): the team shares the same scan
 boundary. Users append their own patterns freely.
 
-## Default `docs/.rscignore`
+## Default `docs/.agent-harness-ignore`
 
 ```gitignore
-# docs/.rscignore — paths the Auto-Ingest Sweep must NEVER scan as a knowledge source.
+# docs/.agent-harness-ignore — paths the Auto-Ingest Sweep must NEVER scan as a knowledge source.
 # Tracked (the team shares it). Append your own patterns below.
 node_modules/
 .git/

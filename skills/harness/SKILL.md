@@ -18,7 +18,7 @@ The **harness** is the control plane of a workspace. A workspace need not be cod
 
   Two on-ramps feed it. **Ingest**: the user drops any file in any format into `inbox/`, and the
   Auto-Ingest Sweep extracts, classifies, cross-links and compiles it — then goes for a walk,
-  discovering un-ingested documents anywhere in the workspace, bounded by `.rscignore` (baseline:
+  discovering un-ingested documents anywhere in the workspace, bounded by `.agent-harness-ignore` (baseline:
   `references/ingest-ignore-defaults.md`) and de-duplicated through the `wiki/.ingested.json`
   ledger. **Worklog**: every meaningful session of
   work is itself a raw source in `raw/worklog/`, captured on `PreCompact`/`SessionEnd`, at a commit
@@ -69,7 +69,7 @@ Two files carry the state, both indexed from the root `CLAUDE.md` Knowledge map 
 `user-profile.md` for the living portrait of the user, and `decisions.md` as an append-only log —
 date, requirements gathered, options presented, choice, why. Log every significant decision you take.
 
-`.rsc/.no-harness` is the user's explicit "no harness in this repo". Treat it as canonical: never
+`.agent-harness/.no-harness` is the user's explicit "no harness in this repo". Treat it as canonical: never
 overwrite it, never delete it, never auto-start onboarding past it.
 
 For long work, run `handoff` before context compacts or the work changes hands: it writes the
@@ -298,7 +298,7 @@ freely). Root `CLAUDE.md`'s `## Knowledge map` is a **short pointer** — only t
 
 From then on, **new index entries go to `docs/wiki/index.md`**, not `CLAUDE.md`. This is additive
 and reversible; it honors the "never delete user content" rule (you relocate it, with a pointer).
-Opt out of the size nudge with `.rsc/.no-claudemd-check`.
+Opt out of the size nudge with `.agent-harness/.no-claudemd-check`.
 
 ## Invariants
 

@@ -14,32 +14,32 @@ import { fileURLToPath } from 'node:url';
 // Reported by a user, reproduced here on 2026-09-17: a skill added after onboarding disappears on
 // the next sync, because `add` updates one list of governed skills and `sync` reads another.
 const HERE = dirname(fileURLToPath(import.meta.url));
-const CLI = join(HERE, '..', 'scripts', 'rsc.js');
+const CLI = join(HERE, '..', 'scripts', 'agent-harness.js');
 const TMP = [];
 
-function rsc(cwd, ...args) {
+function cli(cwd, ...args) {
   return spawnSync('node', [CLI, ...args], { cwd, encoding: 'utf8' });
 }
 
 // A project that has been through onboarding, which is the precondition for the bug: without an
 // accepted plan there is no governed list, and without a governed list there is nothing to desync.
 function onboarded() {
-  const cwd = mkdtempSync(join(tmpdir(), 'rsc-own-'));
+  const cwd = mkdtempSync(join(tmpdir(), 'agent-harness-own-'));
   TMP.push(cwd);
   const base = ['onboard', '--technical-level', 'mixed', '--accompaniment', 'L2',
     '--project-kind', 'operations', '--goal', 'x', '--target', 'claude'];
-  const offer = rsc(cwd, ...base);
+  const offer = cli(cwd, ...base);
   const accept = /--accept-plan ([a-f0-9]+)/.exec(offer.stdout + offer.stderr);
   assert.ok(accept, 'the onboarding offer must name the plan to accept');
   const goalB64 = /--goal-base64 (\S+)/.exec(offer.stdout + offer.stderr)[1];
-  rsc(cwd, 'onboard', '--technical-level', 'mixed', '--accompaniment', 'L2',
+  cli(cwd, 'onboard', '--technical-level', 'mixed', '--accompaniment', 'L2',
     '--project-kind', 'operations', '--goal-base64', goalB64, '--target', 'claude',
     '--accept-plan', accept[1]);
-  assert.ok(existsSync(join(cwd, '.rsc.json')), 'onboarding must have left a manifest');
+  assert.ok(existsSync(join(cwd, '.agent-harness.json')), 'onboarding must have left a manifest');
   return cwd;
 }
 
-const manifest = (cwd) => JSON.parse(readFileSync(join(cwd, '.rsc.json'), 'utf8'));
+const manifest = (cwd) => JSON.parse(readFileSync(join(cwd, '.agent-harness.json'), 'utf8'));
 const skillDir = (cwd, id) => join(cwd, '.claude', 'skills', id);
 
 function writeOwnSkill(cwd, id, body = 'CONTENIDO PROPIO') {
@@ -56,10 +56,10 @@ test.after(() => {
 
 test('1 · a skill added after onboarding survives the next sync', () => {
   const cwd = onboarded();
-  rsc(cwd, 'add', 'fastapi', '--target', 'claude');
+  cli(cwd, 'add', 'fastapi', '--target', 'claude');
   assert.equal(existsSync(skillDir(cwd, 'fastapi')), true, 'precondition: add installed it');
 
-  rsc(cwd, 'sync');
+  cli(cwd, 'sync');
 
   assert.equal(existsSync(skillDir(cwd, 'fastapi')), true,
     'this is the reported data loss: sync removed what add had just installed');
@@ -73,7 +73,7 @@ test('2 · add records the skill in the living list and leaves the accepted rece
   // immutable, the living list moves, and `sync` reads their union.
   const cwd = onboarded();
   const before = manifest(cwd).onboarding;
-  rsc(cwd, 'add', 'fastapi', '--target', 'claude');
+  cli(cwd, 'add', 'fastapi', '--target', 'claude');
   const after = manifest(cwd);
 
   assert.ok(after.skills.includes('fastapi'), 'the living declaration must record it');
@@ -85,8 +85,8 @@ test('2 · add records the skill in the living list and leaves the accepted rece
 
 test('2b · and the harness does not then report itself as tampered', () => {
   const cwd = onboarded();
-  rsc(cwd, 'add', 'fastapi', '--target', 'claude');
-  const out = rsc(cwd, 'install', '--target', 'claude');
+  cli(cwd, 'add', 'fastapi', '--target', 'claude');
+  const out = cli(cwd, 'install', '--target', 'claude');
 
   assert.doesNotMatch(out.stdout + out.stderr, /does not match its accepted plan id/,
     'adding a skill must not make the harness distrust its own receipt');
@@ -94,8 +94,8 @@ test('2b · and the harness does not then report itself as tampered', () => {
 
 test('2c · and a skill added after onboarding survives sync even though the receipt never mentions it', () => {
   const cwd = onboarded();
-  rsc(cwd, 'add', 'fastapi', '--target', 'claude');
-  rsc(cwd, 'sync');
+  cli(cwd, 'add', 'fastapi', '--target', 'claude');
+  cli(cwd, 'sync');
 
   assert.equal(existsSync(skillDir(cwd, 'fastapi')), true,
     'the accepted plan is a floor, not a ceiling');
@@ -108,8 +108,8 @@ test('3 · a hand-written skill survives sync, byte for byte', () => {
   writeOwnSkill(cwd, 'bitacora-equipo');
   const before = readFileSync(join(skillDir(cwd, 'bitacora-equipo'), 'SKILL.md'), 'utf8');
 
-  rsc(cwd, 'sync');
-  rsc(cwd, 'sync');
+  cli(cwd, 'sync');
+  cli(cwd, 'sync');
 
   assert.equal(existsSync(skillDir(cwd, 'bitacora-equipo')), true);
   assert.equal(readFileSync(join(skillDir(cwd, 'bitacora-equipo'), 'SKILL.md'), 'utf8'), before);
@@ -122,7 +122,7 @@ test('4 · installing a catalog skill refuses to overwrite a hand-written one of
   writeOwnSkill(cwd, 'fastapi');
   const before = readFileSync(join(skillDir(cwd, 'fastapi'), 'SKILL.md'), 'utf8');
 
-  const out = rsc(cwd, 'add', 'fastapi', '--target', 'claude');
+  const out = cli(cwd, 'add', 'fastapi', '--target', 'claude');
 
   assert.equal(readFileSync(join(skillDir(cwd, 'fastapi'), 'SKILL.md'), 'utf8'), before,
     "the README promises the user's version is the commit; it must not be replaced");
@@ -137,7 +137,7 @@ test('5 · doctor derives the own skills from the files, not from a list someone
   writeOwnSkill(cwd, 'bitacora-equipo');
   writeOwnSkill(cwd, 'registro-horario');
 
-  const report = JSON.parse(rsc(cwd, 'doctor', '--json').stdout);
+  const report = JSON.parse(cli(cwd, 'doctor', '--json').stdout);
 
   assert.deepEqual(report.ownSkills.present.sort(), ['bitacora-equipo', 'registro-horario'],
     'the manifest list is empty and always will be; the files are the ledger (P3)');
@@ -146,14 +146,14 @@ test('5 · doctor derives the own skills from the files, not from a list someone
 test('6 · and it notices when a declared own skill has gone', () => {
   const cwd = onboarded();
   writeOwnSkill(cwd, 'bitacora-equipo');
-  rsc(cwd, 'doctor', '--json');
+  cli(cwd, 'doctor', '--json');
   rmSync(skillDir(cwd, 'bitacora-equipo'), { recursive: true, force: true });
 
   const m = manifest(cwd);
   m.ownSkills = ['bitacora-equipo'];
-  writeFileSync(join(cwd, '.rsc.json'), JSON.stringify(m, null, 2));
+  writeFileSync(join(cwd, '.agent-harness.json'), JSON.stringify(m, null, 2));
 
-  const report = JSON.parse(rsc(cwd, 'doctor', '--json').stdout);
+  const report = JSON.parse(cli(cwd, 'doctor', '--json').stdout);
   assert.deepEqual(report.ownSkills.missing, ['bitacora-equipo']);
 });
 

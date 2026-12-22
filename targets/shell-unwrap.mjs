@@ -1,7 +1,7 @@
 // agent-harness shell unwrap — what a Bash command RUNS, as opposed to what it says.
 //
 // Shared by the PreToolUse guards (branch-guard, gitmoji-guard, danger-guard, and the sello that
-// ship-guard loads). Hooks are materialized file by file under `.rsc/`, so this travels as their
+// ship-guard loads). Hooks are materialized file by file under `.agent-harness/`, so this travels as their
 // SIBLING (targets/claude.js copies it with the lifecycle files) and each guard imports it
 // dynamically: without it a guard falls back to what it read before, never to a crash.
 //

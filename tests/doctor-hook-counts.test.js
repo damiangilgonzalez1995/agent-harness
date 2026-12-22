@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
-import { contextBudget, countHookEntries, RSC_HOOKS } from '../scripts/doctor.js';
+import { contextBudget, countHookEntries, AGENT_HARNESS_HOOKS } from '../scripts/doctor.js';
 
 // `doctor` is the only command whose job is telling the user what the harness costs. On the Windows
 // box that had four copies of every hook, it printed a clean report: 5.4 KB per session start and NO
@@ -19,21 +19,21 @@ import { contextBudget, countHookEntries, RSC_HOOKS } from '../scripts/doctor.js
 //
 // Spec: docs/wiki/sdd/specs/doctor-counts-hooks.md · Plan: doctor-counts-hooks.plan.md
 const HERE = dirname(fileURLToPath(import.meta.url));
-const CLI = join(HERE, '..', 'scripts', 'rsc.js');
+const CLI = join(HERE, '..', 'scripts', 'agent-harness.js');
 
 // A wired scope, built by hand so the separator style under test never depends on the host.
 function wiredScope({ style = 'posix', copies = 1, guard = true, extra = {} } = {}) {
-  const root = mkdtempSync(join(tmpdir(), `rsc-hc-${style}-`));
+  const root = mkdtempSync(join(tmpdir(), `agent-harness-hc-${style}-`));
   mkdirSync(join(root, '.claude'), { recursive: true });
-  mkdirSync(join(root, '.rsc', 'skills', 'suggest'), { recursive: true });
-  writeFileSync(join(root, '.rsc', '.version'), '1.0.32\n');
-  writeFileSync(join(root, '.rsc', 'skills', 'suggest', 'SKILL.md'), 'x'.repeat(5000));
+  mkdirSync(join(root, '.agent-harness', 'skills', 'suggest'), { recursive: true });
+  writeFileSync(join(root, '.agent-harness', '.version'), '1.0.32\n');
+  writeFileSync(join(root, '.agent-harness', 'skills', 'suggest', 'SKILL.md'), 'x'.repeat(5000));
   // The single-shot guard, materialized or not: this is what decides the context regime.
-  if (guard) writeFileSync(join(root, '.rsc', 'hook-once.mjs'), '// guard\n');
+  if (guard) writeFileSync(join(root, '.agent-harness', 'hook-once.mjs'), '// guard\n');
 
   const path = (script) => (style === 'windows'
-    ? `C:\\proj\\.rsc\\${script}`
-    : join(root, '.rsc', script));
+    ? `C:\\proj\\.agent-harness\\${script}`
+    : join(root, '.agent-harness', script));
   const entry = (script) => ({ hooks: [{ type: 'command', command: `node "${path(script)}" "${root}"` }] });
   const many = (script) => Array.from({ length: copies }, () => entry(script));
 
@@ -50,7 +50,7 @@ function wiredScope({ style = 'posix', copies = 1, guard = true, extra = {} } = 
   return root;
 }
 
-const emptyHome = () => mkdtempSync(join(tmpdir(), 'rsc-hc-home-'));
+const emptyHome = () => mkdtempSync(join(tmpdir(), 'agent-harness-hc-home-'));
 const budgetOf = (cwd) => contextBudget({ target: 'claude', home: emptyHome(), cwd });
 const dupFinding = (b) => b.findings.find((f) => f.id === 'duplicate-hook-entries');
 
@@ -59,13 +59,13 @@ const dupFinding = (b) => b.findings.find((f) => f.id === 'duplicate-hook-entrie
 test('the hook registry is a real table, and every row is filled', () => {
   // A registry with a missing row is a hook nobody counts. Iterated here so adding one without a row
   // fails the suite instead of shipping uncounted.
-  assert.ok(Array.isArray(RSC_HOOKS) && RSC_HOOKS.length >= 6, `registry too small: ${RSC_HOOKS.length}`);
-  for (const h of RSC_HOOKS) {
+  assert.ok(Array.isArray(AGENT_HARNESS_HOOKS) && AGENT_HARNESS_HOOKS.length >= 6, `registry too small: ${AGENT_HARNESS_HOOKS.length}`);
+  for (const h of AGENT_HARNESS_HOOKS) {
     assert.ok(h.id && /^[a-z0-9-]+$/.test(h.id), `bad id: ${h.id}`);
     assert.ok(h.needle && h.needle.length > 4, `row ${h.id} has no usable needle`);
     assert.ok(h.label && h.label.length > 3, `row ${h.id} has no human label`);
   }
-  const ids = RSC_HOOKS.map((h) => h.id);
+  const ids = AGENT_HARNESS_HOOKS.map((h) => h.id);
   assert.equal(new Set(ids).size, ids.length, `duplicate ids in the registry: ${ids.join(', ')}`);
 });
 
@@ -73,7 +73,7 @@ for (const style of ['posix', 'windows']) {
   test(`every registered hook is counted on a ${style}-wired scope`, () => {
     const root = wiredScope({ style, copies: 4 });
     const counts = countHookEntries(JSON.parse(readFileSync(join(root, '.claude', 'settings.json'), 'utf8')));
-    for (const h of RSC_HOOKS) {
+    for (const h of AGENT_HARNESS_HOOKS) {
       if (h.id === 'legacy-cat-form') continue; // not wired by the fixture; covered by its own test
       const seen = Object.values(counts.perEvent).some((byHook) => byHook[h.id] === 4);
       assert.ok(seen, `${h.id} was not counted 4× on a ${style} scope: ${JSON.stringify(counts.perEvent)}`);
@@ -143,14 +143,14 @@ test('a healthy scope gets no new finding and the same figures as before', () =>
   assert.ok(b.perTurnBytes > 0, 'the per-turn gate is still counted');
 });
 
-test("a user's own hook in the same event is not counted as rsc's", () => {
-  const mine = { hooks: [{ type: 'command', command: 'node "/p/scripts/my-own.mjs" --rsc-like' }] };
+test("a user's own hook in the same event is not counted as agent-harness's", () => {
+  const mine = { hooks: [{ type: 'command', command: 'node "/p/scripts/my-own.mjs" --harness-like' }] };
   const root = wiredScope({ copies: 1, extra: { SessionStart: [mine] } });
   const b = budgetOf(root);
-  assert.equal(dupFinding(b), undefined, 'a foreign hook was counted as a duplicate rsc hook');
+  assert.equal(dupFinding(b), undefined, 'a foreign hook was counted as a duplicate agent-harness hook');
 });
 
-test('the legacy cat-form is counted as an rsc hook', () => {
+test('the legacy cat-form is counted as an agent-harness hook', () => {
   // If uninstall knows how to retire that form, the report has to know how to count it.
   const legacy = { hooks: [{ type: 'command', command: 'cat .claude/skills/rsc/suggest/SKILL.md' }] };
   const root = wiredScope({ copies: 1, extra: { SessionStart: [legacy, legacy] } });
@@ -168,8 +168,8 @@ test('an event whose value is not a list is reported indeterminate, not crashed'
   );
 });
 
-test('a scope with no rsc hooks at all reports nothing new', () => {
-  const root = mkdtempSync(join(tmpdir(), 'rsc-hc-bare-'));
+test('a scope with no agent-harness hooks at all reports nothing new', () => {
+  const root = mkdtempSync(join(tmpdir(), 'agent-harness-hc-bare-'));
   mkdirSync(join(root, '.claude'), { recursive: true });
   writeFileSync(join(root, '.claude', 'settings.json'), JSON.stringify({ hooks: {} }, null, 2) + '\n');
   assert.equal(dupFinding(budgetOf(root)), undefined);
@@ -193,7 +193,7 @@ test('the CLI still exits 0 when duplication is found', () => {
   const root = wiredScope({ copies: 4 });
   for (const script of ['session-start.mjs', 'worklog-checkpoint.mjs', 'ship-guard.mjs', 'danger-guard.mjs', 'archive-guard.mjs', 'gitmoji-guard.mjs', 'userprompt-gate.mjs',
     'overview-skill-hook.mjs', 'overview-prompt-hook.mjs']) {
-    writeFileSync(join(root, '.rsc', script), '// hook\n');
+    writeFileSync(join(root, '.agent-harness', script), '// hook\n');
   }
   const r = spawnSync('node', [CLI, 'doctor'], { cwd: root, encoding: 'utf8', env: { ...process.env, HOME: emptyHome() } });
   assert.equal(r.status, 0, `doctor exited ${r.status}:\n${r.stdout}${r.stderr}`);

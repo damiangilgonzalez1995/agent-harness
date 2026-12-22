@@ -65,7 +65,7 @@ test('un id externo que ya es una skill propia no se mezcla en silencio', () => 
 });
 
 test('recommends de una skill propia puede apuntar a un id externo, y los desconocidos se descartan', () => {
-  const skillsDir = mkdtempSync(join(tmpdir(), 'rsc-external-skills-'));
+  const skillsDir = mkdtempSync(join(tmpdir(), 'agent-harness-external-skills-'));
   try {
     mkdirSync(join(skillsDir, 'mia'));
     writeFileSync(join(skillsDir, 'mia', 'SKILL.md'),
@@ -137,13 +137,13 @@ test('docs/catalogo.md explica qué es una skill externa', () => {
 });
 
 // ---------------------------------------------------------------------------------------------------
-// Como programa principal: manifest:check, y `rsc catalog` / `rsc list`. Sobre una copia, una sola vez.
+// Como programa principal: manifest:check, y `agent-harness catalog` / `agent-harness list`. Sobre una copia, una sola vez.
 // ---------------------------------------------------------------------------------------------------
 
 let repo;
 const node = (args, cwd = repo) => spawnSync(process.execPath, args, { cwd, encoding: 'utf8' });
 
-before(() => { repo = copyRepo('rsc-external-manifest-'); });
+before(() => { repo = copyRepo('agent-harness-external-manifest-'); });
 after(() => { if (repo) rmSync(repo, { recursive: true, force: true }); });
 
 test('manifest:check detecta que manifest.json no refleja external/skills.json, y npm run manifest lo arregla', () => {
@@ -162,9 +162,9 @@ test('manifest:check detecta que manifest.json no refleja external/skills.json, 
   assert.equal(manifest.skills.find((s) => s.id === 'externa-ui').source, 'external');
 });
 
-test('rsc catalog marca las externas con «externa · repo@commit · licencia»', () => {
-  const rsc = join(repo, 'scripts', 'rsc.js');
-  const out = node([rsc, 'catalog', '--target', 'claude']);
+test('agent-harness catalog marca las externas con «externa · repo@commit · licencia»', () => {
+  const cli = join(repo, 'scripts', 'agent-harness.js');
+  const out = node([cli, 'catalog', '--target', 'claude']);
   assert.equal(out.status, 0, out.stderr);
   const row = out.stdout.split('\n').find((l) => l.startsWith('externa-ui\t'));
   assert.ok(row, `la fila de externa-ui falta:\n${out.stdout.slice(0, 400)}`);
@@ -173,12 +173,12 @@ test('rsc catalog marca las externas con «externa · repo@commit · licencia»'
   assert.doesNotMatch(own, /externa/);
 });
 
-test('rsc list marca las externas instaladas', () => {
-  const rsc = join(repo, 'scripts', 'rsc.js');
-  const state = join(repo, '.claude', 'skills', '.rsc-state.json');
+test('agent-harness list marca las externas instaladas', () => {
+  const cli = join(repo, 'scripts', 'agent-harness.js');
+  const state = join(repo, '.claude', 'skills', '.agent-harness-state.json');
   mkdirSync(join(repo, '.claude', 'skills'), { recursive: true });
   writeFileSync(state, JSON.stringify({ skills: { 'externa-ui': { files: [], base: '' }, fastapi: { files: [], base: '' } } }));
-  const out = node([rsc, 'list', '--target', 'claude']);
+  const out = node([cli, 'list', '--target', 'claude']);
   assert.equal(out.status, 0, out.stderr);
   const lines = out.stdout.split('\n');
   assert.match(lines.find((l) => l.startsWith('skill\texterna-ui')), /externa · acme\/ui-skills@ccccccc · Apache-2\.0/);

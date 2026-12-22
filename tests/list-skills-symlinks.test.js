@@ -17,11 +17,11 @@ import { targetPaths } from '../targets/index.js';
 
 /** The layout `targets/index.js` actually writes on macOS/Linux: a pointer per assistant. */
 function linkedInstall(target, ids) {
-  const root = mkdtempSync(join(tmpdir(), 'rsc-links-'));
+  const root = mkdtempSync(join(tmpdir(), 'agent-harness-links-'));
   const paths = targetPaths(target, root, root);
   mkdirSync(paths.root, { recursive: true });
   for (const id of ids) {
-    const real = join(root, '.rsc', 'skills', id);
+    const real = join(root, '.agent-harness', 'skills', id);
     mkdirSync(real, { recursive: true });
     writeFileSync(join(real, 'SKILL.md'), `# ${id}\n`);
     symlinkSync(real, paths.skillDir(id), 'dir');
@@ -36,7 +36,7 @@ test('skills reached through a symlink are counted', () => {
 });
 
 test('real directories still count, because Windows has no links', () => {
-  const root = mkdtempSync(join(tmpdir(), 'rsc-real-'));
+  const root = mkdtempSync(join(tmpdir(), 'agent-harness-real-'));
   const paths = targetPaths('claude', root, root);
   mkdirSync(join(paths.root, 'orient'), { recursive: true });
   writeFileSync(join(paths.root, 'orient', 'SKILL.md'), '# orient\n');
@@ -47,7 +47,7 @@ test('real directories still count, because Windows has no links', () => {
 // like a skill and not be one, and the check is still the same single question: is there a SKILL.md
 // behind this name?
 test('a directory with no SKILL.md is not a skill', () => {
-  const root = mkdtempSync(join(tmpdir(), 'rsc-empty-'));
+  const root = mkdtempSync(join(tmpdir(), 'agent-harness-empty-'));
   const paths = targetPaths('claude', root, root);
   mkdirSync(join(paths.root, 'notaskill'), { recursive: true });
   assert.deepEqual(listSkills({ target: 'claude', cwd: root, home: root }), []);
@@ -56,7 +56,7 @@ test('a directory with no SKILL.md is not a skill', () => {
 test('a dangling symlink is not a skill', () => {
   const root = linkedInstall('claude', ['orient']);
   const paths = targetPaths('claude', root, root);
-  symlinkSync(join(root, '.rsc', 'skills', 'gone'), paths.skillDir('gone'), 'dir');
+  symlinkSync(join(root, '.agent-harness', 'skills', 'gone'), paths.skillDir('gone'), 'dir');
   assert.deepEqual(listSkills({ target: 'claude', cwd: root, home: root }).map((s) => s.id), ['orient']);
 });
 
@@ -70,12 +70,12 @@ test('a plain file is not a skill, however it is named', () => {
 // The other half of the same bug, which the issue did not reach: a target that keeps one FILE per
 // skill asks `e.isFile()`, and that is false for a symlink to a file for exactly the same reason.
 test('a file-per-skill target counts a linked skill file', () => {
-  const root = mkdtempSync(join(tmpdir(), 'rsc-filelink-'));
+  const root = mkdtempSync(join(tmpdir(), 'agent-harness-filelink-'));
   const paths = targetPaths('cursor', root, root);
   const probe = paths.skillDir('__probe__');
   const ext = probe.slice(probe.lastIndexOf('__probe__') + '__probe__'.length);
   mkdirSync(paths.root, { recursive: true });
-  const real = join(root, '.rsc', 'skills', 'orient');
+  const real = join(root, '.agent-harness', 'skills', 'orient');
   mkdirSync(real, { recursive: true });
   writeFileSync(join(real, `body${ext}`), '# orient\n');
   symlinkSync(join(real, `body${ext}`), paths.skillDir('orient'), 'file');

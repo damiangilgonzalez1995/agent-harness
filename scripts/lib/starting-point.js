@@ -38,7 +38,7 @@ export function defaultRoots({ home = homedir(), cwd = process.cwd() } = {}) {
   const roots = [];
   for (const base of home === cwd ? [cwd] : [cwd, home]) {
     roots.push(join(base, '.claude', 'skills'));
-    roots.push(join(base, '.rsc', 'skills'));
+    roots.push(join(base, '.agent-harness', 'skills'));
   }
   return roots;
 }

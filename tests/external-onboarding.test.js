@@ -37,29 +37,29 @@ const ok = async ({ dest }) => { mkdirSync(dest, { recursive: true }); writeFile
 const offline = async () => ({ ok: false, reason: 'sin conexión' });
 
 test('onboarding con una externa que se descarga: se instala y la verificación cuadra', async () => {
-  const cwd = mkdtempSync(join(tmpdir(), 'rsc-ext-onboard-'));
+  const cwd = mkdtempSync(join(tmpdir(), 'agent-harness-ext-onboard-'));
   const { plan, planId } = planWithExternal(cwd);
   await applyAcceptedOnboarding({ cwd, plan, planId, apply: applyWith(ok), externalCatalog: CATALOG });
-  assert.ok(existsSync(join(cwd, '.rsc', 'skills', 'ext-skill', 'SKILL.md')));
+  assert.ok(existsSync(join(cwd, '.agent-harness', 'skills', 'ext-skill', 'SKILL.md')));
   assert.deepEqual(verifyOnboarding(cwd, plan, planId, { externalCatalog: CATALOG }), []);
 });
 
 test('onboarding sin red: la externa se salta, el resto se instala y el onboarding NO se revierte', async () => {
-  const cwd = mkdtempSync(join(tmpdir(), 'rsc-ext-onboard-'));
+  const cwd = mkdtempSync(join(tmpdir(), 'agent-harness-ext-onboard-'));
   const { plan, planId } = planWithExternal(cwd);
   const receipt = await applyAcceptedOnboarding({ cwd, plan, planId, apply: applyWith(offline), externalCatalog: CATALOG });
   assert.equal(receipt.acceptedPlanId, planId);
-  assert.equal(existsSync(join(cwd, '.rsc', 'skills', 'ext-skill')), false, 'la externa no está');
-  assert.ok(existsSync(join(cwd, '.codex', 'rsc', 'orient', 'SKILL.md')), 'lo demás sí');
+  assert.equal(existsSync(join(cwd, '.agent-harness', 'skills', 'ext-skill')), false, 'la externa no está');
+  assert.ok(existsSync(join(cwd, '.codex', 'agent-harness', 'orient', 'SKILL.md')), 'lo demás sí');
   assert.ok(readManifest(cwd).onboarding, 'y el recibo quedó escrito');
   assert.deepEqual(verifyOnboarding(cwd, plan, planId, { externalCatalog: CATALOG }), [], 'faltar una externa es un problema de descarga, no de plan');
 });
 
 test('un fallo de descarga no oculta que falte una skill PROPIA del plan', async () => {
-  const cwd = mkdtempSync(join(tmpdir(), 'rsc-ext-onboard-'));
+  const cwd = mkdtempSync(join(tmpdir(), 'agent-harness-ext-onboard-'));
   const { plan, planId } = planWithExternal(cwd);
   await applyAcceptedOnboarding({ cwd, plan, planId, apply: applyWith(offline), externalCatalog: CATALOG });
-  rmSync(join(cwd, '.codex', 'rsc', 'orient'), { recursive: true, force: true });
+  rmSync(join(cwd, '.codex', 'agent-harness', 'orient'), { recursive: true, force: true });
   const { readState } = await import('../scripts/lib/state.js');
   const { targetPaths } = await import('../targets/index.js');
   const file = targetPaths('codex', undefined, cwd).stateFile;
@@ -70,7 +70,7 @@ test('un fallo de descarga no oculta que falte una skill PROPIA del plan', async
 });
 
 test('una externa instalada que el plan no nombra sí es una diferencia', async () => {
-  const cwd = mkdtempSync(join(tmpdir(), 'rsc-ext-onboard-'));
+  const cwd = mkdtempSync(join(tmpdir(), 'agent-harness-ext-onboard-'));
   const { plan, planId } = planWithExternal(cwd);
   await applyAcceptedOnboarding({ cwd, plan, planId, apply: applyWith(ok), externalCatalog: CATALOG });
   const without = { ...plan, policy: { ...plan.policy, skills: plan.policy.skills.filter((id) => id !== 'ext-skill') } };
@@ -89,7 +89,7 @@ import { targetPaths } from '../targets/index.js';
 
 const REAL = ['tdd', 'diagnosing-bugs', 'codebase-design'];
 const softwarePlan = () => {
-  const cwd = mkdtempSync(join(tmpdir(), 'rsc-ext-real-'));
+  const cwd = mkdtempSync(join(tmpdir(), 'agent-harness-ext-real-'));
   execFileSync('git', ['init', '-q'], { cwd });
   writeFileSync(join(cwd, 'package.json'), '{"name":"web"}\n');
   const record = normalizeOnboarding({ technicalLevel: 'technical', accompaniment: 'L1', projectKind: 'software', softwareScope: 'growing', goal: 'construir la api de cobros', targets: ['claude'] });
@@ -111,7 +111,7 @@ test('onboarding de software sin red: las externas del perfil se saltan y el onb
   const { cwd, plan, planId } = softwarePlan();
   const receipt = await applyAcceptedOnboarding({ cwd, plan, planId, apply: applyReal(offline) });
   assert.equal(receipt.acceptedPlanId, planId);
-  for (const id of REAL) assert.equal(existsSync(join(cwd, '.rsc', 'skills', id)), false, `${id} no se bajó`);
+  for (const id of REAL) assert.equal(existsSync(join(cwd, '.agent-harness', 'skills', id)), false, `${id} no se bajó`);
   assert.ok(existsSync(join(cwd, '.claude', 'skills', 'implement')), 'el resto sí');
   assert.deepEqual(verifyOnboarding(cwd, plan, planId), []);
 });
@@ -137,7 +137,7 @@ test('sin red al onboarding y con red en el update siguiente: la verificación s
 test('una skill PROPIA del plan que falta sigue siendo una diferencia aunque las externas falten también', async () => {
   const { cwd, plan, planId } = softwarePlan();
   await applyAcceptedOnboarding({ cwd, plan, planId, apply: applyReal(offline) });
-  rmSync(join(cwd, '.rsc', 'skills', 'implement'), { recursive: true, force: true });
+  rmSync(join(cwd, '.agent-harness', 'skills', 'implement'), { recursive: true, force: true });
   const file = targetPaths('claude', undefined, cwd).stateFile;
   const state = readState(file);
   delete state.skills.implement;

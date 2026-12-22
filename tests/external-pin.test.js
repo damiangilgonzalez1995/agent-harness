@@ -66,7 +66,7 @@ function fakeGithub(repo = REPO, { failRaw = null, failTree = false, truncated =
 }
 
 function catalogFile(entries = []) {
-  const file = join(mkdtempSync(join(tmpdir(), 'rsc-external-pin-')), 'skills.json');
+  const file = join(mkdtempSync(join(tmpdir(), 'agent-harness-external-pin-')), 'skills.json');
   writeFileSync(file, `${JSON.stringify(entries, null, 2)}\n`);
   return file;
 }
@@ -325,7 +325,7 @@ test('el script de mantenedor está documentado como tal y el paquete no lo llam
   const src = readFileSync(join(ROOT, 'scripts', 'external-pin.js'), 'utf8');
   assert.match(src, /mantenedor/i);
   assert.ok(existsSync(join(ROOT, 'scripts', 'external-pin.js')));
-  for (const file of ['install-apply.js', 'rsc.js', 'doctor.js']) {
+  for (const file of ['install-apply.js', 'agent-harness.js', 'doctor.js']) {
     assert.ok(!readFileSync(join(ROOT, 'scripts', file), 'utf8').includes('external-pin'), `${file} no tiene que depender del script de mantenedor`);
   }
 });

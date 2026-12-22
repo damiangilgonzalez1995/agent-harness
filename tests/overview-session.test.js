@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { wireHook } from '../targets/claude.js';
 
 // El aviso de overview al abrir sesión: una línea, solo si alguna zona está en rojo, y nunca a costa
-// del arranque. Se prueba la copia materializada en `.rsc/` por wireHook, porque session-start
+// del arranque. Se prueba la copia materializada en `.agent-harness/` por wireHook, porque session-start
 // importa el motor como hermano: contra la copia de targets/ un import roto pasaría desapercibido.
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -31,7 +31,7 @@ const CONFIG = { version: 1, project: 'fixture', zones: [zone('api-endpoints', '
 // Proyecto con git, el harness cableado y una revisión de security-scan que cubre todo. `stale`
 // cambia esas zonas después de la revisión, y así quedan en rojo (cobertura 0).
 function project({ config = CONFIG, stale = [] } = {}) {
-  const root = mkdtempSync(join(tmpdir(), 'rsc-ovss-'));
+  const root = mkdtempSync(join(tmpdir(), 'agent-harness-ovss-'));
   git(root, 'init', '-q', '-b', 'main');
   git(root, 'config', 'user.email', 'test@example.com');
   git(root, 'config', 'user.name', 'Test');
@@ -46,7 +46,7 @@ function project({ config = CONFIG, stale = [] } = {}) {
   mkdirSync(join(root, '.claude'), { recursive: true });
   wireHook({ projectRoot: root, hookTarget: join(root, '.claude', 'settings.json'), skillDir: (id) => join(root, '.claude', 'skills', id) });
   if (config) {
-    const r = spawnSync('node', [join(root, '.rsc', 'overview.mjs'), 'record', '--skill', 'security-scan', '--scope', 'global', '--root', root], { encoding: 'utf8', windowsHide: true });
+    const r = spawnSync('node', [join(root, '.agent-harness', 'overview.mjs'), 'record', '--skill', 'security-scan', '--scope', 'global', '--root', root], { encoding: 'utf8', windowsHide: true });
     assert.equal(r.status, 0, r.stderr);
   }
   for (const f of stale) put(root, f, 'cambiado\n');
@@ -55,14 +55,14 @@ function project({ config = CONFIG, stale = [] } = {}) {
 
 // El tope real es ~800 ms. Bajo la carga de la suite completa un scan legítimo puede pasarse, así que
 // los tests que esperan la línea le dan margen; el tope tiene su propio test.
-const ROOMY = { RSC_OVERVIEW_BUDGET_MS: '20000' };
+const ROOMY = { AGENT_HARNESS_OVERVIEW_BUDGET_MS: '20000' };
 
-function sessionStart(root, { markers = mkdtempSync(join(tmpdir(), 'rsc-ovss-mark-')), session = `s-${Math.random()}`, source = 'startup', extra = ROOMY } = {}) {
-  const home = mkdtempSync(join(tmpdir(), 'rsc-ovss-home-'));
-  const r = spawnSync('node', [join(root, '.rsc', 'session-start.mjs'), SUGGEST, root], {
+function sessionStart(root, { markers = mkdtempSync(join(tmpdir(), 'agent-harness-ovss-mark-')), session = `s-${Math.random()}`, source = 'startup', extra = ROOMY } = {}) {
+  const home = mkdtempSync(join(tmpdir(), 'agent-harness-ovss-home-'));
+  const r = spawnSync('node', [join(root, '.agent-harness', 'session-start.mjs'), SUGGEST, root], {
     cwd: root, encoding: 'utf8', windowsHide: true,
     input: JSON.stringify({ session_id: session, source }),
-    env: { ...process.env, RSC_NO_UPDATE_CHECK: '1', RSC_HOOK_MARKER_DIR: markers, HOME: home, USERPROFILE: home, ...extra },
+    env: { ...process.env, AGENT_HARNESS_NO_UPDATE_CHECK: '1', AGENT_HARNESS_HOOK_MARKER_DIR: markers, HOME: home, USERPROFILE: home, ...extra },
   });
   assert.equal(r.status, 0, r.stderr);
   return r.stdout;
@@ -91,12 +91,12 @@ test('con todo en verde no sale nada', () => {
 
 test('si el scan se pasa del tope, se calla', () => {
   const root = project({ stale: ['api/users.js'] });
-  assert.doesNotMatch(sessionStart(root, { extra: { RSC_OVERVIEW_BUDGET_MS: '1' } }), /overview:/);
+  assert.doesNotMatch(sessionStart(root, { extra: { AGENT_HARNESS_OVERVIEW_BUDGET_MS: '1' } }), /overview:/);
 });
 
 test('con dos scopes cableados la línea sale una sola vez por sesión', () => {
   const root = project({ stale: ['api/users.js'] });
-  const markers = mkdtempSync(join(tmpdir(), 'rsc-ovss-mark-'));
+  const markers = mkdtempSync(join(tmpdir(), 'agent-harness-ovss-mark-'));
   const outs = [sessionStart(root, { markers, session: 's-dos' }), sessionStart(root, { markers, session: 's-dos' })];
   assert.equal(outs.join('').match(LINE).length, 1);
 });
@@ -104,7 +104,7 @@ test('con dos scopes cableados la línea sale una sola vez por sesión', () => {
 test('tras compact, resume o clear en la misma sesión la línea no vuelve a salir', () => {
   // El cuerpo de suggest sí se reinyecta tras compactar (su clave lleva `source`); el aviso, no.
   const root = project({ stale: ['api/users.js'] });
-  const markers = mkdtempSync(join(tmpdir(), 'rsc-ovss-mark-'));
+  const markers = mkdtempSync(join(tmpdir(), 'agent-harness-ovss-mark-'));
   const session = 's-compact';
   assert.equal(sessionStart(root, { markers, session }).match(LINE).length, 1);
   for (const source of ['compact', 'resume', 'clear']) {
@@ -121,7 +121,7 @@ test('una zona cubierta entera pero con un check en fail también cuenta como en
 
 // ─── roadmap (#68, ticket 06) ──────────────────────────────────────────────────────────────────────
 // Una línea más, solo cuando un hito pasa a `due` desde la última sesión. Se recuerda en
-// .rsc/overview/roadmap-seen.json, así que la sesión siguiente no la repite.
+// .agent-harness/overview/roadmap-seen.json, así que la sesión siguiente no la repite.
 const ROADMAP = [
   { id: 'db-hardening', milestone: 'Tablas con datos de verdad', signal: 'tables', kind: 'auto', skill: 'hardening', state: 'pending', source: 'roadmap.md', updated: '2026-12-01' },
   { id: 'launch-review', milestone: 'Antes de lanzar: la interfaz', signal: 'launch', kind: 'manual', skill: 'frontend-reviewer', state: 'pending', source: 'roadmap.md', updated: '2026-12-01' },
@@ -168,7 +168,7 @@ test('sin hitos due, o con un overview.json sin roadmap, no sale la línea del r
 
 test('tras compact, resume o clear en la misma sesión el aviso del roadmap no vuelve a salir', () => {
   const root = withTable(project({ config: WITH_ROADMAP }));
-  const markers = mkdtempSync(join(tmpdir(), 'rsc-ovss-mark-'));
+  const markers = mkdtempSync(join(tmpdir(), 'agent-harness-ovss-mark-'));
   const session = 's-road-compact';
   assert.equal(sessionStart(root, { markers, session }).match(ROAD_LINE).length, 1);
   for (const source of ['compact', 'resume', 'clear']) assert.doesNotMatch(sessionStart(root, { markers, session, source }), ROAD_LINE, source);
@@ -176,6 +176,6 @@ test('tras compact, resume o clear en la misma sesión el aviso del roadmap no v
 
 test('si el scan se pasa del tope, el aviso del roadmap se calla y no se da por visto', () => {
   const root = withTable(project({ config: WITH_ROADMAP }));
-  assert.doesNotMatch(sessionStart(root, { extra: { RSC_OVERVIEW_BUDGET_MS: '1' } }), ROAD_LINE);
+  assert.doesNotMatch(sessionStart(root, { extra: { AGENT_HARNESS_OVERVIEW_BUDGET_MS: '1' } }), ROAD_LINE);
   assert.equal(sessionStart(root).match(ROAD_LINE).length, 1, 'la sesión siguiente sí avisa');
 });

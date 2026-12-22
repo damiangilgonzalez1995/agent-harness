@@ -16,7 +16,7 @@ CopyPasta-Kitchen es un recetario de plantillas extraídas de proyectos reales. 
 Con el harness instalado, el recetario va dentro, en la versión con la que se probó esa versión del harness. No hay que instalar nada más:
 
 ```bash
-npx @damiangilgonzalez/harness recipes <comando>
+npx @damiangilgonzalez/agent-harness recipes <comando>
 ```
 
 Sin el harness, el mismo recetario es un paquete npm por sí solo (Node 18.3 o superior), con los mismos comandos:
@@ -56,4 +56,4 @@ Di qué receta has usado y por qué, qué archivos se han copiado y qué quedó 
 
 Solo cuando estés trabajando **dentro** del repositorio CopyPasta-Kitchen: sigue su `AGENTS.md` y ejecuta `npm run check` antes de confirmar cambios (valida `catalog.yaml` contra `recipes/`).
 
-Esta skill vive en dos sitios, byte a byte iguales: `skills/copypasta/SKILL.md` de CopyPasta-Kitchen y la misma ruta en el harness (`@damiangilgonzalez/harness`). Un cambio en una copia se lleva a la otra en la misma tanda; el test `tests/copypasta-skill-sync.test.js` del harness lo vigila cuando los dos repos están en el disco.
+Esta skill vive en dos sitios, byte a byte iguales: `skills/copypasta/SKILL.md` de CopyPasta-Kitchen y la misma ruta en el harness (`@damiangilgonzalez/agent-harness`). Un cambio en una copia se lleva a la otra en la misma tanda; el test `tests/copypasta-skill-sync.test.js` del harness lo vigila cuando los dos repos están en el disco.

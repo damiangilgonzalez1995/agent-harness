@@ -11,17 +11,17 @@ import { readManifest, writeManifest } from '../scripts/lib/manifest-file.js';
 // `project-manifest` put the team's disarmed gates into the committed declaration and then never
 // read them back: `optOuts` was written on every install and consulted by nothing. These tests
 // hold the two halves the spec actually approved — a clone REBUILDS the decision, and a machine
-// that already has one KEEPS it — and the line between them, which is whether `.rsc/` was there
+// that already has one KEEPS it — and the line between them, which is whether `.agent-harness/` was there
 // before the install started.
 
 function repo() {
-  const d = mkdtempSync(join(tmpdir(), 'rsc-optouts-'));
+  const d = mkdtempSync(join(tmpdir(), 'agent-harness-optouts-'));
   execFileSync('git', ['init', '-q'], { cwd: d });
   return d;
 }
-const marker = (d, name) => join(d, '.rsc', `.no-${name}`);
+const marker = (d, name) => join(d, '.agent-harness', `.no-${name}`);
 function disarm(d, name) {
-  mkdirSync(join(d, '.rsc'), { recursive: true });
+  mkdirSync(join(d, '.agent-harness'), { recursive: true });
   writeFileSync(marker(d, name), '');
 }
 
@@ -57,15 +57,15 @@ test('re-arming a gate retires it from the manifest', async () => {
   assert.deepEqual(readManifest(d).optOuts, [], 'the deletion IS the decision');
 });
 
-// ...but the fallback it replaced existed for a real reason: in a clone `.rsc/` is absent, and
+// ...but the fallback it replaced existed for a real reason: in a clone `.agent-harness/` is absent, and
 // "I cannot see any markers" must not be read as "the team re-armed everything".
-test('a clone with no .rsc/ never erases the declared decision', async () => {
+test('a clone with no .agent-harness/ never erases the declared decision', async () => {
   const d = repo();
   writeManifest(d, {
     targets: ['claude'], skills: ['orient'], ownSkills: [],
     catalogVersion: '1', tier: null, optOuts: ['gitmoji'],
   });
-  assert.equal(existsSync(join(d, '.rsc')), false);
+  assert.equal(existsSync(join(d, '.agent-harness')), false);
   await syncInstalled({ target: 'claude', home: d, cwd: d });
   assert.deepEqual(readManifest(d).optOuts, ['gitmoji']);
 });
@@ -96,10 +96,10 @@ test('hydration never resurrects a machine-only switch', async () => {
   assert.equal(existsSync(marker(d, 'context7')), false);
 });
 
-// The case that makes hydration safe: on a machine that already HAS `.rsc/`, the local state is
+// The case that makes hydration safe: on a machine that already HAS `.agent-harness/`, the local state is
 // the authority. Re-materializing from the manifest here would undo the re-arm above on the very
 // next sync, and the person would never find out why the gate came back.
-test('an existing .rsc/ is authoritative — sync does not re-materialize', async () => {
+test('an existing .agent-harness/ is authoritative — sync does not re-materialize', async () => {
   const d = repo();
   disarm(d, 'gitmoji');
   await applyInstall({ skillIds: ['orient'], target: 'claude', home: d, cwd: d });
@@ -118,14 +118,14 @@ test('a clone rebuilds the declared developer tier', async () => {
     catalogVersion: '1', tier: 'heavy', optOuts: [],
   });
   await syncInstalled({ target: 'claude', home: d, cwd: d });
-  const file = join(d, '.rsc', 'developer.json');
+  const file = join(d, '.agent-harness', 'developer.json');
   assert.ok(existsSync(file), 'the tier is a decision too, and it did not travel either');
   assert.equal(JSON.parse(readFileSync(file, 'utf8')).tier, 'heavy');
 });
 
 // --- what the diagnosis says -------------------------------------------------
 
-// Hydration only fires where `.rsc/` was absent, which is right and which leaves one case
+// Hydration only fires where `.agent-harness/` was absent, which is right and which leaves one case
 // uncovered on purpose: a machine that is already built and receives a teammate's decision by
 // `git pull`. Nothing may be applied there, so the whole debt is to SAY it — and `doctor` is the
 // one surface that reports rather than nags, on every run instead of once per session.
@@ -145,6 +145,6 @@ test('doctor stays quiet when there is no manifest', async () => {
   const { doctor } = await import('../scripts/doctor.js');
   const d = repo();
   await applyInstall({ skillIds: ['orient'], target: 'claude', home: d, cwd: d });
-  rmSync(join(d, '.rsc.json'));
+  rmSync(join(d, '.agent-harness.json'));
   assert.deepEqual(doctor({ cwd: d, target: 'claude', home: d }).optOutsNotApplied, []);
 });

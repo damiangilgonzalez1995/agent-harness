@@ -15,7 +15,7 @@ import { dirname, isAbsolute, join, relative, sep } from 'node:path';
 const SCHEMA_VERSION = 1;
 
 export function backupsDir(cwd = process.cwd()) {
-  return join(cwd, '.rsc', 'backups');
+  return join(cwd, '.agent-harness', 'backups');
 }
 
 export function createBackup({ cwd = process.cwd(), operation, target, paths, cliVersion, now = new Date() }) {

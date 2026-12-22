@@ -11,7 +11,7 @@ import { generatedHookFiles } from '../scripts/install-apply.js';
 // apunta. Pero el hook vive en el camino de CADA llamada a una skill y de CADA prompt, así que lo que
 // estos tests sujetan es sobre todo lo que no debe hacer: hablar, fallar o escribir ruido.
 //
-// Se prueban los scripts ya materializados en `.rsc/` por wireHook, no los de targets/: el hook
+// Se prueban los scripts ya materializados en `.agent-harness/` por wireHook, no los de targets/: el hook
 // importa el motor como hermano, y un test contra la copia del repo no vería un import roto.
 
 function git(root, ...args) {
@@ -36,7 +36,7 @@ const CONFIG = {
 
 // Un proyecto con git y el harness cableado. `config: null` es un proyecto sin overview.
 function project({ config = CONFIG, gitRepo = true } = {}) {
-  const root = mkdtempSync(join(tmpdir(), 'rsc-ovhook-'));
+  const root = mkdtempSync(join(tmpdir(), 'agent-harness-ovhook-'));
   if (gitRepo) {
     git(root, 'init', '-q', '-b', 'main');
     git(root, 'config', 'user.email', 'test@example.com');
@@ -65,11 +65,11 @@ const readReview = (root, f) => JSON.parse(readFileSync(join(root, 'docs', 'over
 
 // Cada llamada con su propio directorio de marcas: si no, la deduplicación entre scopes de un test
 // silenciaría al siguiente.
-const env = () => ({ ...process.env, RSC_HOOK_MARKER_DIR: mkdtempSync(join(tmpdir(), 'rsc-ovmark-')) });
+const env = () => ({ ...process.env, AGENT_HARNESS_HOOK_MARKER_DIR: mkdtempSync(join(tmpdir(), 'agent-harness-ovmark-')) });
 
 // Igual que lo lanza Claude Code: a través del bootstrap comprometido, en modo `quiet`.
 function runHook(root, script, input) {
-  return spawnSync('node', [join(root, '.claude', 'rsc-bootstrap.mjs'), 'quiet', root, join(root, '.rsc', script), root], {
+  return spawnSync('node', [join(root, '.claude', 'agent-harness-bootstrap.mjs'), 'quiet', root, join(root, '.agent-harness', script), root], {
     cwd: root, encoding: 'utf8', windowsHide: true, env: env(),
     input: typeof input === 'string' ? input : JSON.stringify(input),
   });
@@ -171,12 +171,12 @@ test('un nombre de skill que no es un id no llega a un nombre de fichero', () =>
 });
 
 test('la misma llamada vista desde dos scopes registra una sola revisión', () => {
-  // Con rsc en el scope de usuario y en el de proyecto, cada hook se dispara dos veces por llamada.
+  // Con agent-harness en el scope de usuario y en el de proyecto, cada hook se dispara dos veces por llamada.
   const root = project();
   const input = skillCall('security-scan');
   const markers = env();
   for (let i = 0; i < 2; i += 1) {
-    spawnSync('node', [join(root, '.rsc', 'overview-skill-hook.mjs'), root], {
+    spawnSync('node', [join(root, '.agent-harness', 'overview-skill-hook.mjs'), root], {
       cwd: root, encoding: 'utf8', windowsHide: true, env: markers, input: JSON.stringify(input),
     });
   }
@@ -189,7 +189,7 @@ test('el mismo prompt sin prompt_id, visto desde dos scopes, registra una sola r
   const input = { session_id: 's-sin-id', prompt: '/security-scan global' };
   const markers = env();
   for (let i = 0; i < 2; i += 1) {
-    spawnSync('node', [join(root, '.rsc', 'overview-prompt-hook.mjs'), root], {
+    spawnSync('node', [join(root, '.agent-harness', 'overview-prompt-hook.mjs'), root], {
       cwd: root, encoding: 'utf8', windowsHide: true, env: markers, input: JSON.stringify(input),
     });
   }
@@ -198,37 +198,37 @@ test('el mismo prompt sin prompt_id, visto desde dos scopes, registra una sola r
 
 // ── el cableado ───────────────────────────────────────────────────────────────────────────
 
-test('wireHook deja el motor y los dos hooks como hermanos en .rsc/', () => {
+test('wireHook deja el motor y los dos hooks como hermanos en .agent-harness/', () => {
   const root = project();
   for (const f of ['overview.mjs', 'overview-skill-hook.mjs', 'overview-prompt-hook.mjs']) {
-    assert.ok(existsSync(join(root, '.rsc', f)), `${f} no está en .rsc/`);
+    assert.ok(existsSync(join(root, '.agent-harness', f)), `${f} no está en .agent-harness/`);
   }
   const hooks = JSON.parse(readFileSync(join(root, '.claude', 'settings.json'), 'utf8')).hooks;
-  const post = hooks.PostToolUse.filter((e) => hookWiringOf(e).includes('.rsc/overview-skill-hook.'));
+  const post = hooks.PostToolUse.filter((e) => hookWiringOf(e).includes('.agent-harness/overview-skill-hook.'));
   assert.equal(post.length, 1);
   assert.equal(post[0].matcher, 'Skill');
-  assert.match(post[0].hooks[0].command, /rsc-bootstrap\.mjs" "quiet"/, 'debe pasar por el bootstrap y callado');
-  assert.equal(hooks.UserPromptSubmit.filter((e) => hookWiringOf(e).includes('.rsc/overview-prompt-hook.')).length, 1);
+  assert.match(post[0].hooks[0].command, /agent-harness-bootstrap\.mjs" "quiet"/, 'debe pasar por el bootstrap y callado');
+  assert.equal(hooks.UserPromptSubmit.filter((e) => hookWiringOf(e).includes('.agent-harness/overview-prompt-hook.')).length, 1);
 });
 
 test('los hooks de overview se cablean aunque no haya hooks de código', () => {
   // La skill es de suelo: también en un proyecto de operaciones.
-  const root = mkdtempSync(join(tmpdir(), 'rsc-ovhook-ops-'));
+  const root = mkdtempSync(join(tmpdir(), 'agent-harness-ovhook-ops-'));
   const hookTarget = join(root, '.claude', 'settings.json');
   wireHook({ projectRoot: root, hookTarget, skillDir: (id) => join(root, '.claude', 'skills', id) }, undefined, { codeHooks: false });
   const hooks = JSON.parse(readFileSync(hookTarget, 'utf8')).hooks;
-  assert.ok(hooks.PostToolUse.some((e) => hookWiringOf(e).includes('.rsc/overview-skill-hook.')));
-  assert.ok(hooks.UserPromptSubmit.some((e) => hookWiringOf(e).includes('.rsc/overview-prompt-hook.')));
+  assert.ok(hooks.PostToolUse.some((e) => hookWiringOf(e).includes('.agent-harness/overview-skill-hook.')));
+  assert.ok(hooks.UserPromptSubmit.some((e) => hookWiringOf(e).includes('.agent-harness/overview-prompt-hook.')));
   for (const policy of [{}, { codeHooks: false }]) {
     const files = generatedHookFiles({ target: 'claude', cwd: root, policy });
     for (const f of ['overview.mjs', 'overview-skill-hook.mjs', 'overview-prompt-hook.mjs']) {
-      assert.ok(files.includes(join(root, '.rsc', f)), `${f} falta en generatedHookFiles(${JSON.stringify(policy)})`);
+      assert.ok(files.includes(join(root, '.agent-harness', f)), `${f} falta en generatedHookFiles(${JSON.stringify(policy)})`);
     }
   }
 });
 
 test('un PostToolUse ajeno sobrevive al cableado', () => {
-  const root = mkdtempSync(join(tmpdir(), 'rsc-ovhook-mine-'));
+  const root = mkdtempSync(join(tmpdir(), 'agent-harness-ovhook-mine-'));
   const hookTarget = join(root, '.claude', 'settings.json');
   const mine = { matcher: 'Edit', hooks: [{ type: 'command', command: 'node "/p/scripts/my-own.mjs"' }] };
   put(root, '.claude/settings.json', JSON.stringify({ hooks: { PostToolUse: [mine] } }));

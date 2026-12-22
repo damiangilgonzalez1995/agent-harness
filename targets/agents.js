@@ -6,7 +6,7 @@
 // the `developer` installs already deployed to users. The registry is the work; the refuters are its
 // first client. See docs/wiki/sdd/specs/refuter-agent.md. The agent runs at the `balanced` tier
 // (never `light`/Haiku): Sonnet for Anthropic-backed tools, the provider's mid model
-// elsewhere. The chosen tier (balanced default, or heavy) lives in `.rsc/developer.json`,
+// elsewhere. The chosen tier (balanced default, or heavy) lives in `.agent-harness/developer.json`,
 // written by `init` at onboarding and read here so re-syncs honor it.
 import { readFileSync, writeFileSync, mkdirSync, rmSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
@@ -199,9 +199,9 @@ export function resolveAgentNames(skillIds = [], explicitAgentIds = []) {
 const byName = (name) => AGENTS.find((a) => a.name === name) || stackAgentByName(name);
 export const agentNames = () => AGENTS.map((a) => a.name);
 
-// `.rsc/developer.json` — the chosen tier (balanced default; never light). `init` writes
+// `.agent-harness/developer.json` — the chosen tier (balanced default; never light). `init` writes
 // it on the onboarding answer; the installer reads it so every (re)install/sync matches.
-const tierFile = (cwd) => join(cwd, '.rsc', 'developer.json');
+const tierFile = (cwd) => join(cwd, '.agent-harness', 'developer.json');
 export function readDeveloperTier(cwd) {
   try {
     return JSON.parse(readFileSync(tierFile(cwd), 'utf8')).tier === 'heavy' ? 'heavy' : 'balanced';

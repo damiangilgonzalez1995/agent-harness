@@ -34,14 +34,14 @@ const FIXTURES = {
 
 function setup() {
   const cwd = mkdtempSync(join(tmpdir(), 'design-md-check-'));
-  const dest = join(cwd, '.rsc', 'design-md');
+  const dest = join(cwd, '.agent-harness', 'design-md');
   mkdirSync(dest, { recursive: true });
   const entries = [];
   for (const [slug, body] of Object.entries(FIXTURES)) {
     const buf = Buffer.from(body);
     entries.push({ slug, categoria: 'x', descripcion: slug, path: `design-md/${slug}/DESIGN.md`, sha256: sha256(buf), bytes: buf.length, por_defecto: true });
     // Tal como lo deja `get`: cabecera de procedencia + contenido original.
-    const header = `<!-- rsc:design-md\nrepo: VoltAgent/awesome-design-md\ncommit: ${COMMIT.slice(0, 7)}\nsha256: ${sha256(buf)}\n-->\n`;
+    const header = `<!-- agent-harness:design-md\nrepo: VoltAgent/awesome-design-md\ncommit: ${COMMIT.slice(0, 7)}\nsha256: ${sha256(buf)}\n-->\n`;
     writeFileSync(join(dest, `${slug}.md`), Buffer.concat([Buffer.from(header), buf]));
   }
   const indexPath = join(cwd, 'indice.json');
@@ -206,17 +206,17 @@ test('si la función de contraste no llega a medir nada (ok:false sin fallos), e
   assert.notEqual(code, 0);
 });
 
-test('una copia instalada fuera del paquete no encuentra el contraste: lo dice y no da ok; con RSC_HARNESS_DIR sí mide', async () => {
+test('una copia instalada fuera del paquete no encuentra el contraste: lo dice y no da ok; con AGENT_HARNESS_DIR sí mide', async () => {
   const t = setup();
   // Una copia del script en una carpeta sin `scripts/lib/starting-point.js` a tres niveles, como queda
-  // dentro de .rsc/skills/design de un proyecto.
+  // dentro de .agent-harness/skills/design de un proyecto.
   const lone = join(t.cwd, 'instalada', 'skills', 'design', 'scripts');
   mkdirSync(lone, { recursive: true });
   writeFileSync(join(lone, 'design-md.mjs'), SCRIPT_SRC);
   const { main: installed } = await import(pathToFileURL(join(lone, 'design-md.mjs')).href);
-  const prev = process.env.RSC_HARNESS_DIR;
+  const prev = process.env.AGENT_HARNESS_DIR;
   try {
-    delete process.env.RSC_HARNESS_DIR;
+    delete process.env.AGENT_HARNESS_DIR;
     const code = await installed(['check', 'pasa', '--json'], t.io);
     const json = JSON.parse(t.logs.out.join(''));
     assert.equal(json.estado, 'ilegible', 'sin poder medir, nunca ok');
@@ -225,11 +225,11 @@ test('una copia instalada fuera del paquete no encuentra el contraste: lo dice y
     assert.match(json.motivo, /npx @damiangilgonzalez\/agent-harness design-md/, 'dice cómo medirlo');
 
     t.logs.out.length = 0;
-    process.env.RSC_HARNESS_DIR = ROOT;
+    process.env.AGENT_HARNESS_DIR = ROOT;
     assert.equal(await installed(['check', 'pasa', '--json'], t.io), 0);
     assert.equal(JSON.parse(t.logs.out.join('')).estado, 'ok');
   } finally {
-    if (prev === undefined) delete process.env.RSC_HARNESS_DIR; else process.env.RSC_HARNESS_DIR = prev;
+    if (prev === undefined) delete process.env.AGENT_HARNESS_DIR; else process.env.AGENT_HARNESS_DIR = prev;
   }
 });
 
@@ -240,7 +240,7 @@ test('si la marca trae un lienzo oscuro y otro claro, la tinta se mide sobre el 
   const noche = fm('  primary: "#000000"\n  on-primary: "#ffffff"\n  ink: "#000000"\n  canvas-night: "#000000"\n  canvas-light: "#ffffff"');
   const buf = Buffer.from(noche);
   const hash = sha256(buf);
-  writeFileSync(join(t.dest, 'noche.md'), Buffer.concat([Buffer.from(`<!-- rsc:design-md\nsha256: ${hash}\n-->\n`), buf]));
+  writeFileSync(join(t.dest, 'noche.md'), Buffer.concat([Buffer.from(`<!-- agent-harness:design-md\nsha256: ${hash}\n-->\n`), buf]));
   const index = JSON.parse(readFileSync(join(t.cwd, 'indice.json'), 'utf8'));
   index.entries.push({ slug: 'noche', categoria: 'x', descripcion: 'x', path: 'design-md/noche/DESIGN.md', sha256: hash, bytes: buf.length, por_defecto: true });
   writeFileSync(join(t.cwd, 'indice.json'), JSON.stringify(index));
@@ -255,7 +255,7 @@ test('si ningún lienzo da contraste a la tinta, sigue siendo falla', async () =
   const malo = fm('  primary: "#533afd"\n  ink: "#777777"\n  canvas-a: "#888888"\n  canvas-b: "#999999"');
   const buf = Buffer.from(malo);
   const hash = sha256(buf);
-  writeFileSync(join(t.dest, 'malo.md'), Buffer.concat([Buffer.from(`<!-- rsc:design-md\nsha256: ${hash}\n-->\n`), buf]));
+  writeFileSync(join(t.dest, 'malo.md'), Buffer.concat([Buffer.from(`<!-- agent-harness:design-md\nsha256: ${hash}\n-->\n`), buf]));
   const index = JSON.parse(readFileSync(join(t.cwd, 'indice.json'), 'utf8'));
   index.entries.push({ slug: 'malo', categoria: 'x', descripcion: 'x', path: 'design-md/malo/DESIGN.md', sha256: hash, bytes: buf.length, por_defecto: true });
   writeFileSync(join(t.cwd, 'indice.json'), JSON.stringify(index));

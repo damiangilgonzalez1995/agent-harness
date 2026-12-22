@@ -47,7 +47,7 @@ flowchart TD
         wizard["📋 Wizard: 4 preguntas"]
         plan["📄 Plan con su código<br>(qué instala y por qué)"]:::decision
         acepta["👤 Tú aceptas"]:::trigger
-        escribe["💾 Copia ficheros<br>en .claude/ y .rsc/"]:::success
+        escribe["💾 Copia ficheros<br>en .claude/ y .agent-harness/"]:::success
         tu1 --> wizard --> plan --> acepta --> escribe
     end
 
@@ -67,7 +67,7 @@ flowchart TD
     classDef decision fill:#fef3c7,stroke:#b45309,color:#374151
 ```
 
-**Fase 1** es un programa normal, como instalar cualquier aplicación. No usa inteligencia artificial. Hace preguntas, mira qué ficheros hay en tu carpeta (si ve `pyproject.toml` sabe que es Python) y copia ficheros. Guarda un recibo en `.rsc.json` con tus respuestas.
+**Fase 1** es un programa normal, como instalar cualquier aplicación. No usa inteligencia artificial. Hace preguntas, mira qué ficheros hay en tu carpeta (si ve `pyproject.toml` sabe que es Python) y copia ficheros. Guarda un recibo en `.agent-harness.json` con tus respuestas.
 
 **Fase 2** es tu trabajo diario. Aquí ya no interviene el instalador. Solo Claude Code, los ficheros copiados y tú.
 
@@ -212,7 +212,7 @@ El mismo programa, `session-memory-adapter.mjs`, se ejecuta siete veces en disti
 
 ### Por qué "no vi nada" la primera vez
 
-Porque la regla es **sin trabajo, sin nota**. Si abres Claude Code, preguntas cosas y cierras, no hay ningún fichero tocado y el cuaderno se queda vacío. Es correcto. Solo verás la carpeta `.rsc/memory/sessions/` llena cuando Claude haya editado algo.
+Porque la regla es **sin trabajo, sin nota**. Si abres Claude Code, preguntas cosas y cierras, no hay ningún fichero tocado y el cuaderno se queda vacío. Es correcto. Solo verás la carpeta `.agent-harness/memory/sessions/` llena cuando Claude haya editado algo.
 
 ### Lo que Claude NO sabe al arrancar
 
@@ -458,7 +458,7 @@ Aclaración frecuente: el aviso de "CLAUDE.md demasiado largo" **no es una skill
 
 `agent-harness doctor` es la revisión médica del kit. Lo lanzas tú en la terminal cuando algo va raro. No toca nada, solo informa.
 
-Ejemplo típico: un compañero clona tu repo, abre Claude Code y no pasa nada. Ejecuta `doctor` y le dice: "settings.json menciona `.rsc/session-start.mjs` pero ese fichero no existe; ejecuta `agent-harness sync`". Eso pasa porque `.claude/settings.json` va en git pero `.rsc/` no. Sin `doctor`, se quedaría sin saber por qué el harness no arranca.
+Ejemplo típico: un compañero clona tu repo, abre Claude Code y no pasa nada. Ejecuta `doctor` y le dice: "settings.json menciona `.agent-harness/session-start.mjs` pero ese fichero no existe; ejecuta `agent-harness sync`". Eso pasa porque `.claude/settings.json` va en git pero `.agent-harness/` no. Sin `doctor`, se quedaría sin saber por qué el harness no arranca.
 
 También te dice cuánto contexto gasta el kit por sesión y por mensaje, y qué skills pesan más.
 

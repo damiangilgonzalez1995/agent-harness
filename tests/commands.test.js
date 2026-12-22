@@ -11,7 +11,7 @@ let commands = {};
 try { commands = await import('../targets/commands.js'); } catch { /* RED: module absent */ }
 
 const repo = () => {
-  const cwd = mkdtempSync(join(tmpdir(), 'rsc-commands-'));
+  const cwd = mkdtempSync(join(tmpdir(), 'agent-harness-commands-'));
   execFileSync('git', ['init', '-q'], { cwd });
   return cwd;
 };

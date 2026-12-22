@@ -5,7 +5,7 @@
 //
 // Invocado como `node overview-skill-hook.mjs <projectRoot>` a través del bootstrap, en modo quiet.
 // Corre en el camino de cada llamada a una skill, así que nunca habla, nunca falla y siempre sale con
-// 0. Importa el motor y hook-once como HERMANOS en .rsc/: wireHook los copia a su lado. Si falta
+// 0. Importa el motor y hook-once como HERMANOS en .agent-harness/: wireHook los copia a su lado. Si falta
 // alguno, se calla.
 const root = process.argv[2] || process.cwd();
 

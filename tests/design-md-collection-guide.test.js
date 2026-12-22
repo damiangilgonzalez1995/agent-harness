@@ -83,7 +83,7 @@ test('la guía escribe el límite de marca y la forma de usar lo descargado', ()
     assert.ok(brand.includes(word), `el límite de marca no menciona «${word}»`);
   }
   const lower = GUIDE.toLowerCase();
-  for (const needle of ['propuesto', '.rsc/design-md', 'design-md list', 'design-md get', 'design-md check', 'design-md.mjs']) {
+  for (const needle of ['propuesto', '.agent-harness/design-md', 'design-md list', 'design-md get', 'design-md check', 'design-md.mjs']) {
     assert.ok(lower.includes(needle), `la guía no menciona «${needle}»`);
   }
   // El original descargado no se copia a la raíz del proyecto.

@@ -22,11 +22,11 @@ did not.
 ## What agent-harness is, so scope is not a guess
 
 agent-harness is a local command-line tool. It installs skill content into an AI assistant's directories,
-writes hooks that the assistant then runs on your machine, and keeps session records under `.rsc/`.
+writes hooks that the assistant then runs on your machine, and keeps session records under `.agent-harness/`.
 It has no server, no accounts and no network service. So the interesting attack surface is the
 places where **someone else's input reaches your machine or your assistant**:
 
-- **`.rsc.json`** travels through git, so its contents are written by anyone who can open a pull
+- **`.agent-harness.json`** travels through git, so its contents are written by anyone who can open a pull
   request, and parts of it are read back into the model's context. Anything that escapes its
   validation and lands in that text is worth reporting.
 - **Hooks** are wired into your assistant's settings and run commands. A path that lets a repository

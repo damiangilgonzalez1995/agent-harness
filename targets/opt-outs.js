@@ -15,7 +15,7 @@
 // committed, standalone and cannot import from the package — can be held against it instead of
 // drifting away from it in silence.
 
-/** Decisions of the project: they belong in `.rsc.json` and are rebuilt in a clone. */
+/** Decisions of the project: they belong in `.agent-harness.json` and are rebuilt in a clone. */
 export const PROJECT_OPT_OUTS = [
   'archive-guard',    // docs/archive/ closed to the agent: what sweep archived stays archived for everyone
   'audit',            // cadence of this project's skill audit

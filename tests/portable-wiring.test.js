@@ -12,7 +12,7 @@ try { adapters = await import('../targets/memory.js'); } catch { /* RED: adapter
 
 const git = (cwd, args) => execFileSync('git', args, { cwd, encoding: 'utf8' }).trim();
 function repo() {
-  const cwd = mkdtempSync(join(tmpdir(), 'rsc-memory-wiring-'));
+  const cwd = mkdtempSync(join(tmpdir(), 'agent-harness-memory-wiring-'));
   git(cwd, ['init', '-q']);
   git(cwd, ['config', 'user.name', 'Test']);
   git(cwd, ['config', 'user.email', 'test@example.test']);
@@ -72,9 +72,9 @@ test('a JSON config with a non-list hook event degrades without throwing or rewr
 
 test('an OpenCode plugin with a coincidental export name is user-owned without the marker', () => {
   const cwd = repo();
-  const plugin = join(cwd, '.opencode', 'plugins', 'rsc-memory.js');
+  const plugin = join(cwd, '.opencode', 'plugins', 'agent-harness-memory.js');
   mkdirSync(join(cwd, '.opencode', 'plugins'), { recursive: true });
-  writeFileSync(plugin, 'export const RscMemoryPlugin = () => ({ mine: true });\n');
+  writeFileSync(plugin, 'export const AgentHarnessMemoryPlugin = () => ({ mine: true });\n');
   const before = readFileSync(plugin, 'utf8');
   const result = adapters.wireMemory('opencode', cwd);
   assert.equal(result.mode, 'degraded');
@@ -85,7 +85,7 @@ test('an OpenCode plugin with a coincidental export name is user-owned without t
 
 test('a user-owned Cursor memory rule is treated as a collision and survives unwire', () => {
   const cwd = repo();
-  const rule = join(cwd, '.cursor', 'rules', 'rsc-memory.mdc');
+  const rule = join(cwd, '.cursor', 'rules', 'agent-harness-memory.mdc');
   mkdirSync(join(cwd, '.cursor', 'rules'), { recursive: true });
   writeFileSync(rule, 'my own memory rule\n');
   const result = adapters.wireMemory('cursor', cwd);
@@ -95,7 +95,7 @@ test('a user-owned Cursor memory rule is treated as a collision and survives unw
   assert.equal(readFileSync(rule, 'utf8'), 'my own memory rule\n');
 });
 
-test('unwire removes only rsc entries and preserves a neighboring user hook', () => {
+test('unwire removes only agent-harness entries and preserves a neighboring user hook', () => {
   const cwd = repo();
   mkdirSync(join(cwd, '.codex'), { recursive: true });
   const config = join(cwd, '.codex', 'hooks.json');
@@ -110,7 +110,7 @@ test('unwire removes only rsc entries and preserves a neighboring user hook', ()
 test('the OpenCode plugin mutates the first system block before the model and keeps sessions separate', async () => {
   const cwd = repo();
   const result = adapters.wireMemory('opencode', cwd);
-  const plugin = result.paths.find((path) => path.endsWith('.opencode/plugins/rsc-memory.js'));
+  const plugin = result.paths.find((path) => path.endsWith('.opencode/plugins/agent-harness-memory.js'));
   const body = readFileSync(plugin, 'utf8');
   assert.match(body, /experimental\.chat\.system\.transform/);
   assert.match(body, /output\.system\[0\]/);
@@ -121,7 +121,7 @@ test('the OpenCode plugin mutates the first system block before the model and ke
   writeFileSync(join(cwd, 'README.md'), 'changed\n');
   handleLifecycle({ target: 'claude', event: 'edit', native: { session_id: 'plugin-seed', cwd }, cwd });
   const module = await import(`${pathToFileURL(plugin).href}?test=${Date.now()}`);
-  const hooks = await module.RscMemoryPlugin({ directory: cwd, worktree: cwd });
+  const hooks = await module.AgentHarnessMemoryPlugin({ directory: cwd, worktree: cwd });
   const output = { system: ['base system'] };
   await hooks['experimental.chat.system.transform']({ sessionID: 'plugin-destination' }, output);
   assert.equal(output.system.length, 1);

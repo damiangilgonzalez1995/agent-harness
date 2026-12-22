@@ -88,7 +88,7 @@ https://github.com/pbakaus/impeccable (Apache-2.0), which the user installs with
 Downloaded on demand, not distributed here. `skills/design/scripts/design-md.mjs` fetches one `DESIGN.md`
 at a time from https://github.com/VoltAgent/awesome-design-md, pinned to the commit
 `f263c872e7ca1d41581cfee762df0017ce9018cc` recorded in `skills/design/references/design-md-index.json`,
-and checks its sha256 before writing it to the user's `.rsc/design-md/`. The package carries only that index
+and checks its sha256 before writing it to the user's `.agent-harness/design-md/`. The package carries only that index
 (brand slugs, the one-line descriptions copied from the repository's README, sizes and hashes) and never a
 file of the collection. Each downloaded file starts with a provenance header naming the repository, the
 commit and the licence. The collection is MIT:

@@ -12,7 +12,7 @@ import { join } from 'node:path';
 import { designIdentity, BRAND_DIR, BRAND_SECTION } from '../scripts/lib/design-identity.js';
 
 function harness() {
-  return mkdtempSync(join(tmpdir(), 'rsc-identity-'));
+  return mkdtempSync(join(tmpdir(), 'agent-harness-identity-'));
 }
 const brand = (root) => join(root, BRAND_DIR);
 

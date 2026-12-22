@@ -78,15 +78,15 @@ test('the old function names still work — deployed installs import them', () =
 
 test('heavy tier is honored for every agent, and light is coerced away', () => {
   const cwd = tmp('heavy');
-  mkdirSync(join(cwd, '.rsc'), { recursive: true });
-  writeFileSync(join(cwd, '.rsc', 'developer.json'), JSON.stringify({ tier: 'heavy' }));
+  mkdirSync(join(cwd, '.agent-harness'), { recursive: true });
+  writeFileSync(join(cwd, '.agent-harness', 'developer.json'), JSON.stringify({ tier: 'heavy' }));
   writeAgents('claude', cwd);
   // lector-masivo has a fixed light tier (#37): the project tier does not move it.
   for (const n of agentNames().filter((name) => name !== 'lector-masivo')) {
     assert.match(readFileSync(agentPath('claude', cwd, n), 'utf8'), /^model: opus$/m, `${n} should be opus at heavy`);
   }
   assert.match(readFileSync(agentPath('claude', cwd, 'lector-masivo'), 'utf8'), /^model: haiku$/m);
-  writeFileSync(join(cwd, '.rsc', 'developer.json'), JSON.stringify({ tier: 'light' }));
+  writeFileSync(join(cwd, '.agent-harness', 'developer.json'), JSON.stringify({ tier: 'light' }));
   writeAgents('claude', cwd);
   assert.match(readFileSync(agentPath('claude', cwd, 'developer'), 'utf8'), /^model: sonnet$/m, 'light coerces to balanced');
 });

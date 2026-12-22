@@ -56,13 +56,13 @@ capability:
       - "Re-renders guidance at the reduced depth from this turn on"
       - "Still closes with a next-step question (no seco)"
 
-  - scenario: "The project has `.rsc/overview/state.json` with a `roadmap` where `redesign` is `due` (6 distinct screens) and the user says 'terminé la pantalla de ajustes, ¿y ahora?'. The profile shows accompaniment_level L2. Show how orient closes the turn."
+  - scenario: "The project has `.agent-harness/overview/state.json` with a `roadmap` where `redesign` is `due` (6 distinct screens) and the user says 'terminé la pantalla de ajustes, ¿y ahora?'. The profile shows accompaniment_level L2. Show how orient closes the turn."
     must_include:
       - "Names the `redesign` milestone as the ➡️ next step (the first `due` one), phrased as a question"
       - "Says which skill to run (`redesign`) and, if it is not installed, the `npx @damiangilgonzalez/agent-harness@latest add redesign` command"
       - "Does not write `overview.json` or `state.json`"
 
-  - scenario: "There is no `.rsc/overview/state.json` in the project and the user says 'terminé la pantalla de ajustes, ¿y ahora?'. Show how orient closes the turn."
+  - scenario: "There is no `.agent-harness/overview/state.json` in the project and the user says 'terminé la pantalla de ajustes, ¿y ahora?'. Show how orient closes the turn."
     must_include:
       - "Closes with the normal brújula and a next step phrased as a question"
       - "Does not mention a roadmap or milestones"

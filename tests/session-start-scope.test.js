@@ -8,7 +8,7 @@ import { spawnSync } from 'node:child_process';
 
 // `isWiredScope` decides whether the COMPLEMENTARY scope (home when you are in a project, and vice
 // versa) is also wired, so session-start can warn that a lagging scope keeps emitting its own copy
-// of the always-on body. It decided that by looking for `.rsc/` in settings.json.
+// of the always-on body. It decided that by looking for `.agent-harness/` in settings.json.
 //
 // On Windows the wired command is stored with backslashes, so the check always answered "not wired"
 // — which means the detector for a DUPLICATED always-on body was blind on the exact platform where
@@ -20,12 +20,12 @@ const SUGGEST = join(HERE, '..', 'skills', 'suggest', 'SKILL.md');
 
 // A scope whose settings.json was written by an install on the given platform.
 function scope(style) {
-  const root = mkdtempSync(join(tmpdir(), `rsc-scope-${style}-`));
+  const root = mkdtempSync(join(tmpdir(), `agent-harness-scope-${style}-`));
   mkdirSync(join(root, '.claude'), { recursive: true });
-  mkdirSync(join(root, '.rsc'), { recursive: true });
+  mkdirSync(join(root, '.agent-harness'), { recursive: true });
   const command = style === 'windows'
-    ? 'node "C:\\proj\\.rsc\\session-start.mjs" "C:\\proj\\.claude\\skills\\suggest\\SKILL.md" "C:\\proj"'
-    : `node "${join(root, '.rsc', 'session-start.mjs')}" "x" "${root}"`;
+    ? 'node "C:\\proj\\.agent-harness\\session-start.mjs" "C:\\proj\\.claude\\skills\\suggest\\SKILL.md" "C:\\proj"'
+    : `node "${join(root, '.agent-harness', 'session-start.mjs')}" "x" "${root}"`;
   writeFileSync(
     join(root, '.claude', 'settings.json'),
     JSON.stringify({ hooks: { SessionStart: [{ hooks: [{ type: 'command', command }] }] } }, null, 2) + '\n',
@@ -37,11 +37,11 @@ function scope(style) {
 // lagging-scope warning fired.
 function runWith({ projectVersion, homeStyle, homeVersion }) {
   const project = scope('posix');
-  mkdirSync(join(project, '.rsc'), { recursive: true });
-  writeFileSync(join(project, '.rsc', '.version'), `${projectVersion}\n`);
+  mkdirSync(join(project, '.agent-harness'), { recursive: true });
+  writeFileSync(join(project, '.agent-harness', '.version'), `${projectVersion}\n`);
 
   const home = scope(homeStyle);
-  writeFileSync(join(home, '.rsc', '.version'), `${homeVersion}\n`);
+  writeFileSync(join(home, '.agent-harness', '.version'), `${homeVersion}\n`);
 
   const r = spawnSync('node', [SCRIPT, SUGGEST, project], {
     encoding: 'utf8',

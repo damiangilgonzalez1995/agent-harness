@@ -85,7 +85,7 @@ test('the suggest always-on body only cites real skills', () => {
 
 test('the plain-markdown gate summary only cites real skills', () => {
   const src = readFileSync(join(ROOT, 'targets/_md-block.js'), 'utf8');
-  const lineMatch = src.split('\n').find((l) => l.includes('rsc-suggest — always-on operations layer'));
+  const lineMatch = src.split('\n').find((l) => l.includes('agent-harness-suggest — always-on operations layer'));
   assert.ok(lineMatch, 'sanity: found the codeHooks===false literal in _md-block.js');
   // Strip the JS template-literal delimiters (the unescaped opening/closing backticks) before
   // unescaping the inner \` code-span backticks, so the delimiters are not mistaken for spans.

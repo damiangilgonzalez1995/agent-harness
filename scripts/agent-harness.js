@@ -24,6 +24,7 @@ import {
   buildOnboardingPlan, decodeGoal, encodeGoal, identifyPlan, recommendDeferredComponents,
 } from './lib/onboarding.js';
 import { applyAcceptedOnboarding, verifyOnboarding, ensureHarnessSkeleton, harnessReadiness } from './lib/onboarding-apply.js';
+import { migrateIfNeeded } from './lib/legacy-layout.js';
 
 const rawArgv = process.argv.slice(2);
 
@@ -102,12 +103,12 @@ function onboardingInput(targets) {
 
 function onboardingRequired(raw, action = 'onboard') {
   const payload = {
-    code: 'RSC_ONBOARDING_REQUIRED',
+    code: 'AGENT_HARNESS_ONBOARDING_REQUIRED',
     schemaVersion: 1,
     missing: missingOnboardingFields(raw),
     recovery: `Run npx @damiangilgonzalez/agent-harness@latest ${action} --technical-level <non-technical|mixed|technical> --accompaniment <L0|L1|L2|L3> --project-kind <software|operations|research|content|mixed> --goal "<what you want>" --target <assistant>`,
   };
-  console.error(`RSC_ONBOARDING_REQUIRED ${JSON.stringify(payload)}`);
+  console.error(`AGENT_HARNESS_ONBOARDING_REQUIRED ${JSON.stringify(payload)}`);
   process.exitCode = 2;
 }
 
@@ -144,7 +145,7 @@ function markMaintenanceDrift(action) {
 }
 
 function renderPlan(plan, planId) {
-  say('RSC_ONBOARDING_PLAN');
+  say('AGENT_HARNESS_ONBOARDING_PLAN');
   say(`Plan id: ${planId}`);
   say(`Project: ${plan.record.projectKind}${plan.record.softwareScope ? ` (${plan.record.softwareScope})` : ''}`);
   say(`Targets: ${plan.policy.targets.join(', ')}`);
@@ -158,7 +159,7 @@ function renderPlan(plan, planId) {
   for (const path of plan.governedPaths) say(`  ${path}`);
   if (plan.replacesUserSkills?.length) {
     say('Your own skills this plan replaces:');
-    for (const path of plan.replacesUserSkills) say(`  ! ${path} — already here and not put by rsc; the catalog skill of the same name takes its place, and yours is kept in .rsc/backups/`);
+    for (const path of plan.replacesUserSkills) say(`  ! ${path} — already here and not put by agent-harness; the catalog skill of the same name takes its place, and yours is kept in .agent-harness/backups/`);
     say('  To keep yours, rename its folder (for example review → review-own) and generate the plan again.');
     say('  AGENT: name each of these to the user before accepting, and ask whether to replace or rename.');
   }
@@ -216,7 +217,7 @@ async function runOnboarding(targets) {
   if (missingOnboardingFields(raw).length) return onboardingRequired(raw);
   let record;
   try { record = normalizeOnboarding(raw); } catch (error) {
-    console.error(`RSC_ONBOARDING_INVALID: ${error.message}`);
+    console.error(`AGENT_HARNESS_ONBOARDING_INVALID: ${error.message}`);
     process.exitCode = 2;
     return;
   }
@@ -234,7 +235,7 @@ async function runOnboarding(targets) {
     if (!(await confirm('Accept this exact harness plan?'))) return void say('Cancelled — nothing was touched.');
   }
   if (accepted && accepted !== planId) {
-    console.error(`RSC_PLAN_CHANGED: accepted ${accepted}, current plan is ${planId}. Regenerate the plan and ask the user to accept the new id.`);
+    console.error(`AGENT_HARNESS_PLAN_CHANGED: accepted ${accepted}, current plan is ${planId}. Regenerate the plan and ask the user to accept the new id.`);
     process.exitCode = 3;
     return;
   }
@@ -252,7 +253,7 @@ async function runOnboarding(targets) {
   try {
     ensureHarnessSkeleton(process.cwd());
   } catch (error) {
-    say(`RSC_SKELETON_FAILED ${error.message}`);
+    say(`AGENT_HARNESS_SKELETON_FAILED ${error.message}`);
   }
   for (const path of plan.replacesUserSkills || []) {
     const kept = whereKept({ cwd: process.cwd(), relPath: path });
@@ -266,14 +267,14 @@ async function runOnboarding(targets) {
 // poco se cumplía entero. Spec de origen: install-completion-floor, del repositorio original.
 function emitHarnessReadiness(plan, planId) {
   const readiness = harnessReadiness(process.cwd(), plan);
-  if (readiness.ready) return void say(`RSC_ONBOARDING_READY ${planId}`);
-  say(`RSC_ONBOARDING_INCOMPLETE ${planId}`);
+  if (readiness.ready) return void say(`AGENT_HARNESS_ONBOARDING_READY ${planId}`);
+  say(`AGENT_HARNESS_ONBOARDING_INCOMPLETE ${planId}`);
   for (const missing of safeLines(readiness.missing)) say(`  ${missing}`);
   say(`  Next: ${readiness.action}`);
 }
 
 // Lo que se imprime aquí son órdenes que un agente va a leer y ejecutar, y parte del contenido sale
-// de `floorPaths`, que vive en `.rsc.json`: un fichero comiteado que un repo clonado puede traer
+// de `floorPaths`, que vive en `.agent-harness.json`: un fichero comiteado que un repo clonado puede traer
 // preparado. Se imprimía verbatim, con saltos de línea intactos, así que una entrada podía continuar
 // la numeración del instalador con un paso inventado e indistinguible del real.
 const ONE_LINE_LIMIT = 120;
@@ -290,13 +291,13 @@ function runReassessment() {
   const manifest = readManifest();
   const plan = manifest?.onboarding?.plan;
   if (!plan) {
-    console.error('RSC_ONBOARDING_REQUIRED: no accepted onboarding receipt. Run npx @damiangilgonzalez/agent-harness@latest onboard');
+    console.error('AGENT_HARNESS_ONBOARDING_REQUIRED: no accepted onboarding receipt. Run npx @damiangilgonzalez/agent-harness@latest onboard');
     process.exitCode = 2;
     return;
   }
   const recommendations = recommendDeferredComponents(plan, scanProject(process.cwd()));
-  if (!recommendations.length) return void say('RSC_REASSESSMENT_NO_CHANGE');
-  say('RSC_REASSESSMENT_RECOMMENDED');
+  if (!recommendations.length) return void say('AGENT_HARNESS_REASSESSMENT_NO_CHANGE');
+  say('AGENT_HARNESS_REASSESSMENT_RECOMMENDED');
   for (const item of recommendations) say(`  ${item.kind}/${item.id}: ${item.explanation}`);
   const record = recommendations[0].suggestedRecord || plan.record;
   say('Review a new plan; nothing has been installed:');
@@ -361,7 +362,7 @@ function flag(name) {
   return i >= 0 ? (argv[i + 1] || true) : undefined;
 }
 
-// Remove everything agent-harness installed in this project (skills, hooks, .rsc/), across
+// Remove everything agent-harness installed in this project (skills, hooks, .agent-harness/), across
 // every assistant. Keeps docs/ unless --with-docs. `purge` / `uninstall --all`.
 async function runPurge(dryRun, withDocs) {
   const removed = await purge({ cwd: process.cwd(), withDocs, dryRun });
@@ -611,7 +612,7 @@ async function wizard(flagTargets, declaredTargets = []) {
     if (targets === null) continue;           // esc in the assistant picker → back to menu
     say(`\nI'll install ${ids.length} skills for: ${targets.join(', ')}`);
     say('   ' + ids.join(', '));
-    say('   (real files live once in .rsc/skills/ — each assistant just links to them)');
+    say('   (real files live once in .agent-harness/skills/ — each assistant just links to them)');
     if (!(await confirm('Install it?'))) {
       say('Cancelled — back to the menu.');
       continue;                                // "no" / esc → back to menu, not quit
@@ -689,6 +690,9 @@ async function main() {
     process.exitCode = await runDesignMd(rest);
     return;
   }
+  // Un proyecto de la 1.3.x se lleva al layout nuevo (.rsc → .agent-harness) antes de que nada lo lea.
+  // Un --dry-run solo lo anuncia. Ver scripts/lib/legacy-layout.js y ADR-003.
+  migrateIfNeeded(process.cwd(), { dryRun: argv.includes('--dry-run') });
   // One resolution for every command, doctor included: `doctor` used to resolve on its
   // own and could report a different assistant than the one just installed into.
   // --target accepts one id or a comma list (e.g. --target claude,codex).
@@ -724,9 +728,9 @@ async function main() {
       // the promise "that reinstalls and refreshes". It used to open the install wizard instead, and
       // with no terminal — which is how an agent runs it when it obeys the notice — it did nothing.
       // Restoring what the project already declared is not a decision, so there is nothing to ask.
-      // RSC_FORCE_WIZARD opens the wizard anyway, answering from piped stdin: that is how its
+      // AGENT_HARNESS_FORCE_WIZARD opens the wizard anyway, answering from piped stdin: that is how its
       // choices are tested end to end, since a test has no terminal to offer.
-      if (!isInteractive() && !process.env.RSC_FORCE_WIZARD) return syncDeclared(targets);
+      if (!isInteractive() && !(process.env.AGENT_HARNESS_FORCE_WIZARD ?? process.env.RSC_FORCE_WIZARD)) return syncDeclared(targets);
       return wizard(f ? targets : null, targets);
     case 'onboard':
       return runOnboarding(f ? targets : []);
@@ -845,21 +849,21 @@ async function main() {
       return void say(JSON.stringify({ ...report, contextBudget: undefined }, null, 2));
     }
     case 'knowledge-sync': {
-      // On by default; the switch is a PROJECT decision (`.no-knowledge-sync`, recorded in `.rsc.json`
+      // On by default; the switch is a PROJECT decision (`.no-knowledge-sync`, recorded in `.agent-harness.json`
       // optOuts by the sync below), because one person off means the team stops seeing their work.
       const sub = argv[1] || 'status';
       const root = process.cwd();
       const { mkdirSync, writeFileSync, rmSync } = await import('node:fs');
       const { join } = await import('node:path');
-      const marker = join(root, '.rsc', '.no-knowledge-sync');
+      const marker = join(root, '.agent-harness', '.no-knowledge-sync');
       if (sub === 'on' || sub === 'off') {
-        mkdirSync(join(root, '.rsc'), { recursive: true });
+        mkdirSync(join(root, '.agent-harness'), { recursive: true });
         if (sub === 'off') writeFileSync(marker, '');
         else rmSync(marker, { force: true });
         for (const t of targets) await syncInstalled({ target: t, cwd: root });
         say(sub === 'off'
-          ? 'agent-harness knowledge-sync off: 01-TOOLS/ and docs/ no longer sync on their own in this project. Commit .rsc.json so the team gets the same decision.'
-          : 'agent-harness knowledge-sync on: 01-TOOLS/ and docs/ go up when a turn ends and come down before each message. Commit .rsc.json so the team gets the same decision.');
+          ? 'agent-harness knowledge-sync off: 01-TOOLS/ and docs/ no longer sync on their own in this project. Commit .agent-harness.json so the team gets the same decision.'
+          : 'agent-harness knowledge-sync on: 01-TOOLS/ and docs/ go up when a turn ends and come down before each message. Commit .agent-harness.json so the team gets the same decision.');
         return;
       }
       if (sub === 'status') {
@@ -949,7 +953,7 @@ async function main() {
       const sub = argv[1];
       if (sub === 'refresh') {
         const registry = refreshRegistry({ target });
-        say(`✅ Registry updated: .rsc/skill-registry.md (${registry.counts.skills} skills)`);
+        say(`✅ Registry updated: .agent-harness/skill-registry.md (${registry.counts.skills} skills)`);
         return;
       }
       if (sub === 'status') {
@@ -1027,7 +1031,7 @@ async function main() {
       }
 
       if (!W.isCleanupEnabled(root)) {
-        say(`worktree cleanup is off for this project (.rsc/${W.OPT_OUT}). Delete that file to turn it back on.`);
+        say(`worktree cleanup is off for this project (.agent-harness/${W.OPT_OUT}). Delete that file to turn it back on.`);
         return;
       }
 
@@ -1319,7 +1323,7 @@ async function main() {
             check: verdict.code,
             // An inert gate must never look armed: name every reason it is standing down.
             inert: enabled && ['no-trunk', 'disabled'].includes(verdict.code) ? verdict.code : undefined,
-            shipGuardOptOut: existsSync(join(root, '.rsc', '.no-ship-guard')) || undefined,
+            shipGuardOptOut: existsSync(join(root, '.agent-harness', '.no-ship-guard')) || undefined,
             warning: verdict.warning,
             configError,
             loweredClasses: lowered.length ? lowered : undefined,

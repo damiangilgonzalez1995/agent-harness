@@ -11,9 +11,9 @@ import { wireHook, unwireHook, hookWiringOf } from '../targets/claude.js';
 // always-on body was injected 4× per session start (4× the context cost it is budgeted for, P5)
 // and all six guards ran 4× per command.
 //
-// Cause: `join()` produces `.rsc\session-start.mjs` on Windows, `JSON.stringify` escapes that to
-// `.rsc\\session-start.mjs`, and all seven dedup filters searched for a FORWARD-slash needle
-// (`.rsc/session-start.`). The needle never matched, so the filter never dropped the previous entry.
+// Cause: `join()` produces `.agent-harness\session-start.mjs` on Windows, `JSON.stringify` escapes that to
+// `.agent-harness\\session-start.mjs`, and all seven dedup filters searched for a FORWARD-slash needle
+// (`.agent-harness/session-start.`). The needle never matched, so the filter never dropped the previous entry.
 //
 // The half the report did not mention, and which is worse: `unwireHook` uses the same forward-slash
 // needle, so on Windows `uninstall`/`purge` removed NONE of the hooks it claims to remove. A
@@ -26,14 +26,14 @@ const HERE = fileURLToPath(new URL('.', import.meta.url));
 
 // A settings.json as a Windows install would have left it: backslash separators throughout.
 const WINDOWS_ENTRY = (script) => ({
-  hooks: [{ type: 'command', command: `node "C:\\proj\\.rsc\\${script}" "C:\\proj"` }],
+  hooks: [{ type: 'command', command: `node "C:\\proj\\.agent-harness\\${script}" "C:\\proj"` }],
 });
 const POSIX_ENTRY = (script) => ({
-  hooks: [{ type: 'command', command: `node "/home/u/proj/.rsc/${script}" "/home/u/proj"` }],
+  hooks: [{ type: 'command', command: `node "/home/u/proj/.agent-harness/${script}" "/home/u/proj"` }],
 });
 
 function workspace(settings) {
-  const root = mkdtempSync(join(tmpdir(), 'rsc-hooks-'));
+  const root = mkdtempSync(join(tmpdir(), 'agent-harness-hooks-'));
   mkdirSync(join(root, '.claude'), { recursive: true });
   const hookTarget = join(root, '.claude', 'settings.json');
   writeFileSync(hookTarget, JSON.stringify(settings, null, 2) + '\n');
@@ -52,7 +52,7 @@ function workspace(settings) {
 // ── the normalizer, directly ──────────────────────────────────────────────────────────────
 
 test('a Windows-shaped entry matches the same needle as a POSIX one', () => {
-  const needle = '.rsc/session-start.';
+  const needle = '.agent-harness/session-start.';
   assert.ok(hookWiringOf(POSIX_ENTRY('session-start.mjs')).includes(needle), 'posix entry');
   assert.ok(hookWiringOf(WINDOWS_ENTRY('session-start.mjs')).includes(needle), 'windows entry');
 });
@@ -61,7 +61,7 @@ test('the normalizer does not turn unrelated entries into matches', () => {
   // A normalizer that made everything match would delete a user's own hooks — the opposite failure,
   // and a far more expensive one than a duplicate.
   const mine = { hooks: [{ type: 'command', command: 'node "C:\\proj\\scripts\\my-own-hook.mjs"' }] };
-  assert.ok(!hookWiringOf(mine).includes('.rsc/'), 'a user hook must never look like an rsc hook');
+  assert.ok(!hookWiringOf(mine).includes('.agent-harness/'), 'a user hook must never look like an agent-harness hook');
 });
 
 test('a lone backslash in the JSON text is an escape, not a separator, and is left alone', () => {
@@ -69,20 +69,20 @@ test('a lone backslash in the JSON text is an escape, not a separator, and is le
   // as `\\`, so a separator always arrives doubled. A single backslash in the JSON text is some
   // other escape — `\"` here — and turning it into a slash would mangle it for no gain. A mutation
   // pass found that the second replacement this started with was dead weight; this pins that.
-  const quoted = { hooks: [{ command: 'node "C:\\p\\.rsc\\ship-guard.mjs" --msg "he said \\"hi\\""' }] };
+  const quoted = { hooks: [{ command: 'node "C:\\p\\.agent-harness\\ship-guard.mjs" --msg "he said \\"hi\\""' }] };
   const wiring = hookWiringOf(quoted);
-  assert.ok(wiring.includes('.rsc/ship-guard.'), 'the separator still normalizes');
+  assert.ok(wiring.includes('.agent-harness/ship-guard.'), 'the separator still normalizes');
   assert.ok(wiring.includes('\\"'), 'an escaped quote must survive normalization untouched');
 });
 
 test('every separator form of the same path normalizes identically', () => {
   const forms = [
-    { hooks: [{ command: 'node "C:\\p\\.rsc\\ship-guard.mjs"' }] },
-    { hooks: [{ command: 'node "C:/p/.rsc/ship-guard.mjs"' }] },
-    { hooks: [{ command: 'node "/p/.rsc/ship-guard.mjs"' }] },
+    { hooks: [{ command: 'node "C:\\p\\.agent-harness\\ship-guard.mjs"' }] },
+    { hooks: [{ command: 'node "C:/p/.agent-harness/ship-guard.mjs"' }] },
+    { hooks: [{ command: 'node "/p/.agent-harness/ship-guard.mjs"' }] },
   ];
   for (const f of forms) {
-    assert.ok(hookWiringOf(f).includes('.rsc/ship-guard.'), `missed: ${JSON.stringify(f)}`);
+    assert.ok(hookWiringOf(f).includes('.agent-harness/ship-guard.'), `missed: ${JSON.stringify(f)}`);
   }
 });
 
@@ -107,7 +107,7 @@ for (const [event, script] of MANAGED) {
     const ws = workspace({ hooks: { [event]: [WINDOWS_ENTRY(script)] } });
     wireHook(ws.paths);
     const entries = ws.read().hooks[event] || [];
-    const ours = entries.filter((e) => hookWiringOf(e).includes(`.rsc/${script.replace('.mjs', '.')}`));
+    const ours = entries.filter((e) => hookWiringOf(e).includes(`.agent-harness/${script.replace('.mjs', '.')}`));
     assert.equal(ours.length, 1, `${script} on ${event}: ${ours.length} copies after one wire (expected 1)`);
   });
 }
@@ -119,7 +119,7 @@ test('wiring four times in a row leaves exactly one copy of each hook', () => {
   const settings = ws.read();
   for (const [event, script] of MANAGED) {
     const ours = (settings.hooks[event] || []).filter(
-      (e) => hookWiringOf(e).includes(`.rsc/${script.replace('.mjs', '.')}`),
+      (e) => hookWiringOf(e).includes(`.agent-harness/${script.replace('.mjs', '.')}`),
     );
     assert.equal(ours.length, 1, `${script} on ${event} is present ${ours.length}× after 4 wires`);
   }
@@ -134,7 +134,7 @@ test('a pre-existing Windows install converges to one copy, not five', () => {
     },
   });
   wireHook(ws.paths);
-  const ours = ws.read().hooks.SessionStart.filter((e) => hookWiringOf(e).includes('.rsc/session-start.'));
+  const ours = ws.read().hooks.SessionStart.filter((e) => hookWiringOf(e).includes('.agent-harness/session-start.'));
   assert.equal(ours.length, 1, 'four stale Windows copies must collapse to one');
 });
 
@@ -151,7 +151,7 @@ test("a user's own hooks on the same event survive wiring", () => {
 
 // ── unwiring: the half the report missed ──────────────────────────────────────────────────
 
-test('unwireHook removes Windows-shaped rsc hooks', () => {
+test('unwireHook removes Windows-shaped agent-harness hooks', () => {
   const ws = workspace({
     hooks: {
       SessionStart: [WINDOWS_ENTRY('session-start.mjs')],
@@ -173,7 +173,7 @@ test('unwireHook keeps hooks it does not own, on both separator styles', () => {
 });
 
 test('unwireHook also removes the legacy cat-form entry', () => {
-  // The bash-era form, kept working through the migration; it has no .rsc/ path at all.
+  // The bash-era form, kept working through the migration; it has no .agent-harness/ path at all.
   const ws = workspace({
     hooks: { SessionStart: [{ hooks: [{ type: 'command', command: 'cat .claude/skills/rsc/suggest/SKILL.md' }] }] },
   });

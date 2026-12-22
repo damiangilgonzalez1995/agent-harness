@@ -16,7 +16,7 @@ export const ONBOARDING_VALUES = Object.freeze({
 });
 
 const ignored = new Set([
-  '.git', '.rsc', 'node_modules', '.venv', '.next', 'dist', 'build', 'coverage', '__pycache__', '.dart_tool',
+  '.git', '.agent-harness', 'node_modules', '.venv', '.next', 'dist', 'build', 'coverage', '__pycache__', '.dart_tool',
   '.claude', '.codex', '.cursor', '.opencode', '.amp', '.jules', '.zed', '.gemini', '.antigravity',
   '.windsurf', '.clinerules', '.roo', '.continue', '.junie', '.kiro', '.aider',
 ]);
@@ -87,7 +87,7 @@ export function scanProject(root = process.cwd()) {
       if (rel === 'docs/wiki/harness' || rel.startsWith('docs/wiki/harness/')) continue;
       // Mismo motivo que la línea de arriba, y descubierto igual de tarde: el instalador escribe
       // `01-TOOLS/_TEMPLATE/` y sus dos `.md` entraban como evidencia de proyecto, moviendo la
-      // identidad del plan. El segundo `onboard --accept-plan <id>` moría con RSC_PLAN_CHANGED, y
+      // identidad del plan. El segundo `onboard --accept-plan <id>` moría con AGENT_HARNESS_PLAN_CHANGED, y
       // con él el reintento que la documentación pide tras reparar el suelo. Los proveedores reales
       // que el usuario añada bajo `01-TOOLS/` sí siguen contando: son suyos, no nuestros.
       if (rel === '01-TOOLS/_TEMPLATE' || rel.startsWith('01-TOOLS/_TEMPLATE/')) continue;
@@ -99,7 +99,7 @@ export function scanProject(root = process.cwd()) {
       // as real project evidence across repair/re-onboarding.
       if (entry.name === 'AGENTS.md') {
         const human = readFileSync(path, 'utf8')
-          .replace(/\n*<!-- rsc-suggest:start -->[\s\S]*?<!-- rsc-suggest:end -->\n*/g, '')
+          .replace(/\n*<!-- agent-harness-suggest:start -->[\s\S]*?<!-- agent-harness-suggest:end -->\n*/g, '')
           .trim();
         isSignal = Boolean(human);
       }
@@ -135,7 +135,7 @@ export function scanProject(root = process.cwd()) {
   let parentHarness = null;
   let cursor = dirname(absolute);
   while (cursor !== dirname(cursor)) {
-    if (existsSync(join(cursor, '.rsc.json'))) {
+    if (existsSync(join(cursor, '.agent-harness.json'))) {
       parentHarness = relative(absolute, cursor).split(sep).join('/') || '..';
       break;
     }
@@ -262,15 +262,15 @@ export function buildOnboardingPlan(record, evidence) {
   };
   const root = evidence.root;
   const governedPaths = root ? [...new Set([
-    '.rsc.json', '.rsc/backups/',
+    '.agent-harness.json', '.agent-harness/backups/',
     ...(existsSync(join(root, '.git')) ? ['.gitignore'] : []),
     'docs/wiki/harness/user-profile.md',
     'docs/wiki/harness/decisions.md',
     'docs/wiki/harness/installation-plan.md',
-    '.rsc/.no-context7',
+    '.agent-harness/.no-context7',
     ...normalized.targets.flatMap((target) => managedPathsForInstall({ skillIds: skills, target, cwd: root, policy })
       .map((path) => relative(root, path).split(sep).join('/'))),
-  ])].sort() : ['.rsc.json', '.rsc/', 'docs/wiki/harness/'];
+  ])].sort() : ['.agent-harness.json', '.agent-harness/', 'docs/wiki/harness/'];
   // El suelo viaja dentro del plan a propósito: así un recibo aceptado por una versión anterior no
   // lo trae y queda exento sin que exista ninguna lista de exentos (P3, el contenido es el ledger).
   // Este fork no incluye constitución en el suelo: su flujo (grill-with-docs → to-spec → write-adr)

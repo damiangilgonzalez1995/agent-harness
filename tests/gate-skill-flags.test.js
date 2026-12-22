@@ -25,14 +25,14 @@ function skill(root, id, flagged) {
 
 function runGate(root) {
   // HOME aislado: una skill instalada en la máquina que corre los tests no puede colarse.
-  const env = { ...process.env, HOME: root, USERPROFILE: root, RSC_HOOK_MARKER_DIR: join(root, '.markers') };
+  const env = { ...process.env, HOME: root, USERPROFILE: root, AGENT_HARNESS_HOOK_MARKER_DIR: join(root, '.markers') };
   const r = spawnSync('node', [GATE, root], { encoding: 'utf8', env });
   assert.equal(r.status, 0);
   return r.stdout;
 }
 
 test('gate: una skill marcada se pide al usuario como /comando; una sin marcar se queda igual', () => {
-  const root = mkdtempSync(join(tmpdir(), 'rsc-gate-flags-'));
+  const root = mkdtempSync(join(tmpdir(), 'agent-harness-gate-flags-'));
   skill(root, 'to-spec', true);
   skill(root, 'code-review', false);
   const out = runGate(root);
@@ -47,14 +47,14 @@ test('gate: una skill marcada se pide al usuario como /comando; una sin marcar s
 });
 
 test('gate: sin ninguna skill instalada el texto sale tal cual (fail-safe)', () => {
-  const root = mkdtempSync(join(tmpdir(), 'rsc-gate-flags-'));
+  const root = mkdtempSync(join(tmpdir(), 'agent-harness-gate-flags-'));
   const out = runGate(root);
   assert.doesNotMatch(out, /Pide al usuario que escriba/);
   assert.match(out, /`to-spec`/);
 });
 
 test('gate: con las skills reales del repo, ninguna marcada queda como invocable', () => {
-  const root = mkdtempSync(join(tmpdir(), 'rsc-gate-real-'));
+  const root = mkdtempSync(join(tmpdir(), 'agent-harness-gate-real-'));
   for (const id of gateSkillIds()) {
     const src = join(ROOT, 'skills', id, 'SKILL.md');
     if (!existsSync(src)) continue;
@@ -120,7 +120,7 @@ test('CODE_FLOW_FLOOR trae las skills nuevas del gate y la que tdd consulta', ()
 });
 
 test('con tdd, diagnosing-bugs y grilling instaladas el gate las nombra', () => {
-  const root = mkdtempSync(join(tmpdir(), 'rsc-gate-new-'));
+  const root = mkdtempSync(join(tmpdir(), 'agent-harness-gate-new-'));
   for (const id of ['tdd', 'diagnosing-bugs', 'grilling']) skill(root, id, false);
   const out = runGate(root);
   for (const id of ['tdd', 'diagnosing-bugs', 'grilling']) assert.ok(out.includes(`\`${id}\``), `falta ${id}`);
@@ -128,7 +128,7 @@ test('con tdd, diagnosing-bugs y grilling instaladas el gate las nombra', () => 
 });
 
 test('sin tdd instalada el gate no la nombra y da la regla en llano', () => {
-  const root = mkdtempSync(join(tmpdir(), 'rsc-gate-no-tdd-'));
+  const root = mkdtempSync(join(tmpdir(), 'agent-harness-gate-no-tdd-'));
   for (const id of ['diagnosing-bugs', 'grilling']) skill(root, id, false);
   const out = runGate(root);
   assert.ok(!out.includes('`tdd`'), 'nombra una skill que no esta');
@@ -137,7 +137,7 @@ test('sin tdd instalada el gate no la nombra y da la regla en llano', () => {
 });
 
 test('sin diagnosing-bugs instalada el gate no la nombra y da la regla en llano', () => {
-  const root = mkdtempSync(join(tmpdir(), 'rsc-gate-no-diag-'));
+  const root = mkdtempSync(join(tmpdir(), 'agent-harness-gate-no-diag-'));
   for (const id of ['tdd', 'grilling']) skill(root, id, false);
   const out = runGate(root);
   assert.ok(!out.includes('`diagnosing-bugs`'));
@@ -146,7 +146,7 @@ test('sin diagnosing-bugs instalada el gate no la nombra y da la regla en llano'
 });
 
 test('sin ninguna de las tres, el gate no nombra ninguna skill ausente y conserva el resto de la cadena', () => {
-  const root = mkdtempSync(join(tmpdir(), 'rsc-gate-bare-'));
+  const root = mkdtempSync(join(tmpdir(), 'agent-harness-gate-bare-'));
   const out = runGate(root);
   for (const id of ['tdd', 'diagnosing-bugs']) assert.ok(!out.includes(`\`${id}\``), `nombra ${id} sin tenerla`);
   assert.match(out, /escribe primero el test que falla/);
@@ -156,10 +156,10 @@ test('sin ninguna de las tres, el gate no nombra ninguna skill ausente y conserv
 });
 
 test('la skill se busca tambien a nivel usuario, no solo en el proyecto', () => {
-  const root = mkdtempSync(join(tmpdir(), 'rsc-gate-user-'));
-  const home = mkdtempSync(join(tmpdir(), 'rsc-gate-home-'));
+  const root = mkdtempSync(join(tmpdir(), 'agent-harness-gate-user-'));
+  const home = mkdtempSync(join(tmpdir(), 'agent-harness-gate-home-'));
   skill(home, 'tdd', false);
-  const env = { ...process.env, HOME: home, USERPROFILE: home, RSC_HOOK_MARKER_DIR: join(root, '.markers') };
+  const env = { ...process.env, HOME: home, USERPROFILE: home, AGENT_HARNESS_HOOK_MARKER_DIR: join(root, '.markers') };
   const r = spawnSync('node', [GATE, root], { encoding: 'utf8', env });
   assert.equal(r.status, 0);
   assert.ok(r.stdout.includes('`tdd`'));

@@ -159,7 +159,7 @@ test('--fast calcula el roadmap pero no escribe nada, y recuerda el due del últ
   commit(root, 'tabla');
   const fast = scan({ root, fast: true, now: at(1), ...OPTS });
   assert.equal(byId(fast, 'db-hardening').state, 'due');
-  assert.equal(existsSync(join(root, '.rsc', 'overview', 'state.json')), false, 'el rápido no escribe state.json');
+  assert.equal(existsSync(join(root, '.agent-harness', 'overview', 'state.json')), false, 'el rápido no escribe state.json');
 
   scan({ root, now: at(1), ...OPTS }); // el completo guarda desde cuándo toca
   record({ root, skill: 'hardening', scope: 'global', now: at(2) });
@@ -216,10 +216,10 @@ test('una revisión sin archivos no cierra el hito, ni de una skill que sí revi
   assert.equal(byId(scan({ root, now: at(3), ...OPTS }), 'db-hardening').state, 'done');
 });
 
-test('installed: dice si la skill está en .rsc.json; sin manifiesto es null', () => {
+test('installed: dice si la skill está en .agent-harness.json; sin manifiesto es null', () => {
   const root = repo({ config: config([row('db-hardening', 'tables', 'hardening'), row('redesign', 'pages', 'redesign')]), files: { 'README.md': 'x\n' } });
   assert.deepEqual(scan({ root, now: T0, ...OPTS }).roadmap.map((r) => r.installed), [null, null]);
-  writeFileSync(join(root, '.rsc.json'), JSON.stringify({ version: 1, targets: ['claude'], skills: ['hardening', 'overview'], agents: [] }));
+  writeFileSync(join(root, '.agent-harness.json'), JSON.stringify({ version: 1, targets: ['claude'], skills: ['hardening', 'overview'], agents: [] }));
   assert.deepEqual(scan({ root, now: T0, ...OPTS }).roadmap.map((r) => [r.id, r.installed]), [['db-hardening', true], ['redesign', false]]);
 });
 
@@ -230,7 +230,7 @@ test('show: la franja «Siguiente en el roadmap» lleva el hito due y el comando
   const root = repo({ config: config([row('redesign', 'pages', 'redesign', { milestone: 'Cinco o más pantallas distintas' })]), files: { 'README.md': 'x\n' } });
   for (const n of [1, 2, 3, 4, 5]) put(root, `app/p${n}/page.tsx`, 'x\n');
   commit(root, 'cinco');
-  writeFileSync(join(root, '.rsc.json'), JSON.stringify({ version: 1, targets: ['claude'], skills: ['overview'], agents: [] }));
+  writeFileSync(join(root, '.agent-harness.json'), JSON.stringify({ version: 1, targets: ['claude'], skills: ['overview'], agents: [] }));
   const state = scan({ root, now: at(1), ...OPTS });
   const html = readFileSync(render({ root, state }).path, 'utf8');
   const box = strip(html);
@@ -248,7 +248,7 @@ test('show: con la skill instalada la franja no pide instalar nada, y sin hitos 
   assert.equal(strip(readFileSync(render({ root, state: scan({ root, now: T0, ...OPTS }) }).path, 'utf8')), undefined, 'nada due, nada que enseñar');
   for (const n of [1, 2, 3, 4, 5]) put(root, `app/p${n}/page.tsx`, 'x\n');
   commit(root, 'cinco');
-  writeFileSync(join(root, '.rsc.json'), JSON.stringify({ version: 1, targets: ['claude'], skills: ['redesign'], agents: [] }));
+  writeFileSync(join(root, '.agent-harness.json'), JSON.stringify({ version: 1, targets: ['claude'], skills: ['redesign'], agents: [] }));
   const box = strip(readFileSync(render({ root, state: scan({ root, now: at(1), ...OPTS }) }).path, 'utf8'));
   assert.ok(box);
   assert.doesNotMatch(box, /harness@latest add/);
@@ -273,13 +273,13 @@ test('roadmapNews: dice cada hito una sola vez al pasar a due y olvida el que de
   const first = roadmapNews({ root, state });
   assert.deepEqual(first.map((n) => [n.id, n.skill]), [['db-hardening', 'hardening']]);
   assert.deepEqual(roadmapNews({ root, state }), [], 'la siguiente sesión no lo repite');
-  assert.ok(existsSync(join(root, '.rsc', 'overview', 'roadmap-seen.json')));
+  assert.ok(existsSync(join(root, '.agent-harness', 'overview', 'roadmap-seen.json')));
 
   record({ root, skill: 'hardening', scope: 'global', now: at(2) });
   scan({ root, now: at(1), ...OPTS });
   assert.deepEqual(roadmapNews({ root, state: scan({ root, fast: true, now: at(3), ...OPTS }) }), []);
   // Si el mismo hito volviera a estar due más adelante, avisaría otra vez: lo visto se olvida al cerrarse.
-  assert.deepEqual(JSON.parse(readFileSync(join(root, '.rsc', 'overview', 'roadmap-seen.json'), 'utf8')).ids, []);
+  assert.deepEqual(JSON.parse(readFileSync(join(root, '.agent-harness', 'overview', 'roadmap-seen.json'), 'utf8')).ids, []);
 });
 
 test('roadmapNews nunca lanza: sin estado, con un estado raro o sin poder escribir', () => {

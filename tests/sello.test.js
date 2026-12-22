@@ -19,7 +19,7 @@ import {
 const HERE = dirname(fileURLToPath(import.meta.url));
 const REPO = join(HERE, '..');
 const SHIP_GUARD = join(REPO, 'targets', 'ship-guard.mjs');
-const RSC = join(REPO, 'scripts', 'rsc.js');
+const CLI = join(REPO, 'scripts', 'agent-harness.js');
 
 // --- fixture: a real git repo with a trunk and a feature branch -----------------
 
@@ -31,7 +31,7 @@ function sh(root, cmd, args) {
 const g = (root, ...args) => sh(root, 'git', args);
 
 function makeRepo() {
-  const root = mkdtempSync(join(tmpdir(), 'rsc-sello-'));
+  const root = mkdtempSync(join(tmpdir(), 'agent-harness-sello-'));
   g(root, 'init', '-b', 'main');
   g(root, 'config', 'user.email', 'test@example.com');
   g(root, 'config', 'user.name', 'Test');
@@ -40,7 +40,7 @@ function makeRepo() {
   g(root, 'add', '.');
   g(root, 'commit', '-m', 'init');
   g(root, 'checkout', '-b', 'feature');
-  mkdirSync(join(root, '.rsc'), { recursive: true });
+  mkdirSync(join(root, '.agent-harness'), { recursive: true });
   return root;
 }
 function enable(root, extra = {}) {
@@ -63,7 +63,7 @@ function runGuard(root, command) {
   const parsed = JSON.parse(r.stdout); // a non-JSON body is a bug, let it throw
   return parsed.hookSpecificOutput?.permissionDecision === 'deny' ? parsed : null;
 }
-const runCli = (root, ...args) => spawnSync('node', [RSC, 'sello', ...args], { cwd: root, encoding: 'utf8' });
+const runCli = (root, ...args) => spawnSync('node', [CLI, 'sello', ...args], { cwd: root, encoding: 'utf8' });
 
 // --- P6: every deny message carries its recovery ---------------------------------
 
@@ -265,7 +265,7 @@ test('sello: budget accounting measures the fix delta', () => {
 test('sello: a floor class wins over the docs row even when both match (B1)', () => {
   // First-match-wins let `.claude/CLAUDE.md`, `credentials.txt` and `docs/prod.pem`
   // classify as docs/tier-0 — a silent pass for exactly what the floor guards.
-  for (const p of ['.claude/CLAUDE.md', 'CLAUDE.md', 'credentials.txt', 'docs/prod.pem', 'docs/.env', 'secrets/README.md', '.rsc/policy.md']) {
+  for (const p of ['.claude/CLAUDE.md', 'CLAUDE.md', 'credentials.txt', 'docs/prod.pem', 'docs/.env', 'secrets/README.md', '.agent-harness/policy.md']) {
     assert.equal(classifyRisk([p]).tier, 2, `${p} must not be risk-0`);
   }
   assert.equal(classifyRisk(['docs/guide.md']).tier, 0, 'plain docs stay silent');
@@ -288,12 +288,12 @@ test('sello: paths git would quote are hashed for real, not as deleted (B2)', ()
 });
 
 test('sello: its own state never enters the candidate, tracked or not (B3)', () => {
-  // With .rsc/ tracked, writing the sello mutated the candidate it sealed →
+  // With .agent-harness/ tracked, writing the sello mutated the candidate it sealed →
   // staleFreeze forever → permanent delivery lockout whose documented recovery looped.
   const root = makeRepo();
   enable(root);
   writeFileSync(join(root, 'app.js'), 'work\n');
-  g(root, 'add', '-A'); g(root, 'commit', '-m', 'track .rsc too');
+  g(root, 'add', '-A'); g(root, 'commit', '-m', 'track .agent-harness too');
   const c1 = computeCandidate(root);
   for (const p of SELLO_STATE_PATHS) {
     assert.equal(c1.files[p], undefined, `${p} must never be part of the candidate`);
@@ -302,7 +302,7 @@ test('sello: its own state never enters the candidate, tracked or not (B3)', () 
   const c2 = computeCandidate(root);
   assert.equal(c1.base, c2.base);
   assert.deepEqual(Object.keys(c1.files), Object.keys(c2.files), 'writing the sello must not change the candidate');
-  assert.equal(checkSello(root).code, 'sealed', 'freeze→approve must converge with .rsc/ tracked');
+  assert.equal(checkSello(root).code, 'sealed', 'freeze→approve must converge with .agent-harness/ tracked');
 });
 
 test('sello: risk-0 passes even with a stale blocked/corrupt sello left over (B4)', () => {
@@ -336,7 +336,7 @@ test('sello: delivery detection resists both evasion and false positives (B5)', 
 test('ship-guard: .no-ship-guard opts out of branch hygiene but NOT of the sello (B6)', () => {
   const root = makeRepo();
   enable(root);
-  writeFileSync(join(root, '.rsc', '.no-ship-guard'), '');
+  writeFileSync(join(root, '.agent-harness', '.no-ship-guard'), '');
   writeFileSync(join(root, 'app.js'), 'unreviewed\n');
   const denial = runGuard(root, 'git commit -m x');
   assert.ok(denial, 'the sello must still enforce when only ship-guard is opted out');
@@ -344,13 +344,13 @@ test('ship-guard: .no-ship-guard opts out of branch hygiene but NOT of the sello
 });
 
 test('sello: a non-main trunk is honored via config, and an inert gate says so (B7)', () => {
-  const root = mkdtempSync(join(tmpdir(), 'rsc-sello-dev-'));
+  const root = mkdtempSync(join(tmpdir(), 'agent-harness-sello-dev-'));
   g(root, 'init', '-b', 'develop');
   g(root, 'config', 'user.email', 't@t'); g(root, 'config', 'user.name', 'T');
   writeFileSync(join(root, 'app.js'), 'x\n');
   g(root, 'add', '.'); g(root, 'commit', '-m', 'init');
   g(root, 'checkout', '-b', 'feature');
-  mkdirSync(join(root, '.rsc'), { recursive: true });
+  mkdirSync(join(root, '.agent-harness'), { recursive: true });
   writeFileSync(join(root, 'src.js'), 'unreviewed\n');
   // No trunk configured → stands down, but LABELS itself instead of lying.
   enable(root);
@@ -437,12 +437,12 @@ test('sello CLI: valueless flags are usage errors, not crashes', () => {
   assert.doesNotMatch(r.stdout + r.stderr, /is not a function|TypeError/);
 });
 
-test('sello CLI: freeze works from a subdirectory and from a repo with no .rsc yet', () => {
+test('sello CLI: freeze works from a subdirectory and from a repo with no .agent-harness yet', () => {
   const root = makeRepo();
   runCli(root, 'on');
   mkdirSync(join(root, 'src', 'deep'), { recursive: true });
   writeFileSync(join(root, 'src', 'deep', 'mod.js'), 'x\n');
-  const r = spawnSync('node', [RSC, 'sello', 'freeze'], { cwd: join(root, 'src', 'deep'), encoding: 'utf8' });
+  const r = spawnSync('node', [CLI, 'sello', 'freeze'], { cwd: join(root, 'src', 'deep'), encoding: 'utf8' });
   assert.equal(r.status, 0, r.stdout + r.stderr);
   // The path must be repo-root-relative, or the guard's candidate would never match.
   const sealed = JSON.parse(readFileSync(selloPaths(root).state, 'utf8'));
@@ -499,12 +499,12 @@ test('materialization: the guard and its sello core are installed together', asy
 // precedence is asserted in both directions and the decision is surfaced.
 
 function withHome(root) {
-  const home = mkdtempSync(join(tmpdir(), 'rsc-sello-home-'));
-  mkdirSync(join(home, '.rsc'), { recursive: true });
-  return { home, env: { ...process.env, RSC_SELLO_HOME: home } };
+  const home = mkdtempSync(join(tmpdir(), 'agent-harness-sello-home-'));
+  mkdirSync(join(home, '.agent-harness'), { recursive: true });
+  return { home, env: { ...process.env, AGENT_HARNESS_SELLO_HOME: home } };
 }
-const setGlobal = (home, cfg) => writeFileSync(join(home, '.rsc', 'sello-config.json'), JSON.stringify(cfg));
-const cliIn = (root, env, ...args) => spawnSync('node', [RSC, 'sello', ...args], { cwd: root, encoding: 'utf8', env });
+const setGlobal = (home, cfg) => writeFileSync(join(home, '.agent-harness', 'sello-config.json'), JSON.stringify(cfg));
+const cliIn = (root, env, ...args) => spawnSync('node', [CLI, 'sello', ...args], { cwd: root, encoding: 'utf8', env });
 
 test('sello global: a project with no config inherits the global switch', () => {
   const root = makeRepo();
@@ -546,7 +546,7 @@ test('sello global: `on --global` writes the user scope and warns when a project
   assert.equal(r.status, 0, r.stdout + r.stderr);
   assert.match(r.stdout, /global/);
   assert.match(r.stdout, /project switch always wins/, 'a silently-overridden global switch is the bug this warns about');
-  assert.equal(JSON.parse(readFileSync(join(home, '.rsc', 'sello-config.json'), 'utf8')).enabled, true);
+  assert.equal(JSON.parse(readFileSync(join(home, '.agent-harness', 'sello-config.json'), 'utf8')).enabled, true);
   assert.equal(JSON.parse(readFileSync(selloPaths(root).config, 'utf8')).enabled, false, 'the project file must not be touched');
 });
 
@@ -570,7 +570,7 @@ test('sello global: the derived scope marker is never persisted into a config fi
   cliIn(root, env, 'on');
   assert.equal(JSON.parse(readFileSync(selloPaths(root).config, 'utf8')).scope, undefined, 'project config');
   cliIn(root, env, 'on', '--global');
-  assert.equal(JSON.parse(readFileSync(join(home, '.rsc', 'sello-config.json'), 'utf8')).scope, undefined, 'global config');
+  assert.equal(JSON.parse(readFileSync(join(home, '.agent-harness', 'sello-config.json'), 'utf8')).scope, undefined, 'global config');
 });
 
 test('sello global: the guard honors the global switch too', () => {

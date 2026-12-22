@@ -11,7 +11,7 @@ import { agentPath, BASE_AGENT_NAMES } from '../targets/agents.js';
 import { readManifest, writeManifest } from '../scripts/lib/manifest-file.js';
 import { loadManifest, skillsForProfile } from '../scripts/lib/manifest.js';
 
-function repo(prefix = 'rsc-agent-install-') {
+function repo(prefix = 'agent-harness-agent-install-') {
   const cwd = mkdtempSync(join(tmpdir(), prefix));
   execFileSync('git', ['init', '-q'], { cwd });
   return cwd;
@@ -89,7 +89,7 @@ test('a shared agent remains until its final skill dependency is removed', async
 test('fresh minimal and core profiles materialize only the four base agents', async () => {
   const catalog = loadManifest();
   for (const profile of ['minimal', 'core']) {
-    const cwd = repo(`rsc-agent-${profile}-`);
+    const cwd = repo(`agent-harness-agent-${profile}-`);
     await applyInstall({ skillIds: skillsForProfile(catalog, profile), target: 'claude', home: cwd, cwd });
     assert.deepEqual(stateAt(cwd).agents.sort(), [...BASE_AGENT_NAMES].sort(), profile);
   }
@@ -98,19 +98,19 @@ test('fresh minimal and core profiles materialize only the four base agents', as
 // #67 — el revisor de frontend entra con `revision-interfaz`, que está en los perfiles ui y full.
 test('un perfil ui escribe frontend-reviewer; uno minimal o core, no', async () => {
   const catalog = loadManifest();
-  const ui = repo('rsc-agent-ui-');
+  const ui = repo('agent-harness-agent-ui-');
   await applyInstall({ skillIds: skillsForProfile(catalog, 'ui'), target: 'claude', home: ui, cwd: ui });
   assert.ok(stateAt(ui).agents.includes('frontend-reviewer'));
   assert.ok(existsSync(agentPath('claude', ui, 'frontend-reviewer')));
   assert.match(readFileSync(agentPath('claude', ui, 'frontend-reviewer'), 'utf8'), /^tools: \[read, search, shell\]$/m);
 
-  const core = repo('rsc-agent-core-');
+  const core = repo('agent-harness-agent-core-');
   await applyInstall({ skillIds: skillsForProfile(catalog, 'core'), target: 'claude', home: core, cwd: core });
   assert.ok(!stateAt(core).agents.includes('frontend-reviewer'));
 });
 
 test('quitar revision-interfaz retira frontend-reviewer', async () => {
-  const cwd = repo('rsc-agent-ui-rm-');
+  const cwd = repo('agent-harness-agent-ui-rm-');
   await applyInstall({ skillIds: ['revision-interfaz'], target: 'claude', home: cwd, cwd });
   assert.ok(stateAt(cwd).agents.includes('frontend-reviewer'));
   await uninstall({ skillIds: ['revision-interfaz'], target: 'claude', home: cwd, cwd });

@@ -2,7 +2,7 @@
 // The one piece of the harness that travels in git.
 //
 // `project-manifest` settled what gets committed: the manifest (what the team decided) travels, the
-// wiring travels, and `.rsc/` does not — its contents are machine-shaped, symlinks on one OS and
+// wiring travels, and `.agent-harness/` does not — its contents are machine-shaped, symlinks on one OS and
 // real copies on another, and committing either shape breaks the other. That boundary is right and
 // this file does not move it.
 //
@@ -44,6 +44,31 @@ export function packageFor(version) {
 }
 const SEMVER = /^\d+\.\d+\.\d+(?:-[0-9a-z.-]+)?$/i;
 
+// Hasta la 1.3.x el estado vivía en `.rsc/` y la decisión del equipo en `.rsc.json` (ADR-003). La
+// migración los renombra en el primer comando que toca el proyecto; mientras tanto, y en un clon cuyo
+// equipo aún no ha actualizado, este fichero entiende los dos nombres. Siempre gana el nuevo.
+const STATE = '.agent-harness';
+const LEGACY_STATE = '.rsc';
+const stateDir = (root) => (!existsSync(join(root, STATE)) && existsSync(join(root, LEGACY_STATE)) ? LEGACY_STATE : STATE);
+const manifestPath = (root) => {
+  const current = join(root, '.agent-harness.json');
+  const legacy = join(root, '.rsc.json');
+  return !existsSync(current) && existsSync(legacy) ? legacy : current;
+};
+
+/**
+ * El mismo script en el otro layout: `…/.agent-harness/x.mjs` ↔ `…/.rsc/x.mjs`. Lo usan dos casos:
+ * un compañero que trae con `git pull` los hooks nuevos pero aún tiene su `.rsc/` sin migrar, y una
+ * sesión de Claude Code abierta antes de migrar, que sigue llamando a los hooks viejos.
+ */
+export function otherLayout(target) {
+  const t = String(target || '');
+  const re = /([\\/])\.(agent-harness|rsc)([\\/])/;
+  const m = t.match(re);
+  if (!m) return null;
+  return t.replace(re, `$1${m[2] === 'rsc' ? STATE : LEGACY_STATE}$3`);
+}
+
 /**
  * The `.no-*` switches that are the TEAM's decision, and therefore the only ones a manifest may
  * speak about. Canonical copy: `targets/opt-outs.js`, which carries the reasoning.
@@ -72,7 +97,7 @@ const safeVersion = (v) => (typeof v === 'string' && SEMVER.test(v) ? v : null);
  * A corrupt manifest is a state we report, not a crash we propagate (spec AC#20).
  */
 export function readManifest(root) {
-  const path = join(root, '.rsc.json');
+  const path = manifestPath(root);
   if (!existsSync(path)) return { state: 'absent' };
   let raw;
   try {
@@ -94,7 +119,7 @@ export function readManifest(root) {
   // over a manifest someone hand-edited. This file is COMMITTED into user repos, which means old
   // copies of it live on forever in projects nobody will update; it has to be maximally suspicious of
   // the only input it gets.
-  // An allowlist, not a type check. `.rsc.json` travels through `git pull`, so its contents are
+  // An allowlist, not a type check. `.agent-harness.json` travels through `git pull`, so its contents are
   // written by anyone who can open a pull request — and this feature now copies them into the text
   // the model reads. A newline closes agent-harness's own `=====` frame and opens a forged one; a `;` turns the
   // command we tell someone to run EXACTLY into two commands; a `..` walks out of the project and
@@ -128,8 +153,8 @@ export function readManifest(root) {
 /**
  * Is what is installed still what the project declares?
  *
- * `.rsc/skills/<id>` is the canonical home of a skill's content on every assistant — the per-target
- * directories (`.claude/skills/`, `.codex/rsc/`, …) are links into it — so one rule answers this for
+ * `.agent-harness/skills/<id>` is the canonical home of a skill's content on every assistant — the per-target
+ * directories (`.claude/skills/`, `.codex/agent-harness/`, …) are links into it — so one rule answers this for
  * all seventeen without teaching this file a single target's layout.
  *
  * Only what is DECLARED AND MISSING is reported. Not the reverse: an extra directory could equally be
@@ -140,19 +165,20 @@ export function evaluateHarness(root, manifest) {
   if (manifest.state !== 'declared') {
     return { verdict: 'unknown', missing: [], ownMissing: [], optOutsMissing: [], tierDiffers: null };
   }
-  // Catalog skills: `.rsc/skills/<id>` is where their content lands, and it is the same on all
+  // Catalog skills: `.agent-harness/skills/<id>` is where their content lands, and it is the same on all
   // seventeen assistants — the per-target directories are links into it.
-  const fromCatalog = (id) => existsSync(join(root, '.rsc', 'skills', id));
+  const state = stateDir(root);
+  const fromCatalog = (id) => existsSync(join(root, state, 'skills', id));
   // Own skills are a different thing in a different place, and conflating them is how a healthy
-  // project ends up nagged every session about work that is already correct. `.rsc/skills/` is filled
+  // project ends up nagged every session about work that is already correct. `.agent-harness/skills/` is filled
   // by copying FROM THE CATALOG, and an own skill is by definition not in the catalog, so it can never
   // appear there — looking for it there reports it missing forever, and the `sync` we would prescribe
   // could never fix it. They live where their assistant keeps skills, which is what this repo's own
   // `divergence()` already checks.
   const OWN_DIRS = [
-    ['.claude', 'skills'], ['.codex', 'rsc'], ['.cursor', 'rules'], ['.windsurf', 'rules'],
+    ['.claude', 'skills'], ['.codex', 'agent-harness'], ['.cursor', 'rules'], ['.windsurf', 'rules'],
     ['.clinerules'], ['.roo', 'rules'], ['.continue', 'rules'], ['.junie'], ['.kiro', 'steering'],
-    ['.antigravity'], ['.opencode'], ['.rsc', 'skills'],
+    ['.antigravity'], ['.opencode'], [state, 'skills'], ['.codex', 'rsc'],
   ];
   const fromTeam = (name) => OWN_DIRS.some((dir) => existsSync(join(root, ...dir, name)));
   const missing = manifest.skills.filter((id) => !fromCatalog(id));
@@ -160,7 +186,7 @@ export function evaluateHarness(root, manifest) {
   // A gate the team disarmed that is still armed here. Declared-and-missing only, exactly as for
   // skills above: a marker this machine has and the manifest does not could be a decision somebody
   // is still making, and this file does not tell people what to think about their own work.
-  const optOutsMissing = manifest.optOuts.filter((n) => !existsSync(join(root, '.rsc', `.no-${n}`)));
+  const optOutsMissing = manifest.optOuts.filter((n) => !existsSync(join(root, state, `.no-${n}`)));
   const tierDiffers = manifest.tier && manifest.tier !== localTier(root) ? manifest.tier : null;
   if (!missing.length && !ownMissing.length && !optOutsMissing.length && !tierDiffers) {
     return { verdict: 'current', missing: [], ownMissing: [], optOutsMissing: [], tierDiffers: null };
@@ -171,7 +197,7 @@ export function evaluateHarness(root, manifest) {
 /** The tier this machine actually runs at — `balanced` is the documented default, not a guess. */
 function localTier(root) {
   try {
-    return JSON.parse(readFileSync(join(root, '.rsc', 'developer.json'), 'utf8')).tier === 'heavy'
+    return JSON.parse(readFileSync(join(root, stateDir(root), 'developer.json'), 'utf8')).tier === 'heavy'
       ? 'heavy' : 'balanced';
   } catch { return 'balanced'; }
 }
@@ -193,7 +219,7 @@ export function composeDivergence(manifest, evaluation) {
     'This project declares a harness that no longer matches what is built here — someone changed\n' +
     'it and git brought the change; nothing is broken.\n';
   if (evaluation.missing.length) {
-    text += `MISSING, declared in .rsc.json: ${evaluation.missing.join(', ')}.\n`;
+    text += `MISSING, declared in .agent-harness.json: ${evaluation.missing.join(', ')}.\n`;
   }
   // Named as the convention they are, never as the file that implements them: "the team disarmed
   // the commit-message check" is something a person can agree or disagree with; ".no-gitmoji is
@@ -232,7 +258,7 @@ export function composeOffer(manifest) {
         '===== agent-harness =====\n' +
         `This project declares a harness, but its manifest cannot be read (${manifest.reason}).\n` +
         'Nothing has been installed and nothing was changed. Someone on the team needs to fix\n' +
-        '.rsc.json before the harness can be rebuilt here.\n' +
+        '.agent-harness.json before the harness can be rebuilt here.\n' +
         '===============\n',
     };
   }
@@ -257,8 +283,8 @@ export function composeOffer(manifest) {
       "cannot see any of the project's skills right now. Nothing is broken and nothing was\n" +
       'changed — the harness simply does not travel through git, by design.\n' +
       '\n' +
-      `WOULD INSTALL: ${pin} — ${count} skill(s) as pinned in .rsc.json${own}.\n` +
-      'It writes .rsc/ and the skill entries; it never touches anything written by hand.\n' +
+      `WOULD INSTALL: ${pin} — ${count} skill(s) as pinned in .agent-harness.json${own}.\n` +
+      'It writes .agent-harness/ and the skill entries; it never touches anything written by hand.\n' +
       '\n' +
       'ACTION: ask the user whether to build it, in one line, and continue with their request\n' +
       'either way — this must not hold up what they asked for. If there is nobody to ask (CI, an\n' +
@@ -266,7 +292,7 @@ export function composeOffer(manifest) {
       `  ${command}\n` +
       '(the version is the one this project pinned. Do not substitute `@latest`: a release nobody\n' +
       ' on this team adopted is not an upgrade, it is two people quietly drifting apart.)\n' +
-      "On a no, create .rsc/.no-harness so this is not offered again on this machine.\n" +
+      "On a no, create .agent-harness/.no-harness so this is not offered again on this machine.\n" +
       '===============\n',
   };
 }
@@ -335,7 +361,7 @@ function alreadyReminded(root) {
   // nothing stops them CREATING it first — and a planted empty file silences the one risk reminder
   // this design promises, while a planted DANGLING symlink turns our write into a file created at a
   // path they chose, owned by the person we were trying to help.
-  const dir = join(tmpdir(), `rsc-${process.getuid ? process.getuid() : 'u'}`);
+  const dir = join(tmpdir(), `agent-harness-${process.getuid ? process.getuid() : 'u'}`);
   const mark = join(dir, `offer-${createHash('sha256').update(key).digest('hex').slice(0, 16)}`);
   try {
     mkdirSync(dir, { recursive: true, mode: 0o700 });
@@ -397,11 +423,18 @@ function remindOnProtectedAction(root) {
  * @param {'announce'|'quiet'|'guard'} mode which hook this is, and therefore what it may say
  */
 export async function bootstrap(target, root, mode, ownArgc = 3) {
-  const mounted = existsSync(target);
+  let mounted = existsSync(target);
+  if (!mounted) {
+    const other = otherLayout(target);
+    if (other && existsSync(other)) {
+      target = other;
+      mounted = true;
+    }
+  }
 
   // Declining is a decision, and it is respected whole: no opening offer, no divergence note, and no
   // risk reminder either. Ignoring the offer is a different thing entirely — that leaves the door open.
-  const declined = existsSync(join(root, '.rsc', '.no-harness'));
+  const declined = existsSync(join(root, stateDir(root), '.no-harness'));
 
   if (mounted) {
     // The harness works. It may still be out of date, and a manifest that arrived by `git pull` is

@@ -8,7 +8,7 @@ const LOCAL_TARGETS = new Set(['claude', 'codex', 'cursor', 'gemini', 'opencode'
 
 function projectSettings(cwd) {
   try {
-    const manifest = JSON.parse(readFileSync(join(cwd, '.rsc.json'), 'utf8'));
+    const manifest = JSON.parse(readFileSync(join(cwd, '.agent-harness.json'), 'utf8'));
     if (manifest.memory === false) return { enabled: false };
     return manifest.memory && typeof manifest.memory === 'object' ? manifest.memory : {};
   } catch {
@@ -16,13 +16,13 @@ function projectSettings(cwd) {
   }
 }
 
-// The project is the nearest ancestor holding `.rsc.json` — the file that IS the harness's decision.
+// The project is the nearest ancestor holding `.agent-harness.json` — the file that IS the harness's decision.
 // The hook payload's `cwd` is only where the tool call happened to run; inside a container of child
 // repos that is routinely a subdirectory with no harness of its own, and anchoring there scatters
 // one session's journal across children. With no harness anywhere above, the cwd stays the project.
 //
 // One exception, and it is the team workflow: a worktree under `<project>/.worktrees/<branch>/`
-// checks out its OWN committed `.rsc.json`, so the walk stopped there and the session's later events
+// checks out its OWN committed `.agent-harness.json`, so the walk stopped there and the session's later events
 // went to a second store inside the worktree — while its open record stayed in the project's store
 // and kept telling every later session in the main checkout that someone was working there (team
 // simulation W1). A worktree the project made belongs to the project: its journal lives in the
@@ -30,7 +30,7 @@ function projectSettings(cwd) {
 export function nearestHarness(dir) {
   let current = dir;
   for (;;) {
-    if (existsSync(join(current, '.rsc.json'))) return parentProjectOf(current) || current;
+    if (existsSync(join(current, '.agent-harness.json'))) return parentProjectOf(current) || current;
     const parent = dirname(current);
     if (parent === current) return dir;
     current = parent;
@@ -42,7 +42,7 @@ function parentProjectOf(dir) {
   for (let index = 1; index < parts.length; index += 1) {
     if (parts[index] !== '.worktrees') continue;
     const project = parts.slice(0, index).join(sep) || sep;
-    if (existsSync(join(project, '.rsc.json'))) return project;
+    if (existsSync(join(project, '.agent-harness.json'))) return project;
   }
   return null;
 }
@@ -60,7 +60,7 @@ function sessionId(native, target) {
 
 function isRemote(target, native) {
   if (target === 'cursor' && (native?.is_background_agent === true || native?.isBackgroundAgent === true)) return true;
-  return process.env.RSC_REMOTE_AGENT === '1'
+  return (process.env.AGENT_HARNESS_REMOTE_AGENT ?? process.env.RSC_REMOTE_AGENT) === '1'
     || process.env.CURSOR_CLOUD_AGENT === '1'
     || process.env.CODEX_CLOUD_AGENT === '1';
 }
@@ -117,7 +117,7 @@ function nativeOutput(target, eventName, context = '', notice = null, compaction
  * journal only, no network (the memory's promise stands). `.no-worktree-isolation` turns it off.
  */
 export function isolationContext({ project, here, sessionId, target, memoryRoot }) {
-  if (existsSync(join(project, '.rsc', '.no-worktree-isolation'))) return '';
+  if (existsSync(join(project, '.agent-harness', '.no-worktree-isolation'))) return '';
   const others = otherActiveSessions({ cwd: project, worktreeCwd: here, sessionId, target, memoryRoot });
   if (!others.length) return '';
   const who = others.map((o) => `${o.target}${o.branch ? ` en «${o.branch}»` : ''}`).join(', ');
@@ -140,7 +140,7 @@ export function handleLifecycle({ target, event, native = {}, cwd, settings } = 
     if (isRemote(target, native)) return { output: {}, capture: null, remote: true, degraded: false };
     // Two answers from one path, kept apart on purpose: `project` is where the journal is KEPT (the
     // nearest harness), `here` is where the agent WORKS and therefore who the session is.
-    const here = resolve(cwd || native.cwd || process.env.RSC_PROJECT_CWD || process.cwd());
+    const here = resolve(cwd || native.cwd || (process.env.AGENT_HARNESS_PROJECT_CWD ?? process.env.RSC_PROJECT_CWD) || process.cwd());
     const project = nearestHarness(here);
     if (!existsSync(project)) throw new Error('project directory unavailable');
     const config = settings || projectSettings(project);
@@ -204,7 +204,7 @@ function stdinJson() {
 /**
  * "Was this file run directly?" — the same question `clone-bootstrap.mjs` answers, and the same two
  * traps, so the same answer. Written out here rather than imported because hooks are materialized
- * file by file under `.rsc/`: an import would be a second file to copy for six lines.
+ * file by file under `.agent-harness/`: an import would be a second file to copy for six lines.
  *
  *   `process.argv[1]` MAY NOT EXIST. Under `node -e`, `--input-type=module` or the REPL there is no
  *   script path, and `pathToFileURL(undefined)` throws — at module load, so merely IMPORTING this

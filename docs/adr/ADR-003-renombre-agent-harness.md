@@ -1,6 +1,6 @@
 # ADR-003: el proyecto pasa a llamarse agent-harness
 
-- **Estado**: Aceptada
+- **Estado**: Aceptada. Fase 1 y fase 2 hechas en la 1.4.0 (enmienda del mismo día: ver «D3» y «Migración automática»).
 - **Fecha**: 2026-12-22
 - **Decide**: Damián Gil González
 - **Origen**: decisión del dueño del 2026-12-22 («cambia todo y déjalo fino»): el nombre tiene que decir qué es, servir
@@ -19,7 +19,7 @@ Components*), «harness» solo es demasiado genérico para buscarlo, y el dueño
 | Qué | Antes | Ahora |
 |---|---|---|
 | Paquete npm | `@damiangilgonzalez/harness` | `@damiangilgonzalez/agent-harness` |
-| Comandos (`bin`) | `harness`, `rsc`, `rsc-install` | `agent-harness` y `harness` (los que se documentan); `rsc` y `rsc-install` quedan como alias sin documentar |
+| Comandos (`bin`) | `harness`, `rsc`, `rsc-install` | `agent-harness` y `harness`. Los alias `rsc` y `rsc-install` se quitan en la fase 2 |
 | Repo de GitHub | `damiangilgonzalez1995/rsc-harness` | `damiangilgonzalez1995/agent-harness` |
 | Web | `damiangilgonzalez1995.github.io/rsc-harness` | `damiangilgonzalez1995.github.io/agent-harness` |
 
@@ -31,7 +31,9 @@ CLI y de los hooks que leen la persona o el agente (los rótulos `===== agent-ha
 la comprobación de versión nueva (consulta `@damiangilgonzalez/agent-harness` en npm) y los textos que el instalador escribe
 en los proyectos. La portada del README se vuelve a renderizar con el comando nuevo.
 
-**D3. Fase 2 (otra PR, más adelante): lo que vive en los proyectos de los usuarios.** No cambia ahora:
+**D3. Fase 2: lo que vive en los proyectos de los usuarios.** Se planteó para más adelante, pero el dueño
+decidió hacerla antes de publicar la 1.4.0, para no estrenar el paquete nuevo con el nombre viejo dentro. **Hecha en
+la 1.4.0**, con la migración automática de abajo. Lo que se renombró:
 
 - las carpetas y ficheros de estado: `.rsc/`, `.rsc.json`, `.claude/rsc-bootstrap.mjs`, `.codex/rsc/` y sus hermanos;
 - las variables de entorno `RSC_*` y los `.no-*` de opt-out;
@@ -41,13 +43,26 @@ en los proyectos. La portada del README se vuelve a renderizar con el comando nu
 - los nombres internos de módulos y funciones (`scripts/rsc.js`, `rscFixes`…).
 
 Cambiar cualquiera de esas cosas sin migración deja huérfanas las instalaciones que ya existen: el instalador dejaría de
-reconocer sus propios bloques y los duplicaría. La fase 2 necesita leer el nombre viejo y escribir el nuevo durante un tiempo.
+reconocer sus propios bloques y los duplicaría. Por eso la fase 2 lee el nombre viejo y escribe el nuevo:
+
+| Antes (1.3.x) | Desde la 1.4.0 |
+|---|---|
+| `.rsc/`, `.rsc.json`, `.rsc-state.json` | `.agent-harness/`, `.agent-harness.json`, `.agent-harness-state.json` |
+| `.claude/rsc-bootstrap.mjs` | `.claude/agent-harness-bootstrap.mjs` |
+| `.codex/rsc/` y sus hermanos (`.gemini/rsc/`, `.windsurf/rsc/`…) | `.codex/agent-harness/`… |
+| `rsc-suggest.md(c)`, `rsc-memory.mdc`, `.opencode/plugins/rsc-*.js` | `agent-harness-suggest.md(c)`, `agent-harness-memory.mdc`, `agent-harness-*.js` |
+| `docs/.rscignore`, `docs/raw/worklog/.rsc-memory/`, `.git/rsc-memory/` | `docs/.agent-harness-ignore`, `…/.agent-harness-memory/`, `.git/agent-harness-memory/` |
+| `RSC_*` | `AGENT_HARNESS_*` (las viejas se siguen leyendo, sin documentar; `RSC_HARNESS_DIR` pasa a `AGENT_HARNESS_DIR`) |
+| `<!-- rsc-suggest:start -->`, `rsc-memory:managed`, `rsc-knowledge:managed`, `<!-- rsc:design-md`, `<!-- rsc:claude-md-shadow -->`, `# rsc-managed worktree cleanup`, `# rsc local state` | lo mismo con `agent-harness` |
+| rama `rsc/knowledge` | `agent-harness/knowledge` |
+| `scripts/rsc.js`, alias `rsc` y `rsc-install` | `scripts/agent-harness.js`; los alias desaparecen |
 
 `origin: risco` en el frontmatter de las skills es la atribución al autor original y no se toca en ninguna fase.
 
 ## Compatibilidad
 
-- **Comandos.** `rsc` sigue funcionando como alias del mismo `scripts/rsc.js`; quien lo tenga en los dedos no nota nada.
+- **Comandos.** En la fase 1 `rsc` quedó como alias; la fase 2 lo quita junto con `rsc-install`. El paquete nuevo
+  no se había publicado aún, así que nadie llegó a usarlos con el nombre nuevo.
 - **Proyectos fijados a una versión vieja.** El aviso de `clone-bootstrap` da un comando con la versión del manifest
   (`npx <paquete>@<versión> sync`). Una versión anterior a la 1.4.0 solo existe con el nombre viejo, así que para esas el
   comando sigue pidiendo `@damiangilgonzalez/harness` (`packageFor` en `targets/clone-bootstrap.mjs`).
@@ -59,6 +74,50 @@ reconocer sus propios bloques y los duplicaría. La fase 2 necesita leer el nomb
 - **Instalaciones con el paquete viejo.** Consultan la última versión de `@damiangilgonzalez/harness`, que deja de
   crecer: no verán el aviso de actualización. Les llega el mensaje de `npm deprecate` la próxima vez que lancen `npx`, y la
   nota de arriba del README.
+
+## Migración automática
+
+Cualquier comando que toque un proyecto (`install`, `sync`, el comando sin argumentos que actualiza, `add`, `doctor`,
+`repair`…) llama primero a `migrateIfNeeded` (`scripts/lib/legacy-layout.js`). Si encuentra `.rsc/`, `.rsc.json` o el
+bootstrap viejo:
+
+1. mueve `.rsc/` a `.agent-harness/` y `.rsc.json` a `.agent-harness.json` con todo su contenido (memoria, interruptores
+   `.no-*`, copias de seguridad). Si ya existían las dos, se queda la nueva: lo que solo estaba en la vieja pasa a la
+   nueva, y lo que chocaba se guarda en `.agent-harness/backups/rsc-<fecha>/` y se avisa;
+2. mueve las carpetas de skills por asistente (`.codex/rsc/` → `.codex/agent-harness/`…), los inventarios
+   `.rsc-state.json`, los ficheros con «rsc» en el nombre, y rehace los enlaces simbólicos que apuntaban a `.rsc/`;
+3. reescribe rutas y marcas en `.claude/settings.json`, `settings.local.json`, `.codex/hooks.json`, `.cursor/hooks.json`,
+   `.gemini/settings.json`, `.gitignore`, `AGENTS.md`, `CLAUDE.md`, `GEMINI.md` y el resto de ficheros de reglas, en
+   `.git/info/exclude` y en el hook `post-merge`;
+4. reescribe también los scripts ya instalados en `.agent-harness/`, para que sigan siendo coherentes con la carpeta
+   nueva hasta que el `sync` los sustituya;
+5. dice una línea por stderr: «Migrado .rsc → .agent-harness» (stdout se queda limpio para `--json`).
+
+Es idempotente: en un proyecto ya migrado no encuentra nada y no dice nada. `--dry-run` solo avisa («Se migraría…»).
+
+**Los hooks nunca quedan rotos**, en ninguno de los tres momentos:
+
+- *Antes de migrar.* Los hooks del proyecto apuntan al bootstrap viejo y a `.rsc/`, que siguen en su sitio: todo es de
+  la 1.3.x y funciona igual. Actualizar el paquete con `npx` no toca el proyecto.
+- *Un compañero trae con `git pull` los hooks nuevos pero aún tiene su `.rsc/`.* El bootstrap nuevo, si no encuentra
+  `.agent-harness/<script>`, prueba `.rsc/<script>` y delega en él (`otherLayout` en `targets/clone-bootstrap.mjs`). También
+  lee `.rsc.json` si no hay `.agent-harness.json`.
+- *Una sesión de Claude Code abierta antes de migrar.* Claude Code guarda los hooks al arrancar, así que esa sesión sigue
+  llamando a `.claude/rsc-bootstrap.mjs` con rutas `.rsc/`. La migración deja en ese nombre una copia del bootstrap
+  nuevo, que traduce `.rsc/` a `.agent-harness/`. Esa copia se borra sola en el primer comando que corre pasado un día,
+  cuando ningún settings la nombra.
+
+Fuera de la migración, quien reconoce lo suyo acepta también la forma vieja: los bloques `rsc-suggest` de `AGENTS.md`
+(y se reescriben con la marca nueva), la cabecera vieja del `.gitignore`, `rsc-memory:managed`/`rsc-knowledge:managed`,
+la cabecera de los `DESIGN.md` descargados, el hook `post-merge` y su `post-merge.rsc-local` encadenado, y los hooks que
+apuntan a `.rsc/` (`hookWiringOf` los lee como los actuales, así que se sustituyen en vez de duplicarse).
+
+La rama de conocimiento: si el remoto ya tiene `rsc/knowledge` y no `agent-harness/knowledge`, se sigue usando la vieja
+(`exchangeBranch` en `targets/knowledge-sync.mjs`). Así un equipo a medio actualizar no se parte en dos ramas. En cuanto
+alguien crea la nueva, todos pasan a ella.
+
+Lo único que ya no se migra: las variables `RSC_*` se leen como respaldo, pero no se documentan; quien las tenga en su
+entorno puede renombrarlas cuando quiera. Los tests están en `tests/legacy-migration.test.js`.
 
 ## Pasos manuales del dueño, en este orden
 
@@ -83,6 +142,7 @@ reconocer sus propios bloques y los duplicaría. La fase 2 necesita leer el nomb
 ## Alternativas descartadas
 
 - **Quedarse en `harness`.** Es el nombre del concepto, no del proyecto: imposible de buscar y choca con otros paquetes.
-- **Renombrar todo de golpe, incluidas `.rsc/` y las marcas.** Rompe las instalaciones existentes sin una migración que
-  aún no existe. Se hace en la fase 2, con lectura del nombre viejo.
-- **Quitar el alias `rsc`.** No cuesta nada mantenerlo y evita que un comando de una guía vieja deje de funcionar.
+- **Renombrar todo de golpe, incluidas `.rsc/` y las marcas, sin migración.** Rompe las instalaciones existentes. La fase 2 lo hace con migración y lectura del nombre viejo.
+- **Quitar el alias `rsc`.** Descartado en la fase 1: no costaba nada mantenerlo. Revisado en la fase 2: el paquete
+  nuevo aún no se había publicado, así que nadie usa el alias con el nombre nuevo, y quitarlo es lo que deja el
+  proyecto sin «rsc».

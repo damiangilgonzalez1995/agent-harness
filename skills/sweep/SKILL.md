@@ -27,7 +27,7 @@ ejemplo: «falta validar el email en el registro» o «el login usa sesiones, no
 | Tickets locales | `.scratch/*/issues/*.md` con su `status:` |
 | Wiki | `docs/wiki/**/*.md` (decisiones, specs, páginas de tema) |
 | Lecciones | `tasks/lessons.md`, `docs/wiki/**/lessons*.md` y similares |
-| Instrucciones del agente | `CLAUDE.md` y `AGENTS.md`, fuera del bloque `rsc-suggest`, que es del harness |
+| Instrucciones del agente | `CLAUDE.md` y `AGENTS.md`, fuera del bloque `agent-harness-suggest`, que es del harness |
 
 `docs/archive/` no se escanea: ya está archivado y el hook `archive-guard` no te deja leerlo.
 
@@ -113,7 +113,7 @@ Después:
    que tocaste (`git commit -m "…" -- <rutas>`), para no arrastrar otros cambios preparados.
 
 Nunca borres: archivar es mover, y la persona puede abrir `docs/archive/` cuando quiera. Un agente no
-puede, salvo que la persona cree `.rsc/.no-archive-guard`.
+puede, salvo que la persona cree `.agent-harness/.no-archive-guard`.
 
 ## Qué rompe esto
 

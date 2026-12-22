@@ -17,7 +17,7 @@ test('lector-masivo ships with the base agents', () => {
 
 test('on Claude it runs on Haiku whatever the project tier, and developer stays on Sonnet', () => {
   for (const tier of ['balanced', 'heavy']) {
-    const cwd = mkdtempSync(join(tmpdir(), 'rsc-lector-'));
+    const cwd = mkdtempSync(join(tmpdir(), 'agent-harness-lector-'));
     writeAgents('claude', cwd, tier, ['lector-masivo', 'developer']);
     assert.match(read('claude', cwd, 'lector-masivo'), /^model: haiku$/m);
     assert.doesNotMatch(read('claude', cwd, 'developer'), /haiku/i);
@@ -25,14 +25,14 @@ test('on Claude it runs on Haiku whatever the project tier, and developer stays 
 });
 
 test('it can only read: no Edit, Write or shell tools', () => {
-  const cwd = mkdtempSync(join(tmpdir(), 'rsc-lector-'));
+  const cwd = mkdtempSync(join(tmpdir(), 'agent-harness-lector-'));
   writeAgents('claude', cwd, 'balanced', ['lector-masivo']);
   const tools = read('claude', cwd, 'lector-masivo').match(/^tools: \[(.*)\]$/m)?.[1].split(', ');
   assert.deepEqual(tools, ['Read', 'Grep', 'Glob']);
 });
 
 test('Anthropic-backed targets get the Haiku id; targets with no verified light model fall back to balanced', () => {
-  const cwd = mkdtempSync(join(tmpdir(), 'rsc-lector-'));
+  const cwd = mkdtempSync(join(tmpdir(), 'agent-harness-lector-'));
   writeAgents('cursor', cwd, 'balanced', ['lector-masivo']);
   assert.match(read('cursor', cwd, 'lector-masivo'), /model: claude-haiku-4-5/);
   writeAgents('codex', cwd, 'balanced', ['lector-masivo']);

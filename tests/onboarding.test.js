@@ -15,7 +15,7 @@ import {
   decodeGoal,
 } from '../scripts/lib/onboarding.js';
 
-const root = () => mkdtempSync(join(tmpdir(), 'rsc-onboarding-'));
+const root = () => mkdtempSync(join(tmpdir(), 'agent-harness-onboarding-'));
 const answers = (overrides = {}) => ({
   schemaVersion: 1,
   technicalLevel: ' mixed ',
@@ -121,7 +121,7 @@ test('generated goal transport is shell-neutral and round-trips arbitrary text',
 
 test('a nested scan reads only the selected root and reports a parent marker path', () => {
   const parent = root();
-  writeFileSync(join(parent, '.rsc.json'), '{"secret":"must-not-enter-evidence"}');
+  writeFileSync(join(parent, '.agent-harness.json'), '{"secret":"must-not-enter-evidence"}');
   writeFileSync(join(parent, 'package.json'), '{"dependencies":{"next":"99"}}');
   const child = join(parent, 'child');
   mkdirSync(child);
@@ -149,9 +149,9 @@ test('deferred components stay quiet until evidence crosses a recorded trigger',
 test('managed assistant output never becomes project evidence after a partial install', () => {
   const dir = root();
   mkdirSync(join(dir, '.claude', 'agents'), { recursive: true });
-  mkdirSync(join(dir, '.codex', 'rsc'), { recursive: true });
+  mkdirSync(join(dir, '.codex', 'agent-harness'), { recursive: true });
   writeFileSync(join(dir, '.claude', 'agents', 'developer.md'), '# generated agent');
-  writeFileSync(join(dir, '.codex', 'rsc', 'state.md'), '# generated state');
+  writeFileSync(join(dir, '.codex', 'agent-harness', 'state.md'), '# generated state');
   const evidence = scanProject(dir);
   assert.deepEqual(evidence.signals, []);
   assert.equal(evidence.sourceFileCount, 0);
@@ -237,7 +237,7 @@ test('un proyecto Angular recibe el paquete de interfaz', () => {
 });
 
 test('el escaneo detecta Angular en un package.json anidado', () => {
-  const root = mkdtempSync(join(tmpdir(), 'rsc-angular-'));
+  const root = mkdtempSync(join(tmpdir(), 'agent-harness-angular-'));
   mkdirSync(join(root, 'frontend'));
   writeFileSync(join(root, 'frontend', 'package.json'), JSON.stringify({ dependencies: { '@angular/core': '^21.2.0' } }));
   assert.ok(scanProject(root).stacks.includes('angular'));
